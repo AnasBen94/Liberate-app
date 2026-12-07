@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { Txt } from '@/components/ui';
+import { Glass } from '@/components/glass';
 import { colors, fonts } from '@/theme';
 
 const N = 26;
@@ -75,9 +76,9 @@ export function FloatingXp({ burst, xp }: { burst: number; xp: number }) {
   if (!burst) return null;
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', alignSelf: 'center', top: '45%' }, st]}>
-      <View style={{ backgroundColor: colors.brand, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 }}>
+      <Glass tone="brand" style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
         <Txt v="h3" style={{ color: colors.white, fontFamily: fonts.bold }}>+{xp} XP</Txt>
-      </View>
+      </Glass>
     </Animated.View>
   );
 }

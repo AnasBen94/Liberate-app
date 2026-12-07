@@ -4,6 +4,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Glyph } from '@/components/brand';
+import { Glass } from '@/components/glass';
 import { Txt } from '@/components/ui';
 import { colors, fonts } from '@/theme';
 import { spring } from '@/theme/motion';
@@ -21,13 +22,14 @@ export function SwipeToConfirm({
   doneLabel,
   done,
   onConfirm,
-  tint = 'rgba(30,31,34,0.78)',
+  tint,
   onActiveChange,
 }: {
   label: string;
   doneLabel: string;
   done: boolean;
   onConfirm: () => void;
+  /** Fond plein (sur fond clair). Sans teinte, le rail est en verre sombre, pour les images. */
   tint?: string;
   /** Prévient le parent pendant le geste (ex. pour bloquer un défilement horizontal). */
   onActiveChange?: (active: boolean) => void;
@@ -70,7 +72,7 @@ export function SwipeToConfirm({
   return (
     <View
       onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
-      style={[st.track, { backgroundColor: tint }]}
+      style={[st.track, tint ? { backgroundColor: tint } : null]}
       accessible
       accessibilityRole="button"
       accessibilityLabel={done ? doneLabel : label}
@@ -78,6 +80,7 @@ export function SwipeToConfirm({
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => !done && onConfirm()}
     >
+      {tint ? null : <Glass tone="dark" style={StyleSheet.absoluteFill} pointerEvents="none" />}
       <Animated.View style={[st.fill, fill, done && { backgroundColor: 'rgba(31,157,87,0.9)' }]} />
       <Animated.View style={[StyleSheet.absoluteFill, st.center, text]} pointerEvents="none">
         <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done ? doneLabel : `${label}  ›››`}</Txt>

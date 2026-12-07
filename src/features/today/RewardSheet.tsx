@@ -1,4 +1,5 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Line, Path, Rect } from 'react-native-svg';
 
@@ -28,7 +29,9 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
+      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Fermer">
+        <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
+      </Pressable>
       <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg }]}>
         <View style={st.handle} />
         <View style={st.titleRow}>
@@ -87,7 +90,7 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
 }
 
 const st = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.45)' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.3)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.xl, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: space.md },
