@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 import { Glyph, type GlyphName } from '@/components/brand';
+import { IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
 import { PressableScale } from '@/components/motion';
 import { Scene } from '@/components/scene';
 import { Card, Txt } from '@/components/ui';
@@ -256,12 +257,7 @@ export function CaloriesPanel({ goal }: { goal: number }) {
         <Glyph name="plus" size={24} color={colors.dark} />
         <Txt v="label" style={{ fontFamily: fonts.semibold }}>Ajouter un repas</Txt>
       </Pressable>
-      {meals.length === 0 ? (
-        <Card style={{ marginTop: space.md }}>
-          <Txt v="h3">Rien de noté pour l'instant</Txt>
-          <Txt v="small" style={{ marginTop: 4 }}>Note ton prochain repas : ça prend dix secondes et ça valide ta quête du jour.</Txt>
-        </Card>
-      ) : (
+      {meals.length === 0 ? null : (
         [...meals].reverse().map((m, i) => (
           <Animated.View key={m.id} entering={FadeInDown.delay(Math.min(i, 8) * 60).duration(380).reduceMotion(ReduceMotion.System)}>
             <Card style={{ marginTop: space.md }}>
@@ -320,4 +316,22 @@ const st = StyleSheet.create({
   thumb: { width: 56, height: 56, borderRadius: 28 },
   macros: { flexDirection: 'row', alignItems: 'flex-end', gap: 24, marginTop: space.lg },
   del: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  tipArt: { width: 112, height: 112, borderRadius: 22, alignItems: 'center', justifyContent: 'flex-end' },
 });
+
+/* -------------------------------------------------------------------- carte illustrée */
+
+/** Petit dessin au trait et une phrase d'encouragement, en tête des suivis illustrés. */
+export function IllusTip({ id, title, text }: { id: IllusId; title: string; text: string }) {
+  return (
+    <Card style={{ marginTop: space.md, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 }}>
+      <IllusBackdrop id={id} style={st.tipArt}>
+        <Illustration id={id} height={id === 'eau' ? 104 : id === 'muscle' ? 100 : 74} />
+      </IllusBackdrop>
+      <View style={{ flex: 1 }}>
+        <Txt v="h3">{title}</Txt>
+        <Txt v="small" style={{ marginTop: 2 }}>{text}</Txt>
+      </View>
+    </Card>
+  );
+}

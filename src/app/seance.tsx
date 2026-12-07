@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
+import { IllusBackdrop, MuscleFlex } from '@/components/illustrations';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Txt } from '@/components/ui';
 import { defaultSession, useToday } from '@/features/today/useToday';
@@ -213,8 +214,10 @@ function Summary({ log, minutes, burst, gymDone, onValidate }: { log: SetLog[]; 
   return (
     <SafeAreaView style={[st.safe, { backgroundColor: colors.dark }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: 140, alignItems: 'center' }}>
-        <Animated.View entering={FadeInDown.duration(500).reduceMotion(ReduceMotion.System)} style={st.trophy}>
-          <Glyph name="trophy" size={56} color="#F2B544" />
+        <Animated.View entering={FadeInDown.duration(500).reduceMotion(ReduceMotion.System)}>
+          <IllusBackdrop id="muscle" style={st.trophy}>
+            <MuscleFlex height={150} />
+          </IllusBackdrop>
         </Animated.View>
         <Txt v="display" style={{ color: colors.white, textAlign: 'center', marginTop: space.lg }}>Séance terminée</Txt>
         <Txt v="body" style={{ color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginTop: 4 }}>Bien joué. Tes charges sont gardées pour la prochaine fois.</Txt>
@@ -275,7 +278,7 @@ const st = StyleSheet.create({
   nextCard: { alignSelf: 'stretch', backgroundColor: colors.white, borderRadius: 22, padding: space.lg, marginTop: space.xl },
   foot: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingBottom: space.xl },
   cta: { flexDirection: 'row', gap: 8, backgroundColor: colors.dark, borderRadius: 999, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
-  trophy: { width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(242,181,68,0.15)', alignItems: 'center', justifyContent: 'center', marginTop: space.xl },
+  trophy: { width: 180, height: 180, borderRadius: 90, alignItems: 'center', justifyContent: 'flex-end', marginTop: space.xl },
   sumStats: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: space.xl },
   sumStat: { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 20, padding: 14, alignItems: 'center' },
   sumRow: { flexDirection: 'row', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)' },

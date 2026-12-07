@@ -10,10 +10,10 @@ import { Aurora } from '@/components/aurora';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
-import { CaloriesPanel, CounterPanel, GymPanel, HistoryCard, MoodPanel, SleepPanel, WeekBars, fmtValue, iconFor } from '@/features/journal/Panels';
+import { CaloriesPanel, CounterPanel, GymPanel, HistoryCard, IllusTip, MoodPanel, SleepPanel, WeekBars, fmtValue, iconFor } from '@/features/journal/Panels';
 import { useToday } from '@/features/today/useToday';
 import { tap } from '@/lib/device';
-import { fmtHours } from '@/lib/profile';
+import { fmtHours, fmtTime } from '@/lib/profile';
 import { lastDays } from '@/lib/streaks';
 import { MOODS, lastWeek, onTimeBed, periodValue, reached, sleepHours, trackersFor, type TrackerDef } from '@/lib/trackers';
 import { useApp } from '@/store/app';
@@ -159,6 +159,25 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
   })();
 
   const mood = def.kind === 'humeur' ? MOODS.find((m) => m.value === value) : undefined;
+
+  // Dessin et phrase d'encouragement pour l'eau, les repas, le sommeil et la salle.
+  const tip = (() => {
+    const left = Math.max(0, def.target - value);
+    switch (def.id) {
+      case 'eau':
+        return { id: 'eau' as const, title: left ? 'Un verre maintenant ?' : 'Bien hydraté !', text: left ? `Encore ${fmtValue(def, left)} pour ta journée.` : "Objectif d'eau atteint aujourd'hui." };
+      case 'calories':
+        return meals.length
+          ? { id: 'repas' as const, title: `${meals.length} repas noté${meals.length > 1 ? 's' : ''}`, text: value <= def.target ? `Il te reste ${fmtValue(def, def.target - value)} aujourd'hui.` : `Tu as dépassé ta limite de ${fmtValue(def, value - def.target)}.` }
+          : { id: 'repas' as const, title: 'Rien de noté', text: 'Note ton prochain repas : dix secondes suffisent.' };
+      case 'sommeil':
+        return { id: 'sommeil' as const, title: todayLogged ? `${fmtHours(value)} cette nuit` : 'Comment as-tu dormi ?', text: `Coucher prévu à ${fmtTime(plan?.coucher ?? 23 * 60)} pour ${fmtHours(def.target)} de sommeil.` };
+      case 'salle':
+        return { id: 'muscle' as const, title: value >= def.target ? 'Semaine bouclée !' : `${value} séance${value > 1 ? 's' : ''} sur ${def.target}`, text: value >= def.target ? 'Objectif de séances atteint cette semaine.' : 'Lance une séance guidée : charges et repos sont prêts.' };
+      default:
+        return null;
+    }
+  })();
   const big = def.kind === 'humeur' ? (mood ? mood.label : 'À noter') : fmtValue(def, shown);
 
   return (
@@ -197,6 +216,8 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
           <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }} numberOfLines={1}>Valider « {quest.title} » · +{quest.xp} XP</Txt>
         </PressableScale>
       ) : null}
+
+      {tip ? <IllusTip id={tip.id} title={tip.title} text={tip.text} /> : null}
 
       {def.kind === 'calories' && plan ? <CaloriesPanel goal={def.target} /> : null}
       {def.kind === 'compteur' ? <CounterPanel def={def} /> : null}

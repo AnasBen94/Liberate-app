@@ -7,6 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
 import { Glass } from '@/components/glass';
+import { ILLUS_FOR, IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
 import { PressableScale } from '@/components/motion';
 import { Scene } from '@/components/scene';
 import { SwipeToConfirm } from '@/components/swipe';
@@ -16,6 +17,7 @@ import { useToday } from '@/features/today/useToday';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
 import { fmtClock, useTimer } from '@/lib/useTimer';
+import type { Quest } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, domains, fonts, space } from '@/theme';
@@ -71,6 +73,7 @@ export default function QuestDetail() {
 
   const d = domains[q.domain];
   const isDone = done.includes(q.id);
+  const ill = ILLUS_FOR[q.id];
 
   const confirm = () => {
     const r = completeQuest(q.id);
@@ -87,27 +90,33 @@ export default function QuestDetail() {
   return (
     <View style={st.safe}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
-        <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
+        <Hero ill={ill} q={q} topInset={insets.top}>
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()}>
               <Glass radius={24} interactive style={st.round}>
                 <Glyph name="back" size={22} color={colors.dark} />
               </Glass>
             </Pressable>
-            <Glass tone="dark" clear style={st.xp}>
+            <Glass tone="dark" clear={!ill} style={st.xp}>
               <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt>
             </Glass>
           </View>
-          <View style={{ flex: 1 }} />
+          {ill ? (
+            <View style={st.heroIllus}>
+              <Illustration id={ill} height={ill === 'eau' ? 230 : ill === 'muscle' ? 220 : 190} playing={!isDone} />
+            </View>
+          ) : (
+            <View style={{ flex: 1 }} />
+          )}
           <Animated.View entering={FadeInDown.delay(80).duration(450).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: space.xl, paddingBottom: 52 }}>
             <Glass clear style={st.tag}>
               <View style={[st.dot, { backgroundColor: d.color }]} />
               <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
             </Glass>
-            <Txt v="display" style={{ color: colors.white, marginTop: 10 }}>{q.title}</Txt>
-            <Txt v="body" style={{ color: 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
+            <Txt v="display" style={{ color: ill ? colors.ink : colors.white, marginTop: 10 }}>{q.title}</Txt>
+            <Txt v="body" style={{ color: ill ? colors.muted : 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
           </Animated.View>
-        </Scene>
+        </Hero>
 
         <View style={st.sheet}>
           <View style={st.handle} />
@@ -190,7 +199,18 @@ export default function QuestDetail() {
   );
 }
 
+/** En-tête : dessin au trait sur fond pastel pour les quêtes illustrées, illustration vectorielle sinon. */
+function Hero({ ill, q, children }: { ill?: IllusId; q: Quest; topInset: number; children: React.ReactNode }) {
+  if (ill) return <IllusBackdrop id={ill} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
+  return (
+    <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
+      {children}
+    </Scene>
+  );
+}
+
 const st = StyleSheet.create({
+  heroIllus: { alignItems: 'center', justifyContent: 'flex-end', paddingTop: 8, paddingBottom: 4 },
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

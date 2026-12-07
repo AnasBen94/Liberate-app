@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
-import { Scene } from '@/components/scene';
+import { IllusBackdrop, Illustration } from '@/components/illustrations';
 import { Button, Field, Txt } from '@/components/ui';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius, space } from '@/theme';
@@ -35,18 +35,19 @@ export default function AddMeal() {
     <SafeAreaView style={st.safe} edges={['bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ paddingBottom: space.xl }} keyboardShouldPersistTaps="handled">
-          <Scene kind="food" style={st.hero}>
+          <IllusBackdrop id="repas" style={[st.hero, { alignItems: 'center', justifyContent: 'flex-end' }]}>
+            <Illustration id="repas" height={230} />
             {[
-              { t: '170 kcal', top: '18%', left: '8%' },
-              { t: '90 kcal', top: '38%', left: '40%' },
-              { t: '110 kcal', top: '20%', left: '68%' },
+              { t: '620 kcal', top: '14%', left: '6%' },
+              { t: '95 kcal', top: '30%', left: '70%' },
+              { t: '0 kcal', top: '8%', left: '60%' },
             ].map((b) => (
               <View key={b.t} style={[st.bubble, { top: b.top as `${number}%`, left: b.left as `${number}%` }]}>
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>{b.t}</Txt>
                 <View style={st.pin} />
               </View>
             ))}
-          </Scene>
+          </IllusBackdrop>
           <View style={st.body}>
             <Txt v="display" style={{ textAlign: 'center' }}>Ton repas, décodé par l'IA</Txt>
             <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 8 }}>
