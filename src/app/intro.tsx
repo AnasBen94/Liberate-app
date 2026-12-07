@@ -22,7 +22,7 @@ import { AppIcon, Glyph, Ring, Wordmark, type GlyphName } from '@/components/bra
 import { Aurora } from '@/components/aurora';
 import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Glass, GlassBg, glassHost } from '@/components/glass';
-import { IllusBackdrop, Illustration, MuscleFlex, type IllusId } from '@/components/illustrations';
+import { IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Scene, type SceneKind } from '@/components/scene';
@@ -301,7 +301,7 @@ function TryIt({ onLock }: { onLock: (l: boolean) => void }) {
         </Glass>
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <MuscleFlex height={130} />
+        <Illustration id="muscle" height={128} />
       </View>
       <Txt v="h2" style={{ paddingHorizontal: 16 }}>Séance haut du corps</Txt>
       <View style={{ margin: 12 }}>
