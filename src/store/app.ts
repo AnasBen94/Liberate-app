@@ -12,6 +12,7 @@ import { emptyProfile, fmtTime } from '@/lib/profile';
 import { addXp, localDay, nextStreak, openChest, type BadgeId, type ChestResult } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { deleteDocument, pushDocument, pushProfile, pushQuest } from '@/lib/sync';
+import type { CustomGoal, SleepEntry } from '@/lib/trackers';
 import type { Meal, Plan, Profile, Quest } from '@/lib/types';
 
 export interface QuestOutcome {
@@ -63,6 +64,16 @@ interface AppState {
   chatUsed: { day: string; count: number };
   lastWeights: Record<string, number>;
   settings: Settings;
+  tracks: Record<string, Record<string, number>>;
+  sleepLog: Record<string, SleepEntry>;
+  customGoals: CustomGoal[];
+  targets: Record<string, number>;
+  addTrack: (id: string, delta: number) => void;
+  setTrack: (id: string, value: number) => void;
+  logSleep: (entry: SleepEntry) => void;
+  addCustomGoal: (g: Omit<CustomGoal, 'id'>) => string;
+  removeCustomGoal: (id: string) => void;
+  setTarget: (id: string, value: number) => void;
 
   setHydrated: () => void;
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
@@ -118,7 +129,20 @@ const initial = () => ({
   // Dernières charges utilisées, par exercice : la prochaine séance repart de là.
   lastWeights: {} as Record<string, number>,
   settings: { haptics: true, reminder: false, reminderHour: 19 } as Settings,
+  // Journal : valeurs par suivi et par jour, nuits, objectifs perso, objectifs ajustés à la main.
+  tracks: {} as Record<string, Record<string, number>>,
+  sleepLog: {} as Record<string, SleepEntry>,
+  customGoals: [] as CustomGoal[],
+  targets: {} as Record<string, number>,
 });
+
+/** On garde 120 jours d'historique par suivi. */
+const trim = <T,>(m: Record<string, T>): Record<string, T> => {
+  const keep = Object.keys(m).sort().slice(-120);
+  const out: Record<string, T> = {};
+  for (const k of keep) out[k] = m[k];
+  return out;
+};
 
 export const useApp = create<AppState>()(
   persist(
@@ -277,6 +301,41 @@ export const useApp = create<AppState>()(
         const used = s.chatUsed.day === localDay() ? s.chatUsed.count : 0;
         return Math.max(0, FREE_CHAT_PER_DAY - used);
       },
+
+      addTrack: (id, delta) => {
+        const day = localDay();
+        const cur = get().tracks[id] ?? {};
+        const value = Math.max(0, Math.round(((cur[day] ?? 0) + delta) * 100) / 100);
+        set({ tracks: { ...get().tracks, [id]: trim({ ...cur, [day]: value }) } });
+        track('tracker_logged', { tracker: id });
+      },
+
+      setTrack: (id, value) => {
+        const cur = get().tracks[id] ?? {};
+        set({ tracks: { ...get().tracks, [id]: trim({ ...cur, [localDay()]: value }) } });
+        track('tracker_logged', { tracker: id });
+      },
+
+      // La nuit est rangée au jour du réveil.
+      logSleep: (entry) => {
+        set({ sleepLog: trim({ ...get().sleepLog, [localDay()]: entry }) });
+        track('tracker_logged', { tracker: 'sommeil' });
+      },
+
+      addCustomGoal: (g) => {
+        const id = 'perso-' + Math.random().toString(36).slice(2, 8);
+        set({ customGoals: [...get().customGoals, { ...g, id }] });
+        track('custom_goal_created', { unit: g.unit, period: g.period });
+        return id;
+      },
+
+      removeCustomGoal: (id) => {
+        const { [id]: _t, ...tracks } = get().tracks;
+        const { [id]: _g, ...targets } = get().targets;
+        set({ customGoals: get().customGoals.filter((g) => g.id !== id), tracks, targets });
+      },
+
+      setTarget: (id, value) => set({ targets: { ...get().targets, [id]: value } }),
 
       saveWeights: (w) => set({ lastWeights: { ...get().lastWeights, ...w } }),
 

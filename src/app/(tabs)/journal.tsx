@@ -1,94 +1,258 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
 import { SegmentGauge } from '@/components/gauge';
-import { Scene } from '@/components/scene';
-import { Appear, useCountUp } from '@/components/motion';
+import { PressableScale, useCountUp } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
-import { fmtNumber } from '@/lib/profile';
+import { CaloriesPanel, CounterPanel, GymPanel, HistoryCard, MoodPanel, SleepPanel, WeekBars, fmtValue, iconFor } from '@/features/journal/Panels';
+import { useToday } from '@/features/today/useToday';
+import { tap } from '@/lib/device';
+import { fmtHours } from '@/lib/profile';
+import { lastDays } from '@/lib/streaks';
+import { MOODS, lastWeek, onTimeBed, periodValue, reached, sleepHours, trackersFor, type TrackerDef } from '@/lib/trackers';
 import { useApp } from '@/store/app';
-import { colors, fonts, radius, shadow, space } from '@/theme';
+import { useReward } from '@/store/reward';
+import { colors, domains, fonts, shadow, space } from '@/theme';
 
 const fmtDay = () => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
+/**
+ * Journal : un suivi par objectif (calories, sommeil, eau, apprentissage, humeur, salle, liens, sorties, écran)
+ * et les objectifs perso. On choisit le suivi en haut ; la jauge, la saisie et l'historique s'adaptent.
+ */
 export default function Journal() {
   const { width } = useWindowDimensions();
-  const meals = useApp((s) => s.meals);
+  const { t: wanted } = useLocalSearchParams<{ t?: string }>();
+  const profile = useApp((s) => s.profile);
   const plan = useApp((s) => s.plan);
-  const removeMeal = useApp((s) => s.removeMeal);
-  const goal = plan?.kcal ?? 2000;
-  const total = meals.reduce((a, m) => a + m.kcal, 0);
-  const totalShown = useCountUp(total, 900);
-  const size = Math.min(width - 2 * space.lg, 330);
+  const customGoals = useApp((s) => s.customGoals);
+  const targets = useApp((s) => s.targets);
+  const trackers = useMemo(() => (plan ? trackersFor(profile, plan, customGoals, targets) : []), [profile, plan, customGoals, targets]);
+  const [sel, setSel] = useState<string | null>(null);
+
+  // Un objectif perso tout juste créé arrive sélectionné.
+  useEffect(() => {
+    if (wanted && trackers.some((t) => t.id === wanted)) setSel(wanted);
+  }, [wanted, trackers]);
+
+  const def = trackers.find((t) => t.id === sel) ?? trackers[0];
+  const size = Math.min(width - 2 * space.lg, 320);
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         <View style={st.head}>
-          <View style={st.roundBtn}><Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtDay()}</Txt></View>
+          <View style={st.roundBtn}>
+            <Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtDay()}</Txt>
+          </View>
           <Txt v="h3">Journal</Txt>
           <Pressable accessibilityRole="button" accessibilityLabel="Demander au coach" onPress={() => router.push('/coach')} style={st.roundBtn}>
             <Glyph name="spark" size={18} color={colors.brand} />
           </Pressable>
         </View>
 
-        <View style={{ alignItems: 'center', marginTop: space.xl }}>
-          <SegmentGauge value={total / goal} size={size}>
-            <Glyph name="flame" size={22} color={colors.brand} />
-            <Txt v="small" style={{ color: colors.ink, marginTop: 4 }}>Aujourd'hui</Txt>
-            <Txt v="display" style={{ fontSize: 40, lineHeight: 46 }}>{fmtNumber(totalShown)} kcal</Txt>
-            <Txt v="label" style={{ color: colors.brand }}>Objectif {fmtNumber(goal)} kcal</Txt>
-          </SegmentGauge>
-        </View>
+        <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.lg }} contentContainerStyle={st.chips} showsHorizontalScrollIndicator={false}>
+          {trackers.map((t) => {
+            const on = t.id === def?.id;
+            return (
+              <Pressable
+                key={t.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                onPress={() => {
+                  tap();
+                  setSel(t.id);
+                }}
+                style={[st.chip, on && st.chipOn]}
+              >
+                <Glyph name={iconFor(t)} size={16} color={on ? colors.white : domains[t.domain].color} />
+                <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{t.label}</Txt>
+              </Pressable>
+            );
+          })}
+          <Pressable accessibilityRole="button" accessibilityLabel="Créer un objectif perso" onPress={() => router.push('/objectif')} style={[st.chip, st.chipAdd]}>
+            <Glyph name="plus" size={16} color={colors.brand} />
+            <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.brand }}>Objectif perso</Txt>
+          </Pressable>
+        </ScrollView>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un repas" onPress={() => router.push('/add-meal')} style={st.addBar}>
-          <Glyph name="plus" size={26} color={colors.dark} />
-        </Pressable>
-
-        {meals.length === 0 ? (
-          <Card style={{ marginTop: space.md }}>
-            <Txt v="h3">Rien de noté pour l'instant</Txt>
-            <Txt v="small" style={{ marginTop: 4 }}>Note ton prochain repas : ça prend dix secondes et ça valide ta quête du jour.</Txt>
-          </Card>
+        {def ? (
+          <Animated.View key={def.id} entering={FadeIn.duration(260).reduceMotion(ReduceMotion.System)}>
+            <Tracker def={def} size={size} />
+          </Animated.View>
         ) : (
-          [...meals].reverse().map((m, i) => (
-            <Appear key={m.id} index={i}>
-            <Card style={st.meal}>
-              <View style={st.mealTop}>
-                <Scene kind="food" style={st.thumb} />
-                <View style={{ flex: 1 }}>
-                  <Txt v="h3" numberOfLines={1}>{m.label}</Txt>
-                  <Txt v="small" style={{ color: colors.ink }}>{new Date(m.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</Txt>
-                </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Txt v="title">{fmtNumber(m.kcal)} kcal</Txt>
-                  <Txt v="label" style={{ color: colors.brand }}>{Math.round((m.kcal / goal) * 100)} % de l'objectif</Txt>
-                </View>
-              </View>
-              <View style={st.macros}>
-                {[
-                  ['Protéines', m.proteinesG],
-                  ['Glucides', m.glucidesG],
-                  ['Lipides', m.lipidesG],
-                ].map(([l, v]) => (
-                  <View key={l as string}>
-                    <Txt v="small">{l as string}</Txt>
-                    <Txt v="label" style={{ fontFamily: fonts.semibold }}>{Math.round(v as number)} g</Txt>
-                  </View>
-                ))}
-                <View style={{ flex: 1 }} />
-                <Pressable accessibilityRole="button" accessibilityLabel={`Supprimer ${m.label}`} onPress={() => removeMeal(m.id)} style={st.del} hitSlop={6}>
-                  <Txt v="label" style={{ color: colors.muted }}>✕</Txt>
-                </Pressable>
-              </View>
-            </Card>
-            </Appear>
-          ))
+          <Card style={{ marginTop: space.xl }}>
+            <Txt v="h3">Crée ton premier suivi</Txt>
+            <Txt v="small" style={{ marginTop: 4 }}>Lecture, eau, pas, méditation… choisis ce que tu veux suivre chaque jour ou chaque semaine.</Txt>
+          </Card>
         )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/* -------------------------------------------------------------------- un suivi */
+
+function Tracker({ def, size }: { def: TrackerDef; size: number }) {
+  const plan = useApp((s) => s.plan);
+  const meals = useApp((s) => s.meals);
+  const values = useApp((s) => s.tracks[def.id]);
+  const sleepLog = useApp((s) => s.sleepLog);
+  const log = useApp((s) => s.log);
+  const day = useApp((s) => s.day);
+  const done = useApp((s) => s.done);
+  const completeQuest = useApp((s) => s.completeQuest);
+  const removeCustomGoal = useApp((s) => s.removeCustomGoal);
+  const showReward = useReward((s) => s.show);
+  const { quests } = useToday();
+  const c = domains[def.domain].color;
+
+  // Valeur de la période, historique sur 7 jours et « fait aujourd'hui » selon le type de suivi.
+  const { value, week, todayLogged, caption } = useMemo(() => {
+    switch (def.kind) {
+      case 'calories': {
+        const v = meals.reduce((a, m) => a + m.kcal, 0);
+        return { value: v, week: null, todayLogged: meals.length > 0, caption: "Aujourd'hui" };
+      }
+      case 'sommeil': {
+        const e = sleepLog[day];
+        const days = lastDays(7).map((d) => ({ day: d, value: sleepLog[d] ? sleepHours(sleepLog[d]) : 0 }));
+        return { value: e ? sleepHours(e) : 0, week: days, todayLogged: !!e, caption: 'Nuit dernière' };
+      }
+      case 'salle': {
+        const days = lastDays(7).map((d) => ({ day: d, value: log[d]?.includes('gym') ? 1 : 0 }));
+        const v = periodValue(Object.fromEntries(Object.entries(log).map(([d, ids]) => [d, ids.includes('gym') ? 1 : 0])), 'semaine');
+        return { value: v, week: days, todayLogged: !!log[day]?.includes('gym'), caption: 'Cette semaine' };
+      }
+      case 'humeur': {
+        const v = values?.[day] ?? 0;
+        return { value: v, week: lastWeek(values), todayLogged: v > 0, caption: "Aujourd'hui" };
+      }
+      default: {
+        const v = periodValue(values, def.period);
+        return { value: v, week: lastWeek(values), todayLogged: (values?.[day] ?? 0) > 0, caption: def.period === 'jour' ? "Aujourd'hui" : 'Cette semaine' };
+      }
+    }
+  }, [def, meals, sleepLog, log, values, day]);
+
+  const shown = useCountUp(value, 800);
+  const gauge = def.kind === 'humeur' ? value / 5 : value / Math.max(0.01, def.target);
+
+  // La quête liée devient validable quand le suivi le justifie.
+  const quest = def.questId ? quests.find((q) => q.id === def.questId) : undefined;
+  const eligible = (() => {
+    if (!quest || done.includes(quest.id)) return false;
+    if (def.kind === 'calories' || def.kind === 'humeur') return todayLogged;
+    if (def.kind === 'sommeil') return todayLogged && !!plan && onTimeBed(sleepLog[day].coucher, plan.coucher);
+    if (def.period === 'semaine') return todayLogged;
+    return reached(def, value);
+  })();
+
+  const mood = def.kind === 'humeur' ? MOODS.find((m) => m.value === value) : undefined;
+  const big = def.kind === 'humeur' ? (mood ? mood.label : 'À noter') : fmtValue(def, shown);
+
+  return (
+    <View>
+      <View style={{ alignItems: 'center', marginTop: space.lg }}>
+        <SegmentGauge value={gauge} size={size} warnOver={def.mode === 'auPlus'}>
+          <Glyph name={iconFor(def)} size={22} color={c} />
+          <Txt v="small" style={{ color: colors.ink, marginTop: 4 }}>{caption}</Txt>
+          <Txt v="display" style={{ fontSize: def.unit === 'h' || big.length > 9 ? 32 : 38, lineHeight: 46 }} numberOfLines={1}>{big}</Txt>
+          {def.kind === 'humeur' ? null : <TargetEdit def={def} />}
+        </SegmentGauge>
+      </View>
+
+      {def.kind !== 'calories' && def.kind !== 'humeur' ? (
+        <Txt v="small" style={{ textAlign: 'center', marginTop: -6 }}>
+          {def.mode === 'auPlus'
+            ? value > def.target
+              ? `${fmtValue(def, value - def.target)} au-dessus de ta limite`
+              : `Encore ${fmtValue(def, def.target - value)} avant ta limite`
+            : value >= def.target
+              ? 'Objectif atteint, bravo !'
+              : `Encore ${fmtValue(def, def.target - value)} ${def.period === 'semaine' ? 'cette semaine' : "aujourd'hui"}`}
+        </Txt>
+      ) : null}
+
+      {eligible && quest ? (
+        <PressableScale
+          accessibilityRole="button"
+          onPress={() => {
+            const r = completeQuest(quest.id);
+            if (r) showReward(r);
+          }}
+          style={[st.questBtn, { backgroundColor: c }]}
+        >
+          <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }} numberOfLines={1}>Valider « {quest.title} » · +{quest.xp} XP</Txt>
+        </PressableScale>
+      ) : null}
+
+      {def.kind === 'calories' && plan ? <CaloriesPanel goal={def.target} /> : null}
+      {def.kind === 'compteur' ? <CounterPanel def={def} /> : null}
+      {def.kind === 'sommeil' ? <SleepPanel key={day} def={def} /> : null}
+      {def.kind === 'humeur' ? <MoodPanel def={def} /> : null}
+      {def.kind === 'salle' ? <GymPanel /> : null}
+
+      {week ? (
+        <HistoryCard title="7 derniers jours">
+          <WeekBars
+            days={week}
+            color={c}
+            target={def.period === 'jour' && def.kind !== 'humeur' ? def.target : undefined}
+            fmt={def.kind === 'sommeil' ? fmtHours : def.kind === 'humeur' ? (v) => MOODS.find((m) => m.value === v)?.label ?? 'non noté' : (v) => fmtValue(def, v)}
+          />
+        </HistoryCard>
+      ) : null}
+
+      {def.custom ? (
+        <Pressable accessibilityRole="button" onPress={() => removeCustomGoal(def.id)} style={st.remove}>
+          <Glyph name="trash" size={16} color={colors.danger} />
+          <Txt v="label" style={{ color: colors.danger, fontFamily: fonts.semibold }}>Supprimer cet objectif</Txt>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** « Objectif 2 h 00 » : un appui ouvre un réglage rapide. Les calories se règlent depuis le profil (plancher de sécurité). */
+function TargetEdit({ def }: { def: TrackerDef }) {
+  const setTarget = useApp((s) => s.setTarget);
+  const [open, setOpen] = useState(false);
+  const step = def.unit === 'h' ? 0.25 : def.unit === 'min' ? 5 : def.unit === 'pas' ? 500 : def.target >= 100 ? 10 : 1;
+  const min = def.unit === 'h' ? 5 : step;
+  const max = def.unit === 'h' ? 11 : def.target * 10 + step * 10;
+  const label = `${def.mode === 'auPlus' ? 'Limite' : 'Objectif'} ${fmtValue(def, def.target)}${def.period === 'semaine' ? ' / sem.' : ''}`;
+  if (def.kind === 'calories') return <Txt v="label" style={{ color: colors.brand }}>{label}</Txt>;
+  if (!open) {
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}, modifier`} onPress={() => setOpen(true)} style={st.targetPill} hitSlop={8}>
+        <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{label}</Txt>
+        <Glyph name="pencil" size={14} color={colors.brand} />
+      </Pressable>
+    );
+  }
+  const change = (d: number) => {
+    tap();
+    setTarget(def.id, Math.max(min, Math.min(max, Math.round((def.target + d) * 100) / 100)));
+  };
+  return (
+    <View style={st.targetEdit}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Baisser l'objectif" onPress={() => change(-step)} style={st.tBtn}>
+        <Glyph name="minus" size={16} />
+      </Pressable>
+      <Txt v="label" style={{ fontFamily: fonts.semibold, minWidth: 70, textAlign: 'center' }}>{fmtValue(def, def.target)}</Txt>
+      <Pressable accessibilityRole="button" accessibilityLabel="Monter l'objectif" onPress={() => change(step)} style={st.tBtn}>
+        <Glyph name="plus" size={16} />
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Terminer" onPress={() => setOpen(false)} style={[st.tBtn, { backgroundColor: colors.dark }]}>
+        <Glyph name="check" size={16} color={colors.white} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -97,10 +261,13 @@ const st = StyleSheet.create({
   body: { paddingHorizontal: space.lg, paddingBottom: 130 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.md },
   roundBtn: { minWidth: 56, height: 56, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, ...shadow },
-  addBar: { marginTop: space.md, height: 64, borderRadius: radius.xl, backgroundColor: '#E9E5EF', alignItems: 'center', justifyContent: 'center' },
-  meal: { marginTop: space.md },
-  mealTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumb: { width: 64, height: 64, borderRadius: 32 },
-  macros: { flexDirection: 'row', alignItems: 'flex-end', gap: 24, marginTop: space.lg },
-  del: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  chips: { gap: 8, paddingHorizontal: space.lg, paddingTop: space.lg },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 999, backgroundColor: colors.white },
+  chipOn: { backgroundColor: colors.dark },
+  chipAdd: { backgroundColor: colors.brandSoft },
+  questBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, minHeight: 54, paddingHorizontal: 18, marginTop: space.md },
+  targetPill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  targetEdit: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  tBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  remove: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 52, marginTop: space.lg },
 });

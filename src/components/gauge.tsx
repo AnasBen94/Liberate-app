@@ -8,7 +8,20 @@ import { colors } from '@/theme';
  * Jauge en blocs arrondis disposés sur un arc de 220° (du bas-gauche au bas-droite par le haut).
  * Les blocs remplis représentent la part atteinte ; au-delà de 100 %, ils passent en orange doux.
  */
-export function SegmentGauge({ value, size = 300, segments = 12, children }: { value: number; size?: number; segments?: number; children?: React.ReactNode }) {
+export function SegmentGauge({
+  value,
+  size = 300,
+  segments = 12,
+  warnOver = true,
+  children,
+}: {
+  value: number;
+  size?: number;
+  segments?: number;
+  /** Passer l'objectif est un dépassement (calories, écran) : la jauge vire à l'orange. Sinon elle reste violette. */
+  warnOver?: boolean;
+  children?: React.ReactNode;
+}) {
   const thick = size * 0.16;
   const r = size / 2 - thick / 2 - 4;
   const cx = size / 2;
@@ -20,7 +33,7 @@ export function SegmentGauge({ value, size = 300, segments = 12, children }: { v
   // Les blocs s'allument un par un à l'ouverture et quand la valeur change.
   const shown = useCountUp(Math.max(0, Math.min(1, value)), 900);
   const filled = Math.round(shown * segments);
-  const over = value > 1.02;
+  const over = warnOver && value > 1.02;
   const h = size * 0.86;
 
   return (

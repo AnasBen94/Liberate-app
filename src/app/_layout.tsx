@@ -45,6 +45,7 @@ export default function RootLayout() {
           <Stack.Screen name="seance" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="level-up" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="reglages" />
+          <Stack.Screen name="objectif" options={{ presentation: 'modal' }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
