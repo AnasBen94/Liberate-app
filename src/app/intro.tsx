@@ -22,6 +22,7 @@ import { AppIcon, Glyph, Ring, Wordmark, type GlyphName } from '@/components/bra
 import { Aurora } from '@/components/aurora';
 import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Glass, GlassBg, glassHost } from '@/components/glass';
+import { IllusBackdrop, Illustration, MuscleFlex, type IllusId } from '@/components/illustrations';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Scene, type SceneKind } from '@/components/scene';
@@ -215,21 +216,23 @@ const enter = (delay: number) => FadeInDown.delay(delay).duration(420).springify
 
 /** 1. Trois cartes de quêtes qui flottent. */
 function QuestStack() {
-  const cards: { kind: SceneKind; dom: DomainId; title: string; rot: string; left: number; top: number }[] = [
-    { kind: 'liens', dom: 'liens', title: 'Appeler maman', rot: '-9deg', left: -6, top: 22 },
-    { kind: 'esprit', dom: 'esprit', title: '25 min de lecture', rot: '8deg', left: 150, top: 8 },
-    { kind: 'corps', dom: 'corps', title: 'Séance haut du corps', rot: '-2deg', left: 72, top: 118 },
+  const cards: { ill: IllusId; h: number; dom: DomainId; title: string; rot: string; left: number; top: number }[] = [
+    { ill: 'eau', h: 110, dom: 'corps', title: 'Boire 8 verres', rot: '-9deg', left: -10, top: 4 },
+    { ill: 'sommeil', h: 78, dom: 'corps', title: 'Au lit avant 23 h', rot: '8deg', left: 156, top: 0 },
+    { ill: 'repas', h: 80, dom: 'corps', title: 'Un repas équilibré', rot: '-2deg', left: 74, top: 140 },
   ];
   const f = [useFloat(0), useFloat(400), useFloat(800)];
   return (
-    <View style={{ width: 300, height: 310 }}>
+    <View style={{ width: 300, height: 330 }}>
       {cards.map((c, i) => (
         <Animated.View key={c.title} style={[{ position: 'absolute', left: c.left, top: c.top, transform: [{ rotate: c.rot }] }, f[i]]}>
-          <Scene kind={c.kind} shade style={st.mini}>
+          <IllusBackdrop id={c.ill} style={[st.mini, st.miniShadow]}>
             <DomainTag dom={c.dom} />
-            <View style={{ flex: 1 }} />
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, padding: 12 }} numberOfLines={2}>{c.title}</Txt>
-          </Scene>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <Illustration id={c.ill} height={c.h} />
+            </View>
+            <Txt v="label" style={{ fontFamily: fonts.semibold, padding: 12, paddingTop: 4 }} numberOfLines={2}>{c.title}</Txt>
+          </IllusBackdrop>
         </Animated.View>
       ))}
     </View>
@@ -290,21 +293,23 @@ function TryIt({ onLock }: { onLock: (l: boolean) => void }) {
     setTimeout(() => setDone(false), 2600);
   };
   return (
-    <Scene kind="corps" shade style={st.demo}>
+    <IllusBackdrop id="muscle" style={[st.demo, st.miniShadow]}>
       <View style={st.demoTop}>
         <DomainTag dom="corps" />
         <Glass tone="dark" clear style={st.xpBubble}>
           <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>+40 XP</Txt>
         </Glass>
       </View>
-      <View style={{ flex: 1 }} />
-      <Txt v="h2" style={{ color: colors.white, paddingHorizontal: 16 }}>Séance haut du corps</Txt>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <MuscleFlex height={130} />
+      </View>
+      <Txt v="h2" style={{ paddingHorizontal: 16 }}>Séance haut du corps</Txt>
       <View style={{ margin: 12 }}>
-        <SwipeToConfirm label="Glisse pour essayer" doneLabel="Bien joué !" done={done} onConfirm={confirm} onActiveChange={onLock} />
+        <SwipeToConfirm label="Glisse pour essayer" doneLabel="Bien joué !" done={done} onConfirm={confirm} onActiveChange={onLock} tint={colors.dark} />
       </View>
       <Confetti burst={burst} palette={[domains.corps.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
       <FloatingXp burst={burst} xp={40} />
-    </Scene>
+    </IllusBackdrop>
   );
 }
 
@@ -559,6 +564,7 @@ const st = StyleSheet.create({
   ctaText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   link: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   mini: { width: 150, height: 190, borderRadius: 26 },
+  miniShadow: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)' },
   miniTag: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, margin: 10 },
   grid: { width: 300, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { width: 144, height: 144, borderRadius: 26, padding: 14 },

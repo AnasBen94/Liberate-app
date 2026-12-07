@@ -8,6 +8,7 @@ import { Aurora } from '@/components/aurora';
 import { Scene } from '@/components/scene';
 import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Glass, GlassBg, glassHost } from '@/components/glass';
+import { ILLUS_FOR, IllusBackdrop, Illustration } from '@/components/illustrations';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
@@ -253,30 +254,60 @@ function QuestCard({ q, done, width, onDone, onSwiping }: { q: Quest; done: bool
     success();
     setTimeout(onDone, 650);
   };
+  const ill = ILLUS_FOR[q.id];
+  const open = () => router.push({ pathname: '/quest/[id]', params: { id: q.id } });
+  const top = (
+    <View style={st.qTop}>
+      <Glass clear style={st.domainTag}>
+        <View style={[st.dot, { backgroundColor: d.color }]} />
+        <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
+      </Glass>
+      <Glass tone="dark" clear={!ill} style={st.xpBubble}>
+        <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt>
+      </Glass>
+    </View>
+  );
+  const bottom = (
+    <>
+      <View style={{ margin: 14, marginTop: 16 }}>
+        <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={done} onConfirm={confirm} onActiveChange={onSwiping} tint={ill ? colors.dark : undefined} />
+      </View>
+      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
+      <FloatingXp burst={burst} xp={q.xp} />
+    </>
+  );
+
+  // Quêtes illustrées (salle, repas, sommeil) : fond pastel et dessin au trait, texte sombre.
+  if (ill) {
+    return (
+      <IllusBackdrop id={ill} style={[st.qCard, { width }]}>
+        <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={open} style={{ flex: 1 }}>
+          {top}
+          <View style={st.illus}>
+            <Illustration id={ill} height={ill === 'eau' ? 200 : ill === 'muscle' ? 190 : 156} playing={!done} />
+          </View>
+          <View style={{ paddingHorizontal: 20 }}>
+            <Txt v="small" numberOfLines={1}>{q.detail}</Txt>
+            <Txt v="title" style={{ marginTop: 2 }} numberOfLines={2}>{q.title}</Txt>
+          </View>
+        </PressableScale>
+        {bottom}
+      </IllusBackdrop>
+    );
+  }
+
   return (
     <Scene kind={sceneForQuest(q)} shade style={[st.qCard, { width }]}>
       {/* Le haut de la carte ouvre le détail ; le curseur du bas valide (zones séparées pour éviter les fausses manips). */}
-      <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={() => router.push({ pathname: '/quest/[id]', params: { id: q.id } })} style={{ flex: 1 }}>
-        <View style={st.qTop}>
-          <Glass clear style={st.domainTag}>
-            <View style={[st.dot, { backgroundColor: d.color }]} />
-            <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
-          </Glass>
-          <Glass tone="dark" clear style={st.xpBubble}>
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt>
-          </Glass>
-        </View>
+      <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={open} style={{ flex: 1 }}>
+        {top}
         <View style={{ flex: 1 }} />
         <View style={{ paddingHorizontal: 20 }}>
           <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)' }} numberOfLines={1}>{q.detail}</Txt>
           <Txt v="title" style={{ color: colors.white, marginTop: 2 }} numberOfLines={2}>{q.title}</Txt>
         </View>
       </PressableScale>
-      <View style={{ margin: 14, marginTop: 16 }}>
-        <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={done} onConfirm={confirm} onActiveChange={onSwiping} />
-      </View>
-      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
-      <FloatingXp burst={burst} xp={q.xp} />
+      {bottom}
     </Scene>
   );
 }
@@ -295,6 +326,7 @@ const st = StyleSheet.create({
   chip: { backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 46, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.dark },
   qCard: { height: 420, borderRadius: 32, ...shadow },
+  illus: { flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: -8 },
   qTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   domainTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
