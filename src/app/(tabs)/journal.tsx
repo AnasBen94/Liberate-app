@@ -5,6 +5,8 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
+import { Glass, GlassBg, glassHost } from '@/components/glass';
+import { Aurora } from '@/components/aurora';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
@@ -44,13 +46,16 @@ export default function Journal() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
+      <Aurora />
       <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         <View style={st.head}>
-          <View style={st.roundBtn}>
+          <View style={[st.roundBtn, glassHost]}>
+            <GlassBg radius={20} />
             <Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtDay()}</Txt>
           </View>
           <Txt v="h3">Journal</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel="Demander au coach" onPress={() => router.push('/coach')} style={st.roundBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Demander au coach" onPress={() => router.push('/coach')} style={[st.roundBtn, glassHost]}>
+            <GlassBg radius={20} />
             <Glyph name="spark" size={18} color={colors.brand} />
           </Pressable>
         </View>
@@ -67,8 +72,9 @@ export default function Journal() {
                   tap();
                   setSel(t.id);
                 }}
-                style={[st.chip, on && st.chipOn]}
+                style={[st.chip, glassHost, on && st.chipOn]}
               >
+                {on ? null : <GlassBg />}
                 <Glyph name={iconFor(t)} size={16} color={on ? colors.white : domains[t.domain].color} />
                 <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{t.label}</Txt>
               </Pressable>

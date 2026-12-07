@@ -5,6 +5,8 @@ import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph, type GlyphName } from '@/components/brand';
+import { GlassBg, glassHost } from '@/components/glass';
+import { Aurora } from '@/components/aurora';
 import { Appear } from '@/components/motion';
 import { Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
@@ -62,8 +64,10 @@ export default function Reglages() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
+      <Aurora />
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={st.round}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
+          <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
         <Txt v="h2">Réglages</Txt>
@@ -120,7 +124,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ marginTop: space.xl }}>
       <Txt v="caption" style={st.sectionTitle}>{title.toUpperCase()}</Txt>
-      <View style={st.card}>{children}</View>
+      <View style={[st.card, glassHost]}>
+        <GlassBg radius={24} />
+        {children}
+      </View>
     </View>
   );
 }
