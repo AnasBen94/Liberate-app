@@ -16,7 +16,23 @@ const PAD = 6;
  * Évite les validations par erreur et rend le geste satisfaisant.
  * Un simple appui sur le rond valide aussi, pour l'accessibilité.
  */
-export function SwipeToConfirm({ label, doneLabel, done, onConfirm, tint = 'rgba(30,31,34,0.78)' }: { label: string; doneLabel: string; done: boolean; onConfirm: () => void; tint?: string }) {
+export function SwipeToConfirm({
+  label,
+  doneLabel,
+  done,
+  onConfirm,
+  tint = 'rgba(30,31,34,0.78)',
+  onActiveChange,
+}: {
+  label: string;
+  doneLabel: string;
+  done: boolean;
+  onConfirm: () => void;
+  tint?: string;
+  /** Prévient le parent pendant le geste (ex. pour bloquer un défilement horizontal). */
+  onActiveChange?: (active: boolean) => void;
+}) {
+  const notify = (a: boolean) => onActiveChange?.(a);
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
   const max = Math.max(0, w - KNOB - PAD * 2);
@@ -24,6 +40,14 @@ export function SwipeToConfirm({ label, doneLabel, done, onConfirm, tint = 'rgba
   const pan = usePanGesture({
     enabled: !done && max > 0,
     activeOffsetX: [-6, 6],
+    onBegin: () => {
+      'worklet';
+      runOnJS(notify)(true);
+    },
+    onFinalize: () => {
+      'worklet';
+      runOnJS(notify)(false);
+    },
     onUpdate: (e) => {
       'worklet';
       x.value = Math.min(max, Math.max(0, e.translationX));

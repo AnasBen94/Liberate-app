@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,7 +9,6 @@ import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
-import { RewardSheet } from '@/features/today/RewardSheet';
 import { sceneForQuest } from '@/features/today/sceneFor';
 import { defaultSession, useToday } from '@/features/today/useToday';
 import { success, tap } from '@/lib/device';
@@ -38,9 +37,10 @@ export default function Today() {
   const rollDay = useApp((s) => s.rollDay);
   const outcome = useReward((s) => s.outcome);
   const showReward = useReward((s) => s.show);
-  const clearReward = useReward((s) => s.clear);
   const [filter, setFilter] = useState<DomainId | 'tout'>('tout');
   const list = useRef<ScrollViewInstance>(null);
+  // Pendant qu'on fait glisser le curseur d'une carte, la liste ne défile pas.
+  const [swiping, setSwiping] = useState(false);
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
@@ -68,14 +68,12 @@ export default function Today() {
     // La quête validée passe en fin de liste : on ramène la suivante sous le pouce.
     setTimeout(() => list.current?.scrollTo({ x: 0, animated: true }), 50);
   };
-  const closeReward = () => {
-    const o = outcome;
-    clearReward();
-    // Après la récompense, on affiche la prochaine quête à faire (le web peut avoir défilé vers la carte validée).
-    setTimeout(() => list.current?.scrollTo({ x: 0, animated: true }), 350);
-    // Passage de niveau : écran de métamorphose plein écran après la récompense.
-    if (o?.leveledUp) setTimeout(() => router.push({ pathname: '/level-up', params: { level: String(o.level) } }), 250);
-  };
+  // Après la récompense, on affiche la prochaine quête à faire (le web peut avoir défilé vers la carte validée).
+  useEffect(() => {
+    if (outcome) return;
+    const id = setTimeout(() => list.current?.scrollTo({ x: 0, animated: true }), 350);
+    return () => clearTimeout(id);
+  }, [outcome]);
 
   if (!plan) return null;
 
@@ -126,6 +124,7 @@ export default function Today() {
         <ScrollView
           ref={list}
           horizontal
+          scrollEnabled={!swiping}
           style={{ flexGrow: 0, marginHorizontal: -space.lg }}
           contentContainerStyle={{ paddingHorizontal: space.lg, gap: 12, paddingTop: space.lg, paddingBottom: 6 }}
           showsHorizontalScrollIndicator={false}
@@ -133,7 +132,7 @@ export default function Today() {
           decelerationRate="fast"
         >
           {shown.length ? (
-            shown.map((q) => <QuestCard key={q.id} q={q} done={done.includes(q.id)} width={cardW} onDone={() => onQuest(q.id)} />)
+            shown.map((q) => <QuestCard key={q.id} q={q} done={done.includes(q.id)} width={cardW} onDone={() => onQuest(q.id)} onSwiping={setSwiping} />)
           ) : (
             <Card style={{ width: cardW }}>
               <Txt v="h3">Rien dans ce domaine aujourd'hui</Txt>
@@ -236,13 +235,12 @@ export default function Today() {
         </Card>
       </ScrollView>
 
-      <RewardSheet outcome={outcome} onClose={closeReward} />
     </SafeAreaView>
   );
 }
 
 /** Grande carte illustrée d'une quête : on la touche pour le détail, on glisse pour valider. */
-function QuestCard({ q, done, width, onDone }: { q: Quest; done: boolean; width: number; onDone: () => void }) {
+function QuestCard({ q, done, width, onDone, onSwiping }: { q: Quest; done: boolean; width: number; onDone: () => void; onSwiping: (a: boolean) => void }) {
   const d = domains[q.domain];
   const [burst, setBurst] = useState(0);
   const confirm = () => {
@@ -268,7 +266,7 @@ function QuestCard({ q, done, width, onDone }: { q: Quest; done: boolean; width:
         </View>
       </PressableScale>
       <View style={{ margin: 14, marginTop: 16 }}>
-        <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={done} onConfirm={confirm} />
+        <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={done} onConfirm={confirm} onActiveChange={onSwiping} />
       </View>
       <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
       <FloatingXp burst={burst} xp={q.xp} />
