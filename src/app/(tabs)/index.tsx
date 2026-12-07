@@ -30,13 +30,18 @@ export default function Today() {
   const done = useApp((s) => s.done);
   const meals = useApp((s) => s.meals);
   const premium = useApp((s) => s.premium);
+  const irlPlans = useApp((s) => s.irlPlans);
+  const day = useApp((s) => s.day);
   const completeQuest = useApp((s) => s.completeQuest);
   const rollDay = useApp((s) => s.rollDay);
   const [outcome, setOutcome] = useState<QuestOutcome | null>(null);
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
-  const quests = useMemo(() => (plan ? questsFor(profile, plan) : []), [profile, plan]);
+  const quests = useMemo(
+    () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day)) : []),
+    [profile, plan, irlPlans, day],
+  );
   const eaten = meals.reduce((a, m) => a + m.kcal, 0);
   const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
   const need = xpNeeded(level);

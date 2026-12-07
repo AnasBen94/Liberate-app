@@ -3,8 +3,9 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { track } from '@/lib/analytics';
+import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
 import { buildPlan } from '@/lib/plan';
-import { emptyProfile } from '@/lib/profile';
+import { emptyProfile, fmtTime } from '@/lib/profile';
 import { addXp, localDay, nextStreak, openChest, type BadgeId, type ChestResult } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { pushProfile, pushQuest } from '@/lib/sync';
@@ -40,6 +41,9 @@ interface AppState {
   done: string[];
   meals: Meal[];
   history: Record<string, number>; // XP gagnés par jour
+  // sorties IRL
+  interested: string[];
+  irlPlans: IrlPlan[];
 
   setHydrated: () => void;
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
@@ -51,6 +55,11 @@ interface AppState {
   addMeal: (m: Omit<Meal, 'id' | 'at'>) => void;
   removeMeal: (id: string) => void;
   setHealthConsent: (v: boolean) => void;
+  toggleInterest: (eventId: string) => void;
+  goToEvent: (e: IrlEvent, friends?: string[]) => IrlPlan;
+  addIrlPlan: (pl: Omit<IrlPlan, 'id' | 'checkedIn'>) => IrlPlan;
+  removeIrlPlan: (id: string) => void;
+  todayPlans: () => IrlPlan[];
   reset: () => void;
 }
 
@@ -73,6 +82,8 @@ const initial = () => ({
   done: [] as string[],
   meals: [] as Meal[],
   history: {} as Record<string, number>,
+  interested: [] as string[],
+  irlPlans: [] as IrlPlan[],
 });
 
 export const useApp = create<AppState>()(
@@ -119,15 +130,25 @@ export const useApp = create<AppState>()(
         get().rollDay();
         const s = get();
         if (s.done.includes(questId) || !s.plan) return null;
-        const quest = questsFor(s.profile, s.plan).find((q) => q.id === questId);
+        const quest = questsFor(s.profile, s.plan, s.todayPlans()).find((q) => q.id === questId);
         if (!quest) return null;
+        // Une sortie IRL se valide sur place : pas avant 30 minutes avant l'heure prévue.
+        const irl = s.irlPlans.find((pl) => `irl-${pl.id}` === questId);
+        if (irl && !irlCheckInOpen(irl.time)) {
+          set({ coach: `Rendez-vous à ${fmtTime(irl.time)} pour « ${irl.title} ». Tu pourras valider sur place à partir de ${fmtTime(irl.time - 30)}.` });
+          return null;
+        }
         const chest = openChest(s.badges, s.firstChest);
         const gained = quest.xp + chest.bonusXp;
         const lv = addXp({ xp: s.xp, level: s.level }, gained);
         const badges = chest.badge && !s.badges.includes(chest.badge) ? [...s.badges, chest.badge] : s.badges;
         const today = s.day;
         const streak = nextStreak(s.streak, s.lastQuestDay, today);
+        const irlPlans = questId.startsWith('irl-')
+          ? s.irlPlans.map((pl) => (`irl-${pl.id}` === questId ? { ...pl, checkedIn: true } : pl))
+          : s.irlPlans;
         set({
+          irlPlans,
           done: [...s.done, questId],
           xp: lv.xp,
           level: lv.level,
@@ -157,6 +178,33 @@ export const useApp = create<AppState>()(
         const profile = { ...get().profile, consent: { ...get().profile.consent, sante: v, date: new Date().toISOString() } };
         get().updateProfile(profile);
       },
+
+      toggleInterest: (eventId) => {
+        const list = get().interested;
+        set({ interested: list.includes(eventId) ? list.filter((x) => x !== eventId) : [...list, eventId] });
+      },
+
+      goToEvent: (e, friends) => {
+        const existing = get().irlPlans.find((pl) => pl.eventId === e.id);
+        if (existing) return existing;
+        return get().addIrlPlan({ title: e.title, venue: e.venue, day: e.day, time: e.start, friends: friends ?? [], eventId: e.id });
+      },
+
+      addIrlPlan: (pl) => {
+        const plan: IrlPlan = { ...pl, id: Math.random().toString(36).slice(2, 10), checkedIn: false };
+        const today = localDay();
+        // On garde les plans à venir et ceux du jour, triés par date.
+        const irlPlans = [...get().irlPlans.filter((x) => x.day >= today), plan].sort((a, b) =>
+          a.day === b.day ? a.time - b.time : a.day < b.day ? -1 : 1,
+        );
+        set({ irlPlans });
+        track('irl_plan_created', { fromEvent: !!pl.eventId, friends: pl.friends.length });
+        return plan;
+      },
+
+      removeIrlPlan: (id) => set({ irlPlans: get().irlPlans.filter((x) => x.id !== id) }),
+
+      todayPlans: () => get().irlPlans.filter((pl) => pl.day === get().day),
 
       reset: () => set({ ...initial() }),
     }),

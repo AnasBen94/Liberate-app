@@ -11,6 +11,7 @@ Application mobile iOS et Android construite avec Expo (React Native) et Supabas
 | Paywall honnête (prix réel en plus gros, frise de l'essai, version gratuite) | ✅ achats simulés |
 | Écran Aujourd'hui (niveau, coach, quêtes, coffres, calories) | ✅ |
 | Journal (ajout rapide de repas), Progrès, Profil (modifier, consentement santé, suppression du compte) | ✅ |
+| Sorties IRL : événements par jour, recherche en langage courant, amis intéressés, plans, check-in sur place (+60 XP) | ✅ événements d'exemple |
 | Supabase : schéma, RLS, connexion par code e-mail, synchro | ✅ (à brancher, voir plus bas) |
 | Scan photo IA, code-barres, voix, coach IA, programmes de salle, HealthKit / Health Connect | Phase 1.2 et suivantes |
 | RevenueCat (vrais achats), PostHog, Sentry | À brancher, interfaces prêtes |
@@ -28,7 +29,7 @@ Sans fichier `.env`, l'appli tourne en **mode local** : tout reste sur l'apparei
 ## Brancher Supabase
 
 1. Dans le tableau de bord Supabase, créer un projet **en région UE** (Francfort ou Paris).
-2. `SQL Editor` → coller et exécuter `supabase/migrations/20261207000000_init.sql`.
+2. `SQL Editor` → exécuter dans l'ordre `supabase/migrations/20261207000000_init.sql` puis `20261207010000_irl.sql`.
 3. `Authentication → Email Templates → Magic Link` : remplacer le contenu par un message qui affiche `{{ .Token }}` (le code à 6 chiffres que l'appli demande).
 4. Déployer la fonction de suppression de compte :
    ```bash
@@ -39,6 +40,7 @@ Sans fichier `.env`, l'appli tourne en **mode local** : tout reste sur l'apparei
 Règles de sécurité :
 - Row Level Security activée sur toutes les tables : chaque utilisateur ne voit que ses lignes.
 - `health_profiles` (poids, taille, allergies, sommeil) n'accepte une écriture que si `profiles.consent_sante_at` est renseigné. Sans accord, ces données restent sur le téléphone.
+- Sorties : un plan n'est visible que par son créateur et ses invités ; on ne peut inviter que des amis acceptés ; les intérêts ne sont visibles que par les amis acceptés.
 
 ## Vérifier
 
@@ -53,12 +55,14 @@ npx vitest run     # tests (plan, garde-fous caloriques, quêtes, progression)
 src/app/                 écrans (Expo Router)
   onboarding.tsx         inscription
   paywall.tsx            abonnement
-  (tabs)/                Aujourd'hui, Journal, Progrès, Profil
+  (tabs)/                Aujourd'hui, Sorties, Journal, Progrès, Profil
+  new-plan.tsx           créer un plan IRL avec des amis
 src/features/onboarding  étapes, validation, écrans de l'inscription
 src/features/today       quêtes et coffre de récompense
 src/lib/plan.ts          calcul du plan (Mifflin-St Jeor, plafonds de sécurité)
 src/lib/quests.ts        quêtes du jour (remplacées plus tard par le coach IA)
 src/lib/progression.ts   XP, niveaux, séries, coffres
+src/lib/irl.ts           sorties : événements, recherche, check-in
 src/lib/supabase.ts      client et connexion
 src/lib/sync.ts          synchronisation (respecte le consentement santé)
 src/lib/purchases.ts     achats (simulés, même interface que RevenueCat)

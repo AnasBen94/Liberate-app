@@ -16,6 +16,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Aujourd'hui", tabBarIcon: ({ color }) => <Glyph name="today" color={color} /> }} />
+      <Tabs.Screen name="sorties" options={{ title: 'Sorties', tabBarIcon: ({ color }) => <Glyph name="pin" color={color} /> }} />
       <Tabs.Screen name="journal" options={{ title: 'Journal', tabBarIcon: ({ color }) => <Glyph name="journal" color={color} /> }} />
       <Tabs.Screen name="progres" options={{ title: 'Progrès', tabBarIcon: ({ color }) => <Glyph name="progress" color={color} /> }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: ({ color }) => <Glyph name="profile" color={color} /> }} />

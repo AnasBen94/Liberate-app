@@ -1,3 +1,4 @@
+import { IRL_XP, type Plan as IrlPlan } from './irl';
 import { fmtHours, fmtTime, STUDENT } from './profile';
 import type { GoalId, Plan, Profile, Quest } from './types';
 
@@ -91,13 +92,23 @@ const byGoal: Record<GoalId, (p: Profile, plan: Plan) => Quest> = {
 
 const FILLERS: GoalId[] = ['moral', 'sortir', 'apprendre', 'salle'];
 
-export function questsFor(p: Profile, plan: Plan): Quest[] {
+/** Quête IRL : un plan du jour avec des amis, validé sur place. */
+export const irlQuest = (pl: IrlPlan): Quest => ({
+  id: `irl-${pl.id}`,
+  domain: 'fun',
+  title: pl.title,
+  detail: `IRL · ${pl.venue} à ${fmtTime(pl.time)}${pl.friends.length ? ' avec ' + pl.friends.join(', ') : ''}`,
+  xp: IRL_XP,
+  coachDone: "C'est ça, la vraie vie. Ce moment compte plus que n'importe quel écran.",
+});
+
+export function questsFor(p: Profile, plan: Plan, todayPlans: IrlPlan[] = []): Quest[] {
   const ids: GoalId[] = [...p.goals];
   for (const f of FILLERS) {
     if (ids.length >= 4) break;
     if (!ids.includes(f)) ids.push(f);
   }
-  return ids.map((g) => byGoal[g](p, plan));
+  return [...todayPlans.map(irlQuest), ...ids.map((g) => byGoal[g](p, plan))];
 }
 
 const START_MSG: Record<string, string> = {
