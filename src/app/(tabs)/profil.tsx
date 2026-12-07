@@ -17,6 +17,9 @@ export default function Profil() {
   const premium = useApp((s) => s.premium);
   const trialEndsAt = useApp((s) => s.trialEndsAt);
   const setHealthConsent = useApp((s) => s.setHealthConsent);
+  const program = useApp((s) => s.program);
+  const timetable = useApp((s) => s.timetable);
+  const removeDocument = useApp((s) => s.removeDocument);
   const reset = useApp((s) => s.reset);
   const [armed, setArmed] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -104,6 +107,26 @@ export default function Profil() {
           </Card>
         ) : null}
         <Button label="Modifier mes réponses" kind="ink" onPress={() => router.push('/edit-profile')} style={{ marginTop: space.lg }} />
+
+        <Txt v="h2" style={st.h}>Mes documents</Txt>
+        <Card style={{ paddingVertical: 4 }}>
+          {[
+            ['Programme de muscu', program ? `${program.title} · ${program.sessions.length} séances` : null, 'programme'] as const,
+            ['Emploi du temps', timetable ? `${timetable.blocks.length} créneaux` : null, 'emploi-du-temps'] as const,
+          ].map(([label, value, kind], i) => (
+            <View key={kind} style={[st.row, i === 1 && { borderBottomWidth: 0 }]}>
+              <View style={{ flex: 1 }}>
+                <Txt v="label">{label}</Txt>
+                <Txt v="small">{value ?? 'Pas encore importé'}</Txt>
+              </View>
+              {value ? (
+                <Button kind="link" label="Retirer" onPress={() => removeDocument(kind)} />
+              ) : (
+                <Button kind="link" label="Importer" onPress={() => router.push({ pathname: '/coach', params: { import: '1' } })} />
+              )}
+            </View>
+          ))}
+        </Card>
 
         <Txt v="h2" style={st.h}>Confidentialité</Txt>
         <Card>

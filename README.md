@@ -12,6 +12,7 @@ Application mobile iOS et Android construite avec Expo (React Native) et Supabas
 | Écran Aujourd'hui (niveau, coach, quêtes, coffres, calories) | ✅ |
 | Journal (ajout rapide de repas), Progrès, Profil (modifier, consentement santé, suppression du compte) | ✅ |
 | Sorties IRL : événements par jour, recherche en langage courant, amis intéressés, plans, check-in sur place (+60 XP) | ✅ événements d'exemple |
+| Coach IA : chat, lecture d'une photo ou d'un PDF (programme de muscu, emploi du temps), semaine organisée, séance du jour | ✅ (réponses d'exemple tant que l'IA n'est pas branchée) |
 | Supabase : schéma, RLS, connexion par code e-mail, synchro | ✅ (à brancher, voir plus bas) |
 | Scan photo IA, code-barres, voix, coach IA, programmes de salle, HealthKit / Health Connect | Phase 1.2 et suivantes |
 | RevenueCat (vrais achats), PostHog, Sentry | À brancher, interfaces prêtes |
@@ -29,11 +30,16 @@ Sans fichier `.env`, l'appli tourne en **mode local** : tout reste sur l'apparei
 ## Brancher Supabase
 
 1. Dans le tableau de bord Supabase, créer un projet **en région UE** (Francfort ou Paris).
-2. `SQL Editor` → exécuter dans l'ordre `supabase/migrations/20261207000000_init.sql` puis `20261207010000_irl.sql`.
+2. `SQL Editor` → exécuter dans l'ordre les trois fichiers de `supabase/migrations/` (init, irl, ai).
 3. `Authentication → Email Templates → Magic Link` : remplacer le contenu par un message qui affiche `{{ .Token }}` (le code à 6 chiffres que l'appli demande).
-4. Déployer la fonction de suppression de compte :
+4. Déployer les fonctions serveur et ajouter la clé de l'API Claude (elle ne quitte jamais le serveur) :
    ```bash
    npx supabase functions deploy delete-account
+   npx supabase functions deploy ai-import
+   npx supabase functions deploy coach-chat
+   npx supabase secrets set ANTHROPIC_API_KEY=ta_cle
+   # facultatif : modèles utilisés (par défaut claude-sonnet-5-5 pour lire, claude-haiku-5-5 pour discuter)
+   npx supabase secrets set AI_VISION_MODEL=claude-sonnet-5-5 AI_CHAT_MODEL=claude-haiku-5-5
    ```
 5. Copier `.env.example` en `.env` et remplir `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API). Ne jamais mettre la clé `service_role` dans l'appli.
 
@@ -57,18 +63,28 @@ src/app/                 écrans (Expo Router)
   paywall.tsx            abonnement
   (tabs)/                Aujourd'hui, Sorties, Journal, Progrès, Profil
   new-plan.tsx           créer un plan IRL avec des amis
+  coach.tsx              coach IA : chat et import de documents
 src/features/onboarding  étapes, validation, écrans de l'inscription
 src/features/today       quêtes et coffre de récompense
 src/lib/plan.ts          calcul du plan (Mifflin-St Jeor, plafonds de sécurité)
 src/lib/quests.ts        quêtes du jour (remplacées plus tard par le coach IA)
 src/lib/progression.ts   XP, niveaux, séries, coffres
 src/lib/irl.ts           sorties : événements, recherche, check-in
+src/lib/organizer.ts     lecture des documents, créneaux libres, semaine organisée
+src/lib/ai.ts            appels IA (Edge Functions) et coach local de secours
 src/lib/supabase.ts      client et connexion
 src/lib/sync.ts          synchronisation (respecte le consentement santé)
 src/lib/purchases.ts     achats (simulés, même interface que RevenueCat)
 src/lib/analytics.ts     événements produit (à brancher sur PostHog UE)
-supabase/                migration SQL et fonction delete-account
+supabase/                migrations SQL, fonctions delete-account, ai-import, coach-chat
 ```
+
+## IA intégrée
+
+- **Lecture de documents** (`ai-import`) : photo ou PDF d'un programme de muscu ou d'un emploi du temps → JSON vérifié par `parseImport`, à valider par l'utilisateur avant d'être utilisé. Le fichier n'est pas conservé.
+- **Organisation** : `weekPlan` cale les séances dans les créneaux libres (30 min de trajet autour des cours, 18 h en semaine, 10 h le week-end, pas de jours consécutifs, séances dans l'ordre A, B, C).
+- **Coach** (`coach-chat`) : réponses courtes, contexte du profil, du plan et de la semaine. Règles de sécurité dans le prompt système (pas de diagnostic, pas de régime extrême, 3114 en cas de détresse).
+- **Coûts** : compteur quotidien par utilisateur (`ai_usage`), 30 imports et 200 messages par jour au maximum côté serveur ; 5 messages par jour en gratuit côté appli.
 
 ## Garde-fous santé
 

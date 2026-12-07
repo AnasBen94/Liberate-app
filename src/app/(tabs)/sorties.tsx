@@ -155,7 +155,7 @@ export default function Sorties() {
             ) : null}
           </View>
           {!query.trim() && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
+            <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
               {days.map((d) => (
                 <Pressable key={d} onPress={() => { tap(); setDay(d); }} style={[st.chip, d === day && st.chipOn]}>
                   <Txt v="label" style={[d === day && { color: colors.white }]}>{dayLabel(d)}</Txt>
@@ -163,7 +163,7 @@ export default function Sorties() {
               ))}
             </ScrollView>
           )}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
+          <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
             {(Object.keys(CATEGORIES) as EventCategory[]).map((c) => {
               const on = cat === c;
               return (
