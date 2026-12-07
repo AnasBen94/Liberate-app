@@ -1,56 +1,78 @@
-# Welcome to your Expo app 👋
+# Liberate
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Coaching de vie gamifié : salle, calories, sommeil, apprentissage, moral, proches, sorties.
+Application mobile iOS et Android construite avec Expo (React Native) et Supabase.
 
-## Get started
+## État : socle (phase 1.1)
 
-1. Install dependencies
+| Partie | État |
+| --- | --- |
+| Onboarding complet (questions conditionnelles, plan calculé, consentements, compte) | ✅ |
+| Paywall honnête (prix réel en plus gros, frise de l'essai, version gratuite) | ✅ achats simulés |
+| Écran Aujourd'hui (niveau, coach, quêtes, coffres, calories) | ✅ |
+| Journal (ajout rapide de repas), Progrès, Profil (modifier, consentement santé, suppression du compte) | ✅ |
+| Supabase : schéma, RLS, connexion par code e-mail, synchro | ✅ (à brancher, voir plus bas) |
+| Scan photo IA, code-barres, voix, coach IA, programmes de salle, HealthKit / Health Connect | Phase 1.2 et suivantes |
+| RevenueCat (vrais achats), PostHog, Sentry | À brancher, interfaces prêtes |
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Lancer l'appli
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # puis scanner le QR code avec Expo Go
+npx expo start --web    # version navigateur
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Sans fichier `.env`, l'appli tourne en **mode local** : tout reste sur l'appareil.
 
-### Other setup steps
+## Brancher Supabase
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+1. Dans le tableau de bord Supabase, créer un projet **en région UE** (Francfort ou Paris).
+2. `SQL Editor` → coller et exécuter `supabase/migrations/20261207000000_init.sql`.
+3. `Authentication → Email Templates → Magic Link` : remplacer le contenu par un message qui affiche `{{ .Token }}` (le code à 6 chiffres que l'appli demande).
+4. Déployer la fonction de suppression de compte :
+   ```bash
+   npx supabase functions deploy delete-account
+   ```
+5. Copier `.env.example` en `.env` et remplir `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API). Ne jamais mettre la clé `service_role` dans l'appli.
 
-## Learn more
+Règles de sécurité :
+- Row Level Security activée sur toutes les tables : chaque utilisateur ne voit que ses lignes.
+- `health_profiles` (poids, taille, allergies, sommeil) n'accepte une écriture que si `profiles.consent_sante_at` est renseigné. Sans accord, ces données restent sur le téléphone.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Vérifier
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx tsc --noEmit   # types
+npx vitest run     # tests (plan, garde-fous caloriques, quêtes, progression)
+```
 
-## Join the community
+## Organisation du code
 
-Join our community of developers creating universal apps.
+```
+src/app/                 écrans (Expo Router)
+  onboarding.tsx         inscription
+  paywall.tsx            abonnement
+  (tabs)/                Aujourd'hui, Journal, Progrès, Profil
+src/features/onboarding  étapes, validation, écrans de l'inscription
+src/features/today       quêtes et coffre de récompense
+src/lib/plan.ts          calcul du plan (Mifflin-St Jeor, plafonds de sécurité)
+src/lib/quests.ts        quêtes du jour (remplacées plus tard par le coach IA)
+src/lib/progression.ts   XP, niveaux, séries, coffres
+src/lib/supabase.ts      client et connexion
+src/lib/sync.ts          synchronisation (respecte le consentement santé)
+src/lib/purchases.ts     achats (simulés, même interface que RevenueCat)
+src/lib/analytics.ts     événements produit (à brancher sur PostHog UE)
+supabase/                migration SQL et fonction delete-account
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Garde-fous santé
+
+- Rythme de perte plafonné à 1 % du poids par semaine.
+- Plancher calorique par défaut : 1 200 kcal (femmes), 1 500 kcal (hommes), 1 350 kcal sinon. À valider avec un diététicien.
+- Poids visé refusé s'il correspond à un IMC sous 18,5.
+- 15 ans minimum.
+
+## Prochaine étape (phase 1.2 : Nutrition)
+
+Scan photo par IA via une Edge Function, code-barres (Open Food Facts), aliments Ciqual, saisie vocale, objectifs qui s'ajustent chaque semaine.

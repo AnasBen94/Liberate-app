@@ -1,0 +1,735 @@
+import { router } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { AppIcon, Glyph, Wordmark } from '@/components/brand';
+import { Button, Checkbox, Choice, ChoiceGroup, Field, ProgressBar, Stepper, Txt } from '@/components/ui';
+import { track } from '@/lib/analytics';
+import { askNotifications } from '@/lib/device';
+import { buildPlan, kcalFloor, safeRythme } from '@/lib/plan';
+import { GOALS, MAX_GOALS, STUDENT, emptyProfile, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
+import { questsFor, welcomeCoach } from '@/lib/quests';
+import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supabase';
+import type { GoalId, Plan, Profile } from '@/lib/types';
+import { useApp } from '@/store/app';
+import { colors, domains, fonts, radius, space, type DomainId } from '@/theme';
+
+import {
+  ACTIVITES,
+  ALLERGIES,
+  BLOCAGES,
+  ENSEIGNES,
+  FREQ_MORAL,
+  GENRES,
+  MATERIEL,
+  NIVEAUX_ETUDES,
+  NIVEAUX_SPORT,
+  REGIMES,
+  SOURCES,
+  stepsFor,
+  validate,
+  type StepKey,
+} from './steps';
+
+const toggle = <T,>(list: T[], v: T, max = Infinity): { list: T[]; blocked: boolean } => {
+  if (list.includes(v)) return { list: list.filter((x) => x !== v), blocked: false };
+  if (list.length >= max) return { list, blocked: true };
+  return { list: [...list, v], blocked: false };
+};
+
+const num = (v: string) => {
+  const n = parseFloat(v.replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+};
+
+export default function Onboarding({ edit = false }: { edit?: boolean }) {
+  const stored = useApp((s) => s.profile);
+  const storedPlan = useApp((s) => s.plan);
+  const completeOnboarding = useApp((s) => s.completeOnboarding);
+  const updateProfile = useApp((s) => s.updateProfile);
+  const updatePlan = useApp((s) => s.updatePlan);
+
+  const [p, setP] = useState<Profile>(() => (edit ? (JSON.parse(JSON.stringify(stored)) as Profile) : emptyProfile()));
+  const [plan, setPlan] = useState<Plan>(() => (edit && storedPlan ? storedPlan : buildPlan(p)));
+  const planLocked = useRef(false);
+  const [i, setI] = useState(0);
+  const [showErr, setShowErr] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+
+  const steps = useMemo(() => stepsFor(p, { edit, needsCode: isSupabaseConfigured }), [p, edit]);
+  const idx = Math.min(i, steps.length - 1);
+  const step = steps[idx];
+  const check = validate(step.key, p, { code });
+  // Étapes où le bouton reste actif : un appui explique ce qui manque.
+  const soft = ['compte', 'age', 'nutriMesures', 'nutriBut', 'code'].includes(step.key);
+  const errorText = check.error ?? (check.ok ? null : 'Complète cette étape pour continuer.');
+
+  useEffect(() => {
+    track('onboarding_step_viewed', { step: step.key, index: idx });
+    scroll.current?.scrollTo({ y: 0, animated: false });
+    setShowErr(false);
+    setNotice(null);
+  }, [step.key, idx]);
+
+  // Le plan suit les réponses tant que l'utilisateur ne l'a pas encore affiché ;
+  // ensuite ses réglages manuels sont gardés.
+  const lastP = useRef(p);
+  useEffect(() => {
+    if (step.key === 'plan') {
+      planLocked.current = true;
+      return;
+    }
+    if (planLocked.current || lastP.current === p) return;
+    lastP.current = p;
+    setPlan(buildPlan(p));
+  }, [p, step.key]);
+
+  const up = (patch: Partial<Profile>) => setP((prev) => ({ ...prev, ...patch }));
+  const upN = (patch: Partial<Profile['nutrition']>) => setP((prev) => ({ ...prev, nutrition: { ...prev.nutrition, ...patch } }));
+
+  const go = (delta: number) => setI((v) => Math.max(0, Math.min(steps.length - 1, v + delta)));
+
+  const back = () => {
+    if (idx === 0) {
+      if (edit) router.back();
+      return;
+    }
+    // On ne revient pas sur l'écran de génération : il avance tout seul.
+    const prev = steps[idx - 1]?.key === 'generation' ? 2 : 1;
+    go(-prev);
+  };
+
+  const finish = (uid: string | null) => {
+    const coach = welcomeCoach(p, questsFor(p, plan).length);
+    completeOnboarding(p, plan, uid, coach);
+    router.replace('/paywall?from=onboarding');
+  };
+
+  const next = async () => {
+    if (!check.ok) {
+      setShowErr(true);
+      return;
+    }
+    if (step.key === 'plan' && edit) {
+      updateProfile(p);
+      updatePlan(plan);
+      router.back();
+      return;
+    }
+    if (step.key === 'consent') up({ consent: { ...p.consent, date: new Date().toISOString() } });
+    if (step.key === 'compte') {
+      setBusy(true);
+      const res = await sendEmailCode(p.email);
+      setBusy(false);
+      if (!res.ok) {
+        setNotice(`Impossible d'envoyer le code : ${res.error}`);
+        return;
+      }
+      if (res.local) return finish(null);
+    }
+    if (step.key === 'code') {
+      setBusy(true);
+      const res = await verifyEmailCode(p.email, code);
+      setBusy(false);
+      if (!res.ok) {
+        setNotice('Ce code ne marche pas. Vérifie-le ou demande-en un nouveau.');
+        return;
+      }
+      setUserId(res.userId);
+      return finish(res.userId);
+    }
+    go(1);
+  };
+
+  const ctaLabel: Partial<Record<StepKey, string>> = {
+    welcome: 'Commencer',
+    sante: 'Connecter',
+    notifs: 'Activer les notifications',
+    plan: edit ? 'Enregistrer' : 'Valider mon plan',
+    compte: isSupabaseConfigured ? 'Recevoir mon code' : 'Créer mon compte',
+    code: 'Vérifier',
+  };
+
+  const onCta = async () => {
+    if (step.key === 'sante') {
+      up({ healthConnect: 'oui' });
+      return go(1);
+    }
+    if (step.key === 'notifs') {
+      const granted = await askNotifications();
+      up({ notifications: granted });
+      return go(1);
+    }
+    return next();
+  };
+
+  const secondary: Partial<Record<StepKey, { label: string; onPress: () => void }>> = {
+    welcome: { label: "Voir avec un profil d'exemple", onPress: () => { setP(sampleProfile()); setI(stepsFor(sampleProfile(), { edit, needsCode: false }).findIndex((s) => s.key === 'consent')); } },
+    sante: { label: 'Plus tard', onPress: () => { up({ healthConnect: 'plus-tard' }); go(1); } },
+    notifs: { label: 'Plus tard', onPress: () => { up({ notifications: false }); go(1); } },
+    code: { label: 'Renvoyer le code', onPress: async () => { await sendEmailCode(p.email); setNotice('Nouveau code envoyé.'); } },
+  };
+
+  const hideChrome = step.key === 'welcome' || step.key === 'generation';
+
+  return (
+    <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {!hideChrome && (
+          <View style={st.head}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={back} style={st.back}>
+              <Glyph name="back" size={20} />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <ProgressBar value={idx / (steps.length - 1)} height={10} />
+            </View>
+          </View>
+        )}
+
+        <ScrollView ref={scroll} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
+          {step.title ? (
+            <View style={st.ask}>
+              <AppIcon size={48} />
+              <View style={st.bubble}>
+                <Txt v="h2" accessibilityRole="header">{step.title}</Txt>
+                {step.subtitle ? <Txt v="small" style={{ marginTop: 4 }}>{step.subtitle}</Txt> : null}
+              </View>
+            </View>
+          ) : null}
+
+          <StepBody
+            k={step.key}
+            p={p}
+            plan={plan}
+            setPlan={setPlan}
+            up={up}
+            upN={upN}
+            setNotice={setNotice}
+            code={code}
+            setCode={setCode}
+            onGenerated={() => go(1)}
+          />
+
+          {showErr && errorText ? <Txt v="small" style={st.err}>{errorText}</Txt> : null}
+          {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}
+        </ScrollView>
+
+        {step.key !== 'generation' && (
+          <View style={st.foot}>
+            <Button label={ctaLabel[step.key] ?? 'Continuer'} onPress={onCta} disabled={!check.ok && !soft} loading={busy} />
+            {secondary[step.key] ? <Button kind="link" label={secondary[step.key]!.label} onPress={secondary[step.key]!.onPress} /> : null}
+          </View>
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+
+function StepBody(props: {
+  k: StepKey;
+  p: Profile;
+  plan: Plan;
+  setPlan: (p: Plan) => void;
+  up: (patch: Partial<Profile>) => void;
+  upN: (patch: Partial<Profile['nutrition']>) => void;
+  setNotice: (m: string | null) => void;
+  code: string;
+  setCode: (v: string) => void;
+  onGenerated: () => void;
+}) {
+  const { k, p, plan, setPlan, up, upN, setNotice } = props;
+  const n = p.nutrition;
+  const has = (g: GoalId) => p.goals.includes(g);
+
+  switch (k) {
+    case 'welcome':
+      return (
+        <View style={st.welcome}>
+          <AppIcon size={112} />
+          <View style={{ marginTop: 18 }}>
+            <Wordmark height={44} />
+          </View>
+          <Txt v="title" style={{ marginTop: 36, alignSelf: 'stretch' }}>Bienvenue</Txt>
+          <Txt v="body" style={{ color: colors.muted, marginTop: 8, alignSelf: 'stretch' }}>
+            Des quêtes dans ta vraie vie. Chaque quête réussie te fait évoluer, de la chenille au papillon.
+          </Txt>
+          <View style={st.domainList}>
+            {(Object.keys(domains) as DomainId[]).map((d) => (
+              <View key={d} style={st.domainRow}>
+                <View style={[st.dot, { backgroundColor: domains[d].color }]} />
+                <Txt v="label" style={{ width: 70 }}>{domains[d].label}</Txt>
+                <Txt v="small">{domains[d].hint}</Txt>
+              </View>
+            ))}
+          </View>
+        </View>
+      );
+
+    case 'prenom':
+      return <Field label="Prénom" value={p.prenom} onChangeText={(v) => up({ prenom: v })} autoComplete="given-name" autoFocus maxLength={30} returnKeyType="next" />;
+
+    case 'source':
+      return (
+        <ChoiceGroup>
+          {SOURCES.map((s) => <Choice key={s} label={s} selected={p.source === s} onPress={() => up({ source: s })} />)}
+        </ChoiceGroup>
+      );
+
+    case 'age':
+      return (
+        <Field
+          label="Âge"
+          value={p.age == null ? '' : String(p.age)}
+          onChangeText={(v) => up({ age: v ? parseInt(v.replace(/\D/g, ''), 10) || null : null })}
+          keyboardType="number-pad"
+          maxLength={2}
+          placeholder="ex. 24"
+          autoFocus
+        />
+      );
+
+    case 'genre':
+      return (
+        <ChoiceGroup>
+          {GENRES.map((g) => <Choice key={g} label={g} selected={p.genre === g} onPress={() => up({ genre: g })} />)}
+        </ChoiceGroup>
+      );
+
+    case 'activite':
+      return (
+        <>
+          <ChoiceGroup>
+            {ACTIVITES.map((a) => (
+              <Choice
+                key={a}
+                label={a}
+                selected={p.activites.includes(a)}
+                onPress={() => {
+                  const r = toggle(p.activites, a, 2);
+                  setNotice(r.blocked ? 'Deux choix maximum.' : null);
+                  up({ activites: r.list });
+                }}
+              />
+            ))}
+          </ChoiceGroup>
+          <Field label="Ton métier (facultatif)" value={p.metier} onChangeText={(v) => up({ metier: v })} placeholder="ex. infirmière, développeur" maxLength={40} />
+        </>
+      );
+
+    case 'ecole':
+      return (
+        <>
+          <Field label="Nom de ton école" value={p.ecole} onChangeText={(v) => up({ ecole: v })} placeholder="ex. Université Paris-Saclay" maxLength={60} />
+          <Txt v="label" style={{ marginTop: space.lg }}>Ton niveau</Txt>
+          <ChoiceGroup>
+            {NIVEAUX_ETUDES.map((x) => <Choice key={x} label={x} selected={p.niveauEtudes === x} onPress={() => up({ niveauEtudes: x })} />)}
+          </ChoiceGroup>
+        </>
+      );
+
+    case 'goals':
+      return (
+        <>
+          {(Object.keys(domains) as DomainId[]).map((d) => (
+            <View key={d}>
+              <Txt v="caption" style={{ marginTop: space.lg }}>{domains[d].label}</Txt>
+              <ChoiceGroup style={{ marginTop: 8 }}>
+                {GOALS.filter((g) => g.domain === d).map((g) => (
+                  <Choice
+                    key={g.id}
+                    label={g.label}
+                    color={domains[d].color}
+                    selected={has(g.id)}
+                    onPress={() => {
+                      const r = toggle(p.goals, g.id, MAX_GOALS);
+                      setNotice(r.blocked ? '3 objectifs maximum pour commencer. Retires-en un pour changer.' : null);
+                      up({ goals: r.list });
+                    }}
+                  />
+                ))}
+              </ChoiceGroup>
+            </View>
+          ))}
+        </>
+      );
+
+    case 'salle':
+      return (
+        <>
+          <ChoiceGroup>
+            {ENSEIGNES.map((e) => (
+              <Choice key={e} label={e} selected={p.salle.nom === e || p.salle.nom.startsWith(e + ' ')} onPress={() => up({ salle: { ...p.salle, nom: p.salle.nom.startsWith(e) ? '' : e } })} />
+            ))}
+          </ChoiceGroup>
+          <Field label="Ta salle, avec la ville" value={p.salle.nom} onChangeText={(v) => up({ salle: { ...p.salle, nom: v } })} placeholder="ex. Fitness Park Paris 13" maxLength={60} />
+          <View style={{ marginTop: space.lg }}>
+            <Stepper label="Séances par semaine" value={p.salle.seances} display={`${p.salle.seances} séance${p.salle.seances > 1 ? 's' : ''}`} min={1} max={7} step={1} onChange={(v) => up({ salle: { ...p.salle, seances: v } })} />
+          </View>
+          <Txt v="label" style={{ marginTop: space.lg }}>Ton niveau</Txt>
+          <ChoiceGroup>
+            {NIVEAUX_SPORT.map((x) => <Choice key={x} label={x} selected={p.salle.niveau === x} onPress={() => up({ salle: { ...p.salle, niveau: x } })} />)}
+          </ChoiceGroup>
+          <Txt v="label" style={{ marginTop: space.lg }}>Ton matériel</Txt>
+          <ChoiceGroup>
+            {MATERIEL.map((x) => <Choice key={x} label={x} selected={p.salle.materiel === x} onPress={() => up({ salle: { ...p.salle, materiel: x } })} />)}
+          </ChoiceGroup>
+        </>
+      );
+
+    case 'nutriMesures':
+      return (
+        <>
+          <Field label="Taille (cm)" value={n.tailleCm == null ? '' : String(n.tailleCm)} onChangeText={(v) => upN({ tailleCm: num(v) })} keyboardType="decimal-pad" placeholder="ex. 175" maxLength={5} />
+          <Field label="Poids (kg)" value={n.poidsKg == null ? '' : String(n.poidsKg)} onChangeText={(v) => upN({ poidsKg: num(v) })} keyboardType="decimal-pad" placeholder="ex. 72,5" maxLength={5} />
+        </>
+      );
+
+    case 'nutriBut': {
+      const w = n.poidsKg ?? 70;
+      const cap = safeRythme(w, 1);
+      return (
+        <>
+          <ChoiceGroup>
+            <Choice label="Perdre du poids" selected={n.but === 'perdre'} onPress={() => upN({ but: 'perdre', rythmeKg: Math.min(0.5, cap) })} />
+            <Choice label="Garder mon poids" selected={n.but === 'garder'} onPress={() => upN({ but: 'garder', poidsCibleKg: null })} />
+            <Choice label="Prendre du muscle" selected={n.but === 'muscle'} onPress={() => upN({ but: 'muscle', rythmeKg: 0.25 })} />
+          </ChoiceGroup>
+          {n.but !== 'garder' && (
+            <>
+              <Field label="Poids visé (kg)" value={n.poidsCibleKg == null ? '' : String(n.poidsCibleKg)} onChangeText={(v) => upN({ poidsCibleKg: num(v) })} keyboardType="decimal-pad" placeholder={n.but === 'perdre' ? `ex. ${Math.round(w - 5)}` : `ex. ${Math.round(w + 3)}`} maxLength={5} />
+              <View style={{ marginTop: space.lg }}>
+                {n.but === 'perdre' ? (
+                  <Stepper label="Rythme" hint={`Maximum ${String(cap).replace('.', ',')} kg par semaine (1 % de ton poids)`} value={n.rythmeKg} display={`${String(Math.min(n.rythmeKg, cap)).replace('.', ',')} kg/sem`} min={0.25} max={Math.max(0.25, cap)} step={0.25} onChange={(v) => upN({ rythmeKg: v })} />
+                ) : (
+                  <Stepper label="Rythme" hint="Une prise lente limite la prise de gras" value={n.rythmeKg} display={`${String(n.rythmeKg).replace('.', ',')} kg/sem`} min={0.1} max={0.25} step={0.05} onChange={(v) => upN({ rythmeKg: v })} />
+                )}
+              </View>
+            </>
+          )}
+        </>
+      );
+    }
+
+    case 'nutriRegime':
+      return (
+        <>
+          <ChoiceGroup>
+            {REGIMES.map((r) => <Choice key={r} label={r} selected={n.regime === r} onPress={() => upN({ regime: r })} />)}
+          </ChoiceGroup>
+          <Txt v="label" style={{ marginTop: space.xl }}>Allergies ou intolérances (facultatif)</Txt>
+          <ChoiceGroup>
+            {ALLERGIES.map((a) => <Choice key={a} label={a} selected={n.allergies.includes(a)} onPress={() => upN({ allergies: toggle(n.allergies, a).list })} />)}
+          </ChoiceGroup>
+        </>
+      );
+
+    case 'sommeil':
+      return (
+        <>
+          <Stepper label="Heure de lever" value={p.sommeil.lever} display={fmtTime(p.sommeil.lever)} min={4 * 60} max={11 * 60} step={15} onChange={(v) => up({ sommeil: { ...p.sommeil, lever: v } })} />
+          <Stepper label="Sommeil visé" value={p.sommeil.heures} display={fmtHours(p.sommeil.heures)} min={6} max={9.5} step={0.5} onChange={(v) => up({ sommeil: { ...p.sommeil, heures: v } })} />
+          <Txt v="small" style={{ marginTop: space.md }}>Heure de coucher conseillée : {fmtTime(buildPlan(p).coucher)}</Txt>
+        </>
+      );
+
+    case 'apprendre':
+      return (
+        <>
+          <Field label="Tu veux apprendre quoi ?" value={p.apprentissage.sujet} onChangeText={(v) => up({ apprentissage: { ...p.apprentissage, sujet: v } })} placeholder="ex. Python, anglais, code de la route" maxLength={40} />
+          <View style={{ marginTop: space.lg }}>
+            <Stepper label="Temps par jour" value={p.apprentissage.minutes} display={`${p.apprentissage.minutes} min`} min={10} max={90} step={5} onChange={(v) => up({ apprentissage: { ...p.apprentissage, minutes: v } })} />
+          </View>
+        </>
+      );
+
+    case 'liens':
+      return (
+        <>
+          {has('famille') && <Stepper label="Appeler un proche tous les" value={p.liens.familleJours} display={`${p.liens.familleJours} jours`} min={2} max={14} step={1} onChange={(v) => up({ liens: { ...p.liens, familleJours: v } })} />}
+          {has('amis') && <Stepper label="Voir des amis" hint="par semaine" value={p.liens.amisParSemaine} display={`${p.liens.amisParSemaine} fois`} min={1} max={5} step={1} onChange={(v) => up({ liens: { ...p.liens, amisParSemaine: v } })} />}
+          {has('couple') && <Stepper label="Moments à deux" hint="par semaine" value={p.liens.coupleParSemaine} display={`${p.liens.coupleParSemaine} fois`} min={1} max={5} step={1} onChange={(v) => up({ liens: { ...p.liens, coupleParSemaine: v } })} />}
+        </>
+      );
+
+    case 'fun':
+      return (
+        <>
+          {has('sortir') && <Stepper label="Nouveaux endroits" hint="par semaine" value={p.fun.sortiesParSemaine} display={`${p.fun.sortiesParSemaine}`} min={1} max={5} step={1} onChange={(v) => up({ fun: { ...p.fun, sortiesParSemaine: v } })} />}
+          {has('ecran') && <Stepper label="Écran maximum" hint="par jour" value={p.fun.ecranMaxH} display={fmtHours(p.fun.ecranMaxH)} min={1} max={6} step={0.5} onChange={(v) => up({ fun: { ...p.fun, ecranMaxH: v } })} />}
+        </>
+      );
+
+    case 'moral':
+      return (
+        <ChoiceGroup>
+          {FREQ_MORAL.map((f) => <Choice key={f} label={f} selected={p.moral.frequence === f} onPress={() => up({ moral: { frequence: f } })} />)}
+        </ChoiceGroup>
+      );
+
+    case 'blocages':
+      return (
+        <ChoiceGroup>
+          {BLOCAGES.map((b) => <Choice key={b} label={b} selected={p.blocages.includes(b)} onPress={() => up({ blocages: toggle(p.blocages, b).list })} />)}
+        </ChoiceGroup>
+      );
+
+    case 'preuve':
+      return <Proof />;
+
+    case 'sante':
+      return (
+        <View style={{ paddingTop: space.xl }}>
+          <Txt v="title">{Platform.OS === 'android' ? 'Connecte Health Connect' : Platform.OS === 'ios' ? 'Connecte Apple Santé' : 'Connecte Apple Santé ou Health Connect'}</Txt>
+          <Txt v="body" style={{ color: colors.muted, marginTop: 10 }}>
+            Ton sommeil, tes pas et tes séances arrivent tout seuls dans Liberate. Moins de saisie, des quêtes plus justes.
+          </Txt>
+          <View style={{ marginTop: space.xl, gap: 10 }}>
+            {['Sommeil de la nuit', 'Pas et calories dépensées', 'Séances enregistrées par ta montre'].map((x) => (
+              <View key={x} style={st.bullet}>
+                <Glyph name="check" size={18} color={colors.brand} />
+                <Txt v="body">{x}</Txt>
+              </View>
+            ))}
+          </View>
+          <Txt v="small" style={{ marginTop: space.xl }}>Tu choisis exactement ce que Liberate peut lire. Tu peux retirer l'accès à tout moment.</Txt>
+        </View>
+      );
+
+    case 'notifs':
+      return (
+        <View style={{ paddingTop: space.xl }}>
+          <Txt v="title">Je te préviens au bon moment</Txt>
+          <Txt v="body" style={{ color: colors.muted, marginTop: 10 }}>Pas de spam : trois rappels utiles au maximum par jour.</Txt>
+          <View style={{ marginTop: space.xl, gap: 12 }}>
+            {[
+              ['Ta séance', 'au moment où tu peux vraiment y aller'],
+              ['Ton coucher', '30 minutes avant, pour couper les écrans'],
+              ['Ta série', 'quand elle est sur le point de se perdre'],
+            ].map(([a, b]) => (
+              <View key={a} style={st.notifCard}>
+                <AppIcon size={36} />
+                <View style={{ flex: 1 }}>
+                  <Txt v="label">{a}</Txt>
+                  <Txt v="small">{b}</Txt>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      );
+
+    case 'consent':
+      return (
+        <>
+          <Checkbox checked={p.consent.cgu} onChange={(v) => up({ consent: { ...p.consent, cgu: v } })}>
+            J'accepte les conditions d'utilisation et la politique de confidentialité.
+          </Checkbox>
+          <Checkbox checked={p.consent.sante} onChange={(v) => up({ consent: { ...p.consent, sante: v } })}>
+            J'autorise Liberate à utiliser mes données de santé (poids, sommeil, humeur, alimentation) pour me coacher. Facultatif.
+          </Checkbox>
+          <Txt v="small" style={{ marginTop: space.lg }}>
+            Sans cette autorisation, ces données restent uniquement sur ton téléphone. Elles ne sont jamais vendues ni utilisées pour de la publicité.
+          </Txt>
+        </>
+      );
+
+    case 'generation':
+      return <Generating onDone={props.onGenerated} />;
+
+    case 'plan':
+      return <PlanView p={p} plan={plan} setPlan={setPlan} />;
+
+    case 'compte':
+      return (
+        <>
+          <Field label="Mail" value={p.email} onChangeText={(v) => up({ email: v })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder="toi@exemple.fr" />
+          <Field label="Téléphone (facultatif)" value={p.tel} onChangeText={(v) => up({ tel: v })} keyboardType="phone-pad" autoComplete="tel" placeholder="06 12 34 56 78" />
+          <Txt v="small" style={{ marginTop: space.md }}>Le téléphone sert seulement aux rappels par SMS si tu les actives.</Txt>
+          {!isSupabaseConfigured && (
+            <View style={st.devBanner}>
+              <Txt v="caption" style={{ color: colors.brand }}>Aperçu : le compte est créé sur cet appareil. Il sera relié au serveur dès que Supabase est configuré.</Txt>
+            </View>
+          )}
+        </>
+      );
+
+    case 'code':
+      return (
+        <Field label="Code à 6 chiffres" value={props.code} onChangeText={(v) => props.setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus placeholder="123456" style={{ letterSpacing: 6, fontSize: 22 }} />
+      );
+
+    default:
+      return null;
+  }
+}
+
+/* ---------- Écrans particuliers ---------- */
+
+function Proof() {
+  return (
+    <View style={{ paddingTop: space.xl }}>
+      <Txt v="title">Les habitudes tiennent quand elles sont suivies</Txt>
+      <Txt v="body" style={{ color: colors.muted, marginTop: 10 }}>
+        Seul, la motivation monte puis retombe. Avec des quêtes, des rappels et des récompenses, elle se transforme en routine.
+      </Txt>
+      <View style={st.chart}>
+        <Svg width="100%" height={180} viewBox="0 0 320 180" preserveAspectRatio="none">
+          <Path d="M10 150 C60 145 90 120 130 100 C170 80 220 55 310 30" stroke={colors.brand} strokeWidth={4} fill="none" strokeLinecap="round" />
+          <Path d="M10 150 C40 110 70 95 100 120 C130 145 160 150 200 135 C240 120 270 150 310 150" stroke="#B9B9C3" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray="2 9" />
+        </Svg>
+        <View style={st.legend}>
+          <View style={st.legendItem}><View style={[st.dot, { backgroundColor: colors.brand }]} /><Txt v="caption" style={{ color: colors.ink }}>Avec Liberate</Txt></View>
+          <View style={st.legendItem}><View style={[st.dot, { backgroundColor: '#B9B9C3' }]} /><Txt v="caption">Seul</Txt></View>
+        </View>
+        <Txt v="caption" style={{ marginTop: 6 }}>Illustration, sans valeurs chiffrées.</Txt>
+      </View>
+    </View>
+  );
+}
+
+function Generating({ onDone }: { onDone: () => void }) {
+  const [t, setT] = useState(0);
+  const lines = ['Calcul de tes besoins', 'Choix de tes premières quêtes', 'Réglage de tes rappels'];
+  useEffect(() => {
+    const id = setInterval(() => setT((v) => Math.min(1, v + 0.025)), 50);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (t >= 1) {
+      const id = setTimeout(onDone, 350);
+      return () => clearTimeout(id);
+    }
+  }, [t, onDone]);
+  return (
+    <View style={st.gen}>
+      <AppIcon size={96} />
+      <Txt v="title" style={{ marginTop: 28, textAlign: 'center' }}>On prépare ton plan</Txt>
+      <Txt v="display" style={{ marginTop: 10, color: colors.brand }}>{Math.round(t * 100)} %</Txt>
+      <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
+        <ProgressBar value={t} height={10} />
+      </View>
+      <View style={{ marginTop: 26, gap: 12, alignSelf: 'stretch' }}>
+        {lines.map((l, k) => {
+          const done = t > (k + 1) / (lines.length + 0.5);
+          return (
+            <View key={l} style={st.bullet}>
+              <View style={[st.genDot, done && { backgroundColor: colors.brand, borderColor: colors.brand }]}>{done ? <Glyph name="check" size={12} color={colors.white} /> : null}</View>
+              <Txt v="body" style={{ color: done ? colors.ink : colors.muted }}>{l}</Txt>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function PlanView({ p, plan, setPlan }: { p: Profile; plan: Plan; setPlan: (p: Plan) => void }) {
+  const has = (g: GoalId) => p.goals.includes(g);
+  const set = (patch: Partial<Plan>) => setPlan({ ...plan, ...patch });
+  const floor = kcalFloor(p.genre);
+  return (
+    <View style={{ paddingTop: space.lg }}>
+      <Txt v="title">{p.prenom ? `${p.prenom}, ton plan est prêt` : 'Ton plan est prêt'}</Txt>
+      <Txt v="body" style={{ color: colors.muted, marginTop: 8 }}>Des cibles réalistes pour commencer. Tu peux les ajuster maintenant ou plus tard.</Txt>
+
+      {has('nutri') && (
+        <View style={st.planCard}>
+          <Txt v="caption">Calories par jour</Txt>
+          <Txt v="display" style={{ marginTop: 2 }}>{fmtNumber(plan.kcal)} <Txt v="body" style={{ color: colors.muted }}>kcal</Txt></Txt>
+          <View style={st.macros}>
+            {[
+              ['Protéines', plan.proteinesG, domains.corps.color],
+              ['Glucides', plan.glucidesG, domains.esprit.color],
+              ['Lipides', plan.lipidesG, domains.fun.color],
+            ].map(([l, v, c]) => (
+              <View key={l as string} style={{ flex: 1 }}>
+                <Txt v="caption">{l as string}</Txt>
+                <Txt v="h3">{v as number} g</Txt>
+                <View style={{ height: 4, borderRadius: 2, backgroundColor: c as string, marginTop: 4 }} />
+              </View>
+            ))}
+          </View>
+          <Stepper label="Ajuster" value={plan.kcal} display={`${fmtNumber(plan.kcal)} kcal`} min={floor} max={4500} step={50} onChange={(v) => set({ kcal: v, glucidesG: Math.max(0, Math.round((v - plan.proteinesG * 4 - plan.lipidesG * 9) / 4)) })} />
+          {plan.kcalFloorApplied ? <Txt v="small" style={{ marginTop: 8 }}>On garde au moins {fmtNumber(floor)} kcal par jour pour ta santé.</Txt> : null}
+          {p.nutrition.but === 'perdre' && plan.rythmeKg > 0 ? <Txt v="small" style={{ marginTop: 8 }}>Rythme visé : {String(plan.rythmeKg).replace('.', ',')} kg par semaine.</Txt> : null}
+        </View>
+      )}
+
+      <View style={{ marginTop: space.lg }}>
+        {has('salle') && <Stepper label="Séances de salle" hint="par semaine" value={plan.seances} display={`${plan.seances}`} min={1} max={7} step={1} onChange={(v) => set({ seances: v })} />}
+        {has('sommeil') && (
+          <Stepper
+            label="Sommeil"
+            hint={`Coucher conseillé : ${fmtTime(plan.coucher)}`}
+            value={plan.sommeilH}
+            display={fmtHours(plan.sommeilH)}
+            min={6}
+            max={9.5}
+            step={0.5}
+            onChange={(v) => set({ sommeilH: v, coucher: ((p.sommeil.lever - Math.round(v * 60) - 15) % 1440 + 1440) % 1440 })}
+          />
+        )}
+        {has('apprendre') && <Stepper label="Apprentissage" hint="par jour" value={plan.apprendreMin} display={`${plan.apprendreMin} min`} min={10} max={90} step={5} onChange={(v) => set({ apprendreMin: v })} />}
+        {has('nutri') && <Stepper label="Eau" hint="par jour" value={plan.eauMl} display={`${String(plan.eauMl / 1000).replace('.', ',')} L`} min={1000} max={4000} step={250} onChange={(v) => set({ eauMl: v })} />}
+      </View>
+
+      <Txt v="caption" style={{ marginTop: space.lg }}>
+        Estimations à partir de formules reconnues. Elles ne remplacent pas l'avis d'un médecin ou d'un diététicien.
+      </Txt>
+    </View>
+  );
+}
+
+const sampleProfile = (): Profile => ({
+  ...emptyProfile(),
+  prenom: 'Sam',
+  source: 'TikTok',
+  age: 27,
+  genre: 'Homme',
+  activites: ['Salarié·e', STUDENT],
+  metier: 'Conseiller clientèle',
+  ecole: 'Université de Versailles',
+  niveauEtudes: 'Licence',
+  goals: ['salle', 'nutri', 'sommeil'],
+  salle: { nom: 'Fitness Park Paris 13', seances: 3, niveau: 'Intermédiaire', materiel: 'Salle complète' },
+  nutrition: { tailleCm: 178, poidsKg: 80, but: 'perdre', poidsCibleKg: 74, rythmeKg: 0.5, regime: 'Classique', allergies: [] },
+  sommeil: { lever: 7 * 60, heures: 7.5 },
+  blocages: ['La régularité'],
+  healthConnect: 'plus-tard',
+  notifications: false,
+  email: 'sam@exemple.fr',
+});
+
+const st = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: space.lg, paddingTop: space.sm },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  body: { paddingHorizontal: space.xl, paddingBottom: space.xxl, flexGrow: 1 },
+  ask: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: space.xl, marginBottom: space.sm },
+  bubble: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 14 },
+  foot: { paddingHorizontal: space.xl, paddingBottom: space.md, paddingTop: space.sm, backgroundColor: colors.bg },
+  err: { color: colors.danger, fontFamily: fonts.medium, marginTop: space.md },
+  notice: { color: colors.brand, fontFamily: fonts.medium, marginTop: space.md },
+  welcome: { alignItems: 'center', paddingTop: 40 },
+  domainList: { alignSelf: 'stretch', marginTop: space.xl },
+  domainRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  bullet: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  notifCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14 },
+  chart: { marginTop: space.xl, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
+  legend: { flexDirection: 'row', gap: 18, marginTop: 10 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  gen: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80 },
+  genDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  planCard: { marginTop: space.xl, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
+  macros: { flexDirection: 'row', gap: 14, marginTop: 14, marginBottom: 6 },
+  devBanner: { marginTop: space.lg, backgroundColor: colors.brandSoft, borderRadius: radius.md, padding: 12 },
+});
