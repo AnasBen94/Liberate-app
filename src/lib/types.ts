@@ -1,0 +1,82 @@
+import type { DomainId } from '@/theme';
+
+export type GoalId =
+  | 'salle'
+  | 'nutri'
+  | 'sommeil'
+  | 'apprendre'
+  | 'moral'
+  | 'famille'
+  | 'amis'
+  | 'couple'
+  | 'sortir'
+  | 'ecran';
+
+export type Genre = 'Femme' | 'Homme' | 'Non-binaire' | 'Je préfère ne pas dire';
+export type NutriBut = 'perdre' | 'garder' | 'muscle';
+
+export interface Profile {
+  prenom: string;
+  source: string;
+  age: number | null;
+  genre: Genre | null;
+  activites: string[];
+  metier: string;
+  ecole: string;
+  niveauEtudes: string;
+  goals: GoalId[];
+  salle: { nom: string; seances: number; niveau: string; materiel: string };
+  nutrition: {
+    tailleCm: number | null;
+    poidsKg: number | null;
+    but: NutriBut;
+    poidsCibleKg: number | null;
+    rythmeKg: number; // kg par semaine visés (perte ou prise)
+    regime: string;
+    allergies: string[];
+  };
+  sommeil: { lever: number; heures: number }; // lever en minutes depuis minuit
+  apprentissage: { sujet: string; minutes: number };
+  liens: { familleJours: number; amisParSemaine: number; coupleParSemaine: number };
+  fun: { sortiesParSemaine: number; ecranMaxH: number };
+  moral: { frequence: string };
+  blocages: string[];
+  email: string;
+  tel: string;
+  healthConnect: 'oui' | 'plus-tard' | null;
+  notifications: boolean | null;
+  consent: { cgu: boolean; sante: boolean; date: string | null };
+}
+
+export interface Plan {
+  kcal: number;
+  proteinesG: number;
+  glucidesG: number;
+  lipidesG: number;
+  eauMl: number;
+  kcalFloorApplied: boolean;
+  rythmeKg: number;
+  seances: number;
+  sommeilH: number;
+  coucher: number; // minutes depuis minuit
+  apprendreMin: number;
+}
+
+export interface Quest {
+  id: string;
+  domain: DomainId;
+  title: string;
+  detail: string;
+  xp: number;
+  coachDone: string;
+}
+
+export interface Meal {
+  id: string;
+  label: string;
+  kcal: number;
+  proteinesG: number;
+  glucidesG: number;
+  lipidesG: number;
+  at: string; // ISO
+}
