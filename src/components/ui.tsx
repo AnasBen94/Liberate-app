@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { PressableScale } from '@/components/motion';
 import { tap } from '@/lib/device';
 import { colors, fonts, radius, shadow, space } from '@/theme';
 
@@ -35,7 +36,7 @@ export function Txt({
   style,
   children,
   ...rest
-}: { v?: Variant; style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number; accessibilityRole?: 'header' }) {
+}: { v?: Variant; style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number; accessibilityRole?: 'header'; accessibilityLabel?: string }) {
   return (
     <Text style={[{ color: colors.ink }, variantStyle[v], style]} {...rest}>
       {children}
@@ -62,21 +63,18 @@ export function Button({
 }) {
   const isLink = kind === 'link';
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled || loading}
-      onPress={() => {
-        tap();
-        onPress();
-      }}
-      style={({ pressed }) => [
+      onPress={onPress}
+      scaleTo={isLink ? 1 : 0.97}
+      style={[
         isLink ? s.link : s.btn,
         kind === 'primary' && { backgroundColor: colors.dark },
         kind === 'secondary' && { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
         kind === 'ink' && { backgroundColor: colors.brand },
         (disabled || loading) && !isLink && { opacity: 0.4 },
-        pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
         style,
       ]}
     >
@@ -93,7 +91,7 @@ export function Button({
           {label}
         </Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -113,21 +111,18 @@ export function Choice({
   hint?: string;
 }) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      onPress={() => {
-        tap();
-        onPress();
-      }}
-      style={({ pressed }) => [s.choice, selected && { backgroundColor: colors.dark, borderColor: colors.dark }, pressed && { opacity: 0.85 }]}
+      onPress={onPress}
+      style={[s.choice, selected && { backgroundColor: colors.dark, borderColor: colors.dark }]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {color !== colors.brand ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
         <Text style={[s.choiceText, selected && { color: colors.white }]}>{label}</Text>
       </View>
       {hint ? <Text style={[s.choiceHint, selected && { color: 'rgba(255,255,255,0.7)' }]}>{hint}</Text> : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

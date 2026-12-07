@@ -3,6 +3,8 @@
  * Brancher PostHog (instance UE) ici sans toucher aux écrans : seul `track` change.
  */
 export type EventName =
+  | 'intro_viewed'
+  | 'workout_completed'
   | 'onboarding_step_viewed'
   | 'onboarding_completed'
   | 'paywall_viewed'

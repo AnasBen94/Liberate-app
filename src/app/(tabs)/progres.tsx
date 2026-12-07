@@ -4,6 +4,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { BadgeGlyph, Glyph } from '@/components/brand';
 import { DotGrid, WeekFlames } from '@/components/streak';
+import { Appear } from '@/components/motion';
+import { StageArt } from '@/components/stage';
 import { Card, Txt } from '@/components/ui';
 import { GOALS } from '@/lib/profile';
 import { BADGES, STAGES, type BadgeId } from '@/lib/progression';
@@ -99,8 +101,9 @@ export default function Progres() {
             </Card>
 
             {habits.length ? <Txt v="h2" style={st.h}>Tes habitudes</Txt> : null}
-            {habits.map((h) => (
-              <Card key={h.goal} style={st.habit}>
+            {habits.map((h, i) => (
+              <Appear key={h.goal} index={i}>
+              <Card style={st.habit}>
                 <View style={{ flex: 1 }}>
                   <View style={st.habitTag}>
                     <Glyph name="flame" size={14} color={colors.brand} />
@@ -116,10 +119,19 @@ export default function Progres() {
                   <DotGrid values={h.stats.grid.map((v) => (v ? 3 : 0))} cols={7} size={10} gap={4} />
                 </View>
               </Card>
+              </Appear>
             ))}
 
             <Txt v="h2" style={st.h}>Ta métamorphose</Txt>
             <Card>
+              <View style={st.stageHero}>
+                <StageArt level={level} size={120} />
+                <View style={{ flex: 1 }}>
+                  <Txt v="caption">Niveau {level}</Txt>
+                  <Txt v="h2">{STAGES[Math.min(level, STAGES.length) - 1]}</Txt>
+                  <Txt v="small">{level < STAGES.length ? `Prochaine forme : ${STAGES[level].toLowerCase()}` : 'Forme finale atteinte'}</Txt>
+                </View>
+              </View>
               {STAGES.map((s, k) => {
                 const reached = k + 1 <= level;
                 return (
@@ -166,6 +178,7 @@ const byGoalQuest: Record<string, string> = {
 };
 
 const st = StyleSheet.create({
+  stageHero: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, marginBottom: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   root: { flex: 1, backgroundColor: colors.bg },
   head: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: 56 },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

@@ -2,12 +2,18 @@ import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+// Réglé depuis l'écran Réglages (et au démarrage, depuis l'état sauvegardé).
+let hapticsOn = true;
+export function setHaptics(on: boolean) {
+  hapticsOn = on;
+}
+
 export function tap() {
-  if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+  if (hapticsOn && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
 }
 
 export function success() {
-  if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  if (hapticsOn && Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 }
 
 /** Demande système, affichée seulement après l'écran qui explique ce que les notifications apportent. */
@@ -21,4 +27,24 @@ export async function askNotifications(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Un seul rappel par jour, à l'heure choisie. Remplace le précédent. */
+export async function scheduleDailyReminder(hour: number, prenom: string): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    await Notifications.scheduleNotificationAsync({
+      content: { title: 'Tes quêtes t\'attendent', body: `${prenom ? prenom + ', u' : 'U'}ne quête de plus et ta série continue.` },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute: 0 },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function cancelReminders() {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
 }

@@ -1,20 +1,23 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeGlyph, Glyph, Ring } from '@/components/brand';
 import { Scene } from '@/components/scene';
+import { Confetti, FloatingXp } from '@/components/celebrate';
+import { Appear, PressableScale, useCountUp } from '@/components/motion';
+import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
 import { RewardSheet } from '@/features/today/RewardSheet';
 import { sceneForQuest } from '@/features/today/sceneFor';
+import { defaultSession, useToday } from '@/features/today/useToday';
 import { success, tap } from '@/lib/device';
-import { weekPlan, weekdayOf } from '@/lib/organizer';
 import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, stageName, xpNeeded } from '@/lib/progression';
-import { questsFor } from '@/lib/quests';
 import type { Quest } from '@/lib/types';
-import { useApp, type QuestOutcome } from '@/store/app';
+import { useApp } from '@/store/app';
+import { useReward } from '@/store/reward';
 import { colors, domains, fonts, radius, shadow, space, type DomainId } from '@/theme';
 
 const FILTERS: (DomainId | 'tout')[] = ['tout', 'corps', 'esprit', 'liens', 'fun'];
@@ -31,41 +34,47 @@ export default function Today() {
   const done = useApp((s) => s.done);
   const meals = useApp((s) => s.meals);
   const premium = useApp((s) => s.premium);
-  const irlPlans = useApp((s) => s.irlPlans);
-  const program = useApp((s) => s.program);
-  const timetable = useApp((s) => s.timetable);
-  const day = useApp((s) => s.day);
   const completeQuest = useApp((s) => s.completeQuest);
   const rollDay = useApp((s) => s.rollDay);
-  const [outcome, setOutcome] = useState<QuestOutcome | null>(null);
+  const outcome = useReward((s) => s.outcome);
+  const showReward = useReward((s) => s.show);
+  const clearReward = useReward((s) => s.clear);
   const [filter, setFilter] = useState<DomainId | 'tout'>('tout');
+  const list = useRef<ScrollViewInstance>(null);
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
-  const quests = useMemo(
-    () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day), { program, timetable }) : []),
-    [profile, plan, irlPlans, day, program, timetable],
-  );
+  const { quests, session } = useToday();
+  // Sans programme importé, la séance guidée propose un full body adapté au niveau.
+  const gym = session
+    ? { s: session, at: session.at as number | null, imported: true }
+    : quests.some((q) => q.id === 'gym')
+      ? { s: defaultSession(profile), at: null, imported: false }
+      : null;
   const shown = useMemo(() => {
     const list = filter === 'tout' ? quests : quests.filter((q) => q.domain === filter);
     return [...list.filter((q) => !done.includes(q.id)), ...list.filter((q) => done.includes(q.id))];
   }, [quests, filter, done]);
-  const session = useMemo(() => {
-    if (!plan || (!program && !timetable)) return null;
-    return weekPlan({ program, timetable, seances: plan.seances }).find((w) => w.day === weekdayOf())?.session ?? null;
-  }, [plan, program, timetable]);
 
   const eaten = meals.reduce((a, m) => a + m.kcal, 0);
   const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
   const need = xpNeeded(level);
+  const kcalLeft = useCountUp(Math.max(0, plan ? plan.kcal - eaten : 0));
   const cardW = Math.min(width - 64, 380);
 
   const onQuest = (id: string) => {
     const r = completeQuest(id);
-    if (r) {
-      success();
-      setOutcome(r);
-    }
+    if (r) showReward(r);
+    // La quête validée passe en fin de liste : on ramène la suivante sous le pouce.
+    setTimeout(() => list.current?.scrollTo({ x: 0, animated: true }), 50);
+  };
+  const closeReward = () => {
+    const o = outcome;
+    clearReward();
+    // Après la récompense, on affiche la prochaine quête à faire (le web peut avoir défilé vers la carte validée).
+    setTimeout(() => list.current?.scrollTo({ x: 0, animated: true }), 350);
+    // Passage de niveau : écran de métamorphose plein écran après la récompense.
+    if (o?.leveledUp) setTimeout(() => router.push({ pathname: '/level-up', params: { level: String(o.level) } }), 250);
   };
 
   if (!plan) return null;
@@ -115,6 +124,7 @@ export default function Today() {
         </ScrollView>
 
         <ScrollView
+          ref={list}
           horizontal
           style={{ flexGrow: 0, marginHorizontal: -space.lg }}
           contentContainerStyle={{ paddingHorizontal: space.lg, gap: 12, paddingTop: space.lg, paddingBottom: 6 }}
@@ -133,6 +143,7 @@ export default function Today() {
         </ScrollView>
 
         {/* Coach */}
+        <Appear index={2}>
         <Card style={st.coach}>
           <View style={st.coachAv}><Glyph name="spark" size={16} color={colors.white} /></View>
           <View style={{ flex: 1 }}>
@@ -140,8 +151,10 @@ export default function Today() {
             <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
           </View>
         </Card>
+        </Appear>
 
         {/* Niveau */}
+        <Appear index={3}>
         <Card style={st.level}>
           <Ring value={xp / need} size={84} stroke={8}>
             <Txt v="h2" style={{ lineHeight: 28 }}>{level}</Txt>
@@ -159,24 +172,31 @@ export default function Today() {
             </View>
           </View>
         </Card>
+        </Appear>
 
         {/* Séance du jour */}
-        {session && session.exercises.length > 0 ? (
+        {gym && gym.s.exercises.length > 0 ? (
+          <Appear index={4}>
           <Card style={{ marginTop: space.md }}>
             <View style={st.rowBetween}>
-              <View>
-                <Txt v="caption">Séance du jour · {profile.salle.nom || 'Salle'}</Txt>
-                <Txt v="h3">{session.name}</Txt>
+              <View style={{ flex: 1 }}>
+                <Txt v="caption">{gym.imported ? 'Séance du jour' : 'Séance guidée'} · {profile.salle.nom || 'Salle'}</Txt>
+                <Txt v="h3">{gym.s.name}</Txt>
               </View>
-              <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(session.at)}</Txt></View>
+              {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
             </View>
-            {session.exercises.slice(0, 6).map((e) => (
+            {gym.s.exercises.slice(0, 6).map((e) => (
               <View key={e.name} style={st.exRow}>
                 <Txt v="body" style={{ flex: 1, fontSize: 15 }}>{e.name}</Txt>
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ? `${e.sets} × ${e.reps ?? '?'}` : e.reps ?? ''}</Txt>
               </View>
             ))}
+            <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
+              <Glyph name="play" size={18} color={colors.white} />
+              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? 'Refaire la séance' : 'Commencer la séance'}</Txt>
+            </PressableScale>
           </Card>
+          </Appear>
         ) : null}
 
         {/* Calories */}
@@ -184,7 +204,7 @@ export default function Today() {
           <View style={st.rowBetween}>
             <View>
               <Txt v="caption">Calories · objectif {fmtNumber(plan.kcal)} kcal</Txt>
-              <Txt v="display">{fmtNumber(Math.max(0, plan.kcal - eaten))}</Txt>
+              <Txt v="display">{fmtNumber(Math.max(0, kcalLeft))}</Txt>
               <Txt v="small">kcal restantes</Txt>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un repas" onPress={() => router.push('/add-meal')} style={st.roundDark}>
@@ -216,39 +236,42 @@ export default function Today() {
         </Card>
       </ScrollView>
 
-      <RewardSheet outcome={outcome} onClose={() => setOutcome(null)} />
+      <RewardSheet outcome={outcome} onClose={closeReward} />
     </SafeAreaView>
   );
 }
 
-/** Grande carte illustrée d'une quête, avec la pilule « Je l'ai fait ». */
+/** Grande carte illustrée d'une quête : on la touche pour le détail, on glisse pour valider. */
 function QuestCard({ q, done, width, onDone }: { q: Quest; done: boolean; width: number; onDone: () => void }) {
   const d = domains[q.domain];
+  const [burst, setBurst] = useState(0);
+  const confirm = () => {
+    setBurst((b) => b + 1);
+    success();
+    setTimeout(onDone, 650);
+  };
   return (
     <Scene kind={sceneForQuest(q)} shade style={[st.qCard, { width }]}>
-      <View style={st.qTop}>
-        <View style={st.domainTag}>
-          <View style={[st.dot, { backgroundColor: d.color }]} />
-          <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
+      {/* Le haut de la carte ouvre le détail ; le curseur du bas valide (zones séparées pour éviter les fausses manips). */}
+      <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={() => router.push({ pathname: '/quest/[id]', params: { id: q.id } })} style={{ flex: 1 }}>
+        <View style={st.qTop}>
+          <View style={st.domainTag}>
+            <View style={[st.dot, { backgroundColor: d.color }]} />
+            <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
+          </View>
+          <View style={st.xpBubble}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt></View>
         </View>
-        <View style={st.xpBubble}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt></View>
+        <View style={{ flex: 1 }} />
+        <View style={{ paddingHorizontal: 20 }}>
+          <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)' }} numberOfLines={1}>{q.detail}</Txt>
+          <Txt v="title" style={{ color: colors.white, marginTop: 2 }} numberOfLines={2}>{q.title}</Txt>
+        </View>
+      </PressableScale>
+      <View style={{ margin: 14, marginTop: 16 }}>
+        <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={done} onConfirm={confirm} />
       </View>
-      <View style={{ flex: 1 }} />
-      <View style={{ paddingHorizontal: 20 }}>
-        <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)' }} numberOfLines={1}>{q.detail}</Txt>
-        <Txt v="title" style={{ color: colors.white, marginTop: 2 }} numberOfLines={2}>{q.title}</Txt>
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: done }}
-        accessibilityLabel={done ? `${q.title}, validée` : `Valider ${q.title}`}
-        disabled={done}
-        onPress={onDone}
-        style={st.qPill}
-      >
-        <Txt v="label" style={{ color: colors.white, flex: 1, textAlign: 'center', fontFamily: fonts.semibold }}>{done ? 'Validée' : "Je l'ai fait"}</Txt>
-        <View style={st.qArrow}><Glyph name="check" size={20} color={done ? colors.success : colors.dark} /></View>
-      </Pressable>
+      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
+      <FloatingXp burst={burst} xp={q.xp} />
     </Scene>
   );
 }
@@ -283,5 +306,6 @@ const st = StyleSheet.create({
   exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 4 },
   roundDark: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
   macros: { flexDirection: 'row', gap: 14, marginTop: space.lg },
+  startBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.dark, borderRadius: 999, minHeight: 52, marginTop: space.md },
   premiumHint: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.lg, paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.line },
 });

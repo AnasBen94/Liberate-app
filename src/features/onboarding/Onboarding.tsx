@@ -4,6 +4,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import Animated from 'react-native-reanimated';
+
 import { AppIcon, Glyph, Wordmark } from '@/components/brand';
 import { Button, Checkbox, Choice, ChoiceGroup, Field, ProgressBar, Stepper, Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
@@ -15,6 +17,7 @@ import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supa
 import type { GoalId, Plan, Profile } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { colors, domains, fonts, radius, space, type DomainId } from '@/theme';
+import { slideIn } from '@/theme/motion';
 
 import {
   ACTIVITES,
@@ -44,17 +47,17 @@ const num = (v: string) => {
   return Number.isFinite(n) ? n : null;
 };
 
-export default function Onboarding({ edit = false }: { edit?: boolean }) {
+export default function Onboarding({ edit = false, intro = false, demo = false }: { edit?: boolean; intro?: boolean; demo?: boolean }) {
   const stored = useApp((s) => s.profile);
   const storedPlan = useApp((s) => s.plan);
   const completeOnboarding = useApp((s) => s.completeOnboarding);
   const updateProfile = useApp((s) => s.updateProfile);
   const updatePlan = useApp((s) => s.updatePlan);
 
-  const [p, setP] = useState<Profile>(() => (edit ? (JSON.parse(JSON.stringify(stored)) as Profile) : emptyProfile()));
+  const [p, setP] = useState<Profile>(() => (edit ? (JSON.parse(JSON.stringify(stored)) as Profile) : demo ? sampleProfile() : emptyProfile()));
   const [plan, setPlan] = useState<Plan>(() => (edit && storedPlan ? storedPlan : buildPlan(p)));
   const planLocked = useRef(false);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(() => (demo ? stepsFor(sampleProfile(), { edit, needsCode: false, noWelcome: intro }).findIndex((s) => s.key === 'consent') : 0));
   const [showErr, setShowErr] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [code, setCode] = useState('');
@@ -62,7 +65,7 @@ export default function Onboarding({ edit = false }: { edit?: boolean }) {
   const [userId, setUserId] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
 
-  const steps = useMemo(() => stepsFor(p, { edit, needsCode: isSupabaseConfigured }), [p, edit]);
+  const steps = useMemo(() => stepsFor(p, { edit, needsCode: isSupabaseConfigured, noWelcome: intro }), [p, edit, intro]);
   const idx = Math.min(i, steps.length - 1);
   const step = steps[idx];
   const check = validate(step.key, p, { code });
@@ -98,6 +101,7 @@ export default function Onboarding({ edit = false }: { edit?: boolean }) {
   const back = () => {
     if (idx === 0) {
       if (edit) router.back();
+      else if (intro) router.replace('/intro');
       return;
     }
     // On ne revient pas sur l'écran de génération : il avance tout seul.
@@ -170,7 +174,7 @@ export default function Onboarding({ edit = false }: { edit?: boolean }) {
   };
 
   const secondary: Partial<Record<StepKey, { label: string; onPress: () => void }>> = {
-    welcome: { label: "Voir avec un profil d'exemple", onPress: () => { setP(sampleProfile()); setI(stepsFor(sampleProfile(), { edit, needsCode: false }).findIndex((s) => s.key === 'consent')); } },
+    welcome: { label: "Voir avec un profil d'exemple", onPress: () => { setP(sampleProfile()); setI(stepsFor(sampleProfile(), { edit, needsCode: false, noWelcome: intro }).findIndex((s) => s.key === 'consent')); } },
     sante: { label: 'Plus tard', onPress: () => { up({ healthConnect: 'plus-tard' }); go(1); } },
     notifs: { label: 'Plus tard', onPress: () => { up({ notifications: false }); go(1); } },
     code: { label: 'Renvoyer le code', onPress: async () => { await sendEmailCode(p.email); setNotice('Nouveau code envoyé.'); } },
@@ -193,6 +197,7 @@ export default function Onboarding({ edit = false }: { edit?: boolean }) {
         )}
 
         <ScrollView ref={scroll} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
+          <Animated.View key={step.key} entering={slideIn()}>
           {step.title ? (
             <View style={st.ask}>
               <AppIcon size={48} />
@@ -215,6 +220,7 @@ export default function Onboarding({ edit = false }: { edit?: boolean }) {
             setCode={setCode}
             onGenerated={() => go(1)}
           />
+          </Animated.View>
 
           {showErr && errorText ? <Txt v="small" style={st.err}>{errorText}</Txt> : null}
           {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}

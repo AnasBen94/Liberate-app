@@ -1,13 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Glyph } from '@/components/brand';
 import { Button, Card, Txt } from '@/components/ui';
-import { track } from '@/lib/analytics';
 import { GOALS, STUDENT, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
-import { deleteAccountRemote } from '@/lib/sync';
-import { signOut } from '@/lib/supabase';
 import { useApp } from '@/store/app';
 import { colors, domains, fonts, radius, space } from '@/theme';
 
@@ -16,13 +13,9 @@ export default function Profil() {
   const plan = useApp((s) => s.plan);
   const premium = useApp((s) => s.premium);
   const trialEndsAt = useApp((s) => s.trialEndsAt);
-  const setHealthConsent = useApp((s) => s.setHealthConsent);
   const program = useApp((s) => s.program);
   const timetable = useApp((s) => s.timetable);
   const removeDocument = useApp((s) => s.removeDocument);
-  const reset = useApp((s) => s.reset);
-  const [armed, setArmed] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
 
   const rows: [string, string][] = [
     ['Prénom', p.prenom],
@@ -35,26 +28,15 @@ export default function Profil() {
   if (p.activites.includes(STUDENT)) rows.push(['École', `${p.ecole}${p.niveauEtudes ? ' · ' + p.niveauEtudes : ''}`]);
   if (p.goals.includes('salle')) rows.push(['Salle', p.salle.nom]);
 
-  const del = async () => {
-    if (!armed) {
-      setArmed(true);
-      setTimeout(() => setArmed(false), 4000);
-      return;
-    }
-    const r = await deleteAccountRemote();
-    if (!r.ok) {
-      setMsg("La suppression n'a pas abouti. Réessaie dans un instant.");
-      return;
-    }
-    track('account_deleted');
-    reset();
-    router.replace('/onboarding');
-  };
-
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <ScrollView contentContainerStyle={st.body}>
-        <Txt v="title" style={{ marginTop: space.md }}>Profil</Txt>
+        <View style={st.titleRow}>
+          <Txt v="title">Profil</Txt>
+          <Pressable accessibilityRole="button" accessibilityLabel="Réglages" onPress={() => router.push('/reglages')} style={st.gear}>
+            <Glyph name="settings" size={22} />
+          </Pressable>
+        </View>
 
         <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
           <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? 'Liberate Premium' : 'Passer à Premium'}</Txt>
@@ -128,28 +110,23 @@ export default function Profil() {
           ))}
         </Card>
 
-        <Txt v="h2" style={st.h}>Confidentialité</Txt>
-        <Card>
-          <View style={st.toggleRow}>
-            <View style={{ flex: 1 }}>
-              <Txt v="label">Données santé</Txt>
-              <Txt v="small">Poids, sommeil, humeur et alimentation. Sans accord, elles restent sur ton téléphone.</Txt>
-            </View>
-            <Pressable accessibilityRole="switch" accessibilityState={{ checked: p.consent.sante }} onPress={() => setHealthConsent(!p.consent.sante)} style={[st.switch, p.consent.sante && { backgroundColor: colors.brand }]}>
-              <View style={[st.knob, p.consent.sante && { transform: [{ translateX: 20 }] }]} />
-            </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={st.settingsLink}>
+          <Glyph name="settings" size={20} color={colors.brand} />
+          <View style={{ flex: 1 }}>
+            <Txt v="label" style={{ fontFamily: fonts.semibold }}>Réglages</Txt>
+            <Txt v="small">Rappels, vibrations, données santé, compte</Txt>
           </View>
-        </Card>
-
-        <Button kind="link" label="Se déconnecter" onPress={async () => { await signOut(); reset(); router.replace('/onboarding'); }} style={{ marginTop: space.lg }} />
-        <Button kind="link" label={armed ? 'Appuie encore pour tout supprimer' : 'Supprimer mon compte et mes données'} onPress={del} />
-        {msg ? <Txt v="small" style={{ color: colors.danger, textAlign: 'center' }}>{msg}</Txt> : null}
+          <Glyph name="next" size={20} color={colors.muted} />
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const st = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
+  gear: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  settingsLink: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 22, padding: space.lg, marginTop: space.xl },
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.lg, paddingBottom: 130 },
   premium: { marginTop: space.lg, backgroundColor: colors.brand, borderRadius: radius.xl, padding: space.lg },
