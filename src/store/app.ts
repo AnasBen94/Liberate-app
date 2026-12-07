@@ -4,11 +4,13 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { track } from '@/lib/analytics';
 import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
+import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
+import type { ImportResult, Program, Timetable } from '@/lib/organizer';
 import { buildPlan } from '@/lib/plan';
 import { emptyProfile, fmtTime } from '@/lib/profile';
 import { addXp, localDay, nextStreak, openChest, type BadgeId, type ChestResult } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
-import { pushProfile, pushQuest } from '@/lib/sync';
+import { deleteDocument, pushDocument, pushProfile, pushQuest } from '@/lib/sync';
 import type { Meal, Plan, Profile, Quest } from '@/lib/types';
 
 export interface QuestOutcome {
@@ -44,6 +46,11 @@ interface AppState {
   // sorties IRL
   interested: string[];
   irlPlans: IrlPlan[];
+  // IA
+  program: Program | null;
+  timetable: Timetable | null;
+  chat: ChatMsg[];
+  chatUsed: { day: string; count: number };
 
   setHydrated: () => void;
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
@@ -60,6 +67,11 @@ interface AppState {
   addIrlPlan: (pl: Omit<IrlPlan, 'id' | 'checkedIn'>) => IrlPlan;
   removeIrlPlan: (id: string) => void;
   todayPlans: () => IrlPlan[];
+  applyImport: (r: ImportResult) => void;
+  removeDocument: (kind: 'programme' | 'emploi-du-temps') => void;
+  pushChat: (m: ChatMsg) => void;
+  markChatUsed: () => void;
+  chatLeft: () => number;
   reset: () => void;
 }
 
@@ -84,6 +96,10 @@ const initial = () => ({
   history: {} as Record<string, number>,
   interested: [] as string[],
   irlPlans: [] as IrlPlan[],
+  program: null as Program | null,
+  timetable: null as Timetable | null,
+  chat: [] as ChatMsg[],
+  chatUsed: { day: localDay(), count: 0 },
 });
 
 export const useApp = create<AppState>()(
@@ -130,7 +146,7 @@ export const useApp = create<AppState>()(
         get().rollDay();
         const s = get();
         if (s.done.includes(questId) || !s.plan) return null;
-        const quest = questsFor(s.profile, s.plan, s.todayPlans()).find((q) => q.id === questId);
+        const quest = questsFor(s.profile, s.plan, s.todayPlans(), { program: s.program, timetable: s.timetable }).find((q) => q.id === questId);
         if (!quest) return null;
         // Une sortie IRL se valide sur place : pas avant 30 minutes avant l'heure prévue.
         const irl = s.irlPlans.find((pl) => `irl-${pl.id}` === questId);
@@ -205,6 +221,36 @@ export const useApp = create<AppState>()(
       removeIrlPlan: (id) => set({ irlPlans: get().irlPlans.filter((x) => x.id !== id) }),
 
       todayPlans: () => get().irlPlans.filter((pl) => pl.day === get().day),
+
+      applyImport: (r) => {
+        if (r.kind === 'programme') set({ program: r.program });
+        else set({ timetable: r.timetable });
+        track('ai_import_applied', { kind: r.kind });
+        const { userId } = get();
+        if (userId) void pushDocument(userId, r.kind, r.kind === 'programme' ? r.program : r.timetable);
+      },
+
+      removeDocument: (kind) => {
+        set(kind === 'programme' ? { program: null } : { timetable: null });
+        const { userId } = get();
+        if (userId) void deleteDocument(userId, kind);
+      },
+
+      // On garde les 60 derniers messages sur l'appareil.
+      pushChat: (m) => set({ chat: [...get().chat, m].slice(-60) }),
+
+      markChatUsed: () => {
+        const today = localDay();
+        const u = get().chatUsed;
+        set({ chatUsed: u.day === today ? { day: today, count: u.count + 1 } : { day: today, count: 1 } });
+      },
+
+      chatLeft: () => {
+        const s = get();
+        if (s.premium) return Infinity;
+        const used = s.chatUsed.day === localDay() ? s.chatUsed.count : 0;
+        return Math.max(0, FREE_CHAT_PER_DAY - used);
+      },
 
       reset: () => set({ ...initial() }),
     }),

@@ -14,7 +14,10 @@ export type EventName =
   | 'level_up'
   | 'account_deleted'
   | 'irl_plan_created'
-  | 'irl_interest';
+  | 'irl_interest'
+  | 'ai_import_started'
+  | 'ai_import_applied'
+  | 'coach_message';
 
 export function track(event: EventName, props: Record<string, unknown> = {}) {
   if (__DEV__) console.log('[analytics]', event, props);

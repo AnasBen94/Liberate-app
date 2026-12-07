@@ -76,6 +76,18 @@ export async function pushQuest(userId: string, day: string, questId: string, xp
   log('progress', pr.error);
 }
 
+export async function pushDocument(userId: string, kind: 'programme' | 'emploi-du-temps', data: unknown) {
+  if (!supabase) return;
+  const { error } = await supabase.from('user_documents').upsert({ user_id: userId, kind, data });
+  log('user_documents', error);
+}
+
+export async function deleteDocument(userId: string, kind: 'programme' | 'emploi-du-temps') {
+  if (!supabase) return;
+  const { error } = await supabase.from('user_documents').delete().eq('user_id', userId).eq('kind', kind);
+  log('user_documents:delete', error);
+}
+
 /** Supprime le compte et toutes les données (Edge Function `delete-account`). */
 export async function deleteAccountRemote() {
   if (!supabase) return { ok: true };

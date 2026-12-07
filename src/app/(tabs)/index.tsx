@@ -8,7 +8,8 @@ import { Card, ProgressBar, Txt } from '@/components/ui';
 import { RewardSheet } from '@/features/today/RewardSheet';
 import { QuestRow } from '@/features/today/QuestRow';
 import { success } from '@/lib/device';
-import { fmtNumber } from '@/lib/profile';
+import { weekPlan, weekdayOf } from '@/lib/organizer';
+import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, stageName, xpNeeded } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { useApp, type QuestOutcome } from '@/store/app';
@@ -31,6 +32,8 @@ export default function Today() {
   const meals = useApp((s) => s.meals);
   const premium = useApp((s) => s.premium);
   const irlPlans = useApp((s) => s.irlPlans);
+  const program = useApp((s) => s.program);
+  const timetable = useApp((s) => s.timetable);
   const day = useApp((s) => s.day);
   const completeQuest = useApp((s) => s.completeQuest);
   const rollDay = useApp((s) => s.rollDay);
@@ -39,12 +42,16 @@ export default function Today() {
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
   const quests = useMemo(
-    () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day)) : []),
-    [profile, plan, irlPlans, day],
+    () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day), { program, timetable }) : []),
+    [profile, plan, irlPlans, day, program, timetable],
   );
   const eaten = meals.reduce((a, m) => a + m.kcal, 0);
   const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
   const need = xpNeeded(level);
+  const session = useMemo(() => {
+    if (!plan || (!program && !timetable)) return null;
+    return weekPlan({ program, timetable, seances: plan.seances }).find((w) => w.day === weekdayOf())?.session ?? null;
+  }, [plan, program, timetable]);
   const firstDay = xp === 0 && level === 1 && done.length === 0;
 
   const onQuest = (id: string) => {
@@ -101,8 +108,34 @@ export default function Today() {
           <View style={{ flex: 1 }}>
             <Txt v="caption" style={{ fontFamily: fonts.semibold }}>Ton coach Liberate</Txt>
             <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
+            <View style={st.coachActions}>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coachBtn}>
+                <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Parler au coach</Txt>
+              </Pressable>
+              {!program || !timetable ? (
+                <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/coach', params: { import: '1' } })} style={st.coachBtnGhost}>
+                  <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Importer un document</Txt>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         </View>
+
+        {session && session.exercises.length > 0 ? (
+          <Card style={{ marginTop: space.md }}>
+            <View style={st.kcalRow}>
+              <Txt v="h3">{session.name}</Txt>
+              <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{fmtTime(session.at)}</Txt>
+            </View>
+            {session.exercises.slice(0, 6).map((e) => (
+              <View key={e.name} style={st.exRow}>
+                <Txt v="body" style={{ flex: 1, fontSize: 15 }}>{e.name}</Txt>
+                <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ? `${e.sets} × ${e.reps ?? '?'}` : e.reps ?? ''}</Txt>
+              </View>
+            ))}
+            {session.exercises.length > 6 ? <Txt v="caption" style={{ marginTop: 6 }}>+ {session.exercises.length - 6} exercices</Txt> : null}
+          </Card>
+        ) : null}
 
         <View style={st.sectionHead}>
           <Txt v="h2">Quêtes du jour</Txt>
@@ -167,6 +200,10 @@ const st = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12, minHeight: 30, alignItems: 'center' },
   badge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.md, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
+  coachActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  coachBtn: { backgroundColor: colors.brand, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  coachBtnGhost: { backgroundColor: colors.brandSoft, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line },
   coachAv: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: space.xxl, marginBottom: space.xs },
   kcalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

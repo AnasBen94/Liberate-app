@@ -1,4 +1,5 @@
 import { IRL_XP, type Plan as IrlPlan } from './irl';
+import { weekPlan, weekdayOf, type Program, type Timetable } from './organizer';
 import { fmtHours, fmtTime, STUDENT } from './profile';
 import type { GoalId, Plan, Profile, Quest } from './types';
 
@@ -7,15 +8,45 @@ import type { GoalId, Plan, Profile, Quest } from './types';
  * Le coach IA (Edge Function) remplacera ce générateur sans changer le format `Quest`.
  */
 
-const byGoal: Record<GoalId, (p: Profile, plan: Plan) => Quest> = {
-  salle: (p, plan) => ({
-    id: 'gym',
-    domain: 'corps',
-    title: p.salle.niveau === 'Débutant' ? 'Séance découverte, 40 min' : 'Séance haut du corps',
-    detail: `${p.salle.nom || 'Salle'} · objectif ${plan.seances} séance${plan.seances > 1 ? 's' : ''} par semaine`,
-    xp: 40,
-    coachDone: 'Belle séance. Vise une bonne source de protéines au dîner ce soir.',
-  }),
+export interface Docs {
+  program?: Program | null;
+  timetable?: Timetable | null;
+}
+
+const byGoal: Record<GoalId, (p: Profile, plan: Plan, docs: Docs) => Quest> = {
+  salle: (p, plan, docs) => {
+    // Avec un programme ou un emploi du temps importé, la séance du jour vient du planning.
+    if (docs.program || docs.timetable) {
+      const today = weekPlan({ program: docs.program, timetable: docs.timetable, seances: plan.seances }).find((w) => w.day === weekdayOf());
+      if (today?.session) {
+        const first = today.session.exercises[0];
+        return {
+          id: 'gym',
+          domain: 'corps',
+          title: today.session.name === 'Séance' ? 'Séance de salle' : today.session.name,
+          detail: `${p.salle.nom || 'Salle'} · ${fmtTime(today.session.at)}${first ? ` · on commence par ${first.name}` : ''}`,
+          xp: 40,
+          coachDone: 'Belle séance. Vise une bonne source de protéines au dîner ce soir.',
+        };
+      }
+      return {
+        id: 'gym',
+        domain: 'corps',
+        title: 'Récupération active : 20 min de marche',
+        detail: 'Pas de séance prévue aujourd’hui dans ton planning',
+        xp: 15,
+        coachDone: 'La récupération fait partie du programme. Demain, on repart.',
+      };
+    }
+    return {
+      id: 'gym',
+      domain: 'corps',
+      title: p.salle.niveau === 'Débutant' ? 'Séance découverte, 40 min' : 'Séance haut du corps',
+      detail: `${p.salle.nom || 'Salle'} · objectif ${plan.seances} séance${plan.seances > 1 ? 's' : ''} par semaine`,
+      xp: 40,
+      coachDone: 'Belle séance. Vise une bonne source de protéines au dîner ce soir.',
+    };
+  },
   nutri: () => ({
     id: 'meal',
     domain: 'corps',
@@ -102,13 +133,13 @@ export const irlQuest = (pl: IrlPlan): Quest => ({
   coachDone: "C'est ça, la vraie vie. Ce moment compte plus que n'importe quel écran.",
 });
 
-export function questsFor(p: Profile, plan: Plan, todayPlans: IrlPlan[] = []): Quest[] {
+export function questsFor(p: Profile, plan: Plan, todayPlans: IrlPlan[] = [], docs: Docs = {}): Quest[] {
   const ids: GoalId[] = [...p.goals];
   for (const f of FILLERS) {
     if (ids.length >= 4) break;
     if (!ids.includes(f)) ids.push(f);
   }
-  return [...todayPlans.map(irlQuest), ...ids.map((g) => byGoal[g](p, plan))];
+  return [...todayPlans.map(irlQuest), ...ids.map((g) => byGoal[g](p, plan, docs))];
 }
 
 const START_MSG: Record<string, string> = {
