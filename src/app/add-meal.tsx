@@ -4,16 +4,17 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
+import { Scene } from '@/components/scene';
 import { Button, Field, Txt } from '@/components/ui';
 import { useApp } from '@/store/app';
-import { colors, radius, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 const n = (v: string) => {
   const x = parseFloat(v.replace(',', '.'));
   return Number.isFinite(x) && x >= 0 ? x : 0;
 };
 
-/** Ajout rapide d'un repas. Photo IA, code-barres et voix arrivent dans la phase « Nutrition ». */
+/** Ajouter un repas. L'illustration annonce le scan par IA (phase Nutrition) ; l'ajout rapide marche déjà. */
 export default function AddMeal() {
   const addMeal = useApp((s) => s.addMeal);
   const completeQuest = useApp((s) => s.completeQuest);
@@ -31,26 +32,43 @@ export default function AddMeal() {
   };
 
   return (
-    <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={st.safe} edges={['bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
-          <Txt v="title">Ajouter un repas</Txt>
-          <View style={st.soon}>
-            {['Photo', 'Code-barres', 'Voix'].map((m) => (
-              <View key={m} style={st.soonItem}>
-                <Glyph name="lock" size={16} color={colors.muted} />
-                <Txt v="caption">{m}</Txt>
+        <ScrollView contentContainerStyle={{ paddingBottom: space.xl }} keyboardShouldPersistTaps="handled">
+          <Scene kind="food" style={st.hero}>
+            {[
+              { t: '170 kcal', top: '18%', left: '8%' },
+              { t: '90 kcal', top: '38%', left: '40%' },
+              { t: '110 kcal', top: '20%', left: '68%' },
+            ].map((b) => (
+              <View key={b.t} style={[st.bubble, { top: b.top as `${number}%`, left: b.left as `${number}%` }]}>
+                <Txt v="label" style={{ fontFamily: fonts.semibold }}>{b.t}</Txt>
+                <View style={st.pin} />
               </View>
             ))}
-          </View>
-          <Txt v="small" style={{ marginTop: 6 }}>Scan photo, code-barres et voix arrivent avec la prochaine version.</Txt>
+          </Scene>
+          <View style={st.body}>
+            <Txt v="display" style={{ textAlign: 'center' }}>Ton repas, décodé par l'IA</Txt>
+            <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 8 }}>
+              Prends ton assiette en photo : Liberate reconnaît le plat et calcule les calories. Arrive avec la prochaine version.
+            </Txt>
+            <View style={st.soon}>
+              {['Photo', 'Code-barres', 'Voix'].map((m) => (
+                <View key={m} style={st.soonItem}>
+                  <Glyph name="lock" size={14} color={colors.muted} />
+                  <Txt v="caption">{m}</Txt>
+                </View>
+              ))}
+            </View>
 
-          <Field label="Nom du repas" value={label} onChangeText={setLabel} placeholder="ex. Poulet riz légumes" maxLength={60} />
-          <Field label="Calories (kcal)" value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" placeholder="ex. 650" error={kcal && !kcalOk ? 'Entre une valeur entre 1 et 5 000 kcal.' : undefined} />
-          <View style={st.row}>
-            <View style={{ flex: 1 }}><Field label="Protéines (g)" value={p} onChangeText={setP} keyboardType="decimal-pad" placeholder="0" /></View>
-            <View style={{ flex: 1 }}><Field label="Glucides (g)" value={g} onChangeText={setG} keyboardType="decimal-pad" placeholder="0" /></View>
-            <View style={{ flex: 1 }}><Field label="Lipides (g)" value={l} onChangeText={setL} keyboardType="decimal-pad" placeholder="0" /></View>
+            <Txt v="h2" style={{ marginTop: space.xxl }}>Ajout rapide</Txt>
+            <Field label="Nom du repas" value={label} onChangeText={setLabel} placeholder="ex. Poulet riz légumes" maxLength={60} />
+            <Field label="Calories (kcal)" value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" placeholder="ex. 650" error={kcal && !kcalOk ? 'Entre une valeur entre 1 et 5 000 kcal.' : undefined} />
+            <View style={st.row}>
+              <View style={{ flex: 1 }}><Field label="Protéines (g)" value={p} onChangeText={setP} keyboardType="decimal-pad" placeholder="0" /></View>
+              <View style={{ flex: 1 }}><Field label="Glucides (g)" value={g} onChangeText={setG} keyboardType="decimal-pad" placeholder="0" /></View>
+              <View style={{ flex: 1 }}><Field label="Lipides (g)" value={l} onChangeText={setL} keyboardType="decimal-pad" placeholder="0" /></View>
+            </View>
           </View>
         </ScrollView>
         <View style={st.foot}>
@@ -64,9 +82,12 @@ export default function AddMeal() {
 
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  body: { padding: space.xl },
-  soon: { flexDirection: 'row', gap: 8, marginTop: space.lg },
-  soonItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  hero: { height: 300, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
+  bubble: { position: 'absolute', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  pin: { position: 'absolute', bottom: -14, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.white },
+  body: { paddingHorizontal: space.xl, paddingTop: space.xl },
+  soon: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: space.lg },
+  soonItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
   row: { flexDirection: 'row', gap: 10 },
-  foot: { paddingHorizontal: space.xl, paddingBottom: space.sm },
+  foot: { paddingHorizontal: space.xl, paddingTop: space.sm },
 });

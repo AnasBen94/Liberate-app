@@ -19,6 +19,8 @@ export interface QuestOutcome {
   gained: number;
   leveledUp: boolean;
   level: number;
+  streak: number;
+  streakUp: boolean; // première quête du jour : la série avance
 }
 
 interface AppState {
@@ -43,6 +45,7 @@ interface AppState {
   done: string[];
   meals: Meal[];
   history: Record<string, number>; // XP gagnés par jour
+  log: Record<string, string[]>; // quêtes validées par jour (pour les séries par habitude)
   // sorties IRL
   interested: string[];
   irlPlans: IrlPlan[];
@@ -94,6 +97,7 @@ const initial = () => ({
   done: [] as string[],
   meals: [] as Meal[],
   history: {} as Record<string, number>,
+  log: {} as Record<string, string[]>,
   interested: [] as string[],
   irlPlans: [] as IrlPlan[],
   program: null as Program | null,
@@ -160,6 +164,13 @@ export const useApp = create<AppState>()(
         const badges = chest.badge && !s.badges.includes(chest.badge) ? [...s.badges, chest.badge] : s.badges;
         const today = s.day;
         const streak = nextStreak(s.streak, s.lastQuestDay, today);
+        const streakUp = s.lastQuestDay !== today;
+        // On garde 120 jours d'historique par quête.
+        const keep = Object.keys(s.log).sort().slice(-119);
+        const log: Record<string, string[]> = {};
+        for (const d of keep) log[d] = s.log[d];
+        const base = (questId.startsWith('irl-') ? 'irl' : questId);
+        log[today] = [...(log[today] ?? []), base];
         const irlPlans = questId.startsWith('irl-')
           ? s.irlPlans.map((pl) => (`irl-${pl.id}` === questId ? { ...pl, checkedIn: true } : pl))
           : s.irlPlans;
@@ -174,11 +185,12 @@ export const useApp = create<AppState>()(
           lastQuestDay: today,
           coach: quest.coachDone,
           history: { ...s.history, [today]: (s.history[today] ?? 0) + gained },
+          log,
         });
         track('quest_completed', { quest: questId, tier: chest.tier });
         if (lv.leveledUp) track('level_up', { level: lv.level });
         if (s.userId) void pushQuest(s.userId, today, questId, gained, { xp: lv.xp, level: lv.level, streak, badges });
-        return { quest, chest, gained, leveledUp: lv.leveledUp, level: lv.level };
+        return { quest, chest, gained, leveledUp: lv.leveledUp, level: lv.level, streak, streakUp };
       },
 
       addMeal: (m) => {

@@ -151,7 +151,7 @@ export default function Profil() {
 
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
+  body: { paddingHorizontal: space.lg, paddingBottom: 130 },
   premium: { marginTop: space.lg, backgroundColor: colors.brand, borderRadius: radius.xl, padding: space.lg },
   h: { marginTop: space.xxl, marginBottom: space.sm },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
