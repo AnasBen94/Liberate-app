@@ -19,8 +19,9 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppIcon, Glyph, Ring, Wordmark, type GlyphName } from '@/components/brand';
+import { Aurora } from '@/components/aurora';
 import { Confetti, FloatingXp } from '@/components/celebrate';
-import { Glass } from '@/components/glass';
+import { Glass, GlassBg, glassHost } from '@/components/glass';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Scene, type SceneKind } from '@/components/scene';
@@ -75,6 +76,7 @@ export default function Intro() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
+      <Aurora />
       <View style={st.top}>
         <Wordmark height={26} />
         {page < LAST ? (
@@ -363,7 +365,8 @@ function Streak({ active }: { active: boolean }) {
       </Animated.View>
       <Txt v="display" style={{ fontSize: 44, lineHeight: 52, marginTop: 8 }}>{Math.round(days)} jours</Txt>
       <Txt v="small">de série · prochain palier à 14</Txt>
-      <View style={st.weekCard}>
+      <View style={[st.weekCard, glassHost]}>
+        <GlassBg radius={24} />
         <WeekFlames active={(d) => week.findIndex((w) => w.day === d) < lit} />
       </View>
     </View>
@@ -384,7 +387,8 @@ function Week({ active }: { active: boolean }) {
   ] as const;
   return (
     <View style={{ width: 310, height: 310, justifyContent: 'center' }}>
-      <View style={st.weekGrid}>
+      <View style={[st.weekGrid, glassHost]}>
+        <GlassBg radius={28} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           {days.map((d, i) => (
             <View key={i} style={{ width: 34, alignItems: 'center', gap: 6 }}>
@@ -516,7 +520,8 @@ function Ready({ active }: { active: boolean }) {
       </Animated.View>
       {steps.map((s, i) =>
         active ? (
-          <Animated.View key={s.label} entering={enter(200 + i * 220)} style={st.readyRow}>
+          <Animated.View key={s.label} entering={enter(200 + i * 220)} style={[st.readyRow, glassHost]}>
+            <GlassBg radius={20} />
             <View style={st.readyIcon}>
               <Glyph name={s.icon} size={18} color={colors.brand} />
             </View>

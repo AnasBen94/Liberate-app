@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
+import { GlassBg, glassHost } from '@/components/glass';
+import { Aurora } from '@/components/aurora';
 import { Button, Card, Txt } from '@/components/ui';
 import { GOALS, STUDENT, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { useApp } from '@/store/app';
@@ -30,10 +32,12 @@ export default function Profil() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
+      <Aurora />
       <ScrollView contentContainerStyle={st.body}>
         <View style={st.titleRow}>
           <Txt v="title">Profil</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel="Réglages" onPress={() => router.push('/reglages')} style={st.gear}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Réglages" onPress={() => router.push('/reglages')} style={[st.gear, glassHost]}>
+            <GlassBg />
             <Glyph name="settings" size={22} />
           </Pressable>
         </View>
@@ -110,7 +114,8 @@ export default function Profil() {
           ))}
         </Card>
 
-        <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={st.settingsLink}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={[st.settingsLink, glassHost]}>
+          <GlassBg radius={22} />
           <Glyph name="settings" size={20} color={colors.brand} />
           <View style={{ flex: 1 }}>
             <Txt v="label" style={{ fontFamily: fonts.semibold }}>Réglages</Txt>

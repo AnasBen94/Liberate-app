@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { Glass, glassShadow } from '@/components/glass';
 import { PressableScale } from '@/components/motion';
 import { tap } from '@/lib/device';
 import { colors, fonts, radius, shadow, space } from '@/theme';
@@ -202,8 +203,15 @@ function RoundBtn({ label, a11y, onPress, disabled }: { label: string; a11y: str
 
 /* ---------- Divers ---------- */
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[s.card, shadow, style]}>{children}</View>;
+/** Carte en verre liquide (le fond coloré passe à travers). `plain` : carte blanche pleine. */
+export function Card({ children, style, plain }: { children: ReactNode; style?: StyleProp<ViewStyle>; plain?: boolean }) {
+  if (plain) return <View style={[s.card, shadow, style]}>{children}</View>;
+  return (
+    <View style={[s.card, s.glassCard, glassShadow, style]}>
+      <Glass radius={radius.xl} pointerEvents="none" style={s.glassBg} />
+      {children}
+    </View>
+  );
 }
 
 export function ProgressBar({ value, color = colors.brand, height = 8 }: { value: number; color?: string; height?: number }) {
@@ -286,6 +294,8 @@ const s = StyleSheet.create({
   },
   roundText: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 26, color: colors.ink },
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.lg },
+  glassCard: { backgroundColor: 'transparent', zIndex: 0 },
+  glassBg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 },
   track: { backgroundColor: 'rgba(17,17,20,0.08)', borderRadius: radius.pill, overflow: 'hidden' },
   check: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.lg },
   box: {

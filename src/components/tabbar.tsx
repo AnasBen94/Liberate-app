@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tap } from '@/lib/device';
@@ -28,7 +29,67 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
   const stretch = useSharedValue(1);
   const squash = useSharedValue(1);
   const rot = useSharedValue(0);
+  const lift = useSharedValue(1);
+  const start = useSharedValue(0);
+  const minX = useSharedValue(0);
+  const maxX = useSharedValue(0);
   const active = state.routes[state.index]?.name;
+
+  useEffect(() => {
+    const v = Object.values(xs);
+    if (!v.length) return;
+    minX.value = Math.min(...v);
+    maxX.value = Math.max(...v);
+  }, [xs, minX, maxX]);
+
+  // Fin du glisser : la lentille se pose sur l'onglet le plus proche.
+  // (Lu via une référence : le geste garde la même fonction d'un rendu à l'autre.)
+  const latest = useRef({ xs, active, routes: state.routes, navigateToTab });
+  latest.current = { xs, active, routes: state.routes, navigateToTab };
+  const snap = useCallback(
+    (pos: number) => {
+      const { xs: pos0, active: cur, routes, navigateToTab: go } = latest.current;
+      const entries = Object.entries(pos0);
+      if (!entries.length) return;
+      const [name] = entries.reduce((best, e) => (Math.abs(e[1] - pos) < Math.abs(best[1] - pos) ? e : best));
+      const route = routes.find((r) => r.name === name);
+      if (route && name !== cur) {
+        tap();
+        go(route.key);
+      } else x.value = withSpring(pos0[cur] ?? pos, spring);
+    },
+    [x],
+  );
+  const dragging = useSharedValue(false);
+  const draggedAt = useRef(0);
+  const markDrag = useCallback(() => {
+    draggedAt.current = Date.now();
+  }, []);
+
+  // On peut faire glisser la lentille d'un onglet à l'autre, comme sur iOS 26 : elle grossit et s'étire sous le doigt.
+  const drag = usePanGesture({
+    activeOffsetX: [-10, 10],
+    onActivate: () => {
+      'worklet';
+      dragging.value = true;
+      start.value = x.value;
+      lift.value = withSpring(1.18, bouncy);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      x.value = Math.min(maxX.value, Math.max(minX.value, start.value + e.translationX));
+      stretch.value = 1 + Math.min(0.4, Math.abs(e.velocityX) / 2500);
+    },
+    onFinalize: () => {
+      'worklet';
+      if (!dragging.value) return;
+      dragging.value = false;
+      runOnJS(markDrag)();
+      lift.value = withSpring(1, bouncy);
+      stretch.value = withSpring(1, bouncy);
+      runOnJS(snap)(x.value);
+    },
+  });
 
   useEffect(() => {
     const target = xs[active];
@@ -46,7 +107,7 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
 
   const lens = useAnimatedStyle(() => ({
     opacity: x.value < 0 ? 0 : 1,
-    transform: [{ translateX: Math.max(0, x.value) }, { scaleX: stretch.value }, { scaleY: squash.value }],
+    transform: [{ translateX: Math.max(0, x.value) }, { scale: lift.value }, { scaleX: stretch.value }, { scaleY: squash.value }],
   }));
   const rotStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
   const onLayout = (name: string) => (e: LayoutChangeEvent) => {
@@ -73,13 +134,15 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
           if (focused) stretch.value = withSequence(withTiming(1.08, { duration: 90 }), withSpring(1, bouncy));
         }}
         onPress={() => {
-          if (focused) return;
+          // Un glisser de la lentille ne doit pas se terminer en appui sur l'onglet de départ.
+          if (focused || Date.now() - draggedAt.current < 400) return;
           tap();
           navigateToTab(route.key);
         }}
         style={st.item}
       >
-        <Glyph name={ICONS[route.name] ?? 'today'} size={22} color={focused ? colors.brand : colors.ink} strokeWidth={focused ? 2.4 : 2} />
+        {/* Sous la lentille, l'icône est grossie, comme à travers une loupe. */}
+        <Glyph name={ICONS[route.name] ?? 'today'} size={focused ? 25 : 22} color={focused ? colors.brand : colors.ink} strokeWidth={focused ? 2.4 : 2} />
       </Pressable>
     );
   };
@@ -88,14 +151,16 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
     <View pointerEvents="box-none" style={[st.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <GlassGroup spacing={14} style={st.row}>
         <View style={[st.barShadow, { flex: 1 }]}>
-          <Glass radius={999} style={st.bar}>
+          <GestureDetector gesture={drag}>
+          <Glass radius={999} interactive style={st.bar}>
             <Animated.View pointerEvents="none" style={[st.lensWrap, lens]}>
               <Glass radius={SIZE / 2} style={st.lens} pointerEvents="none">
-                <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(124,57,214,0.14)' }]} />
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(124,57,214,0.18)' }]} />
               </Glass>
             </Animated.View>
             {tabs.map(renderTab)}
           </Glass>
+          </GestureDetector>
         </View>
         <View style={st.scanShadow}>
           <Pressable
@@ -124,7 +189,7 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   barShadow: { borderRadius: 999, shadowColor: '#1E1F22', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 6, minHeight: SIZE + 12 },
-  lensWrap: { position: 'absolute', top: 6, left: 0, width: SIZE, height: SIZE },
+  lensWrap: { position: 'absolute', top: 6, left: 0, width: SIZE, height: SIZE, borderRadius: SIZE / 2, shadowColor: '#7C39D6', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   lens: { width: SIZE, height: SIZE },
   item: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center' },
   scanShadow: { borderRadius: 999, shadowColor: '#7C39D6', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 },

@@ -4,9 +4,10 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type Scro
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeGlyph, Glyph, Ring } from '@/components/brand';
+import { Aurora } from '@/components/aurora';
 import { Scene } from '@/components/scene';
 import { Confetti, FloatingXp } from '@/components/celebrate';
-import { Glass } from '@/components/glass';
+import { Glass, GlassBg, glassHost } from '@/components/glass';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
@@ -80,6 +81,7 @@ export default function Today() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
+      <Aurora />
       <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         {/* En-tête */}
         <View style={st.header}>
@@ -100,7 +102,8 @@ export default function Today() {
 
         {/* Barre coach, façon recherche */}
         <View style={st.searchRow}>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/coach')} style={st.search}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/coach')} style={[st.search, glassHost]}>
+            <GlassBg />
             <Glyph name="spark" size={18} color={colors.brand} />
             <Txt v="body" style={{ color: colors.muted, flex: 1 }} numberOfLines={1}>Demande au coach…</Txt>
           </Pressable>
@@ -115,7 +118,8 @@ export default function Today() {
           {FILTERS.map((f) => {
             const on = f === filter;
             return (
-              <Pressable key={f} onPress={() => { tap(); setFilter(f); }} style={[st.chip, on && st.chipOn]}>
+              <Pressable key={f} onPress={() => { tap(); setFilter(f); }} style={[st.chip, glassHost, on && st.chipOn]}>
+                {on ? null : <GlassBg />}
                 <Txt v="label" style={[on && { color: colors.white }]}>{f === 'tout' ? 'Tout' : domains[f].label}</Txt>
               </Pressable>
             );

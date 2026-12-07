@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
 import { Avatars, HeartButton } from '@/components/social';
-import { Glass } from '@/components/glass';
+import { Aurora } from '@/components/aurora';
+import { Glass, GlassBg, glassHost } from '@/components/glass';
 import { Scene } from '@/components/scene';
 import { Appear, PressableScale } from '@/components/motion';
 import { Txt } from '@/components/ui';
@@ -72,6 +73,7 @@ export default function Sorties() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
+      <Aurora />
       <ScrollView contentContainerStyle={st.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={st.header}>
           <View style={{ flex: 1 }}>
@@ -84,7 +86,8 @@ export default function Sorties() {
         </View>
 
         <View style={st.searchRow}>
-          <View style={st.search}>
+          <View style={[st.search, glassHost]}>
+            <GlassBg />
             <Glyph name="search" size={20} color={colors.dark} />
             <TextInput
               value={query}
@@ -111,7 +114,8 @@ export default function Sorties() {
             {(Object.keys(CATEGORIES) as EventCategory[]).map((c) => {
               const on = cat === c;
               return (
-                <Pressable key={c} onPress={() => { tap(); setCat(on ? null : c); }} style={[st.chip, on && st.chipOn]}>
+                <Pressable key={c} onPress={() => { tap(); setCat(on ? null : c); }} style={[st.chip, glassHost, on && st.chipOn]}>
+                  {on ? null : <GlassBg />}
                   <View style={[st.dot, { backgroundColor: CATEGORIES[c].color }]} />
                   <Txt v="label" style={[on && { color: colors.white }]}>{CATEGORIES[c].label}</Txt>
                 </Pressable>
@@ -163,7 +167,8 @@ export default function Sorties() {
           <>
             <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={[st.chips, { paddingTop: space.xl }]}>
               {days.map((d) => (
-                <Pressable key={d} onPress={() => { tap(); setDay(d); }} style={[st.chip, d === day && st.chipOn]}>
+                <Pressable key={d} onPress={() => { tap(); setDay(d); }} style={[st.chip, glassHost, d === day && st.chipOn]}>
+                  {d === day ? null : <GlassBg />}
                   <Txt v="label" style={[d === day && { color: colors.white }]}>{dayLabel(d)}</Txt>
                 </Pressable>
               ))}
@@ -235,7 +240,8 @@ function BigEventCard({ e, width, on, onHeart }: { e: IrlEvent; width: number; o
 
 function EventCard({ e, on, onHeart, withDay }: { e: IrlEvent; on: boolean; onHeart: () => void; withDay?: boolean }) {
   return (
-    <PressableScale scaleTo={0.98} accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={st.card}>
+    <PressableScale scaleTo={0.98} accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={[st.card, glassHost]}>
+      <GlassBg radius={28} />
       <Scene kind={e.category} style={st.cardImg}>
         <View style={{ alignItems: 'flex-end', padding: 10 }}>
           <HeartButton on={on} onPress={onHeart} size={40} />
