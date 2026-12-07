@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
-import { Glass, GlassBg, glassHost } from '@/components/glass';
+import { GlassBg, glassHost } from '@/components/glass';
 import { Aurora } from '@/components/aurora';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
@@ -38,9 +38,11 @@ export default function Journal() {
   const [sel, setSel] = useState<string | null>(null);
 
   // Un objectif perso tout juste créé arrive sélectionné.
-  useEffect(() => {
-    if (wanted && trackers.some((t) => t.id === wanted)) setSel(wanted);
-  }, [wanted, trackers]);
+  const [seen, setSeen] = useState<string | undefined>(undefined);
+  if (wanted !== seen && wanted && trackers.some((t) => t.id === wanted)) {
+    setSeen(wanted);
+    setSel(wanted);
+  }
 
   const def = trackers.find((t) => t.id === sel) ?? trackers[0];
   const size = Math.min(width - 2 * space.lg, 320);

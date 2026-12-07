@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { FRIENDS, sampleEvents, searchEvents } from '../irl';
+import { FRIENDS, sampleEvents, searchEvents , irlCheckInOpen } from '../irl';
 import { buildPlan } from '../plan';
 import { emptyProfile } from '../profile';
 import { questsFor } from '../quests';
+
+
+import { currentWeek, habitStats, lastDays, nextMilestone } from '../streaks';
 
 const events = sampleEvents(new Date(2026, 11, 7));
 
@@ -40,16 +43,12 @@ describe('sorties IRL', () => {
   });
 });
 
-import { irlCheckInOpen } from '../irl';
-
 describe('check-in IRL', () => {
   it('ouvre 30 minutes avant', () => {
     expect(irlCheckInOpen(20 * 60, new Date(2026, 11, 7, 19, 29))).toBe(false);
     expect(irlCheckInOpen(20 * 60, new Date(2026, 11, 7, 19, 30))).toBe(true);
   });
 });
-
-import { currentWeek, habitStats, lastDays, nextMilestone } from '../streaks';
 
 describe('séries', () => {
   const now = new Date(2026, 11, 9); // mercredi

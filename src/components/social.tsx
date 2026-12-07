@@ -32,7 +32,7 @@ export function HeartButton({ on, onPress, size = 44 }: { on: boolean; onPress: 
       accessibilityLabel={on ? 'Retirer des intérêts' : 'Je suis intéressé'}
       onPress={() => {
         // Le cœur « éclate » quand on l'active.
-        s.value = withSequence(withSpring(on ? 0.85 : 1.3, bouncy), withSpring(1, bouncy));
+        s.set(withSequence(withSpring(on ? 0.85 : 1.3, bouncy), withSpring(1, bouncy)));
         onPress();
       }}
     >

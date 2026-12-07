@@ -49,7 +49,7 @@ export default function AddMeal() {
             ))}
           </IllusBackdrop>
           <View style={st.body}>
-            <Txt v="display" style={{ textAlign: 'center' }}>Ton repas, décodé par l'IA</Txt>
+            <Txt v="display" style={{ textAlign: 'center' }}>Ton repas, décodé par l’IA</Txt>
             <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 8 }}>
               Prends ton assiette en photo : Liberate reconnaît le plat et calcule les calories. Arrive avec la prochaine version.
             </Txt>

@@ -62,7 +62,6 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const [notice, setNotice] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
 
   const steps = useMemo(() => stepsFor(p, { edit, needsCode: isSupabaseConfigured, noWelcome: intro }), [p, edit, intro]);
@@ -73,11 +72,16 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const soft = ['compte', 'age', 'nutriMesures', 'nutriBut', 'code'].includes(step.key);
   const errorText = check.error ?? (check.ok ? null : 'Complète cette étape pour continuer.');
 
+  // Nouvelle étape : on efface l'erreur et le message de la précédente.
+  const [shownStep, setShownStep] = useState(step.key);
+  if (shownStep !== step.key) {
+    setShownStep(step.key);
+    setShowErr(false);
+    setNotice(null);
+  }
   useEffect(() => {
     track('onboarding_step_viewed', { step: step.key, index: idx });
     scroll.current?.scrollTo({ y: 0, animated: false });
-    setShowErr(false);
-    setNotice(null);
   }, [step.key, idx]);
 
   // Le plan suit les réponses tant que l'utilisateur ne l'a pas encore affiché ;
@@ -145,7 +149,6 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
         setNotice('Ce code ne marche pas. Vérifie-le ou demande-en un nouveau.');
         return;
       }
-      setUserId(res.userId);
       return finish(res.userId);
     }
     go(1);
@@ -505,7 +508,7 @@ function StepBody(props: {
               </View>
             ))}
           </View>
-          <Txt v="small" style={{ marginTop: space.xl }}>Tu choisis exactement ce que Liberate peut lire. Tu peux retirer l'accès à tout moment.</Txt>
+          <Txt v="small" style={{ marginTop: space.xl }}>Tu choisis exactement ce que Liberate peut lire. Tu peux retirer l’accès à tout moment.</Txt>
         </View>
       );
 
@@ -536,10 +539,10 @@ function StepBody(props: {
       return (
         <>
           <Checkbox checked={p.consent.cgu} onChange={(v) => up({ consent: { ...p.consent, cgu: v } })}>
-            J'accepte les conditions d'utilisation et la politique de confidentialité.
+            J’accepte les conditions d’utilisation et la politique de confidentialité.
           </Checkbox>
           <Checkbox checked={p.consent.sante} onChange={(v) => up({ consent: { ...p.consent, sante: v } })}>
-            J'autorise Liberate à utiliser mes données de santé (poids, sommeil, humeur, alimentation) pour me coacher. Facultatif.
+            J’autorise Liberate à utiliser mes données de santé (poids, sommeil, humeur, alimentation) pour me coacher. Facultatif.
           </Checkbox>
           <Txt v="small" style={{ marginTop: space.lg }}>
             Sans cette autorisation, ces données restent uniquement sur ton téléphone. Elles ne sont jamais vendues ni utilisées pour de la publicité.
@@ -688,7 +691,7 @@ function PlanView({ p, plan, setPlan }: { p: Profile; plan: Plan; setPlan: (p: P
       </View>
 
       <Txt v="caption" style={{ marginTop: space.lg }}>
-        Estimations à partir de formules reconnues. Elles ne remplacent pas l'avis d'un médecin ou d'un diététicien.
+        Estimations à partir de formules reconnues. Elles ne remplacent pas l’avis d’un médecin ou d’un diététicien.
       </Txt>
     </View>
   );

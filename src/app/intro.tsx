@@ -135,7 +135,7 @@ export default function Intro() {
               <Txt v="label" style={st.ctaText}>Créer mon parcours</Txt>
             </PressableScale>
             <Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: '/onboarding', params: { demo: '1' } })} style={st.link}>
-              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.ink }}>Voir avec un profil d'exemple</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.ink }}>Voir avec un profil d’exemple</Txt>
             </Pressable>
           </Animated.View>
         )}
@@ -153,15 +153,15 @@ function Art({ id, active, onLock }: { id: PageId; active: boolean; onLock: (l: 
     case 'geste':
       return <TryIt onLock={onLock} />;
     case 'evolution':
-      return <Evolve active={active} />;
+      return <Evolve key={String(active)} active={active} />;
     case 'serie':
-      return <Streak active={active} />;
+      return <Streak key={String(active)} active={active} />;
     case 'coach':
       return <Week active={active} />;
     case 'sorties':
       return <Outings active={active} />;
     case 'calories':
-      return <Journal active={active} />;
+      return <Journal key={String(active)} active={active} />;
     case 'pret':
       return <Ready active={active} />;
   }
@@ -319,10 +319,7 @@ const EVOLVE_STEPS = [1, 2, 5, 7, 9, 10];
 function Evolve({ active }: { active: boolean }) {
   const [k, setK] = useState(0);
   useEffect(() => {
-    if (!active) {
-      setK(0);
-      return;
-    }
+    if (!active) return;
     const id = setInterval(() => setK((v) => (v + 1) % EVOLVE_STEPS.length), 1100);
     return () => clearInterval(id);
   }, [active]);
@@ -349,10 +346,7 @@ function Streak({ active }: { active: boolean }) {
   const week = currentWeek();
   const [lit, setLit] = useState(0);
   useEffect(() => {
-    if (!active) {
-      setLit(0);
-      return;
-    }
+    if (!active) return;
     let n = 0;
     const id = setInterval(() => {
       n += 1;
@@ -474,10 +468,7 @@ const JOURNAL = [
 function Journal({ active }: { active: boolean }) {
   const [k, setK] = useState(0);
   useEffect(() => {
-    if (!active) {
-      setK(0);
-      return;
-    }
+    if (!active) return;
     const id = setInterval(() => setK((v) => (v + 1) % JOURNAL.length), 1700);
     return () => clearInterval(id);
   }, [active]);

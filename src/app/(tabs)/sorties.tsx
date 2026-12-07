@@ -52,9 +52,10 @@ export default function Sorties() {
   const today = localDay();
   const searching = query.trim().length > 0;
   const filt = (l: IrlEvent[]) => (cat ? l.filter((e) => e.category === cat) : l);
-  const featured = useMemo(() => filt(events.filter((e) => e.day === day)), [events, day, cat]);
-  const later = useMemo(() => filt(events.filter((e) => e.day > day)).slice(0, 8), [events, day, cat]);
-  const results = useMemo(() => filt(searchEvents(events, query)), [events, query, cat]);
+  // Le compilateur React mémorise déjà ces calculs.
+  const featured = filt(events.filter((e) => e.day === day));
+  const later = filt(events.filter((e) => e.day > day)).slice(0, 8);
+  const results = filt(searchEvents(events, query));
   const cardW = Math.min(width - 64, 380);
 
   const heart = (e: IrlEvent) => {
@@ -145,7 +146,7 @@ export default function Sorties() {
                   </View>
                   {open ? (
                     <Pressable accessibilityRole="button" onPress={() => checkIn(pl.id)} style={st.checkBtn}>
-                      <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>J'y suis · +{IRL_XP}</Txt>
+                      <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>J’y suis · +{IRL_XP}</Txt>
                     </Pressable>
                   ) : checked ? (
                     <Txt v="caption" style={{ color: colors.success, fontFamily: fonts.semibold }}>Fait ✓</Txt>
@@ -202,7 +203,7 @@ export default function Sorties() {
             ) : null}
           </>
         )}
-        <Txt v="caption" style={{ marginTop: space.lg, textAlign: 'center' }}>Événements et amis d'exemple. Les vrais agendas arrivent avec la prochaine version.</Txt>
+        <Txt v="caption" style={{ marginTop: space.lg, textAlign: 'center' }}>Événements et amis d’exemple. Les vrais agendas arrivent avec la prochaine version.</Txt>
       </ScrollView>
     </SafeAreaView>
   );

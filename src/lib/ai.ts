@@ -18,6 +18,7 @@ import {
   type Timetable,
 } from './organizer';
 import { isSupabaseConfigured, supabase } from './supabase';
+import type { CoachContext } from './coachLocal';
 
 export const aiIsLive = isSupabaseConfigured;
 export const FREE_CHAT_PER_DAY = 5;
@@ -72,7 +73,6 @@ export async function readDocument(file: PickedFile, kind: DocKind): Promise<Imp
 }
 
 export type { CoachContext } from './coachLocal';
-import type { CoachContext } from './coachLocal';
 
 export async function askCoach(history: ChatMsg[], ctx: CoachContext, docs: { program: Program | null; timetable: Timetable | null; seances: number }): Promise<string> {
   if (!supabase) {

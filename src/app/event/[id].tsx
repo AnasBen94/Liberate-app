@@ -71,7 +71,7 @@ export default function EventDetail() {
           ) : null}
 
           <Txt v="body" style={{ marginTop: space.lg, color: colors.ink }} numberOfLines={more ? undefined : 2}>
-            {e.blurb} {e.venue}, {e.area} de chez toi. Une sortie simple pour décrocher de l'écran et voir du monde.
+            {e.blurb} {e.venue}, {e.area} de chez toi. Une sortie simple pour décrocher de l’écran et voir du monde.
           </Txt>
           <Pressable onPress={() => setMore((v) => !v)} hitSlop={8}>
             <Txt v="label" style={{ textDecorationLine: 'underline', marginTop: 6 }}>{more ? 'Voir moins' : 'Lire plus'}</Txt>

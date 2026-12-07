@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Linking, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,37 +29,25 @@ export function currentFocusStatus(iosSetup: boolean): Exclude<FocusStatus, 'on'
 export function useFocusMode(active: boolean) {
   const auto = useApp((s) => s.settings.autoFocus);
   const iosSetup = useApp((s) => s.settings.iosFocusSetup);
-  const [status, setStatus] = useState<FocusStatus>('off');
+  // Change à chaque retour dans l'appli (après avoir donné l'autorisation dans les réglages Android).
+  const [tick, setTick] = useState(0);
   const want = active && auto;
-
-  const apply = useCallback(() => {
-    if (!want) {
-      stopDnd();
-      setStatus('off');
-      return;
-    }
-    const s = currentFocusStatus(iosSetup);
-    if (s !== 'ready') {
-      setStatus(s);
-      return;
-    }
-    const ok = startDnd();
-    setStatus(ok ? 'on' : 'needs-access');
-    if (ok) track('focus_mode', { on: true });
-  }, [want, iosSetup]);
+  const base = currentFocusStatus(iosSetup);
+  const status: FocusStatus = !want ? 'off' : base === 'ready' ? 'on' : base;
 
   useEffect(() => {
-    apply();
-  }, [apply]);
-  // À la fin (écran quitté), on rend la main : seulement si c'est Liberate qui l'avait allumé.
-  useEffect(() => () => void stopDnd(), []);
-  // Retour des réglages Android après avoir donné l'autorisation : on réessaie.
+    if (!want || base !== 'ready') return;
+    if (startDnd()) track('focus_mode', { on: true });
+    // À la fin (écran quitté, séance finie) : on rend la main, seulement si c'est Liberate qui l'avait allumé.
+    return () => void stopDnd();
+  }, [want, base, tick]);
+
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && apply());
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && setTick((t) => t + 1));
     return () => sub.remove();
-  }, [apply]);
+  }, []);
 
-  return { status, retry: apply };
+  return { status, retry: () => setTick((t) => t + 1) };
 }
 
 /** Pastille d'état en haut d'une séance ou d'un minuteur. Un appui explique et règle. */
@@ -106,7 +94,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
                 <Txt v="body" style={{ flex: 1, fontSize: 15 }}>{t}</Txt>
               </View>
             ))}
-            <Txt v="small" style={[st.center, { marginTop: space.md }]}>« Ne pas déranger » s'allumera quand tu ouvres Liberate et s'éteindra quand tu la quittes.</Txt>
+            <Txt v="small" style={[st.center, { marginTop: space.md }]}>« Ne pas déranger » s’allumera quand tu ouvres Liberate et s’éteindra quand tu la quittes.</Txt>
             <Button label={iosSetup ? 'C’est réglé' : 'C’est fait'} onPress={() => { updateSettings({ iosFocusSetup: true }); onRetry?.(); onClose(); }} style={{ marginTop: space.lg }} />
             <Button kind="link" label="Ouvrir les Réglages" onPress={() => Linking.openSettings()} />
           </>
@@ -114,7 +102,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
           <>
             <Txt v="h2" style={st.center}>Mode focus</Txt>
             <Txt v="body" style={[st.center, st.muted]}>
-              Il fonctionne dans l'appli mobile. Sur Android, Liberate active « Ne pas déranger » pendant tes séances et tes minuteurs, puis le coupe à la fin. Sur iPhone, il s'appuie sur une Concentration.
+              Il fonctionne dans l’appli mobile. Sur Android, Liberate active « Ne pas déranger » pendant tes séances et tes minuteurs, puis le coupe à la fin. Sur iPhone, il s’appuie sur une Concentration.
             </Txt>
             <Button label="Compris" onPress={onClose} style={{ marginTop: space.lg }} />
           </>
@@ -126,7 +114,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
             </Txt>
             {status === 'needs-access' ? (
               <>
-                <Txt v="small" style={[st.center, { marginTop: space.md }]}>Android demande ton accord une seule fois : active Liberate dans la liste qui s'ouvre.</Txt>
+                <Txt v="small" style={[st.center, { marginTop: space.md }]}>Android demande ton accord une seule fois : active Liberate dans la liste qui s’ouvre.</Txt>
                 <Button label="Autoriser Liberate" onPress={() => openFocusAccess()} style={{ marginTop: space.lg }} />
                 <Button kind="link" label="Plus tard" onPress={onClose} />
               </>
