@@ -29,6 +29,16 @@ export interface Settings {
   haptics: boolean;
   reminder: boolean;
   reminderHour: number;
+  /** « Ne pas déranger » automatique pendant les séances et les minuteurs focus. */
+  autoFocus: boolean;
+  /** iPhone : la personne a réglé l'activation automatique de Concentration pour Liberate. */
+  iosFocusSetup: boolean;
+}
+
+export interface Training {
+  splitId: string | null; // null : split conseillé
+  next: number; // prochain jour du split
+  swaps: Record<string, string>; // « split:jour:emplacement » → exercice choisi
 }
 
 interface AppState {
@@ -68,6 +78,10 @@ interface AppState {
   sleepLog: Record<string, SleepEntry>;
   customGoals: CustomGoal[];
   targets: Record<string, number>;
+  training: Training;
+  setSplit: (id: string) => void;
+  swapExercise: (key: string, exId: string) => void;
+  finishSplitDay: (dayIndex: number, days: number) => void;
   addTrack: (id: string, delta: number) => void;
   setTrack: (id: string, value: number) => void;
   logSleep: (entry: SleepEntry) => void;
@@ -128,7 +142,8 @@ const initial = () => ({
   chatUsed: { day: localDay(), count: 0 },
   // Dernières charges utilisées, par exercice : la prochaine séance repart de là.
   lastWeights: {} as Record<string, number>,
-  settings: { haptics: true, reminder: false, reminderHour: 19 } as Settings,
+  settings: { haptics: true, reminder: false, reminderHour: 19, autoFocus: true, iosFocusSetup: false } as Settings,
+  training: { splitId: null, next: 0, swaps: {} } as Training,
   // Journal : valeurs par suivi et par jour, nuits, objectifs perso, objectifs ajustés à la main.
   tracks: {} as Record<string, Record<string, number>>,
   sleepLog: {} as Record<string, SleepEntry>,
@@ -302,6 +317,16 @@ export const useApp = create<AppState>()(
         return Math.max(0, FREE_CHAT_PER_DAY - used);
       },
 
+      setSplit: (id) => {
+        set({ training: { ...get().training, splitId: id, next: 0 } });
+        track('split_selected', { split: id });
+      },
+
+      swapExercise: (key, exId) => set({ training: { ...get().training, swaps: { ...get().training.swaps, [key]: exId } } }),
+
+      // Séance du split terminée : la prochaine fois, on passe au jour suivant.
+      finishSplitDay: (dayIndex, days) => set({ training: { ...get().training, next: (dayIndex + 1) % Math.max(1, days) } }),
+
       addTrack: (id, delta) => {
         const day = localDay();
         const cur = get().tracks[id] ?? {};
@@ -353,6 +378,11 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated: _h, ...rest }) => rest,
       // Même si le stockage local est indisponible, l'appli démarre (avec un état neuf).
+      // Les nouveaux réglages reçoivent leur valeur par défaut chez les personnes déjà inscrites.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<AppState>;
+        return { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) }, training: { ...current.training, ...(p.training ?? {}) } };
+      },
       onRehydrateStorage: () => (state) => {
         if (state?.settings) setHaptics(state.settings.haptics);
         useApp.setState({ hydrated: true });

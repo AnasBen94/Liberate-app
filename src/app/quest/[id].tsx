@@ -13,6 +13,7 @@ import { Scene } from '@/components/scene';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Txt } from '@/components/ui';
 import { sceneForQuest } from '@/features/today/sceneFor';
+import { FocusPill, FocusSheet, useFocusMode } from '@/features/focus/FocusMode';
 import { useToday } from '@/features/today/useToday';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
@@ -58,6 +59,9 @@ export default function QuestDetail() {
     success();
     setFinished(true);
   });
+  // « Ne pas déranger » tant que le minuteur tourne.
+  const focus = useFocusMode(timer.running);
+  const [focusSheet, setFocusSheet] = useState(false);
 
   if (!q) {
     return (
@@ -134,8 +138,12 @@ export default function QuestDetail() {
           </View>
 
           <Animated.View entering={FadeInDown.delay(150).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
-            <Txt v="h3">Mode focus</Txt>
-            <Txt v="small" style={{ marginTop: 2 }}>Lance le minuteur et reste sur ta quête. Tu peux valider quand tu veux.</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Txt v="h3">Mode focus</Txt>
+              <FocusPill status={focus.status} onPress={() => setFocusSheet(true)} />
+            </View>
+            <Txt v="small" style={{ marginTop: 2 }}>Lance le minuteur : ton téléphone passe en « Ne pas déranger » jusqu'à la fin. Tu peux valider quand tu veux.</Txt>
+            <FocusSheet visible={focusSheet} onClose={() => setFocusSheet(false)} onRetry={focus.retry} />
             <View style={{ alignItems: 'center', marginVertical: space.lg }}>
               <Ring value={timer.progress} size={210} stroke={14}>
                 <Txt v="display" style={{ fontSize: 44, lineHeight: 52 }} accessibilityLabel={`Temps restant ${fmtClock(timer.left)}`}>{fmtClock(timer.left)}</Txt>

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { Glyph, type GlyphName } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { Aurora } from '@/components/aurora';
 import { Appear } from '@/components/motion';
+import { FocusSheet, currentFocusStatus } from '@/features/focus/FocusMode';
 import { Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { askNotifications, cancelReminders, scheduleDailyReminder, tap } from '@/lib/device';
@@ -19,6 +20,14 @@ import { spring } from '@/theme/motion';
 
 const HOURS = [8, 12, 19, 21];
 
+const FOCUS_LABEL: Record<ReturnType<typeof currentFocusStatus>, [string, string]> = {
+  ready: ['Accès « Ne pas déranger » autorisé', 'Liberate l’active et le coupe tout seul.'],
+  'needs-access': ['Autoriser « Ne pas déranger »', 'Android demande ton accord une seule fois.'],
+  'ios-setup': ['Configurer sur iPhone', 'Une Concentration qui s’active quand tu ouvres Liberate.'],
+  'ios-ready': ['Configuré sur iPhone', 'Ta Concentration s’active à l’ouverture de Liberate.'],
+  unavailable: ['Disponible dans l’appli mobile', 'Sur Android et iPhone.'],
+};
+
 /** Réglages : rappels, vibrations, confidentialité, abonnement et compte. */
 export default function Reglages() {
   const settings = useApp((s) => s.settings);
@@ -28,6 +37,14 @@ export default function Reglages() {
   const setHealthConsent = useApp((s) => s.setHealthConsent);
   const reset = useApp((s) => s.reset);
   const [armed, setArmed] = useState(false);
+  const [focusSheet, setFocusSheet] = useState(false);
+  // Recalcule l'état d'accès « Ne pas déranger » au retour des réglages du téléphone.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st2) => st2 === 'active' && setTick((t) => t + 1));
+    return () => sub.remove();
+  }, []);
+  const focusState = useMemo(() => currentFocusStatus(settings.iosFocusSetup), [settings.iosFocusSetup, tick]);
   const [msg, setMsg] = useState<string | null>(null);
 
   const toggleReminder = async () => {
@@ -97,12 +114,20 @@ export default function Reglages() {
         </Appear>
 
         <Appear index={2}>
+          <Section title="Mode focus">
+            <Row icon="moon" label="Ne pas déranger pendant l'effort" sub="Séances guidées et minuteurs : ton téléphone reste silencieux, puis tout revient à la fin." right={<Switch on={settings.autoFocus} onPress={() => updateSettings({ autoFocus: !settings.autoFocus })} label="Ne pas déranger pendant l'effort" />} />
+            <Row icon="settings" label={FOCUS_LABEL[focusState][0]} sub={FOCUS_LABEL[focusState][1]} onPress={() => setFocusSheet(true)} last />
+          </Section>
+        </Appear>
+        <FocusSheet visible={focusSheet} onClose={() => { setFocusSheet(false); setTick((t) => t + 1); }} />
+
+        <Appear index={3}>
           <Section title="Confidentialité">
             <Row icon="heart" label="Données santé" sub="Poids, sommeil, humeur et repas. Sans ton accord, elles restent sur ton téléphone." right={<Switch on={p.consent.sante} onPress={() => setHealthConsent(!p.consent.sante)} label="Données santé" />} last />
           </Section>
         </Appear>
 
-        <Appear index={3}>
+        <Appear index={4}>
           <Section title="Compte">
             <Row icon="profile" label="Modifier mes réponses" onPress={() => router.push('/edit-profile')} />
             <Row icon="trophy" label={premium ? 'Liberate Premium' : 'Passer à Premium'} sub={premium ? 'Abonnement actif' : 'Scan photo, coach illimité, programmes complets'} onPress={() => router.push('/paywall')} />

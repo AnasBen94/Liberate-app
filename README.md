@@ -96,3 +96,25 @@ supabase/                migrations SQL, fonctions delete-account, ai-import, co
 ## Prochaine étape (phase 1.2 : Nutrition)
 
 Scan photo par IA via une Edge Function, code-barres (Open Food Facts), aliments Ciqual, saisie vocale, objectifs qui s'ajustent chaque semaine.
+
+## Mode focus (« Ne pas déranger »)
+
+Pendant une séance guidée ou un minuteur de quête, Liberate peut mettre le téléphone en « Ne pas déranger ».
+
+- **Android** : module natif local `modules/liberate-focus` (Kotlin). La personne autorise une fois Liberate
+  dans « Accès Ne pas déranger » (Liberate l'y emmène). Liberate active alors le mode Priorité au début,
+  et le coupe à la fin, sans toucher à un « Ne pas déranger » que la personne avait déjà allumé.
+  Les réveils et les contacts autorisés passent toujours.
+- **iPhone** : Apple ne permet à aucune appli d'activer une Concentration. L'appli guide la personne pour
+  programmer « Ne pas déranger » (ou une Concentration « Sport ») à l'ouverture de Liberate,
+  dans Réglages › Concentration › Ajouter une programmation › App.
+- Le module natif demande un build de développement (`npx expo run:android` ou EAS Build) ; dans Expo Go
+  et sur le web, le mode focus affiche simplement une explication.
+
+## Entraînement
+
+`src/lib/exercises.ts` contient la bibliothèque (plus de 80 exercices, par muscle et matériel) et 7 splits :
+Full body, Haut / Bas, Push / Pull / Legs, PPL + Haut / Bas, Arnold split, Un muscle par jour, Cardio + renfo.
+Le split conseillé dépend du nombre de séances par semaine et du niveau ; les exercices suivent le matériel
+déclaré (salle, haltères à la maison, poids du corps). Chaque exercice peut être remplacé, dans « Mon programme »
+ou pendant la séance.

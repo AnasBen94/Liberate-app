@@ -233,6 +233,7 @@ function Face({ level, color }: { level: number; color: string }) {
 
 export function GymPanel() {
   return (
+    <>
     <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.gym}>
       <View style={st.gymIcon}>
         <Glyph name="dumbbell" size={22} color={colors.white} />
@@ -243,6 +244,12 @@ export function GymPanel() {
       </View>
       <Glyph name="next" size={22} color={colors.white} />
     </PressableScale>
+    <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programme}>
+      <Glyph name="calendar" size={18} color={colors.brand} />
+      <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }}>Mon programme et mes splits</Txt>
+      <Glyph name="next" size={18} color={colors.muted} />
+    </Pressable>
+    </>
   );
 }
 
@@ -316,6 +323,7 @@ const st = StyleSheet.create({
   thumb: { width: 56, height: 56, borderRadius: 28 },
   macros: { flexDirection: 'row', alignItems: 'flex-end', gap: 24, marginTop: space.lg },
   del: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  programme: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderRadius: 20, padding: space.lg, marginTop: space.sm },
   tipArt: { width: 112, height: 112, borderRadius: 22, alignItems: 'center', justifyContent: 'flex-end' },
 });
 

@@ -6,6 +6,8 @@ export type EventName =
   | 'intro_viewed'
   | 'intro_page_viewed'
   | 'tracker_logged'
+  | 'split_selected'
+  | 'focus_mode'
   | 'custom_goal_created'
   | 'workout_completed'
   | 'onboarding_step_viewed'
