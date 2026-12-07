@@ -234,7 +234,7 @@ export default function Coach() {
             <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>↑</Txt>
           </Pressable>
         </View>
-        {!s.premium && left > 0 && left < FREE_CHAT_PER_DAY ? <Txt v="caption" style={{ textAlign: 'center', marginBottom: 4 }}>{left} message{left > 1 ? 's' : ''} gratuit{left > 1 ? 's' : ''} restant{left > 1 ? 's' : ''} aujourd'hui</Txt> : null}
+        {!s.premium && left > 0 && left < FREE_CHAT_PER_DAY ? <Txt v="caption" style={{ textAlign: 'center', marginBottom: 4 }}>{left} message{left > 1 ? 's' : ''} gratuit{left > 1 ? 's' : ''} restant{left > 1 ? 's' : ''} aujourd’hui</Txt> : null}
       </KeyboardAvoidingView>
 
       <Modal transparent animationType="slide" visible={sheet !== null} onRequestClose={() => setSheet(null)}>
@@ -242,14 +242,14 @@ export default function Coach() {
         <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg }]}>
           {sheet === 'kind' ? (
             <>
-              <Txt v="h2">Qu'est-ce que tu m'envoies ?</Txt>
+              <Txt v="h2">Qu’est-ce que tu m’envoies ?</Txt>
               <Button kind="secondary" label="Mon programme de muscu" onPress={() => setSheet('programme')} style={{ marginTop: space.lg }} />
               <Button kind="secondary" label="Mon emploi du temps" onPress={() => setSheet('emploi-du-temps')} style={{ marginTop: space.sm }} />
             </>
           ) : sheet ? (
             <>
               <Txt v="h2">{cap(KIND_LABEL[sheet])}</Txt>
-              <Txt v="small" style={{ marginTop: 4 }}>Une photo nette, bien cadrée, ou un PDF. Le fichier n'est pas conservé après la lecture.</Txt>
+              <Txt v="small" style={{ marginTop: 4 }}>Une photo nette, bien cadrée, ou un PDF. Le fichier n’est pas conservé après la lecture.</Txt>
               {Platform.OS !== 'web' ? <Button kind="secondary" label="Prendre une photo" onPress={() => void pick(sheet, 'camera')} style={{ marginTop: space.lg }} /> : null}
               <Button kind="secondary" label="Choisir une photo" onPress={() => void pick(sheet, 'photo')} style={{ marginTop: space.sm }} />
               <Button kind="secondary" label="Choisir un PDF" onPress={() => void pick(sheet, 'pdf')} style={{ marginTop: space.sm }} />

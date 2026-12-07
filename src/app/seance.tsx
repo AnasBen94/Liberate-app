@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInRight, FadeOutLeft, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -64,7 +64,7 @@ export default function Seance() {
   const [reps, setReps] = useState<Record<string, number>>(() => Object.fromEntries(exercises.map((e) => [e.name, targetReps(e)])));
   const [log, setLog] = useState<SetLog[]>([]);
   const [burst, setBurst] = useState(0);
-  const started = useRef(Date.now());
+  const [started] = useState(() => Date.now());
   const [endedAt, setEndedAt] = useState<number | null>(null);
 
   const cur = exercises[ex];
@@ -119,7 +119,7 @@ export default function Seance() {
 
   const quit = () => router.back();
 
-  if (phase === 'done') return <Summary log={log} minutes={Math.max(1, Math.round(((endedAt ?? Date.now()) - started.current) / 60000))} burst={burst} gymDone={done.includes('gym')} onValidate={() => {
+  if (phase === 'done') return <Summary log={log} minutes={Math.max(1, Math.round(((endedAt ?? started) - started) / 60000))} burst={burst} gymDone={done.includes('gym')} onValidate={() => {
     const r = completeQuest('gym');
     if (r) showReward(r);
     router.back();

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 /**
  * Compte à rebours fiable : on garde l'heure de fin plutôt que de décompter des secondes,
@@ -9,25 +9,27 @@ export function useTimer(initialSec: number, onEnd?: () => void) {
   const [endAt, setEndAt] = useState<number | null>(null);
   const [pausedLeft, setPausedLeft] = useState(initialSec * 1000);
   const [now, setNow] = useState(() => Date.now());
-  const ended = useRef(onEnd);
-  ended.current = onEnd;
+  // Toujours la dernière version du rappel de fin, sans relancer l'intervalle.
+  const fireEnd = useEffectEvent(() => onEnd?.());
 
   const running = endAt !== null;
   const left = running ? Math.max(0, endAt - now) : pausedLeft;
 
+  // Un tic toutes les 250 ms ; la fin est détectée dans le tic lui-même.
   useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
+    if (endAt === null) return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= endAt) {
+        clearInterval(id);
+        setEndAt(null);
+        setPausedLeft(0);
+        fireEnd();
+      }
+    }, 250);
     return () => clearInterval(id);
-  }, [running]);
-
-  useEffect(() => {
-    if (running && left <= 0) {
-      setEndAt(null);
-      setPausedLeft(0);
-      ended.current?.();
-    }
-  }, [running, left]);
+  }, [endAt]);
 
   const start = useCallback(() => {
     const base = pausedLeft > 0 ? pausedLeft : total;

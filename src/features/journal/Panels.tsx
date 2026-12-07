@@ -133,7 +133,7 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
   return (
     <Card style={{ marginTop: space.md }}>
       <Txt v="h3">{entry ? 'Ta nuit est notée' : 'Ta nuit dernière'}</Txt>
-      <Txt v="small" style={{ marginTop: 2 }}>Ajuste par quarts d'heure. Objectif {fmtHours(def.target)}, coucher vers {fmtTime(plan?.coucher ?? 23 * 60)}.</Txt>
+      <Txt v="small" style={{ marginTop: 2 }}>Ajuste par quarts d’heure. Objectif {fmtHours(def.target)}, coucher vers {fmtTime(plan?.coucher ?? 23 * 60)}.</Txt>
       {(
         [
           ['Coucher', coucher, setCoucher, 'moon'],
@@ -276,7 +276,7 @@ export function CaloriesPanel({ goal }: { goal: number }) {
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Txt v="h2">{fmtNumber(m.kcal)} kcal</Txt>
-                  <Txt v="caption" style={{ color: colors.brand }}>{Math.round((m.kcal / goal) * 100)} % de l'objectif</Txt>
+                  <Txt v="caption" style={{ color: colors.brand }}>{Math.round((m.kcal / goal) * 100)} % de l’objectif</Txt>
                 </View>
               </View>
               <View style={st.macros}>

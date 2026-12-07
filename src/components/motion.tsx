@@ -22,11 +22,11 @@ export function PressableScale({
     <APressable
       {...rest}
       onPressIn={(e) => {
-        s.value = withSpring(scaleTo, spring);
+        s.set(withSpring(scaleTo, spring));
         rest.onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.value = withSpring(1, spring);
+        s.set(withSpring(1, spring));
         rest.onPressOut?.(e);
       }}
       onPress={(e) => {

@@ -10,7 +10,7 @@ import { success } from '@/lib/device';
 import { PREMIUM_FEATURES, euro, monthlyEquivalent, type Offer } from '@/lib/pricing';
 import { getOffers, purchase, purchasesAreSimulated, restore } from '@/lib/purchases';
 import { useApp } from '@/store/app';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, radius, space } from '@/theme';
 
 /**
  * Paywall honnête : le montant réellement facturé est le texte de prix le plus grand,
@@ -75,7 +75,7 @@ export default function Paywall() {
         </View>
 
         <Txt v="title" style={{ marginTop: space.lg }}>{prenom ? `${prenom}, débloque tout Liberate` : 'Débloque tout Liberate'}</Txt>
-        <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>Ton plan est prêt. Premium t'aide à le tenir.</Txt>
+        <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>Ton plan est prêt. Premium t’aide à le tenir.</Txt>
 
         <View style={{ marginTop: space.xl, gap: 10 }}>
           {PREMIUM_FEATURES.map((f) => (

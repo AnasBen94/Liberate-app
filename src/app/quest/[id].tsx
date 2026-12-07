@@ -66,7 +66,7 @@ export default function QuestDetail() {
   if (!q) {
     return (
       <SafeAreaView style={[st.safe, { padding: space.xl }]}>
-        <Txt v="h2">Cette quête n'est plus disponible</Txt>
+        <Txt v="h2">Cette quête n’est plus disponible</Txt>
         <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>Elle a peut-être changé avec la nouvelle journée.</Txt>
         <PressableScale onPress={() => router.back()} style={[st.cta, { marginTop: space.xl }]}>
           <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Retour</Txt>
@@ -142,7 +142,7 @@ export default function QuestDetail() {
               <Txt v="h3">Mode focus</Txt>
               <FocusPill status={focus.status} onPress={() => setFocusSheet(true)} />
             </View>
-            <Txt v="small" style={{ marginTop: 2 }}>Lance le minuteur : ton téléphone passe en « Ne pas déranger » jusqu'à la fin. Tu peux valider quand tu veux.</Txt>
+            <Txt v="small" style={{ marginTop: 2 }}>Lance le minuteur : ton téléphone passe en « Ne pas déranger » jusqu’à la fin. Tu peux valider quand tu veux.</Txt>
             <FocusSheet visible={focusSheet} onClose={() => setFocusSheet(false)} onRetry={focus.retry} />
             <View style={{ alignItems: 'center', marginVertical: space.lg }}>
               <Ring value={timer.progress} size={210} stroke={14}>

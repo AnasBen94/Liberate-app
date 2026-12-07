@@ -38,14 +38,16 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
   useEffect(() => {
     const v = Object.values(xs);
     if (!v.length) return;
-    minX.value = Math.min(...v);
-    maxX.value = Math.max(...v);
+    minX.set(Math.min(...v));
+    maxX.set(Math.max(...v));
   }, [xs, minX, maxX]);
 
   // Fin du glisser : la lentille se pose sur l'onglet le plus proche.
   // (Lu via une référence : le geste garde la même fonction d'un rendu à l'autre.)
   const latest = useRef({ xs, active, routes: state.routes, navigateToTab });
-  latest.current = { xs, active, routes: state.routes, navigateToTab };
+  useEffect(() => {
+    latest.current = { xs, active, routes: state.routes, navigateToTab };
+  });
   const snap = useCallback(
     (pos: number) => {
       const { xs: pos0, active: cur, routes, navigateToTab: go } = latest.current;
@@ -56,7 +58,7 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
       if (route && name !== cur) {
         tap();
         go(route.key);
-      } else x.value = withSpring(pos0[cur] ?? pos, spring);
+      } else x.set(withSpring(pos0[cur] ?? pos, spring));
     },
     [x],
   );
@@ -71,38 +73,38 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
     activeOffsetX: [-10, 10],
     onActivate: () => {
       'worklet';
-      dragging.value = true;
-      start.value = x.value;
-      lift.value = withSpring(1.18, bouncy);
+      dragging.set(true);
+      start.set(x.get());
+      lift.set(withSpring(1.18, bouncy));
     },
     onUpdate: (e) => {
       'worklet';
-      x.value = Math.min(maxX.value, Math.max(minX.value, start.value + e.translationX));
-      stretch.value = 1 + Math.min(0.4, Math.abs(e.velocityX) / 2500);
+      x.set(Math.min(maxX.get(), Math.max(minX.get(), start.get() + e.translationX)));
+      stretch.set(1 + Math.min(0.4, Math.abs(e.velocityX) / 2500));
     },
     onFinalize: () => {
       'worklet';
-      if (!dragging.value) return;
-      dragging.value = false;
+      if (!dragging.get()) return;
+      dragging.set(false);
       runOnJS(markDrag)();
-      lift.value = withSpring(1, bouncy);
-      stretch.value = withSpring(1, bouncy);
-      runOnJS(snap)(x.value);
+      lift.set(withSpring(1, bouncy));
+      stretch.set(withSpring(1, bouncy));
+      runOnJS(snap)(x.get());
     },
   });
 
   useEffect(() => {
     const target = xs[active];
     if (target === undefined) return;
-    if (x.value < 0) {
-      x.value = target;
+    if (x.get() < 0) {
+      x.set(target);
       return;
     }
     // Effet goutte : la lentille s'allonge pendant le trajet, s'aplatit un peu, puis rebondit.
-    const dist = Math.min(1, Math.abs(target - x.value) / 160);
-    stretch.value = withSequence(withTiming(1 + 0.45 * dist, { duration: 140 }), withSpring(1, bouncy));
-    squash.value = withSequence(withTiming(1 - 0.12 * dist, { duration: 140 }), withSpring(1, bouncy));
-    x.value = withSpring(target, spring);
+    const dist = Math.min(1, Math.abs(target - x.get()) / 160);
+    stretch.set(withSequence(withTiming(1 + 0.45 * dist, { duration: 140 }), withSpring(1, bouncy)));
+    squash.set(withSequence(withTiming(1 - 0.12 * dist, { duration: 140 }), withSpring(1, bouncy)));
+    x.set(withSpring(target, spring));
   }, [active, xs, x, stretch, squash]);
 
   const lens = useAnimatedStyle(() => ({
@@ -131,7 +133,7 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
         accessibilityLabel={label}
         onPressIn={() => {
           // Appui : la lentille gonfle légèrement, comme du verre qu'on presse.
-          if (focused) stretch.value = withSequence(withTiming(1.08, { duration: 90 }), withSpring(1, bouncy));
+          if (focused) stretch.set(withSequence(withTiming(1.08, { duration: 90 }), withSpring(1, bouncy)));
         }}
         onPress={() => {
           // Un glisser de la lentille ne doit pas se terminer en appui sur l'onglet de départ.
@@ -168,7 +170,7 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
             accessibilityLabel="Ajouter un repas"
             onPress={() => {
               tap();
-              rot.value = withSequence(withTiming(90, { duration: 160 }), withSpring(0, spring));
+              rot.set(withSequence(withTiming(90, { duration: 160 }), withSpring(0, spring)));
               router.push('/add-meal');
             }}
           >

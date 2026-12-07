@@ -54,7 +54,7 @@ export default function NewPlan() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
           <Txt v="title">{event ? 'Inviter des amis' : 'Nouveau plan'}</Txt>
-          <Txt v="small" style={{ marginTop: 4 }}>Le jour J, appuie sur « J'y suis » sur place pour gagner tes XP.</Txt>
+          <Txt v="small" style={{ marginTop: 4 }}>Le jour J, appuie sur « J’y suis » sur place pour gagner tes XP.</Txt>
 
           <Field label="Quoi" value={title} onChangeText={setTitle} placeholder="ex. Footing puis brunch" maxLength={60} />
           <Field label="Où" value={venue} onChangeText={setVenue} placeholder="ex. Parc de la Villette" maxLength={60} />
@@ -73,7 +73,7 @@ export default function NewPlan() {
               <Choice key={f} label={f} selected={friends.includes(f)} onPress={() => setFriends((l) => (l.includes(f) ? l.filter((x) => x !== f) : [...l, f]))} />
             ))}
           </ChoiceGroup>
-          <Txt v="caption" style={{ marginTop: space.sm }}>Amis d'exemple. Tes vrais contacts arriveront avec ton accord.</Txt>
+          <Txt v="caption" style={{ marginTop: space.sm }}>Amis d’exemple. Tes vrais contacts arriveront avec ton accord.</Txt>
         </ScrollView>
         <View style={st.foot}>
           <Button label={friends.length ? `Envoyer l'invitation à ${friends.length} ami${friends.length > 1 ? 's' : ''}` : 'Créer le plan'} onPress={save} disabled={!ok} />

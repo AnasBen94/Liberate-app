@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,7 +44,8 @@ export default function Reglages() {
     const sub = AppState.addEventListener('change', (st2) => st2 === 'active' && setTick((t) => t + 1));
     return () => sub.remove();
   }, []);
-  const focusState = useMemo(() => currentFocusStatus(settings.iosFocusSetup), [settings.iosFocusSetup, tick]);
+  void tick; // relu à chaque retour dans l'appli
+  const focusState = currentFocusStatus(settings.iosFocusSetup);
   const [msg, setMsg] = useState<string | null>(null);
 
   const toggleReminder = async () => {

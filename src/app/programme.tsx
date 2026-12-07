@@ -82,7 +82,7 @@ export default function Programme() {
         </ScrollView>
 
         <Txt v="h2" style={st.h}>Ta semaine type</Txt>
-        <Txt v="small">Touche un exercice pour le changer. Les séances s'enchaînent dans l'ordre.</Txt>
+        <Txt v="small">Touche un exercice pour le changer. Les séances s’enchaînent dans l’ordre.</Txt>
         {week.map((s, i) => (
           <Appear key={`${split.id}-${i}`} index={i}>
             <Card style={{ marginTop: space.md }}>

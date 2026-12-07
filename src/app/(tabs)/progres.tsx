@@ -97,7 +97,7 @@ export default function Progres() {
               <View style={{ marginTop: space.md, alignItems: 'center' }}>
                 <DotGrid values={values} cols={14} size={dot} />
               </View>
-              <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>10 dernières semaines · plus c'est foncé, plus tu as gagné d'XP</Txt>
+              <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>10 dernières semaines · plus c’est foncé, plus tu as gagné d’XP</Txt>
             </Card>
 
             {habits.length ? <Txt v="h2" style={st.h}>Tes habitudes</Txt> : null}

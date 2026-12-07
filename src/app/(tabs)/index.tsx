@@ -143,7 +143,7 @@ export default function Today() {
             shown.map((q) => <QuestCard key={q.id} q={q} done={done.includes(q.id)} width={cardW} onDone={() => onQuest(q.id)} onSwiping={setSwiping} />)
           ) : (
             <Card style={{ width: cardW }}>
-              <Txt v="h3">Rien dans ce domaine aujourd'hui</Txt>
+              <Txt v="h3">Rien dans ce domaine aujourd’hui</Txt>
               <Txt v="small" style={{ marginTop: 4 }}>Ajoute un objectif dans Profil pour recevoir des quêtes ici.</Txt>
             </Card>
           )}

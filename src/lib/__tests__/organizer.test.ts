@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { SAMPLE_PROGRAM, SAMPLE_TIMETABLE, freeSlot, parseImport, toMinutes, toWeekday, weekPlan, weekdayOf, type Block } from '../organizer';
 
+import { localCoach } from '../coachLocal';
+import { buildPlan } from '../plan';
+import { emptyProfile } from '../profile';
+import { questsFor } from '../quests';
+
 const at = '2026-12-07T00:00:00.000Z';
 const program = { ...SAMPLE_PROGRAM, importedAt: at };
 const timetable = { ...SAMPLE_TIMETABLE, importedAt: at };
@@ -78,11 +83,6 @@ describe('organisation de la semaine', () => {
     expect(weekdayOf(new Date(2026, 11, 13))).toBe('dimanche');
   });
 });
-
-import { localCoach } from '../coachLocal';
-import { buildPlan } from '../plan';
-import { emptyProfile } from '../profile';
-import { questsFor } from '../quests';
 
 describe('coach et quêtes avec documents', () => {
   const ctx = { prenom: 'Sam', goals: [], activites: [], quetesDuJour: [] };
