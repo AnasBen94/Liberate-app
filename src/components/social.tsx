@@ -1,7 +1,11 @@
 import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
+
+import { Glyph } from '@/components/brand';
 
 import { Txt } from '@/components/ui';
 import { colors, fonts } from '@/theme';
+import { bouncy } from '@/theme/motion';
 
 const avatarColors = ['#FF5A3C', '#3D7BFF', '#E83F8A', '#1F9D57', '#D99A00'];
 
@@ -18,9 +22,22 @@ export function Avatars({ names, size = 26, ring = colors.white }: { names: stri
 }
 
 export function HeartButton({ on, onPress, size = 44 }: { on: boolean; onPress: () => void; size?: number }) {
+  const s = useSharedValue(1);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? 'Retirer des intérêts' : 'Je suis intéressé'} onPress={onPress} style={[{ backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', width: size, height: size, borderRadius: size / 2 }, on && { backgroundColor: colors.dark }]}>
-      <Txt v="h3" style={{ color: on ? colors.white : colors.dark, lineHeight: 22 }}>{on ? '♥' : '♡'}</Txt>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={on ? 'Retirer des intérêts' : 'Je suis intéressé'}
+      onPress={() => {
+        // Le cœur « éclate » quand on l'active.
+        s.value = withSequence(withSpring(on ? 0.85 : 1.3, bouncy), withSpring(1, bouncy));
+        onPress();
+      }}
+    >
+      <Animated.View style={[{ backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', width: size, height: size, borderRadius: size / 2 }, on && { backgroundColor: colors.dark }, a]}>
+        <Glyph name="heart" size={size * 0.45} color={on ? '#FF5A7A' : colors.dark} filled={on} />
+      </Animated.View>
     </Pressable>
   );
 }

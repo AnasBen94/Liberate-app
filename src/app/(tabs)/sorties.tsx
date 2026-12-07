@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glyph } from '@/components/brand';
 import { Avatars, HeartButton } from '@/components/social';
 import { Scene } from '@/components/scene';
+import { Appear, PressableScale } from '@/components/motion';
 import { Txt } from '@/components/ui';
 import { RewardSheet } from '@/features/today/RewardSheet';
 import { track } from '@/lib/analytics';
@@ -100,7 +101,7 @@ export default function Sorties() {
             ) : null}
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Filtres" accessibilityState={{ expanded: showCats }} onPress={() => { tap(); setShowCats((v) => !v); }} style={[st.searchBtn, cat && { backgroundColor: CATEGORIES[cat].color }]}>
-            <Txt v="h3" style={{ color: colors.white, lineHeight: 22 }}>≡</Txt>
+            <Glyph name="filters" size={22} color={colors.white} />
           </Pressable>
         </View>
 
@@ -155,7 +156,7 @@ export default function Sorties() {
         {searching ? (
           <>
             <Txt v="h2" style={st.h}>{results.length} résultat{results.length > 1 ? 's' : ''}</Txt>
-            {results.map((e) => <EventCard key={e.id} e={e} on={interested.includes(e.id)} onHeart={() => heart(e)} withDay />)}
+            {results.map((e, i) => <Appear key={e.id} index={i}><EventCard e={e} on={interested.includes(e.id)} onHeart={() => heart(e)} withDay /></Appear>)}
           </>
         ) : (
           <>
@@ -176,7 +177,7 @@ export default function Sorties() {
               decelerationRate="fast"
             >
               {featured.length ? (
-                featured.map((e) => <BigEventCard key={e.id} e={e} width={cardW} on={interested.includes(e.id)} onHeart={() => heart(e)} />)
+                featured.map((e, i) => <Appear key={e.id} index={i}><BigEventCard e={e} width={cardW} on={interested.includes(e.id)} onHeart={() => heart(e)} /></Appear>)
               ) : (
                 <View style={[st.empty, { width: cardW }]}>
                   <Txt v="h3">Rien ce jour-là</Txt>
@@ -190,7 +191,7 @@ export default function Sorties() {
                 <View style={st.sectionHead}>
                   <Txt v="h2">Plus tard cette semaine</Txt>
                 </View>
-                {later.map((e) => <EventCard key={e.id} e={e} on={interested.includes(e.id)} onHeart={() => heart(e)} withDay />)}
+                {later.map((e, i) => <Appear key={e.id} index={i}><EventCard e={e} on={interested.includes(e.id)} onHeart={() => heart(e)} withDay /></Appear>)}
               </>
             ) : null}
           </>
@@ -224,7 +225,7 @@ function BigEventCard({ e, width, on, onHeart }: { e: IrlEvent; width: number; o
       </View>
       <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={st.pill}>
         <Txt v="label" style={{ color: colors.white, flex: 1, textAlign: 'center', fontFamily: fonts.semibold }}>Voir plus</Txt>
-        <View style={st.pillArrow}><Txt v="h3" style={{ lineHeight: 22 }}>›</Txt></View>
+        <View style={st.pillArrow}><Glyph name="next" size={22} color={colors.dark} /></View>
       </Pressable>
     </Scene>
   );
@@ -232,7 +233,7 @@ function BigEventCard({ e, width, on, onHeart }: { e: IrlEvent; width: number; o
 
 function EventCard({ e, on, onHeart, withDay }: { e: IrlEvent; on: boolean; onHeart: () => void; withDay?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={st.card}>
+    <PressableScale scaleTo={0.98} accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={st.card}>
       <Scene kind={e.category} style={st.cardImg}>
         <View style={{ alignItems: 'flex-end', padding: 10 }}>
           <HeartButton on={on} onPress={onHeart} size={40} />
@@ -244,9 +245,9 @@ function EventCard({ e, on, onHeart, withDay }: { e: IrlEvent; on: boolean; onHe
           <Txt v="small" numberOfLines={1}>{withDay ? `${dayLabel(e.day)} · ` : ''}{whenLabel(e.start)} · {priceLabel(e)}</Txt>
           {e.friendsInterested.length ? <Txt v="caption" style={{ marginTop: 4, color: colors.ink }}>{friendsLabel(e.friendsInterested)}</Txt> : <Txt v="caption" style={{ marginTop: 4 }}>{e.venue} · {e.area}</Txt>}
         </View>
-        <View style={st.arrowDark}><Txt v="h3" style={{ color: colors.white, lineHeight: 22 }}>→</Txt></View>
+        <View style={st.arrowDark}><Glyph name="arrow" size={22} color={colors.white} /></View>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -54,10 +54,10 @@ export const BLOCAGES = [
   'Le téléphone me prend trop de temps',
 ];
 
-export function stepsFor(p: Profile, opts: { edit: boolean; needsCode: boolean }): StepDef[] {
+export function stepsFor(p: Profile, opts: { edit: boolean; needsCode: boolean; noWelcome?: boolean }): StepDef[] {
   const g = (id: string) => p.goals.includes(id as never);
   const s: StepDef[] = [];
-  if (!opts.edit) s.push({ key: 'welcome' });
+  if (!opts.edit && !opts.noWelcome) s.push({ key: 'welcome' });
   s.push({ key: 'prenom', title: "Comment tu t'appelles ?", subtitle: "C'est comme ça que je t'appellerai." });
   if (!opts.edit) s.push({ key: 'source', title: 'Comment tu as connu Liberate ?', subtitle: 'Ça nous aide à savoir où te parler.' });
   s.push({ key: 'age', title: 'Quel âge as-tu ?', subtitle: 'Pour adapter tes objectifs de sport et de sommeil.' });

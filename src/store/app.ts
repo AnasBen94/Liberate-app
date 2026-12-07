@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { track } from '@/lib/analytics';
+import { setHaptics } from '@/lib/device';
 import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
 import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
 import type { ImportResult, Program, Timetable } from '@/lib/organizer';
@@ -21,6 +22,12 @@ export interface QuestOutcome {
   level: number;
   streak: number;
   streakUp: boolean; // première quête du jour : la série avance
+}
+
+export interface Settings {
+  haptics: boolean;
+  reminder: boolean;
+  reminderHour: number;
 }
 
 interface AppState {
@@ -54,6 +61,8 @@ interface AppState {
   timetable: Timetable | null;
   chat: ChatMsg[];
   chatUsed: { day: string; count: number };
+  lastWeights: Record<string, number>;
+  settings: Settings;
 
   setHydrated: () => void;
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
@@ -75,6 +84,8 @@ interface AppState {
   pushChat: (m: ChatMsg) => void;
   markChatUsed: () => void;
   chatLeft: () => number;
+  saveWeights: (w: Record<string, number>) => void;
+  updateSettings: (patch: Partial<Settings>) => void;
   reset: () => void;
 }
 
@@ -104,6 +115,9 @@ const initial = () => ({
   timetable: null as Timetable | null,
   chat: [] as ChatMsg[],
   chatUsed: { day: localDay(), count: 0 },
+  // Dernières charges utilisées, par exercice : la prochaine séance repart de là.
+  lastWeights: {} as Record<string, number>,
+  settings: { haptics: true, reminder: false, reminderHour: 19 } as Settings,
 });
 
 export const useApp = create<AppState>()(
@@ -264,6 +278,14 @@ export const useApp = create<AppState>()(
         return Math.max(0, FREE_CHAT_PER_DAY - used);
       },
 
+      saveWeights: (w) => set({ lastWeights: { ...get().lastWeights, ...w } }),
+
+      updateSettings: (patch) => {
+        const settings = { ...get().settings, ...patch };
+        set({ settings });
+        setHaptics(settings.haptics);
+      },
+
       reset: () => set({ ...initial() }),
     }),
     {
@@ -272,7 +294,8 @@ export const useApp = create<AppState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated: _h, ...rest }) => rest,
       // Même si le stockage local est indisponible, l'appli démarre (avec un état neuf).
-      onRehydrateStorage: () => () => {
+      onRehydrateStorage: () => (state) => {
+        if (state?.settings) setHaptics(state.settings.haptics);
         useApp.setState({ hydrated: true });
       },
     },

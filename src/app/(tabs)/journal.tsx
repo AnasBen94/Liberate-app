@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glyph } from '@/components/brand';
 import { SegmentGauge } from '@/components/gauge';
 import { Scene } from '@/components/scene';
+import { Appear, useCountUp } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
 import { fmtNumber } from '@/lib/profile';
 import { useApp } from '@/store/app';
@@ -19,6 +20,7 @@ export default function Journal() {
   const removeMeal = useApp((s) => s.removeMeal);
   const goal = plan?.kcal ?? 2000;
   const total = meals.reduce((a, m) => a + m.kcal, 0);
+  const totalShown = useCountUp(total, 900);
   const size = Math.min(width - 2 * space.lg, 330);
 
   return (
@@ -36,7 +38,7 @@ export default function Journal() {
           <SegmentGauge value={total / goal} size={size}>
             <Glyph name="flame" size={22} color={colors.brand} />
             <Txt v="small" style={{ color: colors.ink, marginTop: 4 }}>Aujourd'hui</Txt>
-            <Txt v="display" style={{ fontSize: 40, lineHeight: 46 }}>{fmtNumber(total)} kcal</Txt>
+            <Txt v="display" style={{ fontSize: 40, lineHeight: 46 }}>{fmtNumber(totalShown)} kcal</Txt>
             <Txt v="label" style={{ color: colors.brand }}>Objectif {fmtNumber(goal)} kcal</Txt>
           </SegmentGauge>
         </View>
@@ -51,8 +53,9 @@ export default function Journal() {
             <Txt v="small" style={{ marginTop: 4 }}>Note ton prochain repas : ça prend dix secondes et ça valide ta quête du jour.</Txt>
           </Card>
         ) : (
-          [...meals].reverse().map((m) => (
-            <Card key={m.id} style={st.meal}>
+          [...meals].reverse().map((m, i) => (
+            <Appear key={m.id} index={i}>
+            <Card style={st.meal}>
               <View style={st.mealTop}>
                 <Scene kind="food" style={st.thumb} />
                 <View style={{ flex: 1 }}>
@@ -81,6 +84,7 @@ export default function Journal() {
                 </Pressable>
               </View>
             </Card>
+            </Appear>
           ))
         )}
       </ScrollView>

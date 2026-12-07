@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import Svg, { G, Rect } from 'react-native-svg';
 
+import { useCountUp } from '@/components/motion';
 import { colors } from '@/theme';
 
 /**
@@ -16,7 +17,9 @@ export function SegmentGauge({ value, size = 300, segments = 12, children }: { v
   const span = 220;
   const step = span / (segments - 1);
   const blockW = ((2 * Math.PI * r * step) / 360) * 0.8; // longueur d'arc par bloc, moins l'espace
-  const filled = Math.round(Math.max(0, Math.min(1, value)) * segments);
+  // Les blocs s'allument un par un à l'ouverture et quand la valeur change.
+  const shown = useCountUp(Math.max(0, Math.min(1, value)), 900);
+  const filled = Math.round(shown * segments);
   const over = value > 1.02;
   const h = size * 0.86;
 
