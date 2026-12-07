@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
-import { IllusBackdrop, MuscleFlex } from '@/components/illustrations';
+import { IllusBackdrop, Illustration } from '@/components/illustrations';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Txt } from '@/components/ui';
 import { defaultSession, useToday } from '@/features/today/useToday';
@@ -216,7 +216,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate }: { log: SetLog[]; 
       <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: 140, alignItems: 'center' }}>
         <Animated.View entering={FadeInDown.duration(500).reduceMotion(ReduceMotion.System)}>
           <IllusBackdrop id="muscle" style={st.trophy}>
-            <MuscleFlex height={150} />
+            <Illustration id="muscle" height={128} />
           </IllusBackdrop>
         </Animated.View>
         <Txt v="display" style={{ color: colors.white, textAlign: 'center', marginTop: space.lg }}>Séance terminée</Txt>

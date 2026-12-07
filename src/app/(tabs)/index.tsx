@@ -284,7 +284,7 @@ function QuestCard({ q, done, width, onDone, onSwiping }: { q: Quest; done: bool
         <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={open} style={{ flex: 1 }}>
           {top}
           <View style={st.illus}>
-            <Illustration id={ill} height={ill === 'eau' ? 200 : ill === 'muscle' ? 190 : 156} playing={!done} />
+            <Illustration id={ill} height={ill === 'eau' ? 200 : ill === 'muscle' ? 172 : 156} playing={!done} />
           </View>
           <View style={{ paddingHorizontal: 20 }}>
             <Txt v="small" numberOfLines={1}>{q.detail}</Txt>

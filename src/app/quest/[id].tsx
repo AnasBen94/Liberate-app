@@ -103,7 +103,7 @@ export default function QuestDetail() {
           </View>
           {ill ? (
             <View style={st.heroIllus}>
-              <Illustration id={ill} height={ill === 'eau' ? 230 : ill === 'muscle' ? 220 : 190} playing={!isDone} />
+              <Illustration id={ill} height={ill === 'eau' ? 230 : ill === 'muscle' ? 205 : 190} playing={!isDone} />
             </View>
           ) : (
             <View style={{ flex: 1 }} />

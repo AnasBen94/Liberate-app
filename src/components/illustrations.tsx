@@ -2,19 +2,17 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 /** Dessins au trait (fond transparent, intérieur blanc). Proportions largeur / hauteur indiquées pour réserver la place. */
 const STATIC = {
   eau: { src: require('../../assets/illustrations/eau.png'), ratio: 720 / 847 },
   repas: { src: require('../../assets/illustrations/repas.png'), ratio: 720 / 495 },
   sommeil: { src: require('../../assets/illustrations/sommeil.png'), ratio: 720 / 497 },
+  muscle: { src: require('../../assets/illustrations/muscle.png'), ratio: 720 / 632 },
 } as const;
-const STRIP = require('../../assets/illustrations/muscle-strip.png');
-const FRAMES = 9;
-const FRAME_RATIO = 182 / 240;
 
-export type IllusId = keyof typeof STATIC | 'muscle';
+export type IllusId = keyof typeof STATIC;
 
 /** Fond pastel associé à chaque dessin (cartes de quêtes, en-têtes). */
 export const ILLUS_BG: Record<IllusId, [string, string]> = {
@@ -36,34 +34,33 @@ export const ILLUS_FOR: Record<string, IllusId> = {
 };
 
 export function Illustration({ id, height, style, playing = true }: { id: IllusId; height: number; style?: StyleProp<ViewStyle>; playing?: boolean }) {
-  if (id === 'muscle') return <MuscleFlex height={height} style={style} playing={playing} />;
   const d = STATIC[id];
-  return <Image source={d.src} style={[{ height, width: height * d.ratio }, style as object]} contentFit="contain" transition={200} accessible={false} />;
+  const img = <Image source={d.src} style={{ height, width: height * d.ratio }} contentFit="contain" transition={200} accessible={false} />;
+  // Le sportif « contracte » les biceps de temps en temps : petite pulsation, coupée une fois la quête faite.
+  if (id === 'muscle') return <Flex style={style} playing={playing}>{img}</Flex>;
+  return <View style={style}>{img}</View>;
 }
 
-/**
- * Animation image par image (9 dessins) : le personnage gonfle les biceps puis se relâche.
- * Une seule image en bande, qu'on fait défiler derrière une fenêtre : rien n'est recalculé côté React.
- */
-export function MuscleFlex({ height, style, playing = true }: { height: number; style?: StyleProp<ViewStyle>; playing?: boolean }) {
-  const w = height * FRAME_RATIO;
-  const t = useSharedValue(0);
+function Flex({ children, style, playing }: { children: ReactNode; style?: StyleProp<ViewStyle>; playing: boolean }) {
+  const s = useSharedValue(1);
   useEffect(() => {
     if (!playing) {
-      t.value = 0;
+      s.value = withTiming(1);
       return;
     }
-    // 12 pas pour 9 images : la dernière reste affichée un instant avant de recommencer.
-    t.value = withRepeat(withTiming(12, { duration: 1500, easing: Easing.linear, reduceMotion: ReduceMotion.System }), -1, false);
-  }, [playing, t]);
-  const strip = useAnimatedStyle(() => ({ transform: [{ translateX: -Math.min(FRAMES - 1, Math.floor(t.value)) * w }] }));
-  return (
-    <View style={[{ width: w, height, overflow: 'hidden' }, style]} accessible={false}>
-      <Animated.View style={[{ width: w * FRAMES, height }, strip]}>
-        <Image source={STRIP} style={{ width: w * FRAMES, height }} contentFit="fill" />
-      </Animated.View>
-    </View>
-  );
+    s.value = withRepeat(
+      withSequence(
+        withDelay(900, withTiming(1.06, { duration: 220, easing: Easing.out(Easing.quad), reduceMotion: ReduceMotion.System })),
+        withTiming(0.99, { duration: 160, reduceMotion: ReduceMotion.System }),
+        withTiming(1.05, { duration: 160, reduceMotion: ReduceMotion.System }),
+        withTiming(1, { duration: 380, easing: Easing.inOut(Easing.quad), reduceMotion: ReduceMotion.System }),
+      ),
+      -1,
+      false,
+    );
+  }, [playing, s]);
+  const a = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - s.value) * 40 }, { scale: s.value }] }));
+  return <Animated.View style={[style, a]}>{children}</Animated.View>;
 }
 
 /** Fond pastel en dégradé pour un dessin, avec un halo blanc derrière le personnage. */

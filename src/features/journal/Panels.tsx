@@ -326,7 +326,7 @@ export function IllusTip({ id, title, text }: { id: IllusId; title: string; text
   return (
     <Card style={{ marginTop: space.md, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 }}>
       <IllusBackdrop id={id} style={st.tipArt}>
-        <Illustration id={id} height={id === 'eau' ? 104 : id === 'muscle' ? 100 : 74} />
+        <Illustration id={id} height={id === 'eau' ? 104 : id === 'muscle' ? 90 : 74} />
       </IllusBackdrop>
       <View style={{ flex: 1 }}>
         <Txt v="h3">{title}</Txt>
