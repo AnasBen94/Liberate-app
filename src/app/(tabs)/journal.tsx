@@ -16,6 +16,7 @@ import { tap } from '@/lib/device';
 import { fmtHours, fmtTime } from '@/lib/profile';
 import { lastDays } from '@/lib/streaks';
 import { MOODS, lastWeek, onTimeBed, periodValue, reached, sleepHours, trackersFor, type TrackerDef } from '@/lib/trackers';
+import { illusForLabel } from '@/components/illustrations';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, domains, fonts, shadow, space } from '@/theme';
@@ -174,8 +175,18 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
         return { id: 'sommeil' as const, title: todayLogged ? `${fmtHours(value)} cette nuit` : 'Comment as-tu dormi ?', text: `Coucher prévu à ${fmtTime(plan?.coucher ?? 23 * 60)} pour ${fmtHours(def.target)} de sommeil.` };
       case 'salle':
         return { id: 'muscle' as const, title: value >= def.target ? 'Semaine bouclée !' : `${value} séance${value > 1 ? 's' : ''} sur ${def.target}`, text: value >= def.target ? 'Objectif de séances atteint cette semaine.' : 'Lance une séance guidée : charges et repos sont prêts.' };
-      default:
-        return null;
+      case 'humeur':
+        return mood
+          ? { id: 'meditation' as const, title: `Noté : ${mood.label.toLowerCase()}`, text: 'Merci de prendre ce temps. Reviens demain, même 10 secondes.' }
+          : { id: 'meditation' as const, title: 'Une minute pour toi', text: 'Respire profondément trois fois, puis dis comment tu te sens.' };
+      case 'apprendre':
+        return { id: 'focus' as const, title: left ? `Encore ${fmtValue(def, left)}` : 'Objectif atteint !', text: left ? 'Téléphone dans une autre pièce, un seul sujet, et c\'est parti.' : "Tu as appris aujourd'hui. Résume-le en trois phrases." };
+      default: {
+        const ill = def.custom ? illusForLabel(def.label) : undefined;
+        if (!ill) return null;
+        const ok = reached(def, value);
+        return { id: ill, title: ok ? (def.mode === 'auPlus' ? 'Sous ta limite' : 'Objectif atteint !') : def.mode === 'auPlus' ? `Limite : ${fmtValue(def, def.target)}` : `Encore ${fmtValue(def, left)}`, text: def.period === 'semaine' ? 'Sur la semaine en cours.' : "Pour aujourd'hui." };
+      }
     }
   })();
   const big = def.kind === 'humeur' ? (mood ? mood.label : 'À noter') : fmtValue(def, shown);

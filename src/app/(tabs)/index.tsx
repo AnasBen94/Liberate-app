@@ -8,7 +8,7 @@ import { Aurora } from '@/components/aurora';
 import { Scene } from '@/components/scene';
 import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Glass, GlassBg, glassHost } from '@/components/glass';
-import { ILLUS_FOR, IllusBackdrop, Illustration } from '@/components/illustrations';
+import { ILLUS_FOR, ILLUS_SCALE, IllusBackdrop, Illustration } from '@/components/illustrations';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
@@ -284,7 +284,7 @@ function QuestCard({ q, done, width, onDone, onSwiping }: { q: Quest; done: bool
         <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={open} style={{ flex: 1 }}>
           {top}
           <View style={st.illus}>
-            <Illustration id={ill} height={ill === 'eau' ? 200 : ill === 'muscle' ? 172 : 156} playing={!done} />
+            <Illustration id={ill} height={156 * ILLUS_SCALE[ill]} playing={!done} />
           </View>
           <View style={{ paddingHorizontal: 20 }}>
             <Txt v="small" numberOfLines={1}>{q.detail}</Txt>

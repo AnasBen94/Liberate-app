@@ -7,7 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
 import { Glass } from '@/components/glass';
-import { ILLUS_FOR, IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
+import { ILLUS_FOR, ILLUS_SCALE, IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
 import { PressableScale } from '@/components/motion';
 import { Scene } from '@/components/scene';
 import { SwipeToConfirm } from '@/components/swipe';
@@ -103,7 +103,7 @@ export default function QuestDetail() {
           </View>
           {ill ? (
             <View style={st.heroIllus}>
-              <Illustration id={ill} height={ill === 'eau' ? 230 : ill === 'muscle' ? 205 : 190} playing={!isDone} />
+              <Illustration id={ill} height={186 * ILLUS_SCALE[ill]} playing={!isDone} />
             </View>
           ) : (
             <View style={{ flex: 1 }} />

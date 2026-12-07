@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 import { Glyph, type GlyphName } from '@/components/brand';
-import { IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
+import { ILLUS_SCALE, IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
 import { PressableScale } from '@/components/motion';
 import { Scene } from '@/components/scene';
 import { Card, Txt } from '@/components/ui';
@@ -326,7 +326,7 @@ export function IllusTip({ id, title, text }: { id: IllusId; title: string; text
   return (
     <Card style={{ marginTop: space.md, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 }}>
       <IllusBackdrop id={id} style={st.tipArt}>
-        <Illustration id={id} height={id === 'eau' ? 104 : id === 'muscle' ? 90 : 74} />
+        <Illustration id={id} height={Math.min(104, 76 * ILLUS_SCALE[id])} />
       </IllusBackdrop>
       <View style={{ flex: 1 }}>
         <Txt v="h3">{title}</Txt>
