@@ -114,6 +114,17 @@ export default function Profil() {
           ))}
         </Card>
 
+        {p.goals.includes('salle') ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={[st.settingsLink, glassHost]}>
+            <GlassBg radius={22} />
+            <Glyph name="dumbbell" size={20} color={colors.brand} />
+            <View style={{ flex: 1 }}>
+              <Txt v="label" style={{ fontFamily: fonts.semibold }}>Mon programme</Txt>
+              <Txt v="small">Split, exercices et séances de la semaine</Txt>
+            </View>
+            <Glyph name="next" size={20} color={colors.muted} />
+          </Pressable>
+        ) : null}
         <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={[st.settingsLink, glassHost]}>
           <GlassBg radius={22} />
           <Glyph name="settings" size={20} color={colors.brand} />

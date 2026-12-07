@@ -13,7 +13,8 @@ import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
 import { sceneForQuest } from '@/features/today/sceneFor';
-import { defaultSession, useToday } from '@/features/today/useToday';
+import { useToday } from '@/features/today/useToday';
+import { useTraining } from '@/features/training/useTraining';
 import { success, tap } from '@/lib/device';
 import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, stageName, xpNeeded } from '@/lib/progression';
@@ -48,11 +49,12 @@ export default function Today() {
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
   const { quests, session } = useToday();
-  // Sans programme importé, la séance guidée propose un full body adapté au niveau.
+  // Sans programme importé, la séance guidée suit le split choisi (ou conseillé).
+  const training = useTraining();
   const gym = session
     ? { s: session, at: session.at as number | null, imported: true }
     : quests.some((q) => q.id === 'gym')
-      ? { s: defaultSession(profile), at: null, imported: false }
+      ? { s: training.session, at: null, imported: false }
       : null;
   const shown = useMemo(() => {
     const list = filter === 'tout' ? quests : quests.filter((q) => q.domain === filter);
@@ -185,7 +187,7 @@ export default function Today() {
           <Card style={{ marginTop: space.md }}>
             <View style={st.rowBetween}>
               <View style={{ flex: 1 }}>
-                <Txt v="caption">{gym.imported ? 'Séance du jour' : 'Séance guidée'} · {profile.salle.nom || 'Salle'}</Txt>
+                <Txt v="caption">{gym.imported ? 'Séance du jour' : training.split.name} · {profile.salle.nom || 'Salle'}</Txt>
                 <Txt v="h3">{gym.s.name}</Txt>
               </View>
               {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
@@ -196,6 +198,12 @@ export default function Today() {
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ? `${e.sets} × ${e.reps ?? '?'}` : e.reps ?? ''}</Txt>
               </View>
             ))}
+            {gym.imported ? null : (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programLink}>
+                <Glyph name="calendar" size={16} color={colors.brand} />
+                <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Mon programme et mes splits</Txt>
+              </Pressable>
+            )}
             <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
               <Glyph name="play" size={18} color={colors.white} />
               <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? 'Refaire la séance' : 'Commencer la séance'}</Txt>
@@ -343,6 +351,7 @@ const st = StyleSheet.create({
   exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 4 },
   roundDark: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
   macros: { flexDirection: 'row', gap: 14, marginTop: space.lg },
+  programLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: space.md, minHeight: 32 },
   startBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.dark, borderRadius: 999, minHeight: 52, marginTop: space.md },
   premiumHint: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.lg, paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.line },
 });

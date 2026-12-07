@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["LiberateFocusModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.liberatefocus.LiberateFocusModule"]
+  }
+}

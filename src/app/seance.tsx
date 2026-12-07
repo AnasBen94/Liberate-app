@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInRight, FadeOutLeft, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,10 +10,14 @@ import { Confetti } from '@/components/celebrate';
 import { IllusBackdrop, Illustration } from '@/components/illustrations';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Txt } from '@/components/ui';
-import { defaultSession, useToday } from '@/features/today/useToday';
+import { FocusPill, FocusSheet, useFocusMode } from '@/features/focus/FocusMode';
+import { useToday } from '@/features/today/useToday';
+import { useTraining } from '@/features/training/useTraining';
 import { track } from '@/lib/analytics';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
+import { alternatives, doseFor, EQUIP, MUSCLES, type ExerciseDef, type SessionExercise } from '@/lib/exercises';
+import type { Exercise } from '@/lib/organizer';
 import { fmtNumber } from '@/lib/profile';
 import { isTimed, targetReps, volumeOf } from '@/lib/workout';
 import { fmtClock, useTimer } from '@/lib/useTimer';
@@ -39,9 +44,18 @@ export default function Seance() {
   const done = useApp((s) => s.done);
   const completeQuest = useApp((s) => s.completeQuest);
   const showReward = useReward((s) => s.show);
-  const { session } = useToday();
-  const plan = useMemo(() => session ?? defaultSession(profile), [session, profile]);
-  const exercises = plan.exercises.filter((e) => e.name);
+  const finishSplitDay = useApp((s) => s.finishSplitDay);
+  const swapExercise = useApp((s) => s.swapExercise);
+  // Séance d'un jour précis du split (depuis Mon programme), sinon programme importé, sinon prochain jour du split.
+  const { day } = useLocalSearchParams<{ day?: string }>();
+  const dayIdx = day !== undefined && day !== '' ? Number(day) : undefined;
+  const { session: imported } = useToday();
+  const training = useTraining(dayIdx);
+  const fromSplit = dayIdx !== undefined || !imported;
+  const plan = fromSplit ? training.session : imported!;
+  const [exercises, setExercises] = useState<Exercise[]>(() => plan.exercises.filter((e) => e.name));
+  const [swapOpen, setSwapOpen] = useState(false);
+  const [focusSheet, setFocusSheet] = useState(false);
 
   const [ex, setEx] = useState(0);
   const [set, setSet] = useState(1);
@@ -56,6 +70,22 @@ export default function Seance() {
   const cur = exercises[ex];
   const sets = cur?.sets ?? 3;
   const timed = cur ? isTimed(cur) : false;
+  const curId = (cur as SessionExercise | undefined)?.exId;
+  const alts = useMemo(() => (curId ? alternatives(curId, profile.salle.materiel) : []), [curId, profile.salle.materiel]);
+  const focus = useFocusMode(phase !== 'done');
+
+  // Remplacer l'exercice en cours (machine prise, pas de matériel…) ; retenu pour ce jour du split.
+  const swap = (d: ExerciseDef) => {
+    if (!cur) return;
+    const next: SessionExercise = { ...doseFor(d, profile.salle.niveau), name: d.name, exId: d.id, muscle: d.muscle, cue: d.cue };
+    setExercises((list) => list.map((e, i) => (i === ex ? next : e)));
+    setKg((m) => ({ ...m, [d.name]: m[d.name] ?? lastWeights[d.name] ?? 20 }));
+    setReps((m) => ({ ...m, [d.name]: m[d.name] ?? targetReps(next) }));
+    setSet(1);
+    if (fromSplit) swapExercise(`${training.split.id}:${training.session.dayIndex}:${ex}`, d.id);
+    setSwapOpen(false);
+    tap();
+  };
   const rest = useTimer(cur?.restSec ?? 90, () => {
     success();
     setPhase('work');
@@ -73,6 +103,7 @@ export default function Seance() {
     const lastEx = ex >= exercises.length - 1;
     if (lastSet && lastEx) {
       track('workout_completed', { sets: log.length + 1 });
+      if (fromSplit) finishSplitDay(training.session.dayIndex, training.split.days.length);
       setEndedAt(Date.now());
       setPhase('done');
       setBurst(1);
@@ -99,6 +130,8 @@ export default function Seance() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
+      {/* Mode focus : barre d'état masquée, « Ne pas déranger » si possible. */}
+      <StatusBar hidden />
       <View style={st.head}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quitter la séance" onPress={quit} style={st.round}>
           <Glyph name="close" size={20} />
@@ -116,6 +149,11 @@ export default function Seance() {
           <View key={e.name + i} style={[st.segment, { backgroundColor: i < ex ? colors.brand : i === ex ? colors.brandLight : colors.line }]} />
         ))}
       </View>
+      <View style={st.focusRow}>
+        <FocusPill status={focus.status} onPress={() => setFocusSheet(true)} />
+      </View>
+      <FocusSheet visible={focusSheet} onClose={() => setFocusSheet(false)} onRetry={focus.retry} />
+      <SwapSheet visible={swapOpen} current={cur} options={alts} onPick={swap} onClose={() => setSwapOpen(false)} />
 
       {phase === 'rest' ? (
         <Animated.View key="rest" entering={FadeIn.duration(250)} style={st.restWrap}>
@@ -143,9 +181,25 @@ export default function Seance() {
       ) : (
         <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 140 }}>
           <Animated.View key={`${ex}-${set}`} entering={FadeInRight.duration(300).reduceMotion(ReduceMotion.System)} exiting={FadeOutLeft.duration(200)} style={st.work}>
-            <View style={st.exIcon}><Glyph name="dumbbell" size={26} color={colors.white} /></View>
+            <View style={st.exTop}>
+              <View style={st.exIcon}><Glyph name="dumbbell" size={26} color={colors.white} /></View>
+              {alts.length && set === 1 ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={`Remplacer ${cur.name}`} onPress={() => setSwapOpen(true)} style={st.swapBtn}>
+                  <Glyph name="reset" size={16} color={colors.brand} />
+                  <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Remplacer</Txt>
+                </Pressable>
+              ) : null}
+            </View>
             <Txt v="title" style={{ marginTop: space.md }}>{cur.name}</Txt>
-            <Txt v="body" style={{ color: colors.muted }}>Objectif : {cur.reps ?? '10'}{timed ? '' : ' répétitions'}</Txt>
+            <Txt v="body" style={{ color: colors.muted }}>
+              {(cur as SessionExercise).muscle ? `${MUSCLES[(cur as SessionExercise).muscle]} · ` : ''}Objectif : {cur.reps ?? '10'}{timed ? '' : ' répétitions'}
+            </Txt>
+            {(cur as SessionExercise).cue ? (
+              <View style={st.cue}>
+                <Glyph name="spark" size={14} color={colors.brand} />
+                <Txt v="small" style={{ flex: 1, color: colors.ink }}>{(cur as SessionExercise).cue}</Txt>
+              </View>
+            ) : null}
             <View style={st.setDots}>
               {Array.from({ length: sets }, (_, i) => (
                 <View key={i} style={[st.setDot, i < set - 1 && { backgroundColor: colors.brand }, i === set - 1 && { borderColor: colors.brand, borderWidth: 3 }]} />
@@ -179,6 +233,31 @@ export default function Seance() {
         </View>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+/** Exercices de remplacement : même muscle, matériel disponible. */
+function SwapSheet({ visible, current, options, onPick, onClose }: { visible: boolean; current?: Exercise; options: ExerciseDef[]; onPick: (d: ExerciseDef) => void; onClose: () => void }) {
+  return (
+    <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
+      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
+      <View style={st.sheet}>
+        <View style={st.handle} />
+        <Txt v="h2">Remplacer</Txt>
+        <Txt v="small" style={{ marginTop: 2 }}>{current ? `${current.name} : machine prise ou pas le matériel ? Choisis une alternative.` : ''}</Txt>
+        <ScrollView style={{ maxHeight: 420, marginTop: space.md }}>
+          {options.map((o) => (
+            <Pressable key={o.id} accessibilityRole="button" onPress={() => onPick(o)} style={st.altRow}>
+              <View style={{ flex: 1 }}>
+                <Txt v="label" style={{ fontFamily: fonts.semibold }}>{o.name}</Txt>
+                <Txt v="small">{EQUIP[o.equip]} · {o.cue}</Txt>
+              </View>
+              <Glyph name="next" size={18} color={colors.muted} />
+            </Pressable>
+          ))}
+        </ScrollView>
+      </View>
+    </Modal>
   );
 }
 
@@ -263,6 +342,14 @@ const st = StyleSheet.create({
   segments: { flexDirection: 'row', gap: 6, paddingHorizontal: space.lg, marginTop: space.md },
   segment: { flex: 1, height: 6, borderRadius: 3 },
   work: { backgroundColor: colors.white, borderRadius: 28, padding: space.xl },
+  exTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  swapBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: 999, backgroundColor: colors.brandSoft },
+  cue: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: space.md, backgroundColor: colors.brandSoft, borderRadius: 14, padding: 12 },
+  focusRow: { alignItems: 'center', marginTop: space.md },
+  backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
+  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
+  altRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   exIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   setDots: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.md },
   setDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.line },
