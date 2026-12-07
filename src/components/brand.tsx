@@ -58,7 +58,7 @@ export function Ring({ size = 128, stroke = 10, value, children }: { size?: numb
 }
 
 /** Pictogrammes simples, tracés à la main pour rester légers. */
-export function Glyph({ name, size = 24, color: colorProp = colors.ink }: { name: 'today' | 'journal' | 'progress' | 'profile' | 'flame' | 'spark' | 'check' | 'back' | 'plus' | 'lock' | 'pin' | 'search'; size?: number; color?: ColorValue }) {
+export function Glyph({ name, size = 24, color: colorProp = colors.ink }: { name: 'today' | 'journal' | 'progress' | 'profile' | 'flame' | 'spark' | 'check' | 'back' | 'plus' | 'lock' | 'pin' | 'search' | 'scan'; size?: number; color?: ColorValue }) {
   const color = typeof colorProp === 'string' ? colorProp : colors.ink;
   const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
@@ -75,6 +75,7 @@ export function Glyph({ name, size = 24, color: colorProp = colors.ink }: { name
       {name === 'lock' && <Path d="M7 11V8a5 5 0 0 1 10 0v3 M5 11h14v10H5z" {...p} />}
       {name === 'pin' && <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" {...p} />}
       {name === 'search' && <Path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4" {...p} />}
+      {name === 'scan' && <Path d="M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M7 12h10" {...p} strokeWidth={2.2} />}
     </Svg>
   );
 }

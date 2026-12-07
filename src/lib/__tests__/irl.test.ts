@@ -48,3 +48,27 @@ describe('check-in IRL', () => {
     expect(irlCheckInOpen(20 * 60, new Date(2026, 11, 7, 19, 30))).toBe(true);
   });
 });
+
+import { currentWeek, habitStats, lastDays, nextMilestone } from '../streaks';
+
+describe('séries', () => {
+  const now = new Date(2026, 11, 9); // mercredi
+  it('donne la semaine du lundi au dimanche', () => {
+    const w = currentWeek(now);
+    expect(w[0]).toMatchObject({ label: 'Lun', day: '2026-12-07', isFuture: false });
+    expect(w[2].isToday).toBe(true);
+    expect(w[6]).toMatchObject({ label: 'Dim', day: '2026-12-13', isFuture: true });
+  });
+  it('compte la série d’une habitude, même si aujourd’hui n’est pas encore fait', () => {
+    const log = { '2026-12-06': ['gym'], '2026-12-07': ['gym', 'meal'], '2026-12-08': ['gym'] };
+    const s = habitStats(log, 'gym', 60, now);
+    expect(s).toMatchObject({ streak: 3, doneDays: 3, doneToday: false });
+    expect(s.grid).toHaveLength(35);
+    expect(habitStats({ ...log, '2026-12-09': ['gym'] }, 'gym', 60, now).streak).toBe(4);
+  });
+  it('donne le prochain palier', () => {
+    expect(nextMilestone(0)).toBe(3);
+    expect(nextMilestone(5)).toBe(7);
+    expect(lastDays(3, now)).toEqual(['2026-12-07', '2026-12-08', '2026-12-09']);
+  });
+});

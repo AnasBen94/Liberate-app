@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import { tap } from '@/lib/device';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, radius, shadow, space } from '@/theme';
 
 /* ---------- Texte ---------- */
 
@@ -72,21 +72,21 @@ export function Button({
       }}
       style={({ pressed }) => [
         isLink ? s.link : s.btn,
-        kind === 'primary' && { backgroundColor: colors.brand },
-        kind === 'secondary' && { backgroundColor: colors.brandSoft },
-        kind === 'ink' && { backgroundColor: colors.ink },
+        kind === 'primary' && { backgroundColor: colors.dark },
+        kind === 'secondary' && { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
+        kind === 'ink' && { backgroundColor: colors.brand },
         (disabled || loading) && !isLink && { opacity: 0.4 },
         pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={kind === 'secondary' ? colors.brand : colors.white} />
+        <ActivityIndicator color={kind === 'secondary' ? colors.dark : colors.white} />
       ) : (
         <Text
           style={[
             s.btnText,
-            kind === 'secondary' && { color: colors.brand },
+            kind === 'secondary' && { color: colors.dark },
             isLink && { color: colors.muted, textDecorationLine: 'underline', fontFamily: fonts.medium, fontSize: 15 },
           ]}
         >
@@ -120,14 +120,13 @@ export function Choice({
         tap();
         onPress();
       }}
-      style={({ pressed }) => [
-        s.choice,
-        selected && { borderColor: color, backgroundColor: color + '1F' },
-        pressed && { opacity: 0.85 },
-      ]}
+      style={({ pressed }) => [s.choice, selected && { backgroundColor: colors.dark, borderColor: colors.dark }, pressed && { opacity: 0.85 }]}
     >
-      <Text style={s.choiceText}>{label}</Text>
-      {hint ? <Text style={s.choiceHint}>{hint}</Text> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {color !== colors.brand ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
+        <Text style={[s.choiceText, selected && { color: colors.white }]}>{label}</Text>
+      </View>
+      {hint ? <Text style={[s.choiceHint, selected && { color: 'rgba(255,255,255,0.7)' }]}>{hint}</Text> : null}
     </Pressable>
   );
 }
@@ -209,7 +208,7 @@ function RoundBtn({ label, a11y, onPress, disabled }: { label: string; a11y: str
 /* ---------- Divers ---------- */
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[s.card, style]}>{children}</View>;
+  return <View style={[s.card, shadow, style]}>{children}</View>;
 }
 
 export function ProgressBar({ value, color = colors.brand, height = 8 }: { value: number; color?: string; height?: number }) {
@@ -231,7 +230,7 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
       }}
       style={s.check}
     >
-      <View style={[s.box, checked && { backgroundColor: colors.brand, borderColor: colors.brand }]}>
+      <View style={[s.box, checked && { backgroundColor: colors.dark, borderColor: colors.dark }]}>
         {checked ? <Text style={{ color: colors.white, fontFamily: fonts.bold, fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
       </View>
       <Text style={[s.body15, { flex: 1 }]}>{children}</Text>
@@ -240,33 +239,33 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
 }
 
 const s = StyleSheet.create({
-  btn: { minHeight: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
+  btn: { minHeight: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
   btnText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 17 },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: space.md },
   choice: {
-    borderWidth: 2,
-    borderColor: colors.line,
-    backgroundColor: colors.bg,
-    borderRadius: radius.md,
-    paddingHorizontal: 15,
+    borderWidth: 1.5,
+    borderColor: colors.surface,
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    paddingHorizontal: 18,
     paddingVertical: 11,
-    minHeight: 48,
+    minHeight: 46,
     justifyContent: 'center',
   },
   choiceText: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   choiceHint: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted, marginTop: 2 },
   fieldLabel: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, marginBottom: 6 },
   input: {
-    borderWidth: 2,
-    borderColor: colors.line,
-    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.surface,
+    borderRadius: radius.lg,
     paddingHorizontal: 16,
     paddingVertical: 13,
     fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.ink,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surface,
   },
   error: { fontFamily: fonts.medium, fontSize: 14, color: colors.danger, marginTop: 6 },
   stepRow: {
@@ -284,13 +283,14 @@ const s = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    borderWidth: 2,
+    borderWidth: 0,
     borderColor: colors.line,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   roundText: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 26, color: colors.ink },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.lg },
   track: { backgroundColor: 'rgba(17,17,20,0.08)', borderRadius: radius.pill, overflow: 'hidden' },
   check: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.lg },
   box: {
@@ -299,6 +299,7 @@ const s = StyleSheet.create({
     borderRadius: 7,
     borderWidth: 2,
     borderColor: '#C9C9D3',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,

@@ -1,11 +1,16 @@
 // Identité Liberate : fond blanc, Poppins, violet du logo, une couleur par domaine.
 
+// Style « carte » : fond gris très clair, cartes blanches, actions principales en pilule noire,
+// violet réservé à la marque (logo, XP, accents).
 export const colors = {
-  bg: '#FFFFFF',
-  ink: '#111114',
-  muted: '#6B6B76',
-  line: '#ECECF1',
-  card: '#F5F5F8',
+  bg: '#F3F3F5',
+  surface: '#FFFFFF',
+  dark: '#1E1F22',
+  darkSoft: 'rgba(30,31,34,0.72)',
+  ink: '#1E1F22',
+  muted: '#7A7A85',
+  line: '#E6E6EA',
+  card: '#FFFFFF',
   brand: '#7C39D6',
   brandLight: '#A762F5',
   brandSoft: '#F1E9FC',
@@ -31,5 +36,13 @@ export const fonts = {
   bold: 'Poppins_700Bold',
 } as const;
 
-export const radius = { sm: 12, md: 16, lg: 20, xl: 24, pill: 999 } as const;
+export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;
+
+export const shadow = {
+  shadowColor: '#1E1F22',
+  shadowOpacity: 0.06,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 2,
+} as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;

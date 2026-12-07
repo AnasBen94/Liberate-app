@@ -1,26 +1,26 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIcon, BadgeGlyph, Glyph, Ring } from '@/components/brand';
+import { BadgeGlyph, Glyph, Ring } from '@/components/brand';
+import { Scene } from '@/components/scene';
 import { Card, ProgressBar, Txt } from '@/components/ui';
 import { RewardSheet } from '@/features/today/RewardSheet';
-import { QuestRow } from '@/features/today/QuestRow';
-import { success } from '@/lib/device';
+import { sceneForQuest } from '@/features/today/sceneFor';
+import { success, tap } from '@/lib/device';
 import { weekPlan, weekdayOf } from '@/lib/organizer';
 import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, stageName, xpNeeded } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
+import type { Quest } from '@/lib/types';
 import { useApp, type QuestOutcome } from '@/store/app';
-import { colors, domains, fonts, radius, space } from '@/theme';
+import { colors, domains, fonts, radius, shadow, space, type DomainId } from '@/theme';
 
-const today = () => {
-  const s = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  return s.charAt(0).toUpperCase() + s.slice(1);
-};
+const FILTERS: (DomainId | 'tout')[] = ['tout', 'corps', 'esprit', 'liens', 'fun'];
 
 export default function Today() {
+  const { width } = useWindowDimensions();
   const profile = useApp((s) => s.profile);
   const plan = useApp((s) => s.plan);
   const coach = useApp((s) => s.coach);
@@ -38,6 +38,7 @@ export default function Today() {
   const completeQuest = useApp((s) => s.completeQuest);
   const rollDay = useApp((s) => s.rollDay);
   const [outcome, setOutcome] = useState<QuestOutcome | null>(null);
+  const [filter, setFilter] = useState<DomainId | 'tout'>('tout');
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
@@ -45,14 +46,19 @@ export default function Today() {
     () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day), { program, timetable }) : []),
     [profile, plan, irlPlans, day, program, timetable],
   );
-  const eaten = meals.reduce((a, m) => a + m.kcal, 0);
-  const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
-  const need = xpNeeded(level);
+  const shown = useMemo(() => {
+    const list = filter === 'tout' ? quests : quests.filter((q) => q.domain === filter);
+    return [...list.filter((q) => !done.includes(q.id)), ...list.filter((q) => done.includes(q.id))];
+  }, [quests, filter, done]);
   const session = useMemo(() => {
     if (!plan || (!program && !timetable)) return null;
     return weekPlan({ program, timetable, seances: plan.seances }).find((w) => w.day === weekdayOf())?.session ?? null;
   }, [plan, program, timetable]);
-  const firstDay = xp === 0 && level === 1 && done.length === 0;
+
+  const eaten = meals.reduce((a, m) => a + m.kcal, 0);
+  const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
+  const need = xpNeeded(level);
+  const cardW = Math.min(width - 64, 380);
 
   const onQuest = (id: string) => {
     const r = completeQuest(id);
@@ -66,66 +72,103 @@ export default function Today() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={st.body}>
+      <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
+        {/* En-tête */}
         <View style={st.header}>
-          <View style={st.who}>
-            <AppIcon size={44} />
-            <View style={{ flex: 1 }}>
-              <Txt v="title" numberOfLines={1}>Salut, {profile.prenom || 'toi'}</Txt>
-              <Txt v="small">{today()}</Txt>
-            </View>
+          <View style={{ flex: 1 }}>
+            <Txt v="title" numberOfLines={1}>Salut, {profile.prenom || 'toi'}</Txt>
+            <Txt v="small">Bienvenue sur Liberate</Txt>
           </View>
-          <View style={st.streak} accessibilityLabel={`Série de ${streak} jours`}>
-            <Glyph name="flame" size={16} color={colors.brand} />
-            <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{streak} j</Txt>
-          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Profil" onPress={() => router.navigate('/(tabs)/profil')} style={st.avatar}>
+            <Txt v="h2" style={{ color: colors.white }}>{(profile.prenom || '?').charAt(0).toUpperCase()}</Txt>
+            {streak > 0 ? (
+              <View style={st.streakDot}>
+                <Glyph name="flame" size={11} color={colors.white} />
+                <Txt v="caption" style={{ color: colors.white, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold }}>{streak}</Txt>
+              </View>
+            ) : null}
+          </Pressable>
         </View>
 
-        <Card style={st.levelCard}>
-          <Ring value={xp / need}>
-            <Txt v="display" style={{ lineHeight: 40 }}>{level}</Txt>
-            <Txt v="caption">niveau</Txt>
+        {/* Barre coach, façon recherche */}
+        <View style={st.searchRow}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/coach')} style={st.search}>
+            <Glyph name="spark" size={18} color={colors.brand} />
+            <Txt v="body" style={{ color: colors.muted, flex: 1 }} numberOfLines={1}>Demande au coach…</Txt>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Importer un programme ou un emploi du temps" onPress={() => router.push({ pathname: '/coach', params: { import: '1' } })} style={st.searchBtn}>
+            <Glyph name="plus" size={22} color={colors.white} />
+          </Pressable>
+        </View>
+
+        {/* Quêtes */}
+        <Txt v="h2" style={st.h}>Tes quêtes du jour</Txt>
+        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
+          {FILTERS.map((f) => {
+            const on = f === filter;
+            return (
+              <Pressable key={f} onPress={() => { tap(); setFilter(f); }} style={[st.chip, on && st.chipOn]}>
+                <Txt v="label" style={[on && { color: colors.white }]}>{f === 'tout' ? 'Tout' : domains[f].label}</Txt>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <ScrollView
+          horizontal
+          style={{ flexGrow: 0, marginHorizontal: -space.lg }}
+          contentContainerStyle={{ paddingHorizontal: space.lg, gap: 12, paddingTop: space.lg, paddingBottom: 6 }}
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={cardW + 12}
+          decelerationRate="fast"
+        >
+          {shown.length ? (
+            shown.map((q) => <QuestCard key={q.id} q={q} done={done.includes(q.id)} width={cardW} onDone={() => onQuest(q.id)} />)
+          ) : (
+            <Card style={{ width: cardW }}>
+              <Txt v="h3">Rien dans ce domaine aujourd'hui</Txt>
+              <Txt v="small" style={{ marginTop: 4 }}>Ajoute un objectif dans Profil pour recevoir des quêtes ici.</Txt>
+            </Card>
+          )}
+        </ScrollView>
+
+        {/* Coach */}
+        <Card style={st.coach}>
+          <View style={st.coachAv}><Glyph name="spark" size={16} color={colors.white} /></View>
+          <View style={{ flex: 1 }}>
+            <Txt v="caption" style={{ fontFamily: fonts.semibold }}>Ton coach</Txt>
+            <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
+          </View>
+        </Card>
+
+        {/* Niveau */}
+        <Card style={st.level}>
+          <Ring value={xp / need} size={84} stroke={8}>
+            <Txt v="h2" style={{ lineHeight: 28 }}>{level}</Txt>
           </Ring>
           <View style={{ flex: 1 }}>
-            <Txt v="h2">{stageName(level)}</Txt>
-            <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold, marginTop: 2 }}>{xp} / {need} XP</Txt>
+            <Txt v="caption">Niveau {level}</Txt>
+            <Txt v="h3">{stageName(level)}</Txt>
+            <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{xp} / {need} XP</Txt>
             <View style={st.badges}>
-              {badges.length ? (
-                badges.map((b) => (
-                  <View key={b} style={[st.badge, { backgroundColor: BADGES[b].color }]} accessibilityLabel={BADGES[b].label}>
-                    <BadgeGlyph id={b} />
-                  </View>
-                ))
-              ) : (
-                <Txt v="caption">Tes badges apparaîtront ici</Txt>
-              )}
+              {badges.map((b) => (
+                <View key={b} style={[st.badge, { backgroundColor: BADGES[b].color }]} accessibilityLabel={BADGES[b].label}>
+                  <BadgeGlyph id={b} size={13} />
+                </View>
+              ))}
             </View>
           </View>
         </Card>
 
-        <View style={st.coach}>
-          <View style={st.coachAv}><Glyph name="spark" size={18} color={colors.white} /></View>
-          <View style={{ flex: 1 }}>
-            <Txt v="caption" style={{ fontFamily: fonts.semibold }}>Ton coach Liberate</Txt>
-            <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
-            <View style={st.coachActions}>
-              <Pressable accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coachBtn}>
-                <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Parler au coach</Txt>
-              </Pressable>
-              {!program || !timetable ? (
-                <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/coach', params: { import: '1' } })} style={st.coachBtnGhost}>
-                  <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Importer un document</Txt>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
-        </View>
-
+        {/* Séance du jour */}
         {session && session.exercises.length > 0 ? (
           <Card style={{ marginTop: space.md }}>
-            <View style={st.kcalRow}>
-              <Txt v="h3">{session.name}</Txt>
-              <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{fmtTime(session.at)}</Txt>
+            <View style={st.rowBetween}>
+              <View>
+                <Txt v="caption">Séance du jour · {profile.salle.nom || 'Salle'}</Txt>
+                <Txt v="h3">{session.name}</Txt>
+              </View>
+              <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(session.at)}</Txt></View>
             </View>
             {session.exercises.slice(0, 6).map((e) => (
               <View key={e.name} style={st.exRow}>
@@ -133,31 +176,19 @@ export default function Today() {
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ? `${e.sets} × ${e.reps ?? '?'}` : e.reps ?? ''}</Txt>
               </View>
             ))}
-            {session.exercises.length > 6 ? <Txt v="caption" style={{ marginTop: 6 }}>+ {session.exercises.length - 6} exercices</Txt> : null}
           </Card>
         ) : null}
 
-        <View style={st.sectionHead}>
-          <Txt v="h2">Quêtes du jour</Txt>
-          <Txt v="small">{quests.filter((q) => done.includes(q.id)).length} / {quests.length}</Txt>
-        </View>
-        {quests.map((q, k) => (
-          <QuestRow key={q.id} q={q} done={done.includes(q.id)} highlight={firstDay && k === 0} onPress={() => onQuest(q.id)} />
-        ))}
-
-        <View style={st.sectionHead}>
-          <Txt v="h2">Calories</Txt>
-          <Txt v="small">objectif {fmtNumber(plan.kcal)} kcal</Txt>
-        </View>
-        <Card>
-          <View style={st.kcalRow}>
+        {/* Calories */}
+        <Card style={{ marginTop: space.md }}>
+          <View style={st.rowBetween}>
             <View>
+              <Txt v="caption">Calories · objectif {fmtNumber(plan.kcal)} kcal</Txt>
               <Txt v="display">{fmtNumber(Math.max(0, plan.kcal - eaten))}</Txt>
               <Txt v="small">kcal restantes</Txt>
             </View>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/add-meal')} style={st.addBtn}>
-              <Glyph name="plus" size={20} color={colors.white} />
-              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Repas</Txt>
+            <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un repas" onPress={() => router.push('/add-meal')} style={st.roundDark}>
+              <Glyph name="plus" size={22} color={colors.white} />
             </Pressable>
           </View>
           <View style={{ marginTop: space.md }}>
@@ -190,24 +221,67 @@ export default function Today() {
   );
 }
 
+/** Grande carte illustrée d'une quête, avec la pilule « Je l'ai fait ». */
+function QuestCard({ q, done, width, onDone }: { q: Quest; done: boolean; width: number; onDone: () => void }) {
+  const d = domains[q.domain];
+  return (
+    <Scene kind={sceneForQuest(q)} shade style={[st.qCard, { width }]}>
+      <View style={st.qTop}>
+        <View style={st.domainTag}>
+          <View style={[st.dot, { backgroundColor: d.color }]} />
+          <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
+        </View>
+        <View style={st.xpBubble}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt></View>
+      </View>
+      <View style={{ flex: 1 }} />
+      <View style={{ paddingHorizontal: 20 }}>
+        <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)' }} numberOfLines={1}>{q.detail}</Txt>
+        <Txt v="title" style={{ color: colors.white, marginTop: 2 }} numberOfLines={2}>{q.title}</Txt>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: done }}
+        accessibilityLabel={done ? `${q.title}, validée` : `Valider ${q.title}`}
+        disabled={done}
+        onPress={onDone}
+        style={st.qPill}
+      >
+        <Txt v="label" style={{ color: colors.white, flex: 1, textAlign: 'center', fontFamily: fonts.semibold }}>{done ? 'Validée' : "Je l'ai fait"}</Txt>
+        <View style={st.qArrow}><Glyph name="check" size={20} color={done ? colors.success : colors.dark} /></View>
+      </Pressable>
+    </Scene>
+  );
+}
+
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: space.md, paddingBottom: space.md },
-  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brandSoft, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
-  levelCard: { flexDirection: 'row', alignItems: 'center', gap: 18 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12, minHeight: 30, alignItems: 'center' },
-  badge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.md, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
-  coachActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  coachBtn: { backgroundColor: colors.brand, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
-  coachBtnGhost: { backgroundColor: colors.brandSoft, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
-  exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line },
-  coachAv: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: space.xxl, marginBottom: space.xs },
-  kcalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brand, borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 44 },
+  body: { paddingHorizontal: space.lg, paddingBottom: 130 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: space.md },
+  avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 2, borderColor: colors.bg },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.xl },
+  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 60, ...shadow },
+  searchBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
+  h: { marginTop: space.xxl },
+  chips: { gap: 8, paddingTop: space.md },
+  chip: { backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 46, justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.dark },
+  qCard: { height: 420, borderRadius: 32, ...shadow },
+  qTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
+  domainTag: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  xpBubble: { backgroundColor: 'rgba(30,31,34,0.55)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  qPill: { flexDirection: 'row', alignItems: 'center', margin: 14, marginTop: 16, backgroundColor: 'rgba(30,31,34,0.78)', borderRadius: 999, paddingLeft: 20, padding: 6, minHeight: 64 },
+  qArrow: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.xl },
+  coachAv: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  level: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: space.md },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 6 },
+  badge: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  timePill: { backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 4 },
+  roundDark: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
   macros: { flexDirection: 'row', gap: 14, marginTop: space.lg },
   premiumHint: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.lg, paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.line },
 });

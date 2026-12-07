@@ -1,25 +1,17 @@
 import { Tabs } from 'expo-router';
 
-import { Glyph } from '@/components/brand';
-import { colors, fonts } from '@/theme';
+import { FloatingTabBar } from '@/components/tabbar';
+import { colors } from '@/theme';
 
+/** Onglets avec la barre flottante sombre. Chaque écran garde ~120 px de marge en bas pour elle. */
 export default function TabsLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
-        sceneStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: "Aujourd'hui", tabBarIcon: ({ color }) => <Glyph name="today" color={color} /> }} />
-      <Tabs.Screen name="sorties" options={{ title: 'Sorties', tabBarIcon: ({ color }) => <Glyph name="pin" color={color} /> }} />
-      <Tabs.Screen name="journal" options={{ title: 'Journal', tabBarIcon: ({ color }) => <Glyph name="journal" color={color} /> }} />
-      <Tabs.Screen name="progres" options={{ title: 'Progrès', tabBarIcon: ({ color }) => <Glyph name="progress" color={color} /> }} />
-      <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: ({ color }) => <Glyph name="profile" color={color} /> }} />
+    <Tabs tabBar={(props) => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+      <Tabs.Screen name="index" options={{ title: "Aujourd'hui" }} />
+      <Tabs.Screen name="sorties" options={{ title: 'Sorties' }} />
+      <Tabs.Screen name="journal" options={{ title: 'Journal' }} />
+      <Tabs.Screen name="progres" options={{ title: 'Progrès' }} />
+      <Tabs.Screen name="profil" options={{ title: 'Profil' }} />
     </Tabs>
   );
 }
