@@ -40,10 +40,13 @@ export function Txt({
 }: { v?: Variant; style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number; accessibilityRole?: 'header'; accessibilityLabel?: string }) {
   return (
     <Text style={[{ color: colors.ink }, variantStyle[v], style]} {...rest}>
-      {children}
+      {typeof children === 'string' ? frenchSpaces(children) : children}
     </Text>
   );
 }
+
+/** Typographie française : espace insécable avant ? ! : ; » et après «, pour ne jamais laisser un « ? » seul en début de ligne. */
+export const frenchSpaces = (t: string) => t.replace(/ ([?!:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
 
 /* ---------- Boutons ---------- */
 
