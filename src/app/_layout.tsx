@@ -37,6 +37,7 @@ export default function RootLayout() {
           <Stack.Screen name="paywall" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
           <Stack.Screen name="add-meal" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.75, 1] }} />
+          <Stack.Screen name="new-plan" options={{ presentation: 'modal' }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
