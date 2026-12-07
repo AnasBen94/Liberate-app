@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
 import { Glyph } from '@/components/brand';
+import { Glass } from '@/components/glass';
 
 import { Txt } from '@/components/ui';
 import { colors, fonts } from '@/theme';
@@ -35,8 +36,10 @@ export function HeartButton({ on, onPress, size = 44 }: { on: boolean; onPress: 
         onPress();
       }}
     >
-      <Animated.View style={[{ backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', width: size, height: size, borderRadius: size / 2 }, on && { backgroundColor: colors.dark }, a]}>
-        <Glyph name="heart" size={size * 0.45} color={on ? '#FF5A7A' : colors.dark} filled={on} />
+      <Animated.View style={a}>
+        <Glass radius={size / 2} tone={on ? 'dark' : 'light'} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+          <Glyph name="heart" size={size * 0.45} color={on ? '#FF5A7A' : colors.dark} filled={on} />
+        </Glass>
       </Animated.View>
     </Pressable>
   );

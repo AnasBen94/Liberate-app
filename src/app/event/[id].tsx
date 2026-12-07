@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
+import { Glass } from '@/components/glass';
 import { Scene } from '@/components/scene';
 import { Button, Txt } from '@/components/ui';
 import { Avatars, HeartButton } from '@/components/social';
@@ -43,8 +44,10 @@ export default function EventDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <Scene kind={e.category} style={{ height: 380 }}>
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={st.round}>
-              <Glyph name="back" size={20} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()}>
+              <Glass radius={26} style={st.round}>
+                <Glyph name="back" size={20} />
+              </Glass>
             </Pressable>
             <HeartButton on={on} onPress={() => { tap(); toggleInterest(e.id); }} size={52} />
           </View>
@@ -109,7 +112,7 @@ export default function EventDetail() {
 
 const st = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.lg },
-  round: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   sheet: { marginTop: -36, backgroundColor: colors.bg, borderTopLeftRadius: 34, borderTopRightRadius: 34, paddingHorizontal: space.xl, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },

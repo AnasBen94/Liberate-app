@@ -5,10 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
 import { Avatars, HeartButton } from '@/components/social';
+import { Glass } from '@/components/glass';
 import { Scene } from '@/components/scene';
 import { Appear, PressableScale } from '@/components/motion';
 import { Txt } from '@/components/ui';
-import { RewardSheet } from '@/features/today/RewardSheet';
 import { track } from '@/lib/analytics';
 import { success, tap } from '@/lib/device';
 import {
@@ -25,7 +25,8 @@ import {
   type IrlEvent,
 } from '@/lib/irl';
 import { localDay } from '@/lib/progression';
-import { useApp, type QuestOutcome } from '@/store/app';
+import { useApp } from '@/store/app';
+import { useReward } from '@/store/reward';
 import { colors, fonts, radius, shadow, space } from '@/theme';
 
 export default function Sorties() {
@@ -35,7 +36,7 @@ export default function Sorties() {
   const [cat, setCat] = useState<EventCategory | null>(null);
   const [showCats, setShowCats] = useState(false);
   const [query, setQuery] = useState('');
-  const [outcome, setOutcome] = useState<QuestOutcome | null>(null);
+  const showReward = useReward((s) => s.show);
   const interested = useApp((s) => s.interested);
   const irlPlans = useApp((s) => s.irlPlans);
   const done = useApp((s) => s.done);
@@ -65,7 +66,7 @@ export default function Sorties() {
     const r = completeQuest(`irl-${planId}`);
     if (r) {
       success();
-      setOutcome(r);
+      showReward(r);
     }
   };
 
@@ -198,7 +199,6 @@ export default function Sorties() {
         )}
         <Txt v="caption" style={{ marginTop: space.lg, textAlign: 'center' }}>Événements et amis d'exemple. Les vrais agendas arrivent avec la prochaine version.</Txt>
       </ScrollView>
-      <RewardSheet outcome={outcome} onClose={() => setOutcome(null)} />
     </SafeAreaView>
   );
 }
@@ -214,7 +214,7 @@ function BigEventCard({ e, width, on, onHeart }: { e: IrlEvent; width: number; o
         <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)' }}>{CATEGORIES[e.category].label} · {whenLabel(e.start)} · {e.area}</Txt>
         <Txt v="title" style={{ color: colors.white, marginTop: 2 }} numberOfLines={2}>{e.title}</Txt>
         <View style={st.bigMeta}>
-          <View style={st.glassChip}><Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{priceLabel(e)}</Txt></View>
+          <Glass tone="dark" clear style={st.glassChip}><Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{priceLabel(e)}</Txt></Glass>
           {e.friendsInterested.length ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Avatars names={e.friendsInterested} size={22} ring="rgba(255,255,255,0.9)" />
@@ -223,9 +223,11 @@ function BigEventCard({ e, width, on, onHeart }: { e: IrlEvent; width: number; o
           ) : null}
         </View>
       </View>
-      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={st.pill}>
-        <Txt v="label" style={{ color: colors.white, flex: 1, textAlign: 'center', fontFamily: fonts.semibold }}>Voir plus</Txt>
-        <View style={st.pillArrow}><Glyph name="next" size={22} color={colors.dark} /></View>
+      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} style={{ margin: 14, marginTop: 16 }}>
+        <Glass tone="dark" style={st.pill}>
+          <Txt v="label" style={{ color: colors.white, flex: 1, textAlign: 'center', fontFamily: fonts.semibold }}>Voir plus</Txt>
+          <View style={st.pillArrow}><Glyph name="next" size={22} color={colors.dark} /></View>
+        </Glass>
       </Pressable>
     </Scene>
   );
@@ -272,8 +274,8 @@ const st = StyleSheet.create({
   big: { height: 440, borderRadius: 32, ...shadow },
   bigTop: { alignItems: 'flex-end', padding: 16 },
   bigMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  glassChip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)', backgroundColor: 'rgba(255,255,255,0.12)' },
-  pill: { flexDirection: 'row', alignItems: 'center', margin: 14, marginTop: 16, backgroundColor: 'rgba(30,31,34,0.78)', borderRadius: 999, paddingLeft: 20, padding: 6, minHeight: 64 },
+  glassChip: { paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { flexDirection: 'row', alignItems: 'center', paddingLeft: 20, padding: 6, minHeight: 64 },
   pillArrow: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   heart: { backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   empty: { height: 200, borderRadius: 28, backgroundColor: colors.surface, padding: space.lg, justifyContent: 'center' },

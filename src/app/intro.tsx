@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppIcon, Glyph, Ring, Wordmark, type GlyphName } from '@/components/brand';
 import { Confetti, FloatingXp } from '@/components/celebrate';
+import { Glass } from '@/components/glass';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Scene, type SceneKind } from '@/components/scene';
@@ -235,10 +236,10 @@ function QuestStack() {
 
 function DomainTag({ dom }: { dom: DomainId }) {
   return (
-    <View style={st.miniTag}>
+    <Glass clear style={st.miniTag}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: domains[dom].color }} />
       <Txt v="caption" style={{ fontSize: 11, lineHeight: 14, color: colors.ink, fontFamily: fonts.semibold }}>{domains[dom].label}</Txt>
-    </View>
+    </Glass>
   );
 }
 
@@ -290,9 +291,9 @@ function TryIt({ onLock }: { onLock: (l: boolean) => void }) {
     <Scene kind="corps" shade style={st.demo}>
       <View style={st.demoTop}>
         <DomainTag dom="corps" />
-        <View style={st.xpBubble}>
+        <Glass tone="dark" clear style={st.xpBubble}>
           <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>+40 XP</Txt>
-        </View>
+        </Glass>
       </View>
       <View style={{ flex: 1 }} />
       <Txt v="h2" style={{ color: colors.white, paddingHorizontal: 16 }}>Séance haut du corps</Txt>
@@ -326,12 +327,12 @@ function Evolve({ active }: { active: boolean }) {
           <StageArt level={level} size={150} />
         </Animated.View>
       </Ring>
-      <View style={[st.chip, { top: 20, right: 0 }]}>
+      <Glass tone="brand" style={[st.chip, { top: 20, right: 0 }]}>
         <Txt v="label" style={st.chipText}>Niveau {level}</Txt>
-      </View>
-      <View style={[st.chip, { bottom: 20, left: 0, backgroundColor: colors.dark }]}>
+      </Glass>
+      <Glass tone="dark" style={[st.chip, { bottom: 20, left: 0 }]}>
         <Txt v="label" style={st.chipText}>{stageName(level)}</Txt>
-      </View>
+      </Glass>
     </View>
   );
 }
@@ -442,9 +443,11 @@ function Outings({ active }: { active: boolean }) {
         </Animated.View>
       ))}
       {active ? (
-        <Animated.View entering={ZoomIn.delay(500).springify().damping(12).reduceMotion(ReduceMotion.System)} style={[st.chip, { right: -4, top: 84 }]}>
-          <Glyph name="pin" size={14} color={colors.white} />
-          <Txt v="label" style={st.chipText}>+60 XP sur place</Txt>
+        <Animated.View entering={ZoomIn.delay(500).springify().damping(12).reduceMotion(ReduceMotion.System)} style={{ position: 'absolute', right: -4, top: 84 }}>
+          <Glass tone="brand" style={st.chipIn}>
+            <Glyph name="pin" size={14} color={colors.white} />
+            <Txt v="label" style={st.chipText}>+60 XP sur place</Txt>
+          </Glass>
         </Animated.View>
       ) : null}
     </View>
@@ -488,9 +491,11 @@ function Journal({ active }: { active: boolean }) {
         </Animated.View>
       </SegmentGauge>
       {active ? (
-        <Animated.View entering={ZoomIn.delay(600).springify().damping(13).reduceMotion(ReduceMotion.System)} style={[st.chip, { bottom: 0, right: 6, backgroundColor: colors.dark }]}>
-          <Glyph name="plus" size={14} color={colors.white} />
-          <Txt v="label" style={st.chipText}>Objectif perso</Txt>
+        <Animated.View entering={ZoomIn.delay(600).springify().damping(13).reduceMotion(ReduceMotion.System)} style={{ position: 'absolute', bottom: 0, right: 6 }}>
+          <Glass tone="dark" style={st.chipIn}>
+            <Glyph name="plus" size={14} color={colors.white} />
+            <Txt v="label" style={st.chipText}>Objectif perso</Txt>
+          </Glass>
         </Animated.View>
       ) : null}
     </View>
@@ -549,14 +554,15 @@ const st = StyleSheet.create({
   ctaText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   link: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   mini: { width: 150, height: 190, borderRadius: 26 },
-  miniTag: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, margin: 10 },
+  miniTag: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, margin: 10 },
   grid: { width: 300, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { width: 144, height: 144, borderRadius: 26, padding: 14 },
   tileIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   demo: { width: 300, height: 300, borderRadius: 30 },
   demoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: 10 },
-  xpBubble: { backgroundColor: 'rgba(30,31,34,0.55)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  chip: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brand, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  xpBubble: { paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8 },
+  chipIn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { color: colors.white, fontFamily: fonts.semibold },
   flame: { width: 110, height: 110, borderRadius: 55, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   weekCard: { alignSelf: 'stretch', backgroundColor: colors.white, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 8, marginTop: space.lg },

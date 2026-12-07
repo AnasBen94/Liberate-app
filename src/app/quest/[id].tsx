@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
+import { Glass } from '@/components/glass';
 import { PressableScale } from '@/components/motion';
 import { Scene } from '@/components/scene';
 import { SwipeToConfirm } from '@/components/swipe';
@@ -88,17 +89,21 @@ export default function QuestDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
         <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={st.round}>
-              <Glyph name="back" size={22} color={colors.dark} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()}>
+              <Glass radius={24} interactive style={st.round}>
+                <Glyph name="back" size={22} color={colors.dark} />
+              </Glass>
             </Pressable>
-            <View style={st.xp}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt></View>
+            <Glass tone="dark" clear style={st.xp}>
+              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt>
+            </Glass>
           </View>
           <View style={{ flex: 1 }} />
           <Animated.View entering={FadeInDown.delay(80).duration(450).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: space.xl, paddingBottom: 52 }}>
-            <View style={st.tag}>
+            <Glass clear style={st.tag}>
               <View style={[st.dot, { backgroundColor: d.color }]} />
               <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
-            </View>
+            </Glass>
             <Txt v="display" style={{ color: colors.white, marginTop: 10 }}>{q.title}</Txt>
             <Txt v="body" style={{ color: 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
           </Animated.View>
@@ -174,9 +179,11 @@ export default function QuestDetail() {
         </View>
       </ScrollView>
 
-      <Animated.View entering={FadeIn.delay(300)} style={[st.bottom, { paddingBottom: insets.bottom + 12 }]}>
-        {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}
-        <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={isDone} onConfirm={confirm} tint={colors.dark} />
+      <Animated.View entering={FadeIn.delay(300)} style={st.bottom}>
+        <Glass radius={0} style={[st.bottomGlass, { paddingBottom: insets.bottom + 12 }]}>
+          {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}
+          <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={isDone} onConfirm={confirm} tint={colors.dark} />
+        </Glass>
       </Animated.View>
       <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#F2B544', '#FFFFFF']} originY={0.7} />
     </View>
@@ -186,9 +193,9 @@ export default function QuestDetail() {
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
-  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  xp: { backgroundColor: 'rgba(30,31,34,0.55)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  xp: { paddingHorizontal: 14, paddingVertical: 8 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   sheet: { marginTop: -32, backgroundColor: colors.bg, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.lg, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
@@ -203,7 +210,8 @@ const st = StyleSheet.create({
   ctrlBig: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   seance: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.dark, borderRadius: 24, padding: space.lg, marginTop: space.md },
   seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: 'rgba(243,243,245,0.94)' },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  bottomGlass: { paddingHorizontal: space.lg, paddingTop: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   notice: { color: colors.ink, textAlign: 'center', marginBottom: 8 },
   cta: { backgroundColor: colors.dark, borderRadius: 999, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useState } from 'react';
@@ -8,100 +7,127 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tap } from '@/lib/device';
 import { colors } from '@/theme';
-import { spring } from '@/theme/motion';
+import { bouncy, spring } from '@/theme/motion';
 
 import { Glyph, type GlyphName } from './brand';
+import { Glass, GlassGroup } from './glass';
 
 const ORDER = ['index', 'sorties', '__scan', 'journal', 'progres'];
 const ICONS: Record<string, GlyphName> = { index: 'today', sorties: 'pin', journal: 'journal', progres: 'progress', profil: 'profile' };
 const SIZE = 56;
 
 /**
- * Barre d'onglets flottante en verre sombre. Le rond blanc glisse en ressort vers l'onglet actif ;
- * le bouton central violet (ajouter un repas) pivote à l'appui. Profil s'ouvre depuis l'avatar.
+ * Barre d'onglets en verre liquide. La lentille de sélection glisse d'un onglet à l'autre
+ * en s'étirant comme une goutte, puis reprend sa forme. Le bouton central (ajouter un repas)
+ * est une goutte violette à part, qui fusionne visuellement avec la barre sur iOS 26.
  */
 export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const [xs, setXs] = useState<Record<string, number>>({});
-  const pill = useSharedValue(-1);
+  const x = useSharedValue(-1);
+  const stretch = useSharedValue(1);
+  const squash = useSharedValue(1);
   const rot = useSharedValue(0);
   const active = state.routes[state.index]?.name;
 
   useEffect(() => {
-    const x = xs[active];
-    if (x === undefined) return;
-    pill.value = pill.value < 0 ? x : withSpring(x, spring);
-  }, [active, xs, pill]);
+    const target = xs[active];
+    if (target === undefined) return;
+    if (x.value < 0) {
+      x.value = target;
+      return;
+    }
+    // Effet goutte : la lentille s'allonge pendant le trajet, s'aplatit un peu, puis rebondit.
+    const dist = Math.min(1, Math.abs(target - x.value) / 160);
+    stretch.value = withSequence(withTiming(1 + 0.45 * dist, { duration: 140 }), withSpring(1, bouncy));
+    squash.value = withSequence(withTiming(1 - 0.12 * dist, { duration: 140 }), withSpring(1, bouncy));
+    x.value = withSpring(target, spring);
+  }, [active, xs, x, stretch, squash]);
 
-  const pillStyle = useAnimatedStyle(() => ({ opacity: pill.value < 0 ? 0 : 1, transform: [{ translateX: Math.max(0, pill.value) }] }));
+  const lens = useAnimatedStyle(() => ({
+    opacity: x.value < 0 ? 0 : 1,
+    transform: [{ translateX: Math.max(0, x.value) }, { scaleX: stretch.value }, { scaleY: squash.value }],
+  }));
   const rotStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
   const onLayout = (name: string) => (e: LayoutChangeEvent) => {
-    const x = e.nativeEvent.layout.x;
-    setXs((m) => (m[name] === x ? m : { ...m, [name]: x }));
+    const lx = e.nativeEvent.layout.x;
+    setXs((m) => (m[name] === lx ? m : { ...m, [name]: lx }));
+  };
+
+  const tabs = ORDER.filter((n) => n !== '__scan');
+  const renderTab = (name: string) => {
+    const i = state.routes.findIndex((r) => r.name === name);
+    if (i < 0) return null;
+    const route = state.routes[i];
+    const focused = state.index === i;
+    const label = descriptors[route.key].options.title ?? route.name;
+    return (
+      <Pressable
+        key={route.key}
+        onLayout={onLayout(name)}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: focused }}
+        accessibilityLabel={label}
+        onPressIn={() => {
+          // Appui : la lentille gonfle légèrement, comme du verre qu'on presse.
+          if (focused) stretch.value = withSequence(withTiming(1.08, { duration: 90 }), withSpring(1, bouncy));
+        }}
+        onPress={() => {
+          if (focused) return;
+          tap();
+          navigateToTab(route.key);
+        }}
+        style={st.item}
+      >
+        <Glyph name={ICONS[route.name] ?? 'today'} size={22} color={focused ? colors.brand : colors.ink} strokeWidth={focused ? 2.4 : 2} />
+      </Pressable>
+    );
   };
 
   return (
     <View pointerEvents="box-none" style={[st.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={st.shadow}>
-        <View style={st.bar}>
-          {/* Verre sombre : flou de ce qui passe dessous, puis un voile pour garder le contraste. */}
-          <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(30,31,34,0.82)' }]} />
-          <Animated.View pointerEvents="none" style={[st.pill, pillStyle]} />
-          {ORDER.map((name) => {
-            if (name === '__scan') {
-              return (
-                <Pressable
-                  key={name}
-                  accessibilityRole="button"
-                  accessibilityLabel="Ajouter un repas"
-                  onPress={() => {
-                    tap();
-                    rot.value = withSequence(withTiming(90, { duration: 160 }), withSpring(0, spring));
-                    router.push('/add-meal');
-                  }}
-                  style={st.scan}
-                >
-                  <Animated.View style={rotStyle}>
-                    <Glyph name="scan" size={26} color={colors.white} />
-                  </Animated.View>
-                </Pressable>
-              );
-            }
-            const i = state.routes.findIndex((r) => r.name === name);
-            if (i < 0) return null;
-            const route = state.routes[i];
-            const focused = state.index === i;
-            const label = descriptors[route.key].options.title ?? route.name;
-            return (
-              <Pressable
-                key={route.key}
-                onLayout={onLayout(name)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: focused }}
-                accessibilityLabel={label}
-                onPress={() => {
-                  if (focused) return;
-                  tap();
-                  navigateToTab(route.key);
-                }}
-                style={st.item}
-              >
-                <Glyph name={ICONS[route.name] ?? 'today'} size={22} color={focused ? colors.dark : 'rgba(255,255,255,0.85)'} strokeWidth={focused ? 2.4 : 2} />
-              </Pressable>
-            );
-          })}
+      <GlassGroup spacing={14} style={st.row}>
+        <View style={[st.barShadow, { flex: 1 }]}>
+          <Glass radius={999} style={st.bar}>
+            <Animated.View pointerEvents="none" style={[st.lensWrap, lens]}>
+              <Glass radius={SIZE / 2} style={st.lens} pointerEvents="none">
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(124,57,214,0.14)' }]} />
+              </Glass>
+            </Animated.View>
+            {tabs.map(renderTab)}
+          </Glass>
         </View>
-      </View>
+        <View style={st.scanShadow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ajouter un repas"
+            onPress={() => {
+              tap();
+              rot.value = withSequence(withTiming(90, { duration: 160 }), withSpring(0, spring));
+              router.push('/add-meal');
+            }}
+          >
+            <Glass radius={SIZE / 2 + 4} tone="brand" interactive style={st.scan}>
+              <Animated.View style={rotStyle}>
+                <Glyph name="plus" size={28} color={colors.white} strokeWidth={2.6} />
+              </Animated.View>
+            </Glass>
+          </Pressable>
+        </View>
+      </GlassGroup>
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 20 },
-  shadow: { alignSelf: 'stretch', borderRadius: 999, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 999, padding: 8, overflow: 'hidden' },
-  pill: { position: 'absolute', top: 8, left: 0, width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: colors.white },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  barShadow: { borderRadius: 999, shadowColor: '#1E1F22', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 6, minHeight: SIZE + 12 },
+  lensWrap: { position: 'absolute', top: 6, left: 0, width: SIZE, height: SIZE },
+  lens: { width: SIZE, height: SIZE },
   item: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center' },
-  scan: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginVertical: -4 },
+  scanShadow: { borderRadius: 999, shadowColor: '#7C39D6', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  scan: { width: SIZE + 12, height: SIZE + 12, alignItems: 'center', justifyContent: 'center' },
 });
+

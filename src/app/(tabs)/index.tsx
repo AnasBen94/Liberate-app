@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BadgeGlyph, Glyph, Ring } from '@/components/brand';
 import { Scene } from '@/components/scene';
 import { Confetti, FloatingXp } from '@/components/celebrate';
+import { Glass } from '@/components/glass';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Card, ProgressBar, Txt } from '@/components/ui';
@@ -253,11 +254,13 @@ function QuestCard({ q, done, width, onDone, onSwiping }: { q: Quest; done: bool
       {/* Le haut de la carte ouvre le détail ; le curseur du bas valide (zones séparées pour éviter les fausses manips). */}
       <PressableScale scaleTo={0.985} haptic={false} accessibilityRole="button" accessibilityLabel={`Détail de ${q.title}`} onPress={() => router.push({ pathname: '/quest/[id]', params: { id: q.id } })} style={{ flex: 1 }}>
         <View style={st.qTop}>
-          <View style={st.domainTag}>
+          <Glass clear style={st.domainTag}>
             <View style={[st.dot, { backgroundColor: d.color }]} />
             <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
-          </View>
-          <View style={st.xpBubble}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt></View>
+          </Glass>
+          <Glass tone="dark" clear style={st.xpBubble}>
+            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{q.xp} XP</Txt>
+          </Glass>
         </View>
         <View style={{ flex: 1 }} />
         <View style={{ paddingHorizontal: 20 }}>
@@ -289,9 +292,9 @@ const st = StyleSheet.create({
   chipOn: { backgroundColor: colors.dark },
   qCard: { height: 420, borderRadius: 32, ...shadow },
   qTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  domainTag: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  domainTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  xpBubble: { backgroundColor: 'rgba(30,31,34,0.55)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  xpBubble: { paddingHorizontal: 12, paddingVertical: 6 },
   qPill: { flexDirection: 'row', alignItems: 'center', margin: 14, marginTop: 16, backgroundColor: 'rgba(30,31,34,0.78)', borderRadius: 999, paddingLeft: 20, padding: 6, minHeight: 64 },
   qArrow: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.xl },
