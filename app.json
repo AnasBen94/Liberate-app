@@ -9,11 +9,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "app.liberate.ios",
-      "supportsTablet": false,
-      "infoPlist": {
-        "NSHealthShareUsageDescription": "Liberate lit ton sommeil, tes pas et tes séances pour adapter tes quêtes.",
-        "NSHealthUpdateUsageDescription": "Liberate enregistre tes repas et tes séances dans Santé si tu l'autorises."
-      }
+      "supportsTablet": false
     },
     "android": {
       "package": "app.liberate.android",
@@ -23,7 +19,17 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.WRITE_EXERCISE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "single",
@@ -46,6 +52,30 @@
           "backgroundColor": "#ffffff",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Liberate lit tes rendez-vous pour placer tes séances aux bons moments, et y ajoute tes séances et sorties si tu le veux.",
+          "remindersPermission": "Liberate n’accède à tes rappels que si tu le lui demandes."
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Liberate lit ton sommeil et tes pas pour remplir ton journal tout seul. Ces données restent sur ton téléphone.",
+          "NSHealthUpdateUsageDescription": "Liberate enregistre tes séances guidées dans Santé et Forme si tu l'autorises.",
+          "background": false
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ],

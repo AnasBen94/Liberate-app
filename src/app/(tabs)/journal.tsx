@@ -10,7 +10,7 @@ import { Aurora } from '@/components/aurora';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
-import { CaloriesPanel, CounterPanel, GymPanel, HistoryCard, IllusTip, MoodPanel, SleepPanel, WeekBars, fmtValue, iconFor } from '@/features/journal/Panels';
+import { CaloriesPanel, CounterPanel, GymPanel, HistoryCard, IllusTip, MoodPanel, SleepPanel, StepsPanel, WeekBars, fmtValue, iconFor } from '@/features/journal/Panels';
 import { useToday } from '@/features/today/useToday';
 import { tap } from '@/lib/device';
 import { fmtHours, fmtTime } from '@/lib/profile';
@@ -34,7 +34,8 @@ export default function Journal() {
   const plan = useApp((s) => s.plan);
   const customGoals = useApp((s) => s.customGoals);
   const targets = useApp((s) => s.targets);
-  const trackers = useMemo(() => (plan ? trackersFor(profile, plan, customGoals, targets) : []), [profile, plan, customGoals, targets]);
+  const steps = useApp((s) => s.integrations.healthSteps);
+  const trackers = useMemo(() => (plan ? trackersFor(profile, plan, customGoals, targets, { steps }) : []), [profile, plan, customGoals, targets, steps]);
   const [sel, setSel] = useState<string | null>(null);
 
   // Un objectif perso tout juste créé arrive sélectionné.
@@ -233,7 +234,7 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
       {tip ? <IllusTip id={tip.id} title={tip.title} text={tip.text} /> : null}
 
       {def.kind === 'calories' && plan ? <CaloriesPanel goal={def.target} /> : null}
-      {def.kind === 'compteur' ? <CounterPanel def={def} /> : null}
+      {def.kind === 'compteur' ? def.source === 'sante' ? <StepsPanel def={def} /> : <CounterPanel def={def} /> : null}
       {def.kind === 'sommeil' ? <SleepPanel key={day} def={def} /> : null}
       {def.kind === 'humeur' ? <MoodPanel def={def} /> : null}
       {def.kind === 'salle' ? <GymPanel /> : null}

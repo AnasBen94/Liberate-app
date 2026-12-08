@@ -60,4 +60,12 @@ describe('journal', () => {
     expect(stepsForUnit('pages', 20)).toEqual([1, 5, 10]);
     expect(stepsForUnit('fois', 3)).toEqual([1]);
   });
+
+  it('ajoute le suivi des pas seulement quand Santé est relié', () => {
+    const p = profile(['sommeil']);
+    expect(trackersFor(p, buildPlan(p), []).map((t) => t.id)).not.toContain('pas');
+    const pas = trackersFor(p, buildPlan(p), [], {}, { steps: true }).find((t) => t.id === 'pas');
+    expect(pas).toMatchObject({ source: 'sante', target: 8000, period: 'jour' });
+    expect(trackersFor(p, buildPlan(p), [], { pas: 10000 }, { steps: true }).find((t) => t.id === 'pas')?.target).toBe(10000);
+  });
 });

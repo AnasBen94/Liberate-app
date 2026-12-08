@@ -6,6 +6,7 @@ import { track } from '@/lib/analytics';
 import { setHaptics } from '@/lib/device';
 import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
 import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
+import { addEvent, removeEvent } from '@/lib/integrations/calendar';
 import type { ImportResult, Program, Timetable } from '@/lib/organizer';
 import { buildPlan } from '@/lib/plan';
 import { emptyProfile, fmtTime } from '@/lib/profile';
@@ -33,6 +34,22 @@ export interface Settings {
   autoFocus: boolean;
   /** iPhone : la personne a réglé l'activation automatique de Concentration pour Liberate. */
   iosFocusSetup: boolean;
+}
+
+/** Liens avec le téléphone. Tout est coupé tant que la personne ne l'a pas choisi. */
+export interface Integrations {
+  /** Lire l'agenda pour proposer des créneaux libres. */
+  calendarRead: boolean;
+  /** Ajouter séances et sorties dans un calendrier « Liberate ». */
+  calendarWrite: boolean;
+  /** Santé / Health Connect : nuit importée dans le journal. */
+  healthSleep: boolean;
+  /** Santé / Health Connect : pas du jour dans le journal. */
+  healthSteps: boolean;
+  /** Santé / Health Connect : séances guidées enregistrées. */
+  healthWorkouts: boolean;
+  /** « seance-… » ou « irl-… » → événement créé dans l'agenda. */
+  events: Record<string, { id: string; start: number }>;
 }
 
 export interface Training {
@@ -79,6 +96,9 @@ interface AppState {
   customGoals: CustomGoal[];
   targets: Record<string, number>;
   training: Training;
+  integrations: Integrations;
+  updateIntegrations: (patch: Partial<Omit<Integrations, 'events'>>) => void;
+  linkEvent: (key: string, ev: { id: string; start: number } | null) => void;
   setSplit: (id: string) => void;
   swapExercise: (key: string, exId: string) => void;
   finishSplitDay: (dayIndex: number, days: number) => void;
@@ -144,6 +164,7 @@ const initial = () => ({
   lastWeights: {} as Record<string, number>,
   settings: { haptics: true, reminder: false, reminderHour: 19, autoFocus: true, iosFocusSetup: false } as Settings,
   training: { splitId: null, next: 0, swaps: {} } as Training,
+  integrations: { calendarRead: false, calendarWrite: false, healthSleep: false, healthSteps: false, healthWorkouts: false, events: {} } as Integrations,
   // Journal : valeurs par suivi et par jour, nuits, objectifs perso, objectifs ajustés à la main.
   tracks: {} as Record<string, Record<string, number>>,
   sleepLog: {} as Record<string, SleepEntry>,
@@ -280,10 +301,26 @@ export const useApp = create<AppState>()(
         );
         set({ irlPlans });
         track('irl_plan_created', { fromEvent: !!pl.eventId, friends: pl.friends.length });
+        // Agenda relié : la sortie y apparaît, avec un rappel une heure avant.
+        if (get().integrations.calendarWrite) {
+          const [y, m, d] = plan.day.split('-').map(Number);
+          const start = new Date(y, m - 1, d, Math.floor(plan.time / 60), plan.time % 60);
+          const who = plan.friends.length ? `Avec ${plan.friends.join(', ')}. ` : '';
+          void addEvent({ title: plan.title, start, end: new Date(start.getTime() + 2 * 3600_000), location: plan.venue, notes: `${who}Sortie prévue avec Liberate.`, alarmMin: 60 }).then(
+            (evId) => evId && get().linkEvent(`irl-${plan.id}`, { id: evId, start: start.getTime() }),
+          );
+        }
         return plan;
       },
 
-      removeIrlPlan: (id) => set({ irlPlans: get().irlPlans.filter((x) => x.id !== id) }),
+      removeIrlPlan: (id) => {
+        set({ irlPlans: get().irlPlans.filter((x) => x.id !== id) });
+        const ev = get().integrations.events[`irl-${id}`];
+        if (ev) {
+          void removeEvent(ev.id);
+          get().linkEvent(`irl-${id}`, null);
+        }
+      },
 
       todayPlans: () => get().irlPlans.filter((pl) => pl.day === get().day),
 
@@ -362,6 +399,19 @@ export const useApp = create<AppState>()(
 
       setTarget: (id, value) => set({ targets: { ...get().targets, [id]: value } }),
 
+      updateIntegrations: (patch) => {
+        set({ integrations: { ...get().integrations, ...patch } });
+        for (const [k, v] of Object.entries(patch)) track('integration_changed', { integration: k, on: !!v });
+      },
+
+      // On oublie les événements passés depuis plus d'un mois.
+      linkEvent: (key, ev) => {
+        const old = Date.now() - 30 * 86400000;
+        const events = Object.fromEntries(Object.entries(get().integrations.events).filter(([k, e]) => k !== key && e.start > old));
+        if (ev) events[key] = ev;
+        set({ integrations: { ...get().integrations, events } });
+      },
+
       saveWeights: (w) => set({ lastWeights: { ...get().lastWeights, ...w } }),
 
       updateSettings: (patch) => {
@@ -381,7 +431,13 @@ export const useApp = create<AppState>()(
       // Les nouveaux réglages reçoivent leur valeur par défaut chez les personnes déjà inscrites.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;
-        return { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) }, training: { ...current.training, ...(p.training ?? {}) } };
+        return {
+          ...current,
+          ...p,
+          settings: { ...current.settings, ...(p.settings ?? {}) },
+          training: { ...current.training, ...(p.training ?? {}) },
+          integrations: { ...current.integrations, ...(p.integrations ?? {}) },
+        };
       },
       onRehydrateStorage: () => (state) => {
         if (state?.settings) setHaptics(state.settings.haptics);

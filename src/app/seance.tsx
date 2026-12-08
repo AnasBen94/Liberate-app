@@ -16,6 +16,7 @@ import { useTraining } from '@/features/training/useTraining';
 import { track } from '@/lib/analytics';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
+import { HEALTH_NAME, saveWorkout } from '@/lib/integrations/health';
 import { alternatives, doseFor, EQUIP, MUSCLES, type ExerciseDef, type SessionExercise } from '@/lib/exercises';
 import type { Exercise } from '@/lib/organizer';
 import { fmtNumber } from '@/lib/profile';
@@ -46,6 +47,8 @@ export default function Seance() {
   const showReward = useReward((s) => s.show);
   const finishSplitDay = useApp((s) => s.finishSplitDay);
   const swapExercise = useApp((s) => s.swapExercise);
+  const healthWorkouts = useApp((s) => s.integrations.healthWorkouts);
+  const [healthSaved, setHealthSaved] = useState<boolean | null>(null);
   // Séance d'un jour précis du split (depuis Mon programme), sinon programme importé, sinon prochain jour du split.
   const { day } = useLocalSearchParams<{ day?: string }>();
   const dayIdx = day !== undefined && day !== '' ? Number(day) : undefined;
@@ -104,7 +107,10 @@ export default function Seance() {
     if (lastSet && lastEx) {
       track('workout_completed', { sets: log.length + 1 });
       if (fromSplit) finishSplitDay(training.session.dayIndex, training.split.days.length);
-      setEndedAt(Date.now());
+      const end = Date.now();
+      setEndedAt(end);
+      // Santé / Health Connect relié : la séance y est enregistrée (renforcement musculaire).
+      if (healthWorkouts) void saveWorkout(new Date(started), new Date(end), plan.name || 'Séance Liberate').then(setHealthSaved);
       setPhase('done');
       setBurst(1);
       return;
@@ -119,7 +125,7 @@ export default function Seance() {
 
   const quit = () => router.back();
 
-  if (phase === 'done') return <Summary log={log} minutes={Math.max(1, Math.round(((endedAt ?? started) - started) / 60000))} burst={burst} gymDone={done.includes('gym')} onValidate={() => {
+  if (phase === 'done') return <Summary healthSaved={healthSaved} log={log} minutes={Math.max(1, Math.round(((endedAt ?? started) - started) / 60000))} burst={burst} gymDone={done.includes('gym')} onValidate={() => {
     const r = completeQuest('gym');
     if (r) showReward(r);
     router.back();
@@ -286,7 +292,7 @@ function BigStepper({ label, unit, value, step, min, onChange, hint }: { label: 
   );
 }
 
-function Summary({ log, minutes, burst, gymDone, onValidate }: { log: SetLog[]; minutes: number; burst: number; gymDone: boolean; onValidate: () => void }) {
+function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { log: SetLog[]; minutes: number; burst: number; gymDone: boolean; onValidate: () => void; healthSaved: boolean | null }) {
   const volume = volumeOf(log);
   const shownVolume = useCountUp(volume, 1100);
   const exercises = [...new Set(log.map((s) => s.ex))];
@@ -312,6 +318,14 @@ function Summary({ log, minutes, burst, gymDone, onValidate }: { log: SetLog[]; 
             </Animated.View>
           ))}
         </View>
+        {healthSaved !== null ? (
+          <Animated.View entering={FadeInDown.delay(500).duration(400).reduceMotion(ReduceMotion.System)} style={st.healthPill}>
+            <Glyph name={healthSaved ? 'activity' : 'close'} size={16} color={colors.white} />
+            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>
+              {healthSaved ? `Enregistrée dans ${HEALTH_NAME}` : `Pas enregistrée dans ${HEALTH_NAME}`}
+            </Txt>
+          </Animated.View>
+        ) : null}
         <View style={{ alignSelf: 'stretch', marginTop: space.lg }}>
           {exercises.map((name) => {
             const s = log.filter((x) => x.ex === name);
@@ -336,6 +350,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate }: { log: SetLog[]; 
 }
 
 const st = StyleSheet.create({
+  healthPill: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' },
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.sm, gap: 12 },
   round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },

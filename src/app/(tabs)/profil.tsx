@@ -141,6 +141,15 @@ export default function Profil() {
             <Glyph name="next" size={20} color={colors.muted} />
           </Pressable>
         ) : null}
+        <Pressable accessibilityRole="button" onPress={() => router.push('/connexions')} style={[st.settingsLink, glassHost]}>
+          <GlassBg radius={22} />
+          <Glyph name="link" size={20} color={colors.brand} />
+          <View style={{ flex: 1 }}>
+            <Txt v="label" style={{ fontFamily: fonts.semibold }}>Connexions</Txt>
+            <Txt v="small">Agenda, Santé, Ne pas déranger, rappels</Txt>
+          </View>
+          <Glyph name="next" size={20} color={colors.muted} />
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={[st.settingsLink, glassHost]}>
           <GlassBg radius={22} />
           <Glyph name="settings" size={20} color={colors.brand} />
