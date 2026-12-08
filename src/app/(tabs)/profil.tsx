@@ -2,16 +2,21 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AvatarView, useMyAvatar } from '@/components/avatar';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { Aurora } from '@/components/aurora';
+import { PressableScale } from '@/components/motion';
 import { Button, Card, Txt } from '@/components/ui';
 import { GOALS, STUDENT, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
+import { stageName } from '@/lib/progression';
 import { useApp } from '@/store/app';
 import { colors, domains, fonts, radius, space } from '@/theme';
 
 export default function Profil() {
   const p = useApp((s) => s.profile);
+  const level = useApp((s) => s.level);
+  const avatar = useMyAvatar().config;
   const plan = useApp((s) => s.plan);
   const premium = useApp((s) => s.premium);
   const trialEndsAt = useApp((s) => s.trialEndsAt);
@@ -40,6 +45,17 @@ export default function Profil() {
             <GlassBg />
             <Glyph name="settings" size={22} />
           </Pressable>
+        </View>
+
+        <View style={st.me}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Modifier mon avatar" onPress={() => router.push('/avatar')}>
+            <AvatarView config={avatar} size={120} ring={{ color: colors.white, width: 4 }} />
+            <View style={st.editBadge}>
+              <Glyph name="pencil" size={16} color={colors.white} />
+            </View>
+          </PressableScale>
+          <Txt v="h2" style={{ marginTop: space.sm }}>{p.prenom || 'Toi'}</Txt>
+          <Txt v="small">Niveau {level} · {stageName(level)}</Txt>
         </View>
 
         <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
@@ -140,6 +156,8 @@ export default function Profil() {
 }
 
 const st = StyleSheet.create({
+  me: { alignItems: 'center', marginTop: space.md },
+  editBadge: { position: 'absolute', right: 2, bottom: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
   gear: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   settingsLink: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 22, padding: space.lg, marginTop: space.xl },

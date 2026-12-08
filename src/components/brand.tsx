@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useId } from 'react';
 import {
-  ArrowRight, Bell, BookOpen, Calendar, Droplet, Pencil, Smartphone, Smile, Target, Trash2, Users, ChartColumn, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Gift, Heart, House, Lock, MapPin, Minus,
+  ArrowRight, Bell, BookOpen, Dices, Calendar, Droplet, Pencil, Smartphone, Smile, Target, Trash2, Users, ChartColumn, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Gift, Heart, House, Lock, MapPin, Minus,
   Moon, NotebookPen, Pause, Play, Plus, RotateCcw, ScanLine, Search, Settings, Share2, SkipForward, SlidersHorizontal, Sparkles, Timer,
   Trophy, UserRound, Utensils, X,
 } from 'lucide-react-native';
@@ -109,6 +109,7 @@ const ICONS = {
   target: Target,
   pencil: Pencil,
   trash: Trash2,
+  dice: Dices,
 } as const;
 export type GlyphName = keyof typeof ICONS;
 

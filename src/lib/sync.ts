@@ -34,6 +34,7 @@ export async function pushProfile(userId: string, p: Profile, plan: Plan) {
       notifications: p.notifications,
     },
     tel: p.tel || null,
+    avatar: p.avatar ?? null,
     consent_cgu_at: p.consent.cgu ? p.consent.date : null,
     consent_sante_at: p.consent.sante ? p.consent.date : null,
   });

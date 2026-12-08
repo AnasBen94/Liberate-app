@@ -22,6 +22,7 @@ import { PressableScale } from '@/components/motion';
 import { StageArt, stageKind } from '@/components/stage';
 import { Txt } from '@/components/ui';
 import { success } from '@/lib/device';
+import { unlocksAt } from '@/lib/avatar';
 import { MAX_LEVEL, STAGES, stageName } from '@/lib/progression';
 import { colors, fonts } from '@/theme';
 import { bouncy } from '@/theme/motion';
@@ -77,6 +78,7 @@ export default function LevelUp() {
   }, [morph, scale, spin]);
 
   const next = level < MAX_LEVEL ? STAGES[level] : null;
+  const unlocked = unlocksAt(level);
 
   return (
     <LinearGradient colors={['#2A0F52', '#4B1D8F', colors.brand]} style={{ flex: 1 }}>
@@ -107,10 +109,28 @@ export default function LevelUp() {
           </Animated.View>
         </View>
 
-        <Animated.View entering={FadeInDown.delay(1400).duration(500).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: 24 }}>
+        {unlocked.length ? (
+          <Animated.View entering={FadeInDown.delay(1300).duration(500).reduceMotion(ReduceMotion.System)} style={st.unlocks}>
+            <Txt v="label" style={st.unlockTitle}>Débloqué pour ton avatar</Txt>
+            <View style={st.unlockRow}>
+              {unlocked.map((u) => (
+                <View key={u.category + u.label} style={st.unlockChip}>
+                  <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{u.label}</Txt>
+                </View>
+              ))}
+            </View>
+          </Animated.View>
+        ) : null}
+
+        <Animated.View entering={FadeInDown.delay(1400).duration(500).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: 24, gap: 6 }}>
           <PressableScale accessibilityRole="button" onPress={() => router.back()} style={st.cta}>
             <Txt v="label" style={{ color: colors.dark, fontFamily: fonts.semibold, fontSize: 16 }}>Continuer</Txt>
           </PressableScale>
+          {unlocked.length ? (
+            <PressableScale accessibilityRole="button" onPress={() => router.replace('/avatar')} style={st.secondary}>
+              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Essayer sur mon avatar</Txt>
+            </PressableScale>
+          ) : null}
         </Animated.View>
         <Confetti burst={burst} palette={['#FFFFFF', '#F2B544', colors.brandLight, '#FF8FB1', '#7FD1FF']} originY={0.32} />
       </SafeAreaView>
@@ -126,5 +146,10 @@ const st = StyleSheet.create({
   kicker: { color: 'rgba(255,255,255,0.7)', letterSpacing: 2, fontFamily: fonts.semibold, textAlign: 'center' },
   level: { color: colors.white, textAlign: 'center', fontSize: 44, lineHeight: 52, marginTop: 4 },
   sub: { color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 8 },
+  unlocks: { alignItems: 'center', paddingHorizontal: 24, paddingBottom: 18 },
+  unlockTitle: { color: 'rgba(255,255,255,0.75)', fontFamily: fonts.semibold, marginBottom: 8 },
+  unlockRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  unlockChip: { backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
+  secondary: { borderRadius: 999, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   cta: { backgroundColor: colors.white, borderRadius: 999, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
 });

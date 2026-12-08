@@ -1,3 +1,5 @@
+import type { AvatarConfig } from './avatar';
+
 import type { DomainId } from '@/theme';
 
 export type GoalId =
@@ -17,6 +19,8 @@ export type NutriBut = 'perdre' | 'garder' | 'muscle';
 
 export interface Profile {
   prenom: string;
+  /** Avatar personnalisé (absent : avatar tiré du prénom). */
+  avatar?: AvatarConfig;
   source: string;
   age: number | null;
   genre: Genre | null;
