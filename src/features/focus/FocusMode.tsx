@@ -139,3 +139,12 @@ const st = StyleSheet.create({
   step: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.md },
   num: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Libellé et explication de l’état « Ne pas déranger », pour les écrans de réglages. */
+export const FOCUS_LABEL: Record<ReturnType<typeof currentFocusStatus>, [string, string]> = {
+  ready: ['Accès « Ne pas déranger » autorisé', 'Liberate l’active et le coupe tout seul.'],
+  'needs-access': ['Autoriser « Ne pas déranger »', 'Android demande ton accord une seule fois.'],
+  'ios-setup': ['Configurer sur iPhone', 'Une Concentration qui s’active quand tu ouvres Liberate.'],
+  'ios-ready': ['Configuré sur iPhone', 'Ta Concentration s’active à l’ouverture de Liberate.'],
+  unavailable: ['Disponible dans l’appli mobile', 'Sur Android et iPhone.'],
+};

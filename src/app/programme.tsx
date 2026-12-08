@@ -7,6 +7,7 @@ import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { Appear, PressableScale } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
+import { PlanWeekCard } from '@/features/integrations/PlanWeek';
 import { useTraining } from '@/features/training/useTraining';
 import { tap } from '@/lib/device';
 import { MUSCLES, SPLITS, dayMuscles } from '@/lib/exercises';
@@ -48,6 +49,8 @@ export default function Programme() {
             <Txt v="small" style={{ marginTop: 2 }}>Il reste prioritaire les jours prévus. Le split ci-dessous sert pour tes séances guidées.</Txt>
           </Card>
         ) : null}
+
+        <PlanWeekCard />
 
         <Txt v="h2" style={st.h}>Choisis ton split</Txt>
         <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.lg }} contentContainerStyle={{ gap: 12, paddingHorizontal: space.lg, paddingVertical: 4 }} showsHorizontalScrollIndicator={false}>

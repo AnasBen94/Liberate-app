@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
@@ -8,7 +8,9 @@ import { ILLUS_SCALE, IllusBackdrop, Illustration, type IllusId } from '@/compon
 import { PressableScale } from '@/components/motion';
 import { Scene } from '@/components/scene';
 import { Card, Txt } from '@/components/ui';
+import { track } from '@/lib/analytics';
 import { success, tap } from '@/lib/device';
+import { HEALTH_NAME, openHealthApp, readLastNight, readStepsToday } from '@/lib/integrations/health';
 import { fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { MOODS, sleepHours, type TrackerDef } from '@/lib/trackers';
 import { useApp } from '@/store/app';
@@ -28,6 +30,7 @@ export const ICON_FOR: Record<string, GlyphName> = {
   couple: 'heart',
   sorties: 'pin',
   ecran: 'phone',
+  pas: 'steps',
 };
 export const iconFor = (d: TrackerDef): GlyphName => ICON_FOR[d.id] ?? 'target';
 
@@ -123,9 +126,28 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
   const profile = useApp((s) => s.profile);
   const entry = useApp((s) => s.sleepLog[s.day]);
   const logSleep = useApp((s) => s.logSleep);
+  const healthSleep = useApp((s) => s.integrations.healthSleep);
   const [coucher, setCoucher] = useState(entry?.coucher ?? plan?.coucher ?? 23 * 60);
   const [lever, setLever] = useState(entry?.lever ?? profile.sommeil.lever ?? 7 * 60);
+  const [imported, setImported] = useState(false);
   const hours = sleepHours({ coucher, lever });
+
+  // Santé / Health Connect relié : la nuit est pré-remplie, la personne vérifie et enregistre.
+  const hasEntry = !!entry;
+  useEffect(() => {
+    if (!healthSleep || hasEntry) return;
+    let alive = true;
+    void readLastNight().then((n) => {
+      if (!alive || !n) return;
+      setCoucher(n.coucher);
+      setLever(n.lever);
+      setImported(true);
+      track('health_imported', { kind: 'sommeil' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [healthSleep, hasEntry]);
   const shift = (set: (f: (v: number) => number) => void, d: number) => {
     tap();
     set((v) => (v + d + 1440) % 1440);
@@ -134,6 +156,17 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
     <Card style={{ marginTop: space.md }}>
       <Txt v="h3">{entry ? 'Ta nuit est notée' : 'Ta nuit dernière'}</Txt>
       <Txt v="small" style={{ marginTop: 2 }}>Ajuste par quarts d’heure. Objectif {fmtHours(def.target)}, coucher vers {fmtTime(plan?.coucher ?? 23 * 60)}.</Txt>
+      {imported && !entry ? (
+        <View style={st.synced}>
+          <Glyph name="activity" size={14} color={colors.brand} />
+          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Importé depuis {HEALTH_NAME} · vérifie puis enregistre</Txt>
+        </View>
+      ) : !healthSleep && !entry ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/connexions')} style={st.synced}>
+          <Glyph name="link" size={14} color={colors.brand} />
+          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Remplir tout seul avec {HEALTH_NAME}</Txt>
+        </Pressable>
+      ) : null}
       {(
         [
           ['Coucher', coucher, setCoucher, 'moon'],
@@ -164,6 +197,65 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
       >
         <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{entry ? `Mettre à jour · ${fmtHours(hours)}` : `Enregistrer ma nuit · ${fmtHours(hours)}`}</Txt>
       </PressableScale>
+    </Card>
+  );
+}
+
+/* -------------------------------------------------------------------- pas (Santé) */
+
+/** Pas du jour, lus dans Santé / Health Connect à chaque ouverture. Pas de saisie à la main. */
+export function StepsPanel({ def }: { def: TrackerDef }) {
+  const setTrack = useApp((s) => s.setTrack);
+  const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [at, setAt] = useState<Date | null>(null);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    void readStepsToday().then((n) => {
+      if (!alive) return;
+      if (n === null) {
+        setState('error');
+        return;
+      }
+      setTrack(def.id, n);
+      setAt(new Date());
+      setState('ok');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [def.id, setTrack, tick]);
+
+  const refresh = () => {
+    tap();
+    setState('loading');
+    setTick((t) => t + 1);
+  };
+
+  return (
+    <Card style={{ marginTop: space.md }}>
+      <View style={st.stepsHead}>
+        <View style={st.timeIcon}>
+          <Glyph name="activity" size={18} color={colors.brand} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Txt v="label" style={{ fontFamily: fonts.semibold }}>
+            {state === 'error' ? 'Impossible de lire tes pas' : `Synchronisé avec ${HEALTH_NAME}`}
+          </Txt>
+          <Txt v="small">
+            {state === 'loading' ? 'Lecture en cours…' : state === 'error' ? `Vérifie que Liberate a accès à tes pas dans ${HEALTH_NAME}.` : `Mis à jour à ${fmtTime(at!.getHours() * 60 + at!.getMinutes())}`}
+          </Txt>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Relire mes pas" onPress={refresh} disabled={state === 'loading'} style={[st.small, state === 'loading' && { opacity: 0.4 }]}>
+          <Glyph name="refresh" size={18} />
+        </Pressable>
+      </View>
+      {state === 'error' ? (
+        <Pressable accessibilityRole="button" onPress={openHealthApp} style={st.stepsLink}>
+          <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Ouvrir {HEALTH_NAME}</Txt>
+        </Pressable>
+      ) : null}
     </Card>
   );
 }
@@ -306,6 +398,9 @@ export function CaloriesPanel({ goal }: { goal: number }) {
 }
 
 const st = StyleSheet.create({
+  synced: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.brandSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, marginTop: space.sm },
+  stepsHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stepsLink: { marginTop: space.sm, paddingVertical: 6 },
   targetLine: { position: 'absolute', left: 0, right: 0, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted },
   row: { flexDirection: 'row', gap: 10, marginTop: space.lg },
   minus: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },

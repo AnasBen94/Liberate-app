@@ -27,6 +27,8 @@ export interface TrackerDef {
   /** Quête du jour que ce suivi permet de valider. */
   questId?: string;
   custom?: boolean;
+  /** Valeur lue dans Santé / Health Connect (pas de saisie à la main). */
+  source?: 'sante';
 }
 
 export interface CustomGoal {
@@ -56,13 +58,15 @@ export function onTimeBed(coucher: number, prevu: number) {
   return diff <= 15;
 }
 
-export function trackersFor(p: Profile, plan: Plan, custom: CustomGoal[], targets: Record<string, number> = {}): TrackerDef[] {
+export function trackersFor(p: Profile, plan: Plan, custom: CustomGoal[], targets: Record<string, number> = {}, opts: { steps?: boolean } = {}): TrackerDef[] {
   const has = (g: string) => p.goals.includes(g as never);
   const t: TrackerDef[] = [];
   if (has('nutri')) {
     t.push({ id: 'calories', kind: 'calories', label: 'Calories', domain: 'corps', unit: 'kcal', target: plan.kcal, period: 'jour', mode: 'auPlus', questId: 'meal' });
     t.push({ id: 'eau', kind: 'compteur', label: 'Eau', domain: 'corps', unit: 'verres', target: Math.max(4, Math.round(plan.eauMl / 250)), period: 'jour', mode: 'auMoins', steps: [1, 2] });
   }
+  // Pas : seulement si la personne a relié Santé / Health Connect.
+  if (opts.steps) t.push({ id: 'pas', kind: 'compteur', label: 'Pas', domain: 'corps', unit: 'pas', target: 8000, period: 'jour', mode: 'auMoins', source: 'sante' });
   if (has('sommeil')) t.push({ id: 'sommeil', kind: 'sommeil', label: 'Sommeil', domain: 'corps', unit: 'h', target: plan.sommeilH, period: 'jour', mode: 'auMoins', questId: 'sleep' });
   if (has('salle')) t.push({ id: 'salle', kind: 'salle', label: 'Salle', domain: 'corps', unit: 'séances', target: plan.seances, period: 'semaine', mode: 'auMoins' });
   if (has('apprendre')) t.push({ id: 'apprendre', kind: 'compteur', label: 'Apprentissage', domain: 'esprit', unit: 'min', target: plan.apprendreMin, period: 'jour', mode: 'auMoins', steps: [5, 15, 30], questId: 'learn' });

@@ -126,3 +126,27 @@ accessoire, fond) et les dessine en formes SVG ; `src/components/avatar.tsx` les
 débloquent avec le niveau (couleurs de cheveux, lunettes de soleil, maillot, casque audio, fond or, couronne…).
 L'avatar est enregistré avec le profil (colonne `avatar` en JSON, migration `20261208000000_avatar.sql`).
 Les amis ont un avatar tiré de leur prénom, toujours le même.
+
+## Connexions (agenda, santé, « Ne pas déranger », rappels)
+
+Écran `src/app/connexions.tsx`, accessible depuis Profil et Réglages. Tout est coupé par défaut.
+
+- **Agenda** (`expo-calendar`, `src/lib/integrations/calendar.native.ts`) :
+  - « Trouver mes créneaux libres » lit les rendez-vous ; `src/lib/slots.ts` place les séances autour
+    (marge de 30 minutes, jamais deux jours de suite si possible, 18 h en semaine, 10 h le week-end).
+  - « Planifier ma semaine » (dans Mon programme) ajoute les séances, avec un rappel 30 minutes avant.
+  - « Ajouter mes sorties » envoie chaque « J'y vais » dans l'agenda, avec un rappel une heure avant.
+  - Ces événements vont dans un calendrier « Liberate » à part, facile à masquer ou à supprimer.
+- **Santé** : Apple Santé et Forme sur iPhone (`@kingstinct/react-native-healthkit`, `health.ios.ts`),
+  Health Connect sur Android (`react-native-health-connect`, `health.android.ts`).
+  - Lecture du sommeil : la nuit est pré-remplie dans le journal.
+  - Lecture des pas : un suivi « Pas » apparaît dans le journal.
+  - Écriture : les séances guidées terminées sont enregistrées comme renforcement musculaire.
+  - Les données lues restent sur le téléphone ; elles ne sont jamais envoyées à Supabase.
+- **Configuration native** dans `app.json` :
+  - plugins `expo-calendar`, `@kingstinct/react-native-healthkit`, `react-native-health-connect`
+    et `expo-build-properties` (`minSdkVersion` 26) ;
+  - permissions Android pour l'agenda et Health Connect.
+- **Build** : aucun de ces modules n'est dans Expo Go ; il faut un build de développement
+  (`npx expo run:ios|android` ou `eas build --profile development`). Sur le web et dans Expo Go,
+  l'écran explique simplement que la fonction est disponible dans l'appli installée.
