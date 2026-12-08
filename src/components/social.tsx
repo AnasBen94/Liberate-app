@@ -1,22 +1,19 @@
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
+import { AvatarView, friendAvatar } from '@/components/avatar';
 import { Glyph } from '@/components/brand';
 import { Glass } from '@/components/glass';
 
-import { Txt } from '@/components/ui';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 import { bouncy } from '@/theme/motion';
 
-const avatarColors = ['#FF5A3C', '#3D7BFF', '#E83F8A', '#1F9D57', '#D99A00'];
-
+/** Pile d'avatars d'amis (chacun a son avatar, toujours le même pour un même prénom). */
 export function Avatars({ names, size = 26, ring = colors.white }: { names: string[]; size?: number; ring?: string }) {
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View style={{ flexDirection: 'row' }} accessibilityLabel={names.join(', ')}>
       {names.slice(0, 4).map((n, k) => (
-        <View key={n} style={{ width: size, height: size, borderRadius: size / 2, marginLeft: k ? -8 : 0, backgroundColor: avatarColors[n.charCodeAt(0) % avatarColors.length], alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: ring }}>
-          <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 }}>{n.charAt(0)}</Txt>
-        </View>
+        <AvatarView key={n} config={friendAvatar(n)} size={size} ring={{ color: ring, width: 2 }} style={{ marginLeft: k ? -8 : 0 }} />
       ))}
     </View>
   );

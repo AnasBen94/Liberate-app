@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeGlyph, Glyph, Ring } from '@/components/brand';
 import { Aurora } from '@/components/aurora';
+import { AvatarView, useMyAvatar } from '@/components/avatar';
 import { Scene } from '@/components/scene';
 import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Glass, GlassBg, glassHost } from '@/components/glass';
@@ -49,6 +50,7 @@ export default function Today() {
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
 
   const { quests, session } = useToday();
+  const avatar = useMyAvatar();
   // Sans programme importé, la séance guidée suit le split choisi (ou conseillé).
   const training = useTraining();
   const gym = session
@@ -93,7 +95,7 @@ export default function Today() {
             <Txt v="small">Bienvenue sur Liberate</Txt>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Profil" onPress={() => router.navigate('/(tabs)/profil')} style={st.avatar}>
-            <Txt v="h2" style={{ color: colors.white }}>{(profile.prenom || '?').charAt(0).toUpperCase()}</Txt>
+            <AvatarView config={avatar.config} size={54} ring={{ color: colors.white, width: 2.5 }} />
             {streak > 0 ? (
               <View style={st.streakDot}>
                 <Glyph name="flame" size={11} color={colors.white} />
@@ -148,6 +150,22 @@ export default function Today() {
             </Card>
           )}
         </ScrollView>
+
+        {/* Tant que l'avatar est celui tiré du prénom, on propose de le personnaliser. */}
+        {avatar.custom ? null : (
+          <Appear index={1}>
+            <PressableScale accessibilityRole="button" onPress={() => router.push('/avatar')}>
+              <Card style={st.avatarCard}>
+                <AvatarView config={avatar.config} size={64} />
+                <View style={{ flex: 1 }}>
+                  <Txt v="h3">Crée ton avatar</Txt>
+                  <Txt v="small">Coiffure, tenue, lunettes… Des objets se débloquent à chaque niveau.</Txt>
+                </View>
+                <Glyph name="next" size={22} color={colors.brand} />
+              </Card>
+            </PressableScale>
+          </Appear>
+        )}
 
         {/* Coach */}
         <Appear index={2}>
@@ -324,7 +342,8 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.lg, paddingBottom: 130 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: space.md },
-  avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 54, height: 54, borderRadius: 27, ...shadow },
+  avatarCard: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: space.md, padding: 14 },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 2, borderColor: colors.bg },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.xl },
   search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 60, ...shadow },

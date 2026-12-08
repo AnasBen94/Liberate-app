@@ -118,3 +118,11 @@ Full body, Haut / Bas, Push / Pull / Legs, PPL + Haut / Bas, Arnold split, Un mu
 Le split conseillé dépend du nombre de séances par semaine et du niveau ; les exercices suivent le matériel
 déclaré (salle, haltères à la maison, poids du corps). Chaque exercice peut être remplacé, dans « Mon programme »
 ou pendant la séance.
+
+## Avatars
+
+`src/lib/avatar.ts` décrit les avatars (peau, coiffure, couleur, yeux, sourcils, bouche, barbe, lunettes, tenue,
+accessoire, fond) et les dessine en formes SVG ; `src/components/avatar.tsx` les affiche. Certains objets se
+débloquent avec le niveau (couleurs de cheveux, lunettes de soleil, maillot, casque audio, fond or, couronne…).
+L'avatar est enregistré avec le profil (colonne `avatar` en JSON, migration `20261208000000_avatar.sql`).
+Les amis ont un avatar tiré de leur prénom, toujours le même.
