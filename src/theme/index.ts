@@ -1,15 +1,15 @@
-// Identité Liberate : fond blanc, Poppins, violet du logo, une couleur par domaine.
+// Identité Liberate : Poppins, violet du logo, une couleur par domaine.
 
-// Style « carte » : fond gris très clair, cartes blanches, actions principales en pilule noire,
-// violet réservé à la marque (logo, XP, accents).
+// Style « sable » : fond beige chaud, feuilles et cartes blanches arrondies, actions principales
+// en pilule noire, barre d'onglets noire. Le violet est réservé à la marque (logo, XP, accents).
 export const colors = {
-  bg: '#F3F3F5',
+  bg: '#F2EDE6',
   surface: '#FFFFFF',
   dark: '#1E1F22',
   darkSoft: 'rgba(30,31,34,0.72)',
   ink: '#1E1F22',
-  muted: '#7A7A85',
-  line: '#E6E6EA',
+  muted: '#6B6760',
+  line: '#ECE6DE',
   card: '#FFFFFF',
   brand: '#7C39D6',
   brandLight: '#A762F5',
@@ -18,6 +18,8 @@ export const colors = {
   danger: '#D93A2B',
   success: '#1F9D57',
   white: '#FFFFFF',
+  bar: '#111113',
+  barMuted: '#9A9A9A',
 } as const;
 
 export type DomainId = 'corps' | 'esprit' | 'liens' | 'fun';

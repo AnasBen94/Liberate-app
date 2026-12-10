@@ -41,6 +41,7 @@ export default function RootLayout() {
           <Stack.Screen name="new-plan" options={{ presentation: 'modal' }} />
           <Stack.Screen name="coach" options={{ presentation: 'modal' }} />
           <Stack.Screen name="event/[id]" />
+          <Stack.Screen name="lieu/[id]" />
           <Stack.Screen name="quest/[id]" />
           <Stack.Screen name="seance" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="level-up" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false }} />

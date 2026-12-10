@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
-import { Aurora } from '@/components/aurora';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
 import { Card, Txt } from '@/components/ui';
@@ -50,7 +49,6 @@ export default function Journal() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <Aurora />
       <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         <View style={st.head}>
           <View style={[st.roundBtn, glassHost]}>

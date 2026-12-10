@@ -4,7 +4,6 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 import Animated, { FadeIn, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Aurora } from '@/components/aurora';
 import { AvatarView, useMyAvatar } from '@/components/avatar';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
@@ -61,7 +60,6 @@ export default function AvatarEditor() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
-      <Aurora />
       <View style={st.head}>
         <Pressable accessibilityRole="button" accessibilityLabel="Fermer sans enregistrer" onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
