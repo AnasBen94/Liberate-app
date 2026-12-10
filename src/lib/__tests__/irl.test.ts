@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FRIENDS, sampleEvents, searchEvents , irlCheckInOpen } from '../irl';
+import { FRIENDS, popularWithFriends, posterLabel, recommend, sampleEvents, searchEvents, irlCheckInOpen, slugify, venuesFrom } from '../irl';
 import { buildPlan } from '../plan';
 import { emptyProfile } from '../profile';
 import { questsFor } from '../quests';
@@ -40,6 +40,43 @@ describe('sorties IRL', () => {
     expect(qs[0].id).toBe('irl-abc');
     expect(qs[0].detail).toContain('avec Karim');
     expect(qs[0].xp).toBe(60);
+  });
+});
+
+describe('lieux, affiches et recommandations', () => {
+  it('donne un identifiant stable aux lieux', () => {
+    expect(slugify('Atelier d’artisan')).toBe('atelier-d-artisan');
+    expect(events.every((e) => e.venueId === slugify(e.venue))).toBe(true);
+  });
+
+  it('regroupe les événements par lieu, triés dans le temps', () => {
+    const venues = venuesFrom(events, '2026-12-07');
+    expect(venues.length).toBe(new Set(events.map((e) => e.venueId)).size);
+    for (const v of venues) {
+      expect(v.events.every((e) => e.venueId === v.id)).toBe(true);
+      const keys = v.events.map((e) => `${e.day}-${String(e.start).padStart(4, '0')}`);
+      expect([...keys].sort()).toEqual(keys);
+    }
+    expect(venuesFrom(events, '2026-12-14')).toEqual([]);
+  });
+
+  it('écrit l’affiche à partir du tag ou du titre', () => {
+    expect(posterLabel({ title: 'Footing collectif de 5 km', tag: '5 KM' })).toBe('5 KM');
+    expect(posterLabel({ title: 'Soirée jeux de société' })).toBe('SOIRÉE JEUX');
+    expect(posterLabel({ title: 'Atelier de l’argile' })).toBe('ATELIER L’ARGILE');
+  });
+
+  it('recommande d’abord ce qui t’intéresse, sans tes plans', () => {
+    const pick = events[5];
+    const r = recommend(events, [pick.id], [events[0].id], '2026-12-07');
+    expect(r[0].id).toBe(pick.id);
+    expect(r.some((e) => e.id === events[0].id)).toBe(false);
+  });
+
+  it('classe les sorties par nombre d’amis intéressés', () => {
+    const r = popularWithFriends(events, '2026-12-07');
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((e, i) => i === 0 || r[i - 1].friendsInterested.length >= e.friendsInterested.length)).toBe(true);
   });
 });
 

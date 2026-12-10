@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
-import { Aurora } from '@/components/aurora';
 import { Appear } from '@/components/motion';
 import { FOCUS_LABEL, FocusSheet, currentFocusStatus } from '@/features/focus/FocusMode';
 import { Row, Section, Switch } from '@/components/settings';
@@ -74,7 +73,6 @@ export default function Reglages() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <Aurora />
       <View style={st.head}>
         <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />

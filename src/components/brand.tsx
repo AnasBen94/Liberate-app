@@ -3,7 +3,7 @@ import { useId } from 'react';
 import {
   Activity, ArrowRight, Bell, CalendarCheck, CalendarPlus, Footprints, Link2, RefreshCw, BookOpen, Dices, Calendar, Droplet, Pencil, Smartphone, Smile, Target, Trash2, Users, ChartColumn, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Gift, Heart, House, Lock, MapPin, Minus,
   Moon, NotebookPen, Pause, Play, Plus, RotateCcw, ScanLine, Search, Settings, Share2, SkipForward, SlidersHorizontal, Sparkles, Timer,
-  Trophy, UserRound, Utensils, X,
+  Trophy, UserRound, Utensils, X, Map as MapIcon, Navigation, Music, Ticket, Leaf, Palette, Zap, Compass, Clock, List, LocateFixed, Ellipsis,
 } from 'lucide-react-native';
 import { View, type ColorValue } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -116,13 +116,25 @@ const ICONS = {
   calendarOk: CalendarCheck,
   refresh: RefreshCw,
   link: Link2,
+  map: MapIcon,
+  navigate: Navigation,
+  music: Music,
+  ticket: Ticket,
+  leaf: Leaf,
+  palette: Palette,
+  bolt: Zap,
+  compass: Compass,
+  clock: Clock,
+  list: List,
+  locate: LocateFixed,
+  more: Ellipsis,
 } as const;
 export type GlyphName = keyof typeof ICONS;
 
 export function Glyph({ name, size = 24, color: colorProp = colors.ink, filled, strokeWidth = 2 }: { name: GlyphName; size?: number; color?: ColorValue; filled?: boolean; strokeWidth?: number }) {
   const color = typeof colorProp === 'string' ? colorProp : colors.ink;
   const I = ICONS[name];
-  const fill = filled ?? (name === 'flame' || name === 'spark');
+  const fill = filled ?? (name === 'flame' || name === 'spark' || name === 'bolt');
   return <I size={size} color={color} strokeWidth={strokeWidth} fill={fill ? color : 'none'} />;
 }
 

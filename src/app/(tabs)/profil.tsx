@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarView, useMyAvatar } from '@/components/avatar';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
-import { Aurora } from '@/components/aurora';
 import { PressableScale } from '@/components/motion';
 import { Button, Card, Txt } from '@/components/ui';
 import { GOALS, STUDENT, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
@@ -37,7 +36,6 @@ export default function Profil() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <Aurora />
       <ScrollView contentContainerStyle={st.body}>
         <View style={st.titleRow}>
           <Txt v="title">Profil</Txt>

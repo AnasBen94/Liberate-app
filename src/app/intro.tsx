@@ -19,7 +19,6 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppIcon, Glyph, Ring, Wordmark, type GlyphName } from '@/components/brand';
-import { Aurora } from '@/components/aurora';
 import { Confetti, FloatingXp } from '@/components/celebrate';
 import { Glass, GlassBg, glassHost } from '@/components/glass';
 import { IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
@@ -77,7 +76,6 @@ export default function Intro() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
-      <Aurora />
       <View style={st.top}>
         <Wordmark height={26} />
         {page < LAST ? (
