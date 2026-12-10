@@ -22,8 +22,13 @@ export interface IrlEvent {
   id: string;
   title: string;
   category: EventCategory;
+  /** Texte court de l'affiche (« 5 KM », « BLIND TEST »). Sinon, tiré du titre. */
+  tag?: string;
   venue: string;
+  venueId: string;
   area: string;
+  /** Position du lieu par rapport à toi, en km (x vers l'est, y vers le nord). Sert à la carte. */
+  pos: { x: number; y: number };
   day: string; // AAAA-MM-JJ local
   start: number; // minutes depuis minuit
   priceEur: number; // 0 = gratuit
@@ -45,17 +50,17 @@ export interface Plan {
 /** Amis d'exemple, en attendant la synchronisation des vrais contacts (avec accord). */
 export const FRIENDS = ['Karim', 'Sofia', 'Inès', 'Yanis', 'Léa'];
 
-const TEMPLATES: Omit<IrlEvent, 'id' | 'day'>[] = [
-  { title: 'Footing collectif de 5 km', category: 'sport', venue: 'Parc départemental', area: 'à 10 min', start: 9 * 60, priceEur: 0, friendsInterested: ['Karim'], blurb: 'Allure tranquille, tous niveaux, café offert à l’arrivée.' },
-  { title: 'Expo photo en accès libre', category: 'culture', venue: 'Médiathèque', area: 'à 8 min', start: 14 * 60, priceEur: 0, friendsInterested: ['Sofia', 'Léa'], blurb: 'Portraits de quartier, une heure de visite.' },
-  { title: 'Atelier pâtes fraîches', category: 'atelier', venue: 'Cuisine partagée', area: 'à 15 min', start: 18 * 60 + 30, priceEur: 25, friendsInterested: ['Inès'], blurb: 'On repart avec ses pâtes. Places limitées à 12.' },
-  { title: 'Blind test au bar', category: 'soiree', venue: 'Bar de quartier', area: 'à 12 min', start: 20 * 60, priceEur: 0, friendsInterested: ['Karim', 'Yanis', 'Sofia'], blurb: 'Équipes de 2 à 6, inscription sur place.' },
-  { title: 'Marché de producteurs', category: 'food', venue: 'Place du marché', area: 'à 6 min', start: 10 * 60, priceEur: 0, friendsInterested: [], blurb: 'Fruits, fromages, pain au levain.' },
-  { title: 'Balade nature en forêt', category: 'nature', venue: 'Entrée de la forêt', area: 'à 25 min', start: 10 * 60 + 30, priceEur: 0, friendsInterested: ['Léa'], blurb: '8 km, retour en début d’après-midi.' },
-  { title: 'Séance de foot à 5', category: 'sport', venue: 'Five du quartier', area: 'à 14 min', start: 19 * 60 + 30, priceEur: 9, friendsInterested: ['Yanis', 'Karim'], blurb: 'Il manque deux joueurs.' },
-  { title: 'Soirée stand-up', category: 'soiree', venue: 'Petite salle', area: 'à 18 min', start: 21 * 60, priceEur: 12, friendsInterested: ['Inès', 'Sofia'], blurb: 'Plateau de jeunes humoristes.' },
-  { title: 'Atelier céramique découverte', category: 'atelier', venue: 'Atelier d’artisan', area: 'à 20 min', start: 15 * 60, priceEur: 35, friendsInterested: [], blurb: 'Deux heures pour tourner sa première tasse.' },
-  { title: 'Cinéma en plein air', category: 'culture', venue: 'Parvis de la mairie', area: 'à 9 min', start: 21 * 60 + 30, priceEur: 0, friendsInterested: ['Léa', 'Karim'], blurb: 'Apporte un plaid.' },
+const TEMPLATES: Omit<IrlEvent, 'id' | 'day' | 'venueId'>[] = [
+  { title: 'Footing collectif de 5 km', tag: '5 KM', pos: { x: -0.95, y: 1.2 }, category: 'sport', venue: 'Parc départemental', area: 'à 10 min', start: 9 * 60, priceEur: 0, friendsInterested: ['Karim'], blurb: 'Allure tranquille, tous niveaux, café offert à l’arrivée.' },
+  { title: 'Expo photo en accès libre', tag: 'EXPO PHOTO', pos: { x: 0.05, y: 1.3 }, category: 'culture', venue: 'Médiathèque', area: 'à 8 min', start: 14 * 60, priceEur: 0, friendsInterested: ['Sofia', 'Léa'], blurb: 'Portraits de quartier, une heure de visite.' },
+  { title: 'Atelier pâtes fraîches', tag: 'PÂTES FRAÎCHES', pos: { x: -0.5, y: -1.2 }, category: 'atelier', venue: 'Cuisine partagée', area: 'à 15 min', start: 18 * 60 + 30, priceEur: 25, friendsInterested: ['Inès'], blurb: 'On repart avec ses pâtes. Places limitées à 12.' },
+  { title: 'Blind test au bar', tag: 'BLIND TEST', pos: { x: 0.95, y: 1.15 }, category: 'soiree', venue: 'Bar de quartier', area: 'à 12 min', start: 20 * 60, priceEur: 0, friendsInterested: ['Karim', 'Yanis', 'Sofia'], blurb: 'Équipes de 2 à 6, inscription sur place.' },
+  { title: 'Marché de producteurs', tag: 'MARCHÉ', pos: { x: -0.5, y: 0.45 }, category: 'food', venue: 'Place du marché', area: 'à 6 min', start: 10 * 60, priceEur: 0, friendsInterested: [], blurb: 'Fruits, fromages, pain au levain.' },
+  { title: 'Balade nature en forêt', tag: 'BALADE 8 KM', pos: { x: 0.6, y: -1.3 }, category: 'nature', venue: 'Entrée de la forêt', area: 'à 25 min', start: 10 * 60 + 30, priceEur: 0, friendsInterested: ['Léa'], blurb: '8 km, retour en début d’après-midi.' },
+  { title: 'Séance de foot à 5', tag: 'FOOT À 5', pos: { x: 0.95, y: -0.4 }, category: 'sport', venue: 'Five du quartier', area: 'à 14 min', start: 19 * 60 + 30, priceEur: 9, friendsInterested: ['Yanis', 'Karim'], blurb: 'Il manque deux joueurs.' },
+  { title: 'Soirée stand-up', tag: 'STAND-UP', pos: { x: 0.6, y: 0.35 }, category: 'soiree', venue: 'Petite salle', area: 'à 18 min', start: 21 * 60, priceEur: 12, friendsInterested: ['Inès', 'Sofia'], blurb: 'Plateau de jeunes humoristes.' },
+  { title: 'Atelier céramique découverte', tag: 'CÉRAMIQUE', pos: { x: -1.0, y: -0.35 }, category: 'atelier', venue: 'Atelier d’artisan', area: 'à 20 min', start: 15 * 60, priceEur: 35, friendsInterested: [], blurb: 'Deux heures pour tourner sa première tasse.' },
+  { title: 'Cinéma en plein air', tag: 'CINÉ', pos: { x: 0.05, y: -0.45 }, category: 'culture', venue: 'Parvis de la mairie', area: 'à 9 min', start: 21 * 60 + 30, priceEur: 0, friendsInterested: ['Léa', 'Karim'], blurb: 'Apporte un plaid.' },
 ];
 
 /** 7 jours d'événements d'exemple, stables pour une date donnée. */
@@ -67,7 +72,7 @@ export function sampleEvents(from = new Date()): IrlEvent[] {
     const day = localDay(date);
     for (let k = 0; k < 4; k++) {
       const t = TEMPLATES[(d * 3 + k) % TEMPLATES.length];
-      out.push({ ...t, id: `${day}-${k}`, day });
+      out.push({ ...t, id: `${day}-${k}`, day, venueId: slugify(t.venue) });
     }
   }
   return out.sort((a, b) => (a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1));
@@ -75,6 +80,71 @@ export function sampleEvents(from = new Date()): IrlEvent[] {
 
 export async function getEvents(): Promise<IrlEvent[]> {
   return sampleEvents();
+}
+
+/** Identifiant stable d'un lieu, tiré de son nom : « Bar de quartier » → « bar-de-quartier ». */
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+export interface Venue {
+  id: string;
+  name: string;
+  area: string;
+  pos: { x: number; y: number };
+  /** Catégorie la plus fréquente de ses événements. */
+  category: EventCategory;
+  /** Ses événements à venir, du plus proche au plus lointain. */
+  events: IrlEvent[];
+}
+
+/** Regroupe les événements par lieu (un repère par lieu sur la carte, une page par lieu). */
+export function venuesFrom(events: IrlEvent[], from = localDay()): Venue[] {
+  const map = new Map<string, Venue>();
+  for (const e of events) {
+    if (e.day < from) continue;
+    const v = map.get(e.venueId) ?? { id: e.venueId, name: e.venue, area: e.area, pos: e.pos, category: e.category, events: [] };
+    v.events.push(e);
+    map.set(e.venueId, v);
+  }
+  for (const v of map.values()) {
+    v.events.sort((a, b) => (a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1));
+    const count: Partial<Record<EventCategory, number>> = {};
+    for (const e of v.events) count[e.category] = (count[e.category] ?? 0) + 1;
+    v.category = (Object.entries(count) as [EventCategory, number][]).sort((a, b) => b[1] - a[1])[0][0];
+  }
+  return [...map.values()];
+}
+
+const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'au', 'aux', 'en', 'et', 'a', 'un', 'une']);
+
+/** Texte de l'affiche : le `tag` de l'événement, sinon les deux premiers mots utiles du titre. */
+export function posterLabel(e: { title: string; tag?: string }) {
+  if (e.tag) return e.tag;
+  const words = e.title.split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase().replace(/^[ld]['’]/, '')));
+  return words.slice(0, 2).join(' ').toUpperCase();
+}
+
+/**
+ * Recommandations : d'abord ce qui t'intéresse, puis ce qui intéresse tes amis, puis le plus proche dans le temps.
+ * Les événements déjà dans tes plans sont retirés.
+ */
+export function recommend(events: IrlEvent[], interested: string[], planned: string[], from = localDay()) {
+  const score = (e: IrlEvent) => (interested.includes(e.id) ? 0 : e.friendsInterested.length ? 1 : 2);
+  return events
+    .filter((e) => e.day >= from && !planned.includes(e.id))
+    .sort((a, b) => score(a) - score(b) || (a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1));
+}
+
+/** Ce qui plaît à tes amis : le plus d'amis intéressés d'abord. */
+export function popularWithFriends(events: IrlEvent[], from = localDay()) {
+  return events
+    .filter((e) => e.day >= from && e.friendsInterested.length > 0)
+    .sort((a, b) => b.friendsInterested.length - a.friendsInterested.length || (a.day === b.day ? a.start - b.start : a.day < b.day ? -1 : 1));
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Aurora } from '@/components/aurora';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { Appear } from '@/components/motion';
@@ -84,7 +83,6 @@ export default function Connexions() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <Aurora />
       <View style={st.head}>
         <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
