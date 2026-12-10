@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Aurora } from '@/components/aurora';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { Card, Txt } from '@/components/ui';
@@ -34,7 +33,6 @@ export default function Exercices() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <Aurora intensity={0.7} />
       <View style={st.head}>
         <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
