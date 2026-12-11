@@ -1,0 +1,113 @@
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Glyph } from '@/components/brand';
+import { ILLUS_FOR, ILLUS_SCALE, Illustration } from '@/components/illustrations';
+import { PressableScale } from '@/components/motion';
+import { Poster } from '@/components/outings';
+import { success, tap } from '@/lib/device';
+import type { EventCategory } from '@/lib/irl';
+import type { Quest } from '@/lib/types';
+import { colors, domainPastel, domains, fonts } from '@/theme';
+
+/**
+ * Carte pastel d'une quête : domaine, titre, détail, XP et rond blanc pour valider.
+ * Sans `onDone`, la carte est un aperçu (premier lancement) : rien n'y est cliquable.
+ */
+export function QuestTile({
+  q,
+  tall,
+  done = false,
+  category = 'soiree',
+  onDone,
+  title,
+  tag,
+  showDetail = true,
+}: {
+  q: Quest;
+  tall: boolean;
+  done?: boolean;
+  category?: EventCategory;
+  onDone?: () => void;
+  /** Titre et étiquette traduits (aperçu du premier lancement). */
+  title?: string;
+  tag?: string;
+  showDetail?: boolean;
+}) {
+  const ill = ILLUS_FOR[q.id];
+  const irl = q.id.startsWith('irl-');
+  const preview = !onDone;
+  const body = (
+    <>
+      <View style={st.tag}>
+        <Text style={st.tagText}>{tag ?? domains[q.domain].label}</Text>
+      </View>
+      <Text style={[st.title, done && { textDecorationLine: 'line-through' }]} numberOfLines={3}>{title ?? q.title}</Text>
+      {showDetail ? <Text style={st.detail} numberOfLines={tall ? 3 : 2}>{q.detail}</Text> : null}
+      {tall && (ill || irl) ? (
+        <View style={st.art} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : <Illustration id={ill!} height={86 * ILLUS_SCALE[ill!]} playing={false} />}
+        </View>
+      ) : null}
+    </>
+  );
+  return (
+    <View style={[st.tile, { backgroundColor: domainPastel[q.domain], minHeight: tall ? 250 : 170 }, done && { opacity: 0.55 }]}>
+      {preview ? (
+        <View style={{ flex: 1 }}>{body}</View>
+      ) : (
+        <PressableScale
+          scaleTo={0.98}
+          haptic={false}
+          accessibilityRole="button"
+          accessibilityLabel={`Détail de ${q.title}`}
+          onPress={() => router.push({ pathname: '/quest/[id]', params: { id: q.id } })}
+          style={{ flex: 1 }}
+        >
+          {body}
+        </PressableScale>
+      )}
+      <View style={st.foot}>
+        <View style={st.xpPill}>
+          <Glyph name="bolt" size={13} color={colors.brand} />
+          <Text style={st.xpText}>+{q.xp} XP</Text>
+        </View>
+        {preview ? (
+          <View style={st.check} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Glyph name="check" size={20} color={colors.ink} strokeWidth={2.6} />
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: done }}
+            accessibilityLabel={done ? `${q.title} : faite` : `Valider ${q.title}`}
+            disabled={done}
+            onPress={() => {
+              tap();
+              success();
+              onDone?.();
+            }}
+            hitSlop={6}
+            style={[st.check, done && st.checkOn]}
+          >
+            <Glyph name="check" size={20} color={done ? colors.white : colors.ink} strokeWidth={2.6} />
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  tile: { borderRadius: 30, padding: 16 },
+  tag: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  tagText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.ink },
+  title: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 24, color: colors.ink, marginTop: 12, letterSpacing: -0.2 },
+  detail: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: 'rgba(30,31,34,0.72)', marginTop: 6 },
+  art: { flex: 1, minHeight: 70, alignItems: 'flex-end', justifyContent: 'flex-end', marginTop: 8 },
+  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
+  xpPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  xpText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.brand },
+  check: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  checkOn: { backgroundColor: colors.dark },
+});

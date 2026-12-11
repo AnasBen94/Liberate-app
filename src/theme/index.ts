@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 // Identité Liberate : Poppins, violet du logo, une couleur par domaine.
 
 // Style « pastel » : fond clair, cartes blanches ou pastel très arrondies, actions principales en pilule
@@ -52,11 +54,15 @@ export const domains: Record<DomainId, { label: string; color: string; hint: str
   fun: { label: 'Fun', color: '#D99A00', hint: 'sorties, déconnexion' },
 };
 
+// Poppins n'a ni cyrillique, ni arabe, ni chinois. Sur téléphone, le système prend le relais tout seul ;
+// sur le web, on lui indique une police sans empattement plutôt que la police par défaut du navigateur.
+const face = (name: string) => (Platform.OS === 'web' ? `${name}, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif` : name);
+
 export const fonts = {
-  regular: 'Poppins_400Regular',
-  medium: 'Poppins_500Medium',
-  semibold: 'Poppins_600SemiBold',
-  bold: 'Poppins_700Bold',
+  regular: face('Poppins_400Regular'),
+  medium: face('Poppins_500Medium'),
+  semibold: face('Poppins_600SemiBold'),
+  bold: face('Poppins_700Bold'),
 } as const;
 
 export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;

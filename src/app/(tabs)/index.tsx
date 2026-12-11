@@ -1,21 +1,22 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarView, useMyAvatar } from '@/components/avatar';
 import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
-import { ILLUS_FOR, ILLUS_SCALE, Illustration } from '@/components/illustrations';
+import { ILLUS_FOR } from '@/components/illustrations';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
-import { Poster } from '@/components/outings';
 import { Chip } from '@/components/sand';
 import { Avatars } from '@/components/social';
+import { QuestTile } from '@/components/quest-tile';
 import { StageArt } from '@/components/stage';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { Card, ProgressBar, Txt } from '@/components/ui';
 import { useToday } from '@/features/today/useToday';
 import { useTraining } from '@/features/training/useTraining';
-import { success, tap } from '@/lib/device';
+import { HomeWelcome } from '@/features/welcome/HomeWelcome';
+import { tap } from '@/lib/device';
 import { getEvents, type EventCategory, type IrlEvent } from '@/lib/irl';
 import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, localDay, stageName, xpNeeded } from '@/lib/progression';
@@ -23,7 +24,7 @@ import { currentWeek } from '@/lib/streaks';
 import type { Quest } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, domainPastel, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
+import { colors, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
 
 const FILTERS: (DomainId | 'tout')[] = ['tout', 'corps', 'esprit', 'liens', 'fun'];
 const DOMAIN_ICON: Record<DomainId, GlyphName> = { corps: 'dumbbell', esprit: 'book', liens: 'heart', fun: 'spark' };
@@ -48,6 +49,8 @@ export default function Today() {
   const showReward = useReward((s) => s.show);
   const [filter, setFilter] = useState<DomainId | 'tout'>('tout');
   const [events, setEvents] = useState<IrlEvent[]>([]);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const bentoY = useRef(0);
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
   useEffect(() => {
@@ -107,7 +110,7 @@ export default function Today() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         {/* En-tête : avatar, bonjour et date, coach */}
         <View style={st.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="Profil" onPress={() => router.navigate('/(tabs)/profil')}>
@@ -127,6 +130,9 @@ export default function Today() {
             <Glyph name="spark" size={22} />
           </Pressable>
         </View>
+
+        {/* Premier passage : bienvenue et première quête à faire */}
+        <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
 
         {/* Défi du jour */}
         <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`Défi du jour : ${doneCount} sur ${target} quêtes`} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
@@ -200,7 +206,7 @@ export default function Today() {
         </ScrollView>
 
         {shown.length ? (
-          <View style={st.bento}>
+          <View style={st.bento} onLayout={(e) => (bentoY.current = e.nativeEvent.layout.y)}>
             {columns.map((col, c) => (
               <View key={c} style={st.col}>
                 {col.map(({ q, tall }, i) => (
@@ -328,56 +334,6 @@ export default function Today() {
   );
 }
 
-/** Carte pastel d'une quête : domaine, titre, détail, XP. On touche pour le détail, le rond blanc valide. */
-function QuestTile({ q, tall, done, category, onDone }: { q: Quest; tall: boolean; done: boolean; category: EventCategory; onDone: () => void }) {
-  const ill = ILLUS_FOR[q.id];
-  const irl = q.id.startsWith('irl-');
-  return (
-    <View style={[st.tile, { backgroundColor: domainPastel[q.domain], minHeight: tall ? 250 : 170 }, done && { opacity: 0.55 }]}>
-      <PressableScale
-        scaleTo={0.98}
-        haptic={false}
-        accessibilityRole="button"
-        accessibilityLabel={`Détail de ${q.title}`}
-        onPress={() => router.push({ pathname: '/quest/[id]', params: { id: q.id } })}
-        style={{ flex: 1 }}
-      >
-        <View style={st.tag}>
-          <Text style={st.tagText}>{domains[q.domain].label}</Text>
-        </View>
-        <Text style={[st.tileTitle, done && { textDecorationLine: 'line-through' }]} numberOfLines={3}>{q.title}</Text>
-        <Text style={st.tileDetail} numberOfLines={tall ? 3 : 2}>{q.detail}</Text>
-        {tall && (ill || irl) ? (
-          <View style={st.tileArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : <Illustration id={ill!} height={86 * ILLUS_SCALE[ill!]} playing={false} />}
-          </View>
-        ) : null}
-      </PressableScale>
-      <View style={st.tileFoot}>
-        <View style={st.xpPill}>
-          <Glyph name="bolt" size={13} color={colors.brand} />
-          <Text style={st.xpText}>+{q.xp} XP</Text>
-        </View>
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: done }}
-          accessibilityLabel={done ? `${q.title} : faite` : `Valider ${q.title}`}
-          disabled={done}
-          onPress={() => {
-            tap();
-            success();
-            onDone();
-          }}
-          hitSlop={6}
-          style={[st.check, done && st.checkOn]}
-        >
-          <Glyph name="check" size={20} color={done ? colors.white : colors.ink} strokeWidth={2.6} />
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: TAB_BAR_SPACE },
@@ -404,17 +360,6 @@ const st = StyleSheet.create({
   chips: { gap: 8, paddingHorizontal: space.xl, paddingTop: space.md },
   bento: { flexDirection: 'row', gap: 12, marginTop: space.lg },
   col: { flex: 1, gap: 12 },
-  tile: { borderRadius: 30, padding: 16 },
-  tag: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  tagText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.ink },
-  tileTitle: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 24, color: colors.ink, marginTop: 12, letterSpacing: -0.2 },
-  tileDetail: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: 'rgba(30,31,34,0.72)', marginTop: 6 },
-  tileArt: { flex: 1, minHeight: 70, alignItems: 'flex-end', justifyContent: 'flex-end', marginTop: 8 },
-  tileFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
-  xpPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  xpText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.brand },
-  check: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.dark },
   card: { marginTop: space.md },
   coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.xxl, borderRadius: radius.xl, padding: space.lg, backgroundColor: colors.surface },
   coachAv: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
