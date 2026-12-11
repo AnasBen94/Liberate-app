@@ -7,6 +7,7 @@ import { Glyph } from '@/components/brand';
 import { Appear } from '@/components/motion';
 import { CATEGORY_LOOK, EventRow } from '@/components/outings';
 import { Chip, PlaceHeader, RoundButton, SectionHead } from '@/components/sand';
+import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { Avatars } from '@/components/social';
 import { Txt } from '@/components/ui';
 import { success } from '@/lib/device';
@@ -181,7 +182,7 @@ export default function Sorties() {
 
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: 48 },
+  body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: TAB_BAR_SPACE },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.xl },
   search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 18, minHeight: 52 },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 16, color: colors.ink, paddingVertical: 10 },

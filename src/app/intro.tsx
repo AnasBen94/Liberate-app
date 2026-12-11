@@ -16,7 +16,8 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Polygon } from 'react-native-svg';
 
 import { AppIcon, Glyph, Ring, Wordmark, type GlyphName } from '@/components/brand';
 import { Confetti, FloatingXp } from '@/components/celebrate';
@@ -34,7 +35,7 @@ import { track } from '@/lib/analytics';
 import { success, tap } from '@/lib/device';
 import { stageName } from '@/lib/progression';
 import { currentWeek } from '@/lib/streaks';
-import { colors, domains, fonts, space, type DomainId } from '@/theme';
+import { colors, domains, fonts, pastel, space, type DomainId } from '@/theme';
 
 type PageId = 'quetes' | 'domaines' | 'geste' | 'evolution' | 'serie' | 'coach' | 'sorties' | 'calories' | 'pret';
 
@@ -51,9 +52,16 @@ const PAGES: { id: PageId; title: string; text: string }[] = [
 ];
 const LAST = PAGES.length - 1;
 
-/** Présentation de Liberate avant l'inscription. Chaque page anime son illustration quand elle arrive à l'écran. */
+/** Couleur du haut de chaque page de présentation. */
+const PANEL = [pastel.coral, pastel.lavender, pastel.orange, pastel.sky, pastel.pink, pastel.mint, pastel.coral, pastel.lavender, pastel.orange];
+
+/**
+ * Présentation de Liberate avant l'inscription. Chaque page : un haut coloré coupé en biais avec son
+ * illustration animée, puis le titre en violet, le texte, les points de pagination et la flèche.
+ */
 export default function Intro() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const x = useSharedValue(0);
   const ref = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
@@ -74,22 +82,12 @@ export default function Intro() {
   };
   const start = () => router.replace({ pathname: '/onboarding', params: { start: '1' } });
 
-  return (
-    <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
-      <View style={st.top}>
-        <Wordmark height={26} />
-        {page < LAST ? (
-          <Pressable accessibilityRole="button" onPress={() => goTo(LAST)} hitSlop={12}>
-            <Txt v="label" style={{ color: colors.muted, fontFamily: fonts.semibold }}>Passer</Txt>
-          </Pressable>
-        ) : null}
-      </View>
-      <View style={st.bars} accessibilityLabel={`Page ${page + 1} sur ${PAGES.length}`}>
-        {PAGES.map((p, i) => (
-          <Bar key={p.id} x={x} i={i} width={width} />
-        ))}
-      </View>
+  const top = insets.top + 56;
+  const panelH = Math.min(insets.top + 470, height * 0.6);
+  const artScale = Math.min(1, (panelH - top - 40) / 320);
 
+  return (
+    <View style={st.safe}>
       <Animated.ScrollView
         ref={ref}
         horizontal
@@ -102,43 +100,60 @@ export default function Intro() {
         style={{ flex: 1 }}
       >
         {PAGES.map((pg, i) => (
-          <View key={pg.id} style={{ width, paddingHorizontal: space.xl }}>
-            <View style={st.art}>
-              <Parallax x={x} i={i} width={width}>
-                <Art id={pg.id} active={page === i} onLock={setLocked} />
-              </Parallax>
+          <View key={pg.id} style={{ width }}>
+            <View style={{ height: panelH, backgroundColor: PANEL[i % PANEL.length] }}>
+              <View style={[st.art, { marginTop: top, transform: [{ scale: artScale }] }]}>
+                <Parallax x={x} i={i} width={width}>
+                  <Art id={pg.id} active={page === i} onLock={setLocked} />
+                </Parallax>
+              </View>
+              {/* Coupe en biais en bas, coin blanc en haut à droite. */}
+              <Svg width={width} height={panelH} style={StyleSheet.absoluteFill} pointerEvents="none">
+                <Polygon points={`0,${panelH + 1} ${width},${panelH - 84} ${width},${panelH + 1}`} fill={colors.white} />
+                <Polygon points={`${width - 74},0 ${width},0 ${width},${insets.top + 96}`} fill={colors.white} />
+              </Svg>
             </View>
-            <Txt v="display" style={st.title}>{pg.title}</Txt>
-            <Txt v="body" style={st.text}>{pg.text}</Txt>
+            <View style={st.copy}>
+              <Txt v="display" style={st.title}>{pg.title}</Txt>
+              <Txt v="body" style={st.text}>{pg.text}</Txt>
+            </View>
           </View>
         ))}
       </Animated.ScrollView>
 
-      <View style={st.foot}>
+      <View style={[st.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
+        <Wordmark height={26} />
+        {page < LAST ? (
+          <Pressable accessibilityRole="button" onPress={() => goTo(LAST)} hitSlop={12} style={st.skip}>
+            <Txt v="label" style={{ color: colors.ink, fontFamily: fonts.semibold }}>Passer</Txt>
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View style={[st.foot, { paddingBottom: insets.bottom + space.lg }]}>
         {page < LAST ? (
           <View style={st.footRow}>
-            {page > 0 ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Page précédente" onPress={() => goTo(page - 1)} style={st.backBtn}>
-                <Glyph name="back" size={22} />
-              </Pressable>
-            ) : null}
-            <PressableScale accessibilityRole="button" onPress={() => goTo(page + 1)} style={[st.cta, { flex: 1 }]}>
-              <Txt v="label" style={st.ctaText}>{page === 0 ? 'Découvrir' : 'Suivant'}</Txt>
-              <Glyph name="arrow" size={20} color={colors.white} />
+            <View style={st.dots} accessibilityLabel={`Page ${page + 1} sur ${PAGES.length}`}>
+              {PAGES.map((p, i) => (
+                <PageDot key={p.id} x={x} i={i} width={width} />
+              ))}
+            </View>
+            <PressableScale accessibilityRole="button" accessibilityLabel={page === 0 ? 'Découvrir' : 'Page suivante'} onPress={() => goTo(page + 1)} style={st.next}>
+              <Glyph name="arrow" size={24} color={colors.white} />
             </PressableScale>
           </View>
         ) : (
           <Animated.View entering={FadeInDown.duration(300)} style={{ alignSelf: 'stretch' }}>
-            <PressableScale accessibilityRole="button" onPress={start} style={[st.cta, { backgroundColor: colors.brand }]}>
+            <PressableScale accessibilityRole="button" onPress={start} style={st.cta}>
               <Txt v="label" style={st.ctaText}>Créer mon parcours</Txt>
             </PressableScale>
             <Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: '/onboarding', params: { demo: '1' } })} style={st.link}>
-              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.ink }}>Voir avec un profil d’exemple</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.ink, textDecorationLine: 'underline' }}>Voir avec un profil d’exemple</Txt>
             </Pressable>
           </Animated.View>
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -178,17 +193,13 @@ function Parallax({ x, i, width, children }: { x: SharedValue<number>; i: number
   return <Animated.View style={s}>{children}</Animated.View>;
 }
 
-/** Barre de progression segmentée, façon stories : le segment suivant se remplit pendant le défilement. */
-function Bar({ x, i, width }: { x: SharedValue<number>; i: number; width: number }) {
+/** Point de pagination : pilule violette pleine pour la page affichée, contour pour les autres. */
+function PageDot({ x, i, width }: { x: SharedValue<number>; i: number; width: number }) {
   const s = useAnimatedStyle(() => {
-    const fill = Math.max(0, Math.min(1, x.value / width - i + 1));
-    return { width: `${fill * 100}%` };
+    const d = Math.min(1, Math.abs(x.value / width - i));
+    return { width: 14 + (1 - d) * 22, backgroundColor: d < 0.5 ? colors.brand : 'transparent' };
   });
-  return (
-    <View style={st.bar}>
-      <Animated.View style={[st.barFill, s]} />
-    </View>
-  );
+  return <Animated.View style={[st.dot, s]} />;
 }
 
 function useFloat(delay = 0, amp = 8) {
@@ -536,20 +547,21 @@ function Ready({ active }: { active: boolean }) {
 }
 
 const st = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.white },
+  top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xl, minHeight: 44 },
+  skip: { backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
+  art: { height: 320, alignItems: 'center', justifyContent: 'center' },
+  copy: { paddingHorizontal: space.xl + 4, paddingTop: space.md },
+  title: { color: colors.brand, fontSize: 30, lineHeight: 36, letterSpacing: -0.4 },
+  text: { color: colors.ink, opacity: 0.8, marginTop: space.md, fontSize: 16, lineHeight: 24 },
+  foot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.xl + 4, alignItems: 'center' },
+  footRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: colors.brand },
+  next: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.coralDark, alignItems: 'center', justifyContent: 'center' },
+  cta: { alignSelf: 'stretch', flexDirection: 'row', gap: 8, backgroundColor: colors.coralDark, borderRadius: 999, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   jChips: { flexDirection: 'row', gap: 6, marginBottom: 6 },
   jChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
-  safe: { flex: 1, backgroundColor: colors.bg },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xl, paddingTop: space.sm, minHeight: 44 },
-  bars: { flexDirection: 'row', gap: 4, paddingHorizontal: space.xl, marginTop: space.sm },
-  bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden' },
-  barFill: { height: 4, borderRadius: 2, backgroundColor: colors.dark },
-  art: { height: 340, alignItems: 'center', justifyContent: 'center' },
-  title: { marginTop: space.sm },
-  text: { color: colors.muted, marginTop: space.sm, fontSize: 17, lineHeight: 26 },
-  foot: { paddingHorizontal: space.xl, paddingBottom: space.md, alignItems: 'center' },
-  footRow: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
-  backBtn: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  cta: { alignSelf: 'stretch', flexDirection: 'row', gap: 8, backgroundColor: colors.dark, borderRadius: 999, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 16 },
   link: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   mini: { width: 150, height: 190, borderRadius: 26 },
