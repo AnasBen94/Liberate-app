@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import Animated from 'react-native-reanimated';
@@ -16,7 +16,7 @@ import { questsFor, welcomeCoach } from '@/lib/quests';
 import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supabase';
 import type { GoalId, Plan, Profile } from '@/lib/types';
 import { useApp } from '@/store/app';
-import { colors, domains, fonts, radius, space, type DomainId } from '@/theme';
+import { colors, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
 import { slideIn } from '@/theme/motion';
 
 import {
@@ -63,6 +63,7 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
+  const insets = useSafeAreaInsets();
 
   const steps = useMemo(() => stepsFor(p, { edit, needsCode: isSupabaseConfigured, noWelcome: intro }), [p, edit, intro]);
   const idx = Math.min(i, steps.length - 1);
@@ -186,57 +187,60 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const hideChrome = step.key === 'welcome' || step.key === 'generation';
 
   return (
-    <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
+    <View style={st.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {!hideChrome && (
-          <View style={st.head}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={back} style={st.back}>
-              <Glyph name="back" size={20} />
-            </Pressable>
-            <View style={{ flex: 1 }}>
-              <ProgressBar value={idx / (steps.length - 1)} height={10} />
-            </View>
-          </View>
-        )}
-
-        <ScrollView ref={scroll} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
-          <Animated.View key={step.key} entering={slideIn()}>
-          {step.title ? (
-            <View style={st.ask}>
-              <AppIcon size={48} />
-              <View style={st.bubble}>
-                <Txt v="h2" accessibilityRole="header">{step.title}</Txt>
-                {step.subtitle ? <Txt v="small" style={{ marginTop: 4 }}>{step.subtitle}</Txt> : null}
+        {/* Bandeau violet avec ses formes, puis la feuille blanche qui le recouvre. */}
+        {!hideChrome ? (
+          <View style={[st.band, { paddingTop: insets.top + space.sm }]}>
+            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.coral, opacity: 0.5 }]} />
+            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.mint, opacity: 0.4 }]} />
+            <View style={st.head}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={back} style={st.back}>
+                <Glyph name="back" size={20} color={colors.white} />
+              </Pressable>
+              <View style={{ flex: 1 }}>
+                <View style={st.progress}><View style={[st.progressFill, { width: `${Math.round((idx / (steps.length - 1)) * 100)}%` }]} /></View>
               </View>
             </View>
-          ) : null}
-
-          <StepBody
-            k={step.key}
-            p={p}
-            plan={plan}
-            setPlan={setPlan}
-            up={up}
-            upN={upN}
-            setNotice={setNotice}
-            code={code}
-            setCode={setCode}
-            onGenerated={() => go(1)}
-          />
-          </Animated.View>
-
-          {showErr && errorText ? <Txt v="small" style={st.err}>{errorText}</Txt> : null}
-          {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}
-        </ScrollView>
-
-        {step.key !== 'generation' && (
-          <View style={st.foot}>
-            <Button label={ctaLabel[step.key] ?? 'Continuer'} onPress={onCta} disabled={!check.ok && !soft} loading={busy} />
-            {secondary[step.key] ? <Button kind="link" label={secondary[step.key]!.label} onPress={secondary[step.key]!.onPress} /> : null}
+            {step.title ? (
+              <Animated.View key={step.key} entering={slideIn()} style={st.bandText}>
+                <Txt v="title" style={st.bandTitle} accessibilityRole="header">{step.title}</Txt>
+                {step.subtitle ? <Txt v="small" style={st.bandSub}>{step.subtitle}</Txt> : null}
+              </Animated.View>
+            ) : null}
           </View>
-        )}
+        ) : null}
+
+        <View style={[st.sheet, hideChrome && st.sheetFull, hideChrome && { paddingTop: insets.top }]}>
+          <ScrollView ref={scroll} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
+            <Animated.View key={step.key} entering={slideIn()}>
+              <StepBody
+                k={step.key}
+                p={p}
+                plan={plan}
+                setPlan={setPlan}
+                up={up}
+                upN={upN}
+                setNotice={setNotice}
+                code={code}
+                setCode={setCode}
+                onGenerated={() => go(1)}
+              />
+            </Animated.View>
+
+            {showErr && errorText ? <Txt v="small" style={st.err}>{errorText}</Txt> : null}
+            {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}
+          </ScrollView>
+
+          {step.key !== 'generation' && (
+            <View style={[st.foot, { paddingBottom: insets.bottom + space.md }]}>
+              <Button label={ctaLabel[step.key] ?? 'Continuer'} onPress={onCta} disabled={!check.ok && !soft} loading={busy} />
+              {secondary[step.key] ? <Button kind="link" label={secondary[step.key]!.label} onPress={secondary[step.key]!.onPress} /> : null}
+            </View>
+          )}
+        </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -718,13 +722,20 @@ const sampleProfile = (): Profile => ({
 });
 
 const st = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: space.lg, paddingTop: space.sm },
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  body: { paddingHorizontal: space.xl, paddingBottom: space.xxl, flexGrow: 1 },
-  ask: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: space.xl, marginBottom: space.sm },
-  bubble: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 14 },
-  foot: { paddingHorizontal: space.xl, paddingBottom: space.md, paddingTop: space.sm, backgroundColor: colors.bg },
+  safe: { flex: 1, backgroundColor: colors.brand },
+  band: { backgroundColor: colors.brand, paddingBottom: 52, overflow: 'hidden' },
+  blob: { position: 'absolute', borderRadius: 999 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: space.lg },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+  progress: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' },
+  progressFill: { height: 8, borderRadius: 4, backgroundColor: colors.white },
+  bandText: { paddingHorizontal: 40, paddingTop: space.xl, alignItems: 'center' },
+  bandTitle: { color: colors.white, textAlign: 'center', fontFamily: fonts.bold, fontSize: 27, lineHeight: 33 },
+  bandSub: { color: colors.white, opacity: 0.92, textAlign: 'center', marginTop: 6, fontSize: 15, lineHeight: 21 },
+  sheet: { flex: 1, backgroundColor: colors.surface, borderTopLeftRadius: 36, borderTopRightRadius: 36, marginTop: -32, overflow: 'hidden' },
+  sheetFull: { marginTop: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 },
+  body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl, flexGrow: 1 },
+  foot: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.surface },
   err: { color: colors.danger, fontFamily: fonts.medium, marginTop: space.md },
   notice: { color: colors.brand, fontFamily: fonts.medium, marginTop: space.md },
   welcome: { alignItems: 'center', paddingTop: 40 },
@@ -732,13 +743,13 @@ const st = StyleSheet.create({
   domainRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
   dot: { width: 10, height: 10, borderRadius: 5 },
   bullet: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  notifCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14 },
-  chart: { marginTop: space.xl, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
+  notifCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg, borderRadius: radius.lg, padding: 14 },
+  chart: { marginTop: space.xl, backgroundColor: colors.bg, borderRadius: radius.xl, padding: space.lg },
   legend: { flexDirection: 'row', gap: 18, marginTop: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   gen: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80 },
   genDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  planCard: { marginTop: space.xl, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
+  planCard: { marginTop: space.xl, backgroundColor: colors.bg, borderRadius: radius.xl, padding: space.lg },
   macros: { flexDirection: 'row', gap: 14, marginTop: 14, marginBottom: 6 },
   devBanner: { marginTop: space.lg, backgroundColor: colors.brandSoft, borderRadius: radius.md, padding: 12 },
 });
