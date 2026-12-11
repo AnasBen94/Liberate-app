@@ -10,6 +10,7 @@ import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
 import { addEvent, removeEvent } from '@/lib/integrations/calendar';
 import type { ImportResult, Program, Timetable } from '@/lib/organizer';
 import { finishedFirstRun, newFirstRun, emptyDraft, type FirstRun } from '@/lib/firstRun';
+import { DEFAULT_PREFS, type NotifType } from '@/lib/notifs/engine';
 import { buildPlan } from '@/lib/plan';
 import { emptyProfile, fmtTime } from '@/lib/profile';
 import { addXp, localDay, nextStreak, openChest, type BadgeId, type ChestResult } from '@/lib/progression';
@@ -30,8 +31,25 @@ export interface QuestOutcome {
 
 export interface Settings {
   haptics: boolean;
+  /** Rappels activés (la personne a dit oui et le téléphone les autorise). */
   reminder: boolean;
+  /** Ancienne heure du rappel (avant les minutes) : gardée pour les données déjà enregistrées. */
   reminderHour: number;
+  /** « Ton moment », en minutes depuis minuit. */
+  reminderAt: number;
+  /** Caler le rappel sur l'heure habituelle des quêtes. */
+  smartTime: boolean;
+  /** Alerte de série le soir. */
+  streakAlert: boolean;
+  /** Bilan du dimanche. */
+  weeklyReview: boolean;
+  /** Un seul rappel par jour, sans alerte ni bilan. */
+  calmMode: boolean;
+  /** Heures de silence, en minutes depuis minuit. */
+  quietStart: number;
+  quietEnd: number;
+  /** Pause des rappels jusqu'à ce jour inclus (AAAA-MM-JJ). */
+  pausedUntil: string | null;
   /** « Ne pas déranger » automatique pendant les séances et les minuteurs focus. */
   autoFocus: boolean;
   /** iPhone : la personne a réglé l'activation automatique de Concentration pour Liberate. */
@@ -58,6 +76,20 @@ export interface Training {
   splitId: string | null; // null : split conseillé
   next: number; // prochain jour du split
   swaps: Record<string, string>; // « split:jour:emplacement » → exercice choisi
+}
+
+/** Mémoire des rappels, sur le téléphone seulement. */
+export interface NotifMemory {
+  /** Ce qui est programmé en ce moment (pour mesurer à la prochaine ouverture). */
+  planned: { id: string; type: NotifType; template: string; at: number }[];
+  /** Dernier jour d'envoi de chaque modèle de texte (rotation). */
+  lastSent: Record<string, string>;
+  /** Messages ignorés d'affilée, par type. */
+  ignored: Partial<Record<NotifType, number>>;
+  /** Alerte de série coupée jusqu'à ce jour (ignorée 3 fois de suite). */
+  saverMutedUntil: string | null;
+  /** Messages touchés par la personne. */
+  opened: string[];
 }
 
 interface AppState {
@@ -97,6 +129,8 @@ interface AppState {
   chatUsed: { day: string; count: number };
   lastWeights: Record<string, number>;
   settings: Settings;
+  notif: NotifMemory;
+  questTimes: number[];
   tracks: Record<string, Record<string, number>>;
   sleepLog: Record<string, SleepEntry>;
   customGoals: CustomGoal[];
@@ -140,6 +174,8 @@ interface AppState {
   chatLeft: () => number;
   saveWeights: (w: Record<string, number>) => void;
   updateSettings: (patch: Partial<Settings>) => void;
+  setNotif: (patch: Partial<NotifMemory>) => void;
+  markNotifOpened: (id: string) => void;
   reset: () => void;
 }
 
@@ -173,7 +209,25 @@ const initial = () => ({
   chatUsed: { day: localDay(), count: 0 },
   // Dernières charges utilisées, par exercice : la prochaine séance repart de là.
   lastWeights: {} as Record<string, number>,
-  settings: { haptics: true, reminder: false, reminderHour: 19, autoFocus: true, iosFocusSetup: false } as Settings,
+  settings: {
+    haptics: true,
+    reminder: false,
+    reminderHour: 19,
+    reminderAt: DEFAULT_PREFS.at,
+    smartTime: DEFAULT_PREFS.smartTime,
+    streakAlert: DEFAULT_PREFS.saver,
+    weeklyReview: DEFAULT_PREFS.weekly,
+    calmMode: DEFAULT_PREFS.calm,
+    quietStart: DEFAULT_PREFS.quietStart,
+    quietEnd: DEFAULT_PREFS.quietEnd,
+    pausedUntil: null,
+    autoFocus: true,
+    iosFocusSetup: false,
+  } as Settings,
+  // Rappels : ce qui est programmé, ce qui a été envoyé et ouvert, pour mesurer et ne pas lasser.
+  notif: { planned: [], lastSent: {}, ignored: {}, saverMutedUntil: null, opened: [] } as NotifMemory,
+  // Moments où des quêtes ont été validées (pour l'heure intelligente et la mesure des rappels).
+  questTimes: [] as number[],
   training: { splitId: null, next: 0, swaps: {} } as Training,
   integrations: { calendarRead: false, calendarWrite: false, healthSleep: false, healthSteps: false, healthWorkouts: false, events: {} } as Integrations,
   // Journal : valeurs par suivi et par jour, nuits, objectifs perso, objectifs ajustés à la main.
@@ -297,6 +351,7 @@ export const useApp = create<AppState>()(
           coach: quest.coachDone,
           history: { ...s.history, [today]: (s.history[today] ?? 0) + gained },
           log,
+          questTimes: [...s.questTimes, Date.now()].slice(-60),
         });
         track('quest_completed', { quest: questId, tier: chest.tier });
         // Première vraie action après le premier lancement.
@@ -462,6 +517,12 @@ export const useApp = create<AppState>()(
         setHaptics(settings.haptics);
       },
 
+      setNotif: (patch) => set({ notif: { ...get().notif, ...patch } }),
+      markNotifOpened: (id) => {
+        const n = get().notif;
+        if (!n.opened.includes(id)) set({ notif: { ...n, opened: [...n.opened, id].slice(-40) } });
+      },
+
       reset: () => set({ ...initial(), lang: get().lang }),
     }),
     {
@@ -482,7 +543,13 @@ export const useApp = create<AppState>()(
             : p.onboarded
               ? finishedFirstRun()
               : current.firstRun,
-          settings: { ...current.settings, ...(p.settings ?? {}) },
+          settings: {
+            ...current.settings,
+            ...(p.settings ?? {}),
+            // Avant les minutes, le rappel n'avait qu'une heure.
+            reminderAt: p.settings?.reminderAt ?? (p.settings?.reminderHour != null ? p.settings.reminderHour * 60 : current.settings.reminderAt),
+          },
+          notif: { ...current.notif, ...(p.notif ?? {}) },
           training: { ...current.training, ...(p.training ?? {}) },
           integrations: { ...current.integrations, ...(p.integrations ?? {}) },
         };

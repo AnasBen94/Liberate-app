@@ -8,7 +8,7 @@ import { questsFor } from '../quests';
 describe('premier lancement', () => {
   it('ne demande les mesures que pour l’objectif « mieux manger »', () => {
     const d = { ...emptyDraft(), goals: ['salle' as const] };
-    expect(firstSteps(d, { accounts: false })).toEqual(['welcome', 'demo', 'goals', 'name', 'birth', 'preview']);
+    expect(firstSteps(d, { accounts: false })).toEqual(['welcome', 'demo', 'goals', 'name', 'birth', 'preview', 'moment']);
     expect(firstSteps({ ...d, goals: ['nutri'] }, { accounts: false })).toContain('body');
   });
 

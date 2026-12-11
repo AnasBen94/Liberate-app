@@ -15,6 +15,7 @@ export type FirstStep =
   | 'birth'
   | 'body'
   | 'preview'
+  | 'moment'
   | 'account'
   | 'code'
   | 'signin'
@@ -33,6 +34,10 @@ export interface FirstDraft {
   email: string;
   /** Compte déjà connecté (connexion depuis l'accueil sans progression trouvée). */
   userId: string | null;
+  /** Moment choisi pour le rappel du jour (minutes depuis minuit). */
+  remindAt: number;
+  /** Réponse à la proposition de rappels : oui, non, pas encore demandé. */
+  remind: boolean | null;
 }
 
 export interface FirstRun {
@@ -56,6 +61,8 @@ export const emptyDraft = (): FirstDraft => ({
   sante: false,
   email: '',
   userId: null,
+  remindAt: 19 * 60,
+  remind: null,
 });
 
 export const newFirstRun = (): FirstRun => ({
@@ -71,11 +78,12 @@ export const newFirstRun = (): FirstRun => ({
 /** Pour les personnes déjà inscrites avant cette version : rien à revoir ni à montrer. */
 export const finishedFirstRun = (): FirstRun => ({ ...newFirstRun(), step: 'done', firstActionDone: true, homeWelcomeSeen: true });
 
-/** Le parcours, dans l'ordre. Les mesures ne sont demandées que pour l'objectif « mieux manger ». */
+/** Le parcours, dans l'ordre. Les mesures ne sont demandées que pour l'objectif « mieux manger ».
+ * Le choix du moment des rappels vient après l'aperçu : la valeur d'abord, la demande ensuite. */
 export function firstSteps(d: FirstDraft, opts: { accounts: boolean }): FirstStep[] {
   const s: FirstStep[] = ['welcome', 'demo', 'goals', 'name', 'birth'];
   if (d.goals.includes('nutri')) s.push('body');
-  s.push('preview');
+  s.push('preview', 'moment');
   if (opts.accounts && !d.userId) s.push('account', 'code');
   return s;
 }
