@@ -7,11 +7,11 @@ import Svg, { Path } from 'react-native-svg';
 import Animated from 'react-native-reanimated';
 
 import { BirthdateField, type BirthParts } from '@/components/birthdate-field';
+import { enableReminders } from '@/features/notifications/scheduler';
 import { AppIcon, Glyph, Wordmark } from '@/components/brand';
 import { Button, Checkbox, Choice, ChoiceGroup, Field, ProgressBar, Stepper, Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { checkBirthdate, splitBirthdate } from '@/lib/birthdate';
-import { askNotifications } from '@/lib/device';
 import { buildPlan, kcalFloor, safeRythme } from '@/lib/plan';
 import { GOALS, MAX_GOALS, STUDENT, emptyProfile, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { questsFor, welcomeCoach } from '@/lib/quests';
@@ -173,7 +173,7 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
       return go(1);
     }
     if (step.key === 'notifs') {
-      const granted = await askNotifications();
+      const granted = await enableReminders(edit ? 'settings' : 'onboarding');
       up({ notifications: granted });
       return go(1);
     }

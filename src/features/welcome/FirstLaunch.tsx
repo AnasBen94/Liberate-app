@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui';
 import { translate } from '@/i18n';
 import { useI18n } from '@/i18n/useI18n';
 import { track } from '@/lib/analytics';
-import { checkBirthdate, splitBirthdate } from '@/lib/birthdate';
+import { ageFrom, checkBirthdate, splitBirthdate } from '@/lib/birthdate';
 import { tap, warn } from '@/lib/device';
 import { emptyDraft, firstSteps, profileFromDraft, resumeStep, type FirstDraft, type FirstStep } from '@/lib/firstRun';
 import { buildPlan } from '@/lib/plan';
@@ -24,6 +24,10 @@ import { pullAccount } from '@/lib/sync';
 import type { Genre, GoalId } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { colors, domainPastel, fonts } from '@/theme';
+
+import { fmtMinute } from '../notifications/format';
+import { momentsFor } from '../notifications/options';
+import { enableReminders } from '../notifications/scheduler';
 
 import { DemoCard, DemoOutcome, WelcomeArt } from './art';
 import { DOMAIN_KEY, GOAL_CONTENT, questTitle, withName } from './content';
@@ -253,6 +257,31 @@ export function FirstLaunch() {
               track('onboarding_personalization_completed', { goals: draft.goals.length, health: draft.sante, lang });
               advance('preview');
             }}
+          />
+        </>
+      );
+      break;
+    case 'moment':
+      body = (
+        <>
+          <Head {...head} />
+          <MomentStep
+            value={draft.remindAt ?? 19 * 60}
+            minor={!!draft.naissance && ageFrom(draft.naissance, new Date()) < 18}
+            onChange={(remindAt) => setDraft({ remindAt })}
+            onAllow={async () => {
+              const at = useApp.getState().firstRun.draft.remindAt ?? 19 * 60;
+              useApp.getState().updateSettings({ reminderAt: at });
+              const granted = await enableReminders('onboarding');
+              setDraft({ remind: granted });
+              if (granted) advance('moment', { props: { reminders: true } });
+              return granted;
+            }}
+            onLater={() => {
+              setDraft({ remind: false });
+              advance('moment', { skipped: true });
+            }}
+            onNext={() => advance('moment', { props: { reminders: false } })}
           />
         </>
       );
@@ -754,6 +783,101 @@ function Preview({ draft, onChange, onNext }: { draft: FirstDraft; onChange: (p:
   );
 }
 
+/* ------------------------------------------------------------------ moment des rappels */
+
+/**
+ * Le moment du rappel, choisi par la personne : un déclencheur stable chaque jour aide l'habitude.
+ * L'autorisation du système n'est demandée qu'après cet écran, qui dit ce qu'on enverra et ce qu'on n'enverra pas.
+ */
+function MomentStep({
+  value,
+  minor,
+  onChange,
+  onAllow,
+  onLater,
+  onNext,
+}: {
+  value: number;
+  minor: boolean;
+  onChange: (at: number) => void;
+  onAllow: () => Promise<boolean>;
+  onLater: () => void;
+  onNext: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [denied, setDenied] = useState(false);
+  return (
+    <>
+      <ScrollView contentContainerStyle={st.body}>
+        <Animated.View entering={itemEnter(0)}>
+          <StepTitle title={t('momentTitle')} text={t('momentText')} />
+        </Animated.View>
+        <View style={{ marginTop: 24, gap: 10 }} accessibilityRole="radiogroup">
+          {momentsFor(minor).map((m, i) => {
+            const on = value === m.at;
+            return (
+              <Animated.View key={m.key} entering={itemEnter(i + 1)}>
+                <PressableScale
+                  haptic={false}
+                  scaleTo={0.97}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`${t(m.key)}, ${fmtMinute(m.at, lang)}`}
+                  onPress={() => {
+                    tap();
+                    onChange(m.at);
+                  }}
+                  style={[st.moment, on && st.momentOn]}
+                >
+                  <View style={[st.goalIcon, { backgroundColor: on ? colors.white : colors.brandSoft }]}>
+                    <Glyph name={m.icon} size={22} color={colors.ink} />
+                  </View>
+                  <Text style={st.optionText}>{t(m.key)}</Text>
+                  <Text style={st.momentTime}>{fmtMinute(m.at, lang)}</Text>
+                </PressableScale>
+              </Animated.View>
+            );
+          })}
+        </View>
+        <Animated.View entering={itemEnter(6)} style={st.promise}>
+          <Glyph name="bell" size={18} color={colors.brand} />
+          <Text style={st.noticeText}>{t(minor ? 'momentMinor' : 'momentAdult')}</Text>
+        </Animated.View>
+        {denied ? (
+          <Text style={st.error} accessibilityLiveRegion="polite">
+            {t('momentDenied')}
+          </Text>
+        ) : null}
+      </ScrollView>
+      <Footer>
+        {denied ? (
+          <PrimaryButton label={t('next')} onPress={onNext} />
+        ) : (
+          <>
+            <PrimaryButton
+              label={t('momentAllow')}
+              icon="bell"
+              loading={busy}
+              tone="brand"
+              onPress={async () => {
+                setBusy(true);
+                const ok = await onAllow();
+                setBusy(false);
+                if (!ok) {
+                  warn();
+                  setDenied(true);
+                }
+              }}
+            />
+            <TextButton label={t('momentLater')} onPress={onLater} />
+          </>
+        )}
+      </Footer>
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ compte (facultatif) */
 
 function EmailStep({ title, text, initial, onSent, onLater }: { title: string; text: string; initial: string; onSent: (email: string) => void; onLater?: () => void }) {
@@ -901,6 +1025,10 @@ const st = StyleSheet.create({
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.dark },
   row2: { flexDirection: 'row', gap: 12, marginTop: 20 },
   bento: { flexDirection: 'row', gap: 12, marginTop: 22 },
+  moment: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, borderRadius: 22, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.white },
+  momentOn: { borderColor: colors.dark, backgroundColor: colors.brandSoft },
+  momentTime: { marginStart: 'auto', fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  promise: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.white, borderRadius: 18, padding: 14, marginTop: 18 },
   benefits: { marginTop: 18, gap: 10, backgroundColor: colors.white, borderRadius: 24, padding: 16 },
   benefit: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   benefitIcon: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },

@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useNotifications } from '@/features/notifications/useNotifications';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -19,6 +20,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
   const hydrated = useApp((s) => s.hydrated);
   const ready = fontsLoaded && hydrated;
+  useNotifications();
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -46,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="seance" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="level-up" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="reglages" />
+          <Stack.Screen name="rappels" />
           <Stack.Screen name="objectif" options={{ presentation: 'modal' }} />
           <Stack.Screen name="programme" />
           <Stack.Screen name="exercices" />
