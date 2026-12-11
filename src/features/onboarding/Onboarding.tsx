@@ -6,9 +6,11 @@ import Svg, { Path } from 'react-native-svg';
 
 import Animated from 'react-native-reanimated';
 
+import { BirthdateField, type BirthParts } from '@/components/birthdate-field';
 import { AppIcon, Glyph, Wordmark } from '@/components/brand';
 import { Button, Checkbox, Choice, ChoiceGroup, Field, ProgressBar, Stepper, Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
+import { checkBirthdate, splitBirthdate } from '@/lib/birthdate';
 import { askNotifications } from '@/lib/device';
 import { buildPlan, kcalFloor, safeRythme } from '@/lib/plan';
 import { GOALS, MAX_GOALS, STUDENT, emptyProfile, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
@@ -60,6 +62,7 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const [i, setI] = useState(() => (demo ? stepsFor(sampleProfile(), { edit, needsCode: false, noWelcome: intro }).findIndex((s) => s.key === 'consent') : 0));
   const [showErr, setShowErr] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [birth, setBirth] = useState<BirthParts>(() => splitBirthdate(p.naissance));
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -68,7 +71,7 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const steps = useMemo(() => stepsFor(p, { edit, needsCode: isSupabaseConfigured, noWelcome: intro }), [p, edit, intro]);
   const idx = Math.min(i, steps.length - 1);
   const step = steps[idx];
-  const check = validate(step.key, p, { code });
+  const check = validate(step.key, p, { code, birth });
   // Étapes où le bouton reste actif : un appui explique ce qui manque.
   const soft = ['compte', 'age', 'nutriMesures', 'nutriBut', 'code'].includes(step.key);
   const errorText = check.error ?? (check.ok ? null : 'Complète cette étape pour continuer.');
@@ -224,6 +227,8 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
                 setNotice={setNotice}
                 code={code}
                 setCode={setCode}
+                birth={birth}
+                setBirth={setBirth}
                 onGenerated={() => go(1)}
               />
             </Animated.View>
@@ -256,9 +261,11 @@ function StepBody(props: {
   setNotice: (m: string | null) => void;
   code: string;
   setCode: (v: string) => void;
+  birth: BirthParts;
+  setBirth: (v: BirthParts) => void;
   onGenerated: () => void;
 }) {
-  const { k, p, plan, setPlan, up, upN, setNotice } = props;
+  const { k, p, plan, setPlan, up, upN, setNotice, birth, setBirth } = props;
   const n = p.nutrition;
   const has = (g: GoalId) => p.goals.includes(g);
 
@@ -298,13 +305,14 @@ function StepBody(props: {
 
     case 'age':
       return (
-        <Field
-          label="Âge"
-          value={p.age == null ? '' : String(p.age)}
-          onChangeText={(v) => up({ age: v ? parseInt(v.replace(/\D/g, ''), 10) || null : null })}
-          keyboardType="number-pad"
-          maxLength={2}
-          placeholder="ex. 24"
+        <BirthdateField
+          value={birth}
+          onChange={(v) => {
+            setBirth(v);
+            const r = checkBirthdate(v.day, v.month, v.year);
+            up(r.ok ? { naissance: r.iso, age: r.age } : { naissance: null });
+          }}
+          labels={{ day: 'Jour', month: 'Mois', year: 'Année' }}
           autoFocus
         />
       );
@@ -706,6 +714,7 @@ const sampleProfile = (): Profile => ({
   prenom: 'Sam',
   source: 'TikTok',
   age: 27,
+  naissance: '1999-03-14',
   genre: 'Homme',
   activites: ['Salarié·e', STUDENT],
   metier: 'Conseiller clientèle',

@@ -22,6 +22,7 @@ export const emptyProfile = (): Profile => ({
   prenom: '',
   source: '',
   age: null,
+  naissance: null,
   genre: null,
   activites: [],
   metier: '',

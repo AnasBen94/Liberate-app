@@ -2,17 +2,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { Lang } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { setHaptics } from '@/lib/device';
 import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
 import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
 import { addEvent, removeEvent } from '@/lib/integrations/calendar';
 import type { ImportResult, Program, Timetable } from '@/lib/organizer';
+import { finishedFirstRun, newFirstRun, emptyDraft, type FirstRun } from '@/lib/firstRun';
 import { buildPlan } from '@/lib/plan';
 import { emptyProfile, fmtTime } from '@/lib/profile';
 import { addXp, localDay, nextStreak, openChest, type BadgeId, type ChestResult } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
-import { deleteDocument, pushDocument, pushProfile, pushQuest } from '@/lib/sync';
+import { deleteDocument, pushDocument, pushProfile, pushQuest, type RemoteAccount } from '@/lib/sync';
 import type { CustomGoal, SleepEntry } from '@/lib/trackers';
 import type { Meal, Plan, Profile, Quest } from '@/lib/types';
 
@@ -60,6 +62,10 @@ export interface Training {
 
 interface AppState {
   hydrated: boolean;
+  /** Langue choisie ; null : celle de l'appareil. */
+  lang: Lang | null;
+  /** Progression du premier lancement (reprise après interruption, accueil sur l'écran du jour). */
+  firstRun: FirstRun;
   onboarded: boolean;
   paywallSeen: boolean;
   premium: boolean;
@@ -110,6 +116,9 @@ interface AppState {
   setTarget: (id: string, value: number) => void;
 
   setHydrated: () => void;
+  setLang: (lang: Lang) => void;
+  setFirstRun: (patch: Partial<FirstRun>) => void;
+  restoreAccount: (account: RemoteAccount, userId: string) => void;
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
   updateProfile: (p: Profile) => void;
   updatePlan: (patch: Partial<Plan>) => void;
@@ -135,6 +144,8 @@ interface AppState {
 }
 
 const initial = () => ({
+  lang: null as Lang | null,
+  firstRun: newFirstRun(),
   onboarded: false,
   paywallSeen: false,
   premium: false,
@@ -187,6 +198,32 @@ export const useApp = create<AppState>()(
       ...initial(),
 
       setHydrated: () => set({ hydrated: true }),
+
+      setLang: (lang) => {
+        set({ lang });
+        track('language_changed', { lang });
+      },
+
+      setFirstRun: (patch) => set((st) => ({ firstRun: { ...st.firstRun, ...patch } })),
+
+      // Connexion d'une personne déjà inscrite : on reprend son profil, son plan et sa progression.
+      restoreAccount: (a, userId) => {
+        set({
+          profile: a.profile,
+          plan: a.plan,
+          userId,
+          coach: '',
+          onboarded: true,
+          xp: a.progress?.xp ?? 0,
+          level: a.progress?.level ?? 1,
+          streak: a.progress?.streak ?? 0,
+          badges: (a.progress?.badges ?? []) as BadgeId[],
+          lastQuestDay: a.progress?.lastQuestDay ?? null,
+          day: localDay(),
+          done: [],
+          firstRun: finishedFirstRun(),
+        });
+      },
 
       completeOnboarding: (profile, plan, userId, coach) => {
         set({ profile, plan, userId, coach, onboarded: true, day: localDay(), done: [] });
@@ -262,6 +299,11 @@ export const useApp = create<AppState>()(
           log,
         });
         track('quest_completed', { quest: questId, tier: chest.tier });
+        // Première vraie action après le premier lancement.
+        if (!s.firstRun.firstActionDone) {
+          set({ firstRun: { ...s.firstRun, firstActionDone: true, homeWelcomeSeen: true } });
+          track('first_action', { kind: 'quest' });
+        }
         if (lv.leveledUp) track('level_up', { level: lv.level });
         if (s.userId) void pushQuest(s.userId, today, questId, gained, { xp: lv.xp, level: lv.level, streak, badges });
         return { quest, chest, gained, leveledUp: lv.leveledUp, level: lv.level, streak, streakUp };
@@ -420,7 +462,7 @@ export const useApp = create<AppState>()(
         setHaptics(settings.haptics);
       },
 
-      reset: () => set({ ...initial() }),
+      reset: () => set({ ...initial(), lang: get().lang }),
     }),
     {
       name: 'liberate-app',
@@ -434,6 +476,12 @@ export const useApp = create<AppState>()(
         return {
           ...current,
           ...p,
+          // Les personnes inscrites avant le nouveau premier lancement n'ont rien à revoir.
+          firstRun: p.firstRun
+            ? { ...newFirstRun(), ...p.firstRun, draft: { ...emptyDraft(), ...p.firstRun.draft } }
+            : p.onboarded
+              ? finishedFirstRun()
+              : current.firstRun,
           settings: { ...current.settings, ...(p.settings ?? {}) },
           training: { ...current.training, ...(p.training ?? {}) },
           integrations: { ...current.integrations, ...(p.integrations ?? {}) },

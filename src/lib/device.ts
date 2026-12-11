@@ -16,6 +16,11 @@ export function success() {
   if (hapticsOn && Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 }
 
+/** Vibration d'avertissement : choix refusé (limite atteinte, champ invalide). */
+export function warn() {
+  if (hapticsOn && Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+}
+
 /** Demande système, affichée seulement après l'écran qui explique ce que les notifications apportent. */
 export async function askNotifications(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
