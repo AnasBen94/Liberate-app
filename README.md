@@ -48,6 +48,10 @@ Règles de sécurité :
 - `health_profiles` (poids, taille, allergies, sommeil) n'accepte une écriture que si `profiles.consent_sante_at` est renseigné. Sans accord, ces données restent sur le téléphone.
 - Sorties : un plan n'est visible que par son créateur et ses invités ; on ne peut inviter que des amis acceptés ; les intérêts ne sont visibles que par les amis acceptés.
 
+## Publier sur les stores
+
+Config EAS prête (`eas.json`, `.eas/workflows/publier.yml`). Étapes, comptes et exigences des stores : voir [PUBLIER.md](PUBLIER.md).
+
 ## Vérifier
 
 ```bash
