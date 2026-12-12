@@ -22,7 +22,10 @@ export interface Profile {
   /** Avatar personnalisé (absent : avatar tiré du prénom). */
   avatar?: AvatarConfig;
   source: string;
+  /** Âge, toujours déduit de la date de naissance quand elle est connue. */
   age: number | null;
+  /** Date de naissance, AAAA-MM-JJ. */
+  naissance: string | null;
   genre: Genre | null;
   activites: string[];
   metier: string;

@@ -7,6 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glyph } from '@/components/brand';
 import { CATEGORY_LOOK, Poster } from '@/components/outings';
 import { Chip, PlaceHeader } from '@/components/sand';
+import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
 import { CATEGORIES, getEvents, venuesFrom, type EventCategory, type IrlEvent, type Venue } from '@/lib/irl';
@@ -14,7 +15,7 @@ import { localDay } from '@/lib/progression';
 import { colors, fonts, space } from '@/theme';
 
 const HEADER = 150; // place laissée à l'en-tête et aux filtres, sous la zone de sécurité
-const BOTTOM = 120; // place laissée au bouton « Afficher la liste »
+const BOTTOM = 200; // place laissée au bouton « Afficher la liste » et à la barre d'onglets
 const PIN_W = 124;
 
 /**
@@ -158,7 +159,7 @@ const st = StyleSheet.create({
   pinMore: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 15, color: '#5F5A52', ...halo },
   me: { position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: colors.dark, borderWidth: 4, borderColor: colors.white },
   empty: { position: 'absolute', left: space.xl, right: space.xl, backgroundColor: colors.surface, borderRadius: 24, padding: space.lg, alignItems: 'center' },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 18, alignItems: 'center', gap: 8 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_SPACE - 8, alignItems: 'center', gap: 8 },
   note: { alignSelf: 'flex-start', marginLeft: space.xl, marginTop: 8, backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
   listBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 22, minHeight: 52 },
   listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },

@@ -9,14 +9,13 @@ import { Appear } from '@/components/motion';
 import { FOCUS_LABEL, FocusSheet, currentFocusStatus } from '@/features/focus/FocusMode';
 import { Row, Section, Switch } from '@/components/settings';
 import { Txt } from '@/components/ui';
+import { fmtMinute } from '@/features/notifications/format';
 import { track } from '@/lib/analytics';
-import { askNotifications, cancelReminders, scheduleDailyReminder, tap } from '@/lib/device';
 import { signOut } from '@/lib/supabase';
 import { deleteAccountRemote } from '@/lib/sync';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
-const HOURS = [8, 12, 19, 21];
 
 
 /** Réglages : rappels, vibrations, confidentialité, abonnement et compte. */
@@ -38,22 +37,6 @@ export default function Reglages() {
   void tick; // relu à chaque retour dans l'appli
   const focusState = currentFocusStatus(settings.iosFocusSetup);
   const [msg, setMsg] = useState<string | null>(null);
-
-  const toggleReminder = async () => {
-    if (settings.reminder) {
-      await cancelReminders();
-      updateSettings({ reminder: false });
-      return;
-    }
-    const ok = (await askNotifications()) && (await scheduleDailyReminder(settings.reminderHour, p.prenom));
-    updateSettings({ reminder: ok });
-    if (!ok) setMsg("Les notifications sont bloquées. Autorise-les dans les réglages de ton téléphone, puis réessaie.");
-  };
-  const setHour = async (h: number) => {
-    tap();
-    updateSettings({ reminderHour: h });
-    if (settings.reminder) await scheduleDailyReminder(h, p.prenom);
-  };
 
   const del = async () => {
     if (!armed) {
@@ -90,17 +73,13 @@ export default function Reglages() {
 
         <Appear index={0}>
           <Section title="Rappels">
-            <Row icon="bell" label="Rappel quotidien" sub="Un seul message par jour, à l'heure choisie." right={<Switch on={settings.reminder} onPress={toggleReminder} label="Rappel quotidien" />} />
-            <View style={st.hours}>
-              {HOURS.map((h) => {
-                const on = settings.reminderHour === h;
-                return (
-                  <Pressable key={h} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setHour(h)} style={[st.hour, on && st.hourOn]}>
-                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{h} h</Txt>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Row
+              icon={settings.reminder ? 'bell' : 'bellOff'}
+              label="Rappels"
+              sub={settings.reminder ? `Activés · ton moment\u00A0: ${fmtMinute(settings.reminderAt, 'fr')}${settings.calmMode ? ' · mode calme' : ''}` : 'Désactivés'}
+              onPress={() => router.push('/rappels')}
+              last
+            />
           </Section>
         </Appear>
 

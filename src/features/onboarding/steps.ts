@@ -1,3 +1,4 @@
+import { checkBirthdate, splitBirthdate } from '@/lib/birthdate';
 import { GOALS, MIN_AGE, STUDENT, isEmail, isTel } from '@/lib/profile';
 import type { Profile } from '@/lib/types';
 
@@ -60,7 +61,7 @@ export function stepsFor(p: Profile, opts: { edit: boolean; needsCode: boolean; 
   if (!opts.edit && !opts.noWelcome) s.push({ key: 'welcome' });
   s.push({ key: 'prenom', title: "Comment tu t'appelles ?", subtitle: "C'est comme ça que je t'appellerai." });
   if (!opts.edit) s.push({ key: 'source', title: 'Comment tu as connu Liberate ?', subtitle: 'Ça nous aide à savoir où te parler.' });
-  s.push({ key: 'age', title: 'Quel âge as-tu ?', subtitle: 'Pour adapter tes objectifs de sport et de sommeil.' });
+  s.push({ key: 'age', title: 'Ta date de naissance', subtitle: 'Pour adapter tes objectifs de sport et de sommeil. Elle reste privée.' });
   s.push({ key: 'genre', title: 'Tu es…', subtitle: 'Ça sert à estimer tes besoins en calories.' });
   s.push({ key: 'activite', title: 'Tu fais quoi dans la vie ?', subtitle: 'Deux choix maximum, par exemple si tu travailles pendant tes études.' });
   if (p.activites.includes(STUDENT)) s.push({ key: 'ecole', title: 'Ton école', subtitle: "Je cale tes quêtes d'apprentissage autour de tes cours." });
@@ -93,18 +94,26 @@ export function stepsFor(p: Profile, opts: { edit: boolean; needsCode: boolean; 
 }
 
 /** Message d'erreur à afficher (ou null), et validité de l'étape. */
-export function validate(key: StepKey, p: Profile, extra: { code: string }): { ok: boolean; error: string | null } {
+export function validate(
+  key: StepKey,
+  p: Profile,
+  extra: { code: string; birth?: { day: string; month: string; year: string } },
+): { ok: boolean; error: string | null } {
   const n = p.nutrition;
   switch (key) {
     case 'prenom':
       return { ok: p.prenom.trim().length > 0, error: null };
     case 'source':
       return { ok: !!p.source, error: null };
-    case 'age':
-      if (p.age == null) return { ok: false, error: null };
-      if (p.age < MIN_AGE) return { ok: false, error: `Liberate est accessible à partir de ${MIN_AGE} ans.` };
-      if (p.age > 99) return { ok: false, error: 'Vérifie ton âge.' };
-      return { ok: true, error: null };
+    case 'age': {
+      // On demande la date de naissance : l'âge en est déduit.
+      const b = extra.birth ?? splitBirthdate(p.naissance);
+      const r = checkBirthdate(b.day, b.month, b.year);
+      if (r.ok) return { ok: true, error: null };
+      if (r.error === 'incomplete') return { ok: false, error: null };
+      if (r.error === 'young') return { ok: false, error: `Liberate est accessible à partir de ${MIN_AGE} ans.` };
+      return { ok: false, error: 'Cette date n’existe pas. Vérifie le jour, le mois et l’année.' };
+    }
     case 'genre':
       return { ok: !!p.genre, error: null };
     case 'activite':

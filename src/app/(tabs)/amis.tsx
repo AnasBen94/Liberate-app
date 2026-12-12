@@ -1,0 +1,358 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AvatarView, friendAvatar } from '@/components/avatar';
+import { Glyph } from '@/components/brand';
+import { TAB_BAR_SPACE } from '@/components/tabbar';
+import { MediaImage } from '@/features/social/media';
+import { InviteSheet, ReportSheet } from '@/features/social/sheets';
+import { success, tap } from '@/lib/device';
+import { localDay } from '@/lib/progression';
+import {
+  preview,
+  useSocial,
+  type ChatMessage,
+  type Friend,
+  type FriendRequest,
+  type Moment,
+  type SocialApi,
+  type TodayMoments,
+} from '@/lib/social';
+import { useApp } from '@/store/app';
+import { colors, fonts, space } from '@/theme';
+
+const ago = (t: number) => {
+  const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (min < 1) return 'à l’instant';
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.round(min / 60);
+  return h < 24 ? `il y a ${h} h` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+};
+
+/** Un moment d'ami : la photo de ce qu'il fait, son selfie en médaillon (touche pour inverser). */
+function MomentCard({ api, m, friend, onReport }: { api: SocialApi; m: Moment; friend: Friend; onReport: () => void }) {
+  const [swap, setSwap] = useState(false);
+  const big = swap ? m.front : m.back;
+  const small = swap ? m.back : m.front;
+  return (
+    <View style={st.moment}>
+      <View style={st.momentHead}>
+        <AvatarView config={friendAvatar(friend.pseudo ?? friend.prenom)} size={36} />
+        <View style={{ flex: 1 }}>
+          <Text style={st.name}>{friend.prenom}</Text>
+          <Text style={st.meta}>{ago(m.createdAt)}</Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Signaler le moment de ${friend.prenom}`} onPress={onReport} style={st.smallBtn} hitSlop={4}>
+          <Glyph name="flag" size={18} color={colors.muted} />
+        </Pressable>
+      </View>
+      <View>
+        <MediaImage api={api} bucket="moments" media={big} style={st.momentBig} label={swap ? `Selfie de ${friend.prenom}` : `Ce que fait ${friend.prenom}`} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Inverser les deux photos"
+          onPress={() => (tap(), setSwap((v) => !v))}
+          style={st.inset}
+        >
+          <MediaImage api={api} bucket="moments" media={small} style={StyleSheet.absoluteFill} label="" />
+        </Pressable>
+      </View>
+      {m.caption ? <Text style={st.caption}>{m.caption}</Text> : null}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push({ pathname: '/chat/[id]', params: { id: friend.id, name: friend.prenom, moment: m.id } })}
+        style={st.reply}
+      >
+        <Glyph name="chat" size={18} color={colors.ink} />
+        <Text style={st.replyText}>Répondre à {friend.prenom}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/**
+ * Amis : le moment photo du jour (façon BeReal) et les discussions. Pas de recherche ni de profil
+ * public : on s'ajoute par code. Les moments des amis s'ouvrent après avoir posté le sien.
+ */
+export default function Amis() {
+  const api = useSocial();
+  const setFriendCount = useApp((s) => s.setFriendCount);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [inbox, setInbox] = useState<Record<string, ChatMessage>>({});
+  const [today, setToday] = useState<TodayMoments | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [invite, setInvite] = useState(false);
+  const [report, setReport] = useState<{ friend: Friend; momentId?: string } | null>(null);
+  const [requests, setRequests] = useState<FriendRequest[]>([]);
+  const [pseudo, setPseudo] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!api) return;
+    setLoading(true);
+    try {
+      const [f, i, t, r, p] = await Promise.all([api.friends(), api.inbox(), api.today(localDay()), api.requests(), api.profile()]);
+      setFriends(f);
+      setRequests(r);
+      setPseudo(p.pseudo);
+      setInbox(i);
+      setToday(t);
+      setFailed(false);
+      setFriendCount(f.filter((x) => !x.demo).length);
+    } catch {
+      setFailed(true);
+    }
+    setLoading(false);
+  }, [api, setFriendCount]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+      if (!api) return;
+      return api.subscribe(() => void load());
+    }, [api, load]),
+  );
+
+  const byId = new Map(friends.map((f) => [f.id, f]));
+  const chats = [...friends].sort((a, b) => (inbox[b.id]?.createdAt ?? 0) - (inbox[a.id]?.createdAt ?? 0));
+
+  return (
+    <SafeAreaView style={st.safe} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE, paddingHorizontal: space.lg, gap: space.lg }}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.brand} />}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={st.head}>
+          <View style={{ flex: 1 }}>
+            <Text accessibilityRole="header" style={st.title}>Amis</Text>
+            <Text style={st.sub}>{pseudo ? `@${pseudo}` : 'Ton moment du jour et tes discussions'}</Text>
+          </View>
+          {api ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un ami" onPress={() => (tap(), setInvite(true))} style={st.addBtn}>
+              <Glyph name="userPlus" size={22} color={colors.white} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        {!api ? (
+          <View style={st.card}>
+            <Text style={st.cardTitle}>Les amis demandent un compte</Text>
+            <Text style={st.text}>Connecte ton compte Liberate pour ajouter des amis avec un code, partager ton moment du jour et discuter.</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={st.primary}>
+              <Text style={st.primaryText}>Ouvrir les réglages</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            {api.mode === 'demo' ? (
+              <View style={st.demoBanner}>
+                <Text style={st.demoText}>Aperçu : Léa, Yanis et Inès sont des amis fictifs. Rien n’est envoyé.</Text>
+              </View>
+            ) : null}
+            {failed ? <Text style={[st.text, { color: colors.danger }]}>Impossible de charger. Tire vers le bas pour réessayer.</Text> : null}
+
+            {/* Demandes d'amis reçues par recherche */}
+            {requests.length > 0 ? (
+              <View style={st.card}>
+                <Text accessibilityRole="header" style={st.cardTitle}>
+                  {requests.length > 1 ? `${requests.length} demandes d’amis` : 'Une demande d’ami'}
+                </Text>
+                {requests.map((r) => {
+                  const who = r.prenom || (r.pseudo ? `@${r.pseudo}` : 'Quelqu’un');
+                  const answer = async (accept: boolean) => {
+                    tap();
+                    setRequests((cur) => cur.filter((x) => x.id !== r.id));
+                    const ok = await api.respond(r.id, accept).catch(() => false);
+                    if (ok && accept) success();
+                    void load();
+                  };
+                  return (
+                    <View key={r.id} style={st.requestRow}>
+                      <View style={st.row}>
+                        <AvatarView config={friendAvatar(r.pseudo ?? r.prenom)} size={44} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={st.name} numberOfLines={1}>{who}</Text>
+                          <Text style={st.meta} numberOfLines={1}>{r.pseudo ? `@${r.pseudo} · ` : ''}{ago(r.createdAt)}</Text>
+                        </View>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Signaler ou bloquer ${who}`}
+                          onPress={() => setReport({ friend: { id: r.id, prenom: who } })}
+                          style={st.smallBtn}
+                        >
+                          <Glyph name="flag" size={18} color={colors.muted} />
+                        </Pressable>
+                      </View>
+                      <View style={st.row}>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`Refuser la demande de ${who}`} onPress={() => void answer(false)} style={[st.answer, { backgroundColor: colors.field }]}>
+                          <Text style={[st.answerText, { color: colors.ink }]}>Refuser</Text>
+                        </Pressable>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`Accepter la demande de ${who}`} onPress={() => void answer(true)} style={st.answer}>
+                          <Text style={st.answerText}>Accepter</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  );
+                })}
+                <Text style={st.meta}>Refuser ne prévient pas la personne.</Text>
+              </View>
+            ) : null}
+
+            {/* Moment du jour */}
+            {today && !today.mine ? (
+              <View style={[st.card, { backgroundColor: colors.dark }]}>
+                <View style={st.row}>
+                  <Glyph name="camera" size={22} color={colors.white} />
+                  <Text style={[st.cardTitle, { color: colors.white }]}>Ton moment du jour</Text>
+                </View>
+                <Text style={[st.text, { color: 'rgba(255,255,255,0.85)' }]}>
+                  Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.
+                </Text>
+                {today.postedCount > 0 ? (
+                  <View style={st.locked} accessibilityLabel={`${today.postedCount} ami${today.postedCount > 1 ? 's ont' : ' a'} déjà posté`}>
+                    {Array.from({ length: Math.min(3, today.postedCount) }, (_, i) => (
+                      <View key={i} style={[st.blurTile, { transform: [{ rotate: `${(i - 1) * 6}deg` }] }]}>
+                        <Glyph name="lock" size={18} color="rgba(255,255,255,0.7)" />
+                      </View>
+                    ))}
+                    <Text style={[st.meta, { color: 'rgba(255,255,255,0.8)', flex: 1 }]}>
+                      {today.postedCount} ami{today.postedCount > 1 ? 's ont' : ' a'} déjà posté
+                    </Text>
+                  </View>
+                ) : null}
+                <Pressable accessibilityRole="button" onPress={() => router.push('/moment')} style={[st.primary, { backgroundColor: colors.white }]}>
+                  <Text style={[st.primaryText, { color: colors.ink }]}>Prendre mon moment</Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            {today?.mine ? (
+              <View style={st.mineRow}>
+                <View>
+                  <MediaImage api={api} bucket="moments" media={today.mine.back} style={st.mineThumb} label="Ton moment du jour" />
+                  <View style={st.mineInset}>
+                    <MediaImage api={api} bucket="moments" media={today.mine.front} style={StyleSheet.absoluteFill} label="" />
+                  </View>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.cardTitle}>Ton moment est posté</Text>
+                  <Text style={st.meta}>{today.mine.caption ?? 'Sans légende'} · {ago(today.mine.createdAt)}</Text>
+                </View>
+              </View>
+            ) : null}
+
+            {today?.mine && today.friends.length === 0 ? (
+              <Text style={st.text}>Aucun ami n’a encore posté aujourd’hui. Leurs moments apparaîtront ici.</Text>
+            ) : null}
+            {today?.friends.map((m) => {
+              const f = byId.get(m.userId);
+              return f ? <MomentCard key={m.id} api={api} m={m} friend={f} onReport={() => setReport({ friend: f, momentId: m.id })} /> : null;
+            })}
+
+            {/* Discussions */}
+            <Text accessibilityRole="header" style={st.section}>Discussions</Text>
+            {friends.length === 0 && !loading ? (
+              <View style={st.card}>
+                <Text style={st.cardTitle}>Ajoute ton premier ami</Text>
+                <Text style={st.text}>Cherche son pseudo, ou échangez vos codes. Seuls tes amis peuvent t’écrire.</Text>
+                <Pressable accessibilityRole="button" onPress={() => setInvite(true)} style={st.primary}>
+                  <Text style={st.primaryText}>Ajouter un ami</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={st.list}>
+                {chats.map((f, i) => {
+                  const last = inbox[f.id];
+                  const unread = !!last && last.from === f.id && !last.readAt;
+                  return (
+                    <Pressable
+                      key={f.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${f.prenom}${unread ? ', nouveau message' : ''}${last ? `, ${preview(last)}` : ''}`}
+                      onPress={() => router.push({ pathname: '/chat/[id]', params: { id: f.id, name: f.prenom } })}
+                      style={[st.chatRow, i > 0 && st.chatSep]}
+                    >
+                      <AvatarView config={friendAvatar(f.pseudo ?? f.prenom)} size={48} />
+                      <View style={{ flex: 1 }}>
+                        <View style={st.row}>
+                          <Text style={[st.name, { flex: 1 }]} numberOfLines={1}>{f.prenom}</Text>
+                          {last ? <Text style={st.meta}>{ago(last.createdAt)}</Text> : null}
+                        </View>
+                        <Text style={[st.preview, unread && { color: colors.ink, fontFamily: fonts.semibold }]} numberOfLines={1}>
+                          {last ? `${last.from === api.me ? 'Toi : ' : ''}${preview(last)}` : 'Dis bonjour'}
+                        </Text>
+                      </View>
+                      {unread ? <View style={st.unread} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            <Text style={st.note}>
+              Tes moments et messages ne sont visibles que par tes amis. Appui long sur un message pour le signaler.
+            </Text>
+          </>
+        )}
+      </ScrollView>
+
+      {api ? <InviteSheet api={api} visible={invite} onClose={() => setInvite(false)} onAdded={() => void load()} /> : null}
+      {api && report ? (
+        <ReportSheet
+          api={api}
+          friend={report.friend}
+          target={report.momentId ? { momentId: report.momentId } : null}
+          visible
+          onClose={() => setReport(null)}
+          onBlocked={() => {
+            setReport(null);
+            void load();
+          }}
+        />
+      ) : null}
+    </SafeAreaView>
+  );
+}
+
+const st = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  head: { flexDirection: 'row', alignItems: 'center', paddingTop: space.md, gap: 12 },
+  title: { fontFamily: fonts.bold, fontSize: 30, color: colors.ink },
+  sub: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
+  addBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: colors.white, borderRadius: 28, padding: 20, gap: 12 },
+  cardTitle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.ink },
+  text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  primary: { minHeight: 52, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  demoBanner: { backgroundColor: colors.brandSoft, borderRadius: 16, padding: 12 },
+  demoText: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.brand },
+  locked: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  blurTile: { width: 44, height: 56, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.white, borderRadius: 24, padding: 12 },
+  mineThumb: { width: 72, height: 96, borderRadius: 14 },
+  mineInset: { position: 'absolute', top: 6, left: 6, width: 26, height: 34, borderRadius: 7, overflow: 'hidden', borderWidth: 1.5, borderColor: colors.white },
+  moment: { backgroundColor: colors.white, borderRadius: 28, padding: 12, gap: 10 },
+  momentHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+  name: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  meta: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+  smallBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  momentBig: { width: '100%', aspectRatio: 3 / 4, borderRadius: 20 },
+  inset: { position: 'absolute', top: 12, left: 12, width: '30%', aspectRatio: 3 / 4, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: colors.white },
+  caption: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, paddingHorizontal: 4 },
+  reply: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: colors.field },
+  replyText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  section: { fontFamily: fonts.semibold, fontSize: 20, color: colors.ink, marginTop: space.sm },
+  list: { backgroundColor: colors.white, borderRadius: 28, paddingHorizontal: 14 },
+  chatRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 72 },
+  chatSep: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  preview: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  unread: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.brand },
+  requestRow: { gap: 10, paddingVertical: 4 },
+  answer: { flex: 1, minHeight: 44, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
+  answerText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  note: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.muted, textAlign: 'center' },
+});

@@ -25,10 +25,9 @@
         "android.permission.WRITE_CALENDAR",
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_SLEEP",
-        "android.permission.health.WRITE_EXERCISE"
-      ],
-      "blockedPermissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.health.WRITE_EXERCISE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
       ]
     },
     "web": {
@@ -70,6 +69,20 @@
         }
       ],
       "react-native-health-connect",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Liberate utilise l’appareil photo pour ton moment du jour et les photos que tu envoies à tes amis. Rien n’est pris sans ton geste.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Liberate utilise le micro seulement quand tu enregistres une note vocale pour un ami."
+        }
+      ],
       [
         "expo-build-properties",
         {

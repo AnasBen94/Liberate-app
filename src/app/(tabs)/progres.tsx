@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -76,6 +77,12 @@ export default function Progres() {
             <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>
               {streak === 0 ? 'Valide une quête aujourd’hui pour lancer ta série.' : `Plus que ${goal - streak} jour${goal - streak > 1 ? 's' : ''} pour atteindre ${goal} jours.`}
             </Txt>
+
+            <Pressable accessibilityRole="button" onPress={() => router.push('/bilan')} style={st.review}>
+              <Glyph name="calendar" size={20} color={colors.brand} />
+              <Txt v="h3" style={{ flex: 1 }}>Bilan de la semaine</Txt>
+              <Glyph name="next" size={18} color={colors.muted} />
+            </Pressable>
 
             <Card style={{ marginTop: space.xl }}>
               <WeekFlames active={(d) => (history[d] ?? 0) > 0} />
@@ -178,6 +185,7 @@ const byGoalQuest: Record<string, string> = {
 };
 
 const st = StyleSheet.create({
+  review: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.xl, minHeight: 56, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.brandSoft },
   stageHero: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, marginBottom: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   root: { flex: 1, backgroundColor: colors.bg },
   head: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: 56 },
