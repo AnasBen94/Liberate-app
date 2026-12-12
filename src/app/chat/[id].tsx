@@ -140,7 +140,7 @@ export default function Chat() {
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
-        <AvatarView config={friendAvatar(title)} size={40} />
+        <AvatarView config={friendAvatar(friend.pseudo ?? title)} size={40} />
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={st.name}>{title}</Text>
           {friend.demo ? <Text style={st.demo}>Ami fictif (aperçu)</Text> : null}

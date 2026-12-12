@@ -3,7 +3,21 @@ import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 
-import type { ChatMessage, Friend, InviteError, Media, Moment, OutgoingMessage, SocialApi } from './types';
+import type {
+  ChatMessage,
+  Friend,
+  FriendRequest,
+  FriendState,
+  InviteError,
+  Media,
+  Moment,
+  OutgoingMessage,
+  PseudoError,
+  RequestError,
+  SocialApi,
+  SocialProfile,
+  UserResult,
+} from './types';
 
 /** Discussions et moments sur Supabase : tables protégées par RLS, fichiers privés, liens signés. */
 
@@ -59,7 +73,7 @@ export function liveSocial(me: string): SocialApi {
     async friends() {
       const { data, error } = await db().rpc('my_friends');
       if (error) throw error;
-      return ((data ?? []) as Row[]).map((r): Friend => ({ id: String(r.id), prenom: String(r.prenom ?? '') }));
+      return ((data ?? []) as Row[]).map((r): Friend => ({ id: String(r.id), prenom: String(r.prenom ?? ''), pseudo: (r.pseudo as string | null) ?? null }));
     },
 
     async createInvite() {
@@ -166,6 +180,61 @@ export function liveSocial(me: string): SocialApi {
     async block(friendId) {
       const { error } = await db().rpc('block_user', { target: friendId });
       if (error) throw error;
+    },
+
+    async profile() {
+      const { data, error } = await db().rpc('my_social_profile');
+      if (error) throw error;
+      return (data ?? { pseudo: null, discoverable: null, minor: null }) as SocialProfile;
+    },
+
+    async setPseudo(pseudo) {
+      const { data, error } = await db().rpc('set_pseudo', { new_pseudo: pseudo });
+      if (error) return { ok: false, error: 'network' as PseudoError };
+      const r = data as { ok: boolean; pseudo?: string; error?: PseudoError };
+      return r.ok ? { ok: true, pseudo: String(r.pseudo) } : { ok: false, error: r.error ?? 'invalid' };
+    },
+
+    async setDiscoverable(visible) {
+      const { error } = await db().rpc('set_discoverable', { v: visible });
+      if (error) throw error;
+    },
+
+    async search(q) {
+      const { data, error } = await db().rpc('search_users', { q });
+      if (error) throw error;
+      return ((data ?? []) as Row[]).map((r): UserResult => ({ id: String(r.id), pseudo: String(r.pseudo), state: r.state as FriendState }));
+    },
+
+    async request(userId) {
+      const { data, error } = await db().rpc('request_friend', { target: userId });
+      if (error) return { ok: false, error: 'network' as RequestError };
+      const r = data as { ok: boolean; state?: FriendState; error?: RequestError };
+      return r.ok ? { ok: true, state: r.state ?? 'sent' } : { ok: false, error: r.error ?? 'not_found' };
+    },
+
+    async cancelRequest(userId) {
+      const { error } = await db().rpc('cancel_request', { target: userId });
+      if (error) throw error;
+    },
+
+    async requests() {
+      const { data, error } = await db().rpc('my_requests');
+      if (error) throw error;
+      return ((data ?? []) as Row[]).map(
+        (r): FriendRequest => ({
+          id: String(r.id),
+          pseudo: (r.pseudo as string | null) ?? null,
+          prenom: String(r.prenom ?? ''),
+          createdAt: Date.parse(String(r.created_at)),
+        }),
+      );
+    },
+
+    async respond(userId, accept) {
+      const { data, error } = await db().rpc('respond_request', { requester: userId, accept });
+      if (error) throw error;
+      return data === true;
     },
 
     async report(r) {
