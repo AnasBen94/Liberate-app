@@ -10,17 +10,15 @@ import { GlassBg, glassHost } from '@/components/glass';
 import { PressableScale } from '@/components/motion';
 import { Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { BG_COLORS, CATEGORIES, HAIR_COLORS, SKINS, TOP_COLORS, isLocked, nextUnlock, randomAvatar, type AvatarConfig, type Category } from '@/lib/avatar';
+import { CATEGORIES, isLocked, nextUnlock, randomAvatar, swatchColor, type AvatarConfig, type Category } from '@/lib/avatar';
 import { success, tap } from '@/lib/device';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 import { bouncy } from '@/theme/motion';
 
-const SWATCHES: Partial<Record<Category['id'], string[]>> = { skin: SKINS, hairColor: HAIR_COLORS, topColor: TOP_COLORS, bg: BG_COLORS };
-
 /**
  * Éditeur d'avatar, façon Duolingo : aperçu en grand, catégories en onglets,
- * vignettes qui montrent chaque choix sur ton propre avatar. Certains objets se débloquent en montant de niveau.
+ * vignettes qui montrent chaque choix sur ton propre avatar (coiffures, tenues et accessoires du pack). Certains objets se débloquent en montant de niveau.
  */
 export default function AvatarEditor() {
   const { width } = useWindowDimensions();
@@ -52,7 +50,7 @@ export default function AvatarEditor() {
   const save = () => {
     success();
     updateProfile({ ...profile, avatar: cfg });
-    track('avatar_saved', { hair: cfg.hair, hat: cfg.hat });
+    track('avatar_saved', { hair: cfg.hair, top: cfg.top, glasses: cfg.glasses });
     router.back();
   };
 
@@ -99,7 +97,7 @@ export default function AvatarEditor() {
           {category.options.map((o) => {
             const locked = isLocked(o, level);
             const on = cfg[cat] === o.value;
-            const sw = SWATCHES[cat];
+            const sw = category.kind === 'color' ? swatchColor(cat, o.value as number, cfg) : undefined;
             return (
               <PressableScale
                 key={String(o.value)}
@@ -111,7 +109,7 @@ export default function AvatarEditor() {
                 style={[st.option, { width: tile }]}
               >
                 {sw ? (
-                  <View style={[st.swatch, { width: tile - 14, height: tile - 14, backgroundColor: sw[o.value as number] }, on && st.selected]} />
+                  <View style={[st.swatch, { width: tile - 14, height: tile - 14, backgroundColor: sw }, on && st.selected]} />
                 ) : (
                   <View style={[st.thumb, on && st.selected, locked && { opacity: 0.45 }]}>
                     <AvatarView config={{ ...cfg, [cat]: o.value }} size={tile - 14} />
