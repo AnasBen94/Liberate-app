@@ -12,9 +12,10 @@ const lineProps = (s: Shape) => ({
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   opacity: s.op,
+  fillRule: s.fr,
 });
 
-/** Avatar rond : fond coloré, personnage en aplats et trait encre. */
+/** Avatar rond : fond coloré, personnage en aplats de couleur, sans contour. */
 export function AvatarView({ config, size, ring, style }: { config: AvatarConfig; size: number; ring?: { color: string; width: number }; style?: StyleProp<ViewStyle> }) {
   const shapes = useMemo(() => avatarShapes(config), [config]);
   return (
