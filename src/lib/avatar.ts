@@ -151,6 +151,8 @@ export function randomAvatar(seed: string = String(Math.random()), level = 1): A
   if (r() < 0.6) cfg.earrings = 'aucune';
   if (r() < 0.5) cfg.brows = 'aucun';
   if (r() < 0.5) cfg.topColor = 0;
+  // Le pack rit aux éclats : la bouche fermée reste rare.
+  if (cfg.mouth === 'fermee' && r() < 0.7) cfg.mouth = 'grand-rire';
   if (cfg.hairColor > 7 && r() < 0.7) cfg.hairColor = 0;
   if (cfg.bg === 8 && r() < 0.7) cfg.bg = 0;
   return cfg;
