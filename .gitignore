@@ -44,3 +44,6 @@ example
 
 # secrets
 .env
+scripts/avatar-pack/dedup.json
+scripts/avatar-pack/pack.json
+scripts/avatar-pack/__pycache__/

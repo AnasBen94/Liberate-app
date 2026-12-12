@@ -1,21 +1,11 @@
 import { useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
-import { BG_COLORS, avatarShapes, randomAvatar, sanitize, type AvatarConfig, type Shape } from '@/lib/avatar';
+import { BG_COLORS, avatarShapes, randomAvatar, sanitize, type AvatarConfig } from '@/lib/avatar';
 import { useApp } from '@/store/app';
 
-const lineProps = (s: Shape) => ({
-  fill: s.fill ?? 'none',
-  stroke: s.stroke,
-  strokeWidth: s.stroke ? s.sw : undefined,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  opacity: s.op,
-  fillRule: s.fr,
-});
-
-/** Avatar rond : fond coloré, personnage en aplats de couleur, sans contour. */
+/** Avatar rond : fond coloré, personnage en aplats de couleur (pièces du pack d'avatars). */
 export function AvatarView({ config, size, ring, style }: { config: AvatarConfig; size: number; ring?: { color: string; width: number }; style?: StyleProp<ViewStyle> }) {
   const shapes = useMemo(() => avatarShapes(config), [config]);
   return (
@@ -28,19 +18,9 @@ export function AvatarView({ config, size, ring, style }: { config: AvatarConfig
       ]}
     >
       <Svg width="100%" height="100%" viewBox="0 0 200 200">
-        {shapes.map((s, i) => {
-          const p = lineProps(s);
-          switch (s.t) {
-            case 'path':
-              return <Path key={i} d={s.d} {...p} />;
-            case 'circle':
-              return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} {...p} />;
-            case 'ellipse':
-              return <Ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} {...p} />;
-            default:
-              return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} {...p} />;
-          }
-        })}
+        {shapes.map((s, i) => (
+          <Path key={i} d={s.d} fill={s.fill} fillRule={s.fr} transform={s.tx || s.ty ? `translate(${s.tx ?? 0} ${s.ty ?? 0})` : undefined} />
+        ))}
       </Svg>
     </View>
   );
