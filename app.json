@@ -94,7 +94,18 @@
             "minSdkVersion": 26
           }
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Liberate utilise ta position seulement quand la carte est ouverte, pour te montrer les terrains, salles et restos autour de toi. Elle n’est jamais enregistrée.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": false,
