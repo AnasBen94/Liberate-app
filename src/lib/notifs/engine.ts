@@ -14,8 +14,8 @@
  *   « recovering bandit » de Duolingo, sans apprentissage tant qu'il n'y a pas de données).
  */
 
-export type NotifType = 'daily' | 'comeback' | 'saver' | 'weekly' | 'pause';
-export type NotifChannel = 'reminders' | 'streak' | 'weekly';
+export type NotifType = 'daily' | 'comeback' | 'saver' | 'weekly' | 'pause' | 'photo';
+export type NotifChannel = 'reminders' | 'streak' | 'weekly' | 'moments';
 
 export interface NotifPrefs {
   /** La personne a dit oui aux rappels (et le téléphone les autorise). */
@@ -35,6 +35,11 @@ export interface NotifPrefs {
   quietEnd: number;
   /** Pause : aucun message avant ce jour (AAAA-MM-JJ, inclus). */
   pausedUntil: string | null;
+  /** Horaire temporaire (Ramadan, examens, travail de nuit…) jusqu'à ce jour inclus. */
+  tempAt?: number | null;
+  tempUntil?: string | null;
+  /** Moment photo du jour (façon BeReal), si la personne a des amis. */
+  photo?: boolean;
 }
 
 export interface NotifContext {
@@ -52,6 +57,10 @@ export interface NotifContext {
   lastSent: Record<string, string>;
   /** Alerte de série coupée jusqu'à ce jour (trop souvent ignorée). */
   saverMutedUntil: string | null;
+  /** Gels de série en réserve : avec un gel, la série ne craint rien ce soir. */
+  freezes?: number;
+  /** Nombre d'amis (le moment photo n'a de sens qu'avec au moins un ami). */
+  friends?: number;
 }
 
 export interface Template {
@@ -75,6 +84,8 @@ export const TEMPLATES: Template[] = [
   { id: 's_quick', type: 'saver' },
   { id: 'w_review', type: 'weekly' },
   { id: 'p_pause', type: 'pause', calm: true },
+  { id: 'm_photo', type: 'photo', calm: true },
+  { id: 'm_show', type: 'photo' },
 ];
 
 export interface PlannedNotif {
@@ -171,6 +182,16 @@ export function smartMinute(questTimes: number[], now: Date): number | null {
   return Math.max(0, median - 30);
 }
 
+/**
+ * Moment photo (façon BeReal) : une heure différente chaque jour, entre 12 h et 20 h, la même pour
+ * tout le monde dans un même fuseau (tirée du jour), pour que les amis postent ensemble sans serveur.
+ */
+export function photoMinute(day: string, quiet: { start: number; end: number }) {
+  const m = 12 * 60 + Math.floor(hash(`photo:${day}`) * 8 * 60);
+  const rounded = m - (m % 5);
+  return inQuiet(rounded, quiet) ? -1 : rounded;
+}
+
 /** Petit hachage stable, pour départager deux modèles sans hasard. */
 function hash(s: string) {
   let h = 2166136261;
@@ -204,10 +225,10 @@ export function pickTemplate(
   return best;
 }
 
-const CHANNEL: Record<NotifType, NotifChannel> = { daily: 'reminders', comeback: 'reminders', pause: 'reminders', saver: 'streak', weekly: 'weekly' };
-const URL: Record<NotifType, string> = { daily: '/', comeback: '/', pause: '/', saver: '/', weekly: '/progres' };
+const CHANNEL: Record<NotifType, NotifChannel> = { daily: 'reminders', comeback: 'reminders', pause: 'reminders', saver: 'streak', weekly: 'weekly', photo: 'moments' };
+const URL: Record<NotifType, string> = { daily: '/', comeback: '/', pause: '/', saver: '/', weekly: '/bilan', photo: '/amis' };
 /** Ordre de priorité quand un jour dépasse son plafond : la valeur (bilan) passe avant la peur de perdre (série). */
-const PRIORITY: Record<NotifType, number> = { daily: 0, comeback: 0, pause: 0, weekly: 1, saver: 2 };
+const PRIORITY: Record<NotifType, number> = { daily: 0, comeback: 0, pause: 0, photo: 1, weekly: 2, saver: 3 };
 
 /** Les notifications des 8 prochains jours. */
 export function planNotifications(prefs: NotifPrefs, ctx: NotifContext): PlannedNotif[] {
@@ -219,7 +240,10 @@ export function planNotifications(prefs: NotifPrefs, ctx: NotifContext): Planned
   const cap = ctx.minor || calm ? 1 : 2;
   const doneToday = ctx.lastQuestDay === today;
   const yesterday = dayKey(atMinute(now, -1, 0));
-  const streakAlive = doneToday || ctx.lastQuestDay === yesterday;
+  const freezes = ctx.freezes ?? 0;
+  const gapDays = ctx.lastQuestDay ? daysBetween(ctx.lastQuestDay, today) : Infinity;
+  // Avec des gels en réserve, une série qui a manqué un jour ou deux reste en vie.
+  const streakAlive = doneToday || ctx.lastQuestDay === yesterday || (ctx.streak > 0 && gapDays - 1 <= freezes);
   const lastSent = { ...ctx.lastSent };
 
   const smart = prefs.smartTime ? smartMinute(ctx.questTimes, now) : null;
@@ -228,8 +252,9 @@ export function planNotifications(prefs: NotifPrefs, ctx: NotifContext): Planned
   // Bilan du dimanche : 18 h, ou 11 h / 20 h si le rappel du jour tombe trop près.
   const weeklyAt =
     [18 * 60, 11 * 60, 20 * 60].find((m) => !inQuiet(m, quiet) && Math.abs(m - dailyAt) >= MIN_GAP_MIN) ?? -1;
+  // Un gel en réserve protège déjà la série : pas d'alerte ce soir-là.
   const saverAllowed =
-    !ctx.minor && !calm && prefs.saver && !(ctx.saverMutedUntil && ctx.saverMutedUntil >= today) && saverAt - dailyAt >= MIN_GAP_MIN;
+    !ctx.minor && !calm && prefs.saver && freezes === 0 && !(ctx.saverMutedUntil && ctx.saverMutedUntil >= today) && saverAt - dailyAt >= MIN_GAP_MIN;
 
   // Une pause choisie décale la fenêtre : les rappels reprennent le lendemain de la pause.
   const shift = prefs.pausedUntil && prefs.pausedUntil >= today ? daysBetween(today, prefs.pausedUntil) + 1 : 0;
@@ -240,19 +265,26 @@ export function planNotifications(prefs: NotifPrefs, ctx: NotifContext): Planned
     const afterPause = shift > 0;
     if (j === WINDOW_DAYS) {
       // Dernier message de la fenêtre : on prévient qu'on se tait.
-      candidates.push({ type: 'pause', k, minute: dailyAt, vars: {}, afterPause });
+      candidates.push({ type: 'pause', k, minute: prefs.tempAt != null && prefs.tempUntil && dayKey(atMinute(now, k, 0)) <= prefs.tempUntil ? outOfQuiet(prefs.tempAt, quiet) : dailyAt, vars: {}, afterPause });
       break;
+    }
+    const slotDay = dayKey(atMinute(now, k, 0));
+    const useTemp = prefs.tempAt != null && !!prefs.tempUntil && slotDay <= prefs.tempUntil;
+    const at = useTemp ? outOfQuiet(prefs.tempAt!, quiet) : dailyAt;
+    if (prefs.photo && (ctx.friends ?? 0) > 0) {
+      const pm = photoMinute(slotDay, quiet);
+      if (pm >= 0) candidates.push({ type: 'photo', k, minute: pm, vars: {}, afterPause });
     }
     if (k === 0 && doneToday) continue;
     if (j <= 1 && !afterPause) {
       // Demain, la série n'est encore en vie que si la quête d'aujourd'hui est faite.
       const s = k === 0 ? (streakAlive ? ctx.streak : 0) : doneToday ? ctx.streak : 0;
-      candidates.push({ type: 'daily', k, minute: dailyAt, vars: { streak: s }, afterPause });
-      if (saverAllowed && s >= SAVER_MIN_STREAK) candidates.push({ type: 'saver', k, minute: saverAt, vars: { streak: s }, afterPause });
+      candidates.push({ type: 'daily', k, minute: at, vars: { streak: s }, afterPause });
+      if (saverAllowed && !useTemp && s >= SAVER_MIN_STREAK) candidates.push({ type: 'saver', k, minute: saverAt, vars: { streak: s }, afterPause });
     } else if (j === 0) {
-      candidates.push({ type: 'daily', k, minute: dailyAt, vars: { streak: 0 }, afterPause });
+      candidates.push({ type: 'daily', k, minute: at, vars: { streak: 0 }, afterPause });
     } else {
-      candidates.push({ type: 'comeback', k, minute: dailyAt, vars: { n: k }, afterPause });
+      candidates.push({ type: 'comeback', k, minute: at, vars: { n: k }, afterPause });
     }
     const date = atMinute(now, k, 0);
     if (date.getDay() === 0 && !ctx.minor && !calm && prefs.weekly && weeklyAt >= 0) candidates.push({ type: 'weekly', k, minute: weeklyAt, vars: {}, afterPause });

@@ -5,11 +5,10 @@ import { Platform } from 'react-native';
 import { translate, type Lang, type TKey } from '@/i18n';
 import { deviceLang } from '@/i18n/useI18n';
 import { track } from '@/lib/analytics';
-import { ageFrom } from '@/lib/birthdate';
 import { localDay } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { dayKey, outcomeOf, planNotifications, type NotifContext, type NotifPrefs, type PlannedNotif } from '@/lib/notifs/engine';
-import { useApp, type Settings } from '@/store/app';
+import { isMinorProfile, useApp, type Settings } from '@/store/app';
 
 import { questTitle } from '../welcome/content';
 
@@ -22,7 +21,7 @@ import { questTitle } from '../welcome/content';
 
 type AppStateSnapshot = ReturnType<typeof useApp.getState>;
 
-export const prefsFrom = (s: Settings): NotifPrefs => ({
+export const prefsFrom = (s: Settings, minor = false): NotifPrefs => ({
   enabled: s.reminder,
   at: s.reminderAt,
   smartTime: s.smartTime,
@@ -32,13 +31,14 @@ export const prefsFrom = (s: Settings): NotifPrefs => ({
   quietStart: s.quietStart,
   quietEnd: s.quietEnd,
   pausedUntil: s.pausedUntil,
+  tempAt: s.tempAt,
+  tempUntil: s.tempUntil,
+  // Le moment photo reste un choix : désactivé par défaut pour les 15-17 ans (voir l'écran Rappels).
+  photo: s.photoMoment ?? !minor,
 });
 
 /** Mineur : d'après la date de naissance (l'âge enregistré peut dater). */
-export function isMinor(st: AppStateSnapshot, now = new Date()) {
-  const age = st.profile.naissance ? ageFrom(st.profile.naissance, now) : st.profile.age;
-  return age != null && age < 18;
-}
+export const isMinor = (st: AppStateSnapshot, now = new Date()) => isMinorProfile(st.profile, now);
 
 export function contextFrom(st: AppStateSnapshot, lang: Lang, now = new Date()): NotifContext {
   const today = localDay(now);
@@ -56,12 +56,14 @@ export function contextFrom(st: AppStateSnapshot, lang: Lang, now = new Date()):
     questTimes: st.questTimes,
     lastSent: st.notif.lastSent,
     saverMutedUntil: st.notif.saverMutedUntil,
+    freezes: st.freezes,
+    friends: st.friendCount,
   };
 }
 
 /** Plan des prochains rappels, pour l'écran « Prochains rappels » (y compris sur le web). */
 export function upcoming(st: AppStateSnapshot, lang: Lang, now = new Date()) {
-  return planNotifications(prefsFrom(st.settings), contextFrom(st, lang, now));
+  return planNotifications(prefsFrom(st.settings, isMinor(st, now)), contextFrom(st, lang, now));
 }
 
 /** Texte d'un rappel dans la langue choisie. */
@@ -76,6 +78,7 @@ const CHANNELS = [
   { id: 'reminders', name: 'chReminders' as TKey, importance: AndroidImportance.DEFAULT },
   { id: 'streak', name: 'chStreak' as TKey, importance: AndroidImportance.DEFAULT },
   { id: 'weekly', name: 'chWeekly' as TKey, importance: AndroidImportance.LOW },
+  { id: 'moments', name: 'chMoments' as TKey, importance: AndroidImportance.DEFAULT },
 ];
 
 /** Bilan des messages partis depuis la dernière fois : rotation des textes et lassitude. */

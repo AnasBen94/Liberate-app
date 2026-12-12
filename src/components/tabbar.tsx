@@ -5,14 +5,17 @@ import Animated, { Easing, FadeInDown, ReduceMotion } from 'react-native-reanima
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tap } from '@/lib/device';
+import { socialEnabled } from '@/lib/social';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
 import { Glyph, type GlyphName } from './brand';
 
 /** Onglets affichés, dans l'ordre. Le profil s'ouvre depuis l'avatar, en haut des écrans. */
-const ORDER = ['index', 'sorties', 'carte', 'journal', 'progres'];
-const ICONS: Record<string, GlyphName> = { index: 'today', sorties: 'compass', carte: 'map', journal: 'journal', progres: 'progress' };
+const ORDER = ['index', 'sorties', 'carte', 'amis', 'journal', 'progres'].filter((n) => n !== 'amis' || socialEnabled);
+const ICONS: Record<string, GlyphName> = { index: 'today', sorties: 'compass', carte: 'map', amis: 'users', journal: 'journal', progres: 'progress' };
+/** Avec six onglets, les ronds rétrécissent pour tenir sur un petit écran. */
+const DOT = ORDER.length > 5 ? 52 : 60;
 
 /** Place à laisser en bas des écrans pour que rien ne passe sous la barre flottante. */
 export const TAB_BAR_SPACE = 120;
@@ -53,8 +56,8 @@ export function BottomTabBar({ state, descriptors, navigateToTab }: BottomTabBar
               }}
               style={st.item}
             >
-              <View style={[st.dot, focused && st.dotOn]}>
-                <Glyph name={ICONS[name] ?? 'today'} size={24} color={focused ? colors.ink : colors.white} strokeWidth={focused ? 2.2 : 1.9} />
+              <View style={[st.dot, { width: DOT, height: DOT, borderRadius: DOT / 2 }, focused && st.dotOn]}>
+                <Glyph name={ICONS[name] ?? 'today'} size={ORDER.length > 5 ? 22 : 24} color={focused ? colors.ink : colors.white} strokeWidth={focused ? 2.2 : 1.9} />
               </View>
             </Pressable>
           );

@@ -42,7 +42,9 @@ export function useNotifications() {
         s.done.length !== prev.done.length ||
         s.profile.prenom !== prev.profile.prenom ||
         s.plan !== prev.plan ||
-        s.onboarded !== prev.onboarded
+        s.onboarded !== prev.onboarded ||
+        s.freezes !== prev.freezes ||
+        s.friendCount !== prev.friendCount
       )
         soon();
     });

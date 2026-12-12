@@ -194,6 +194,19 @@ export const fr = {
   momentAdult: 'Au plus 2 messages par jour, jamais la nuit. Tu les coupes en un geste.',
   momentMinor: 'Au plus 1 message par jour, jamais entre 22 h et 8 h. Tu les coupes en un geste.',
   momentDenied: 'Notifications refusées. Tu pourras les activer plus tard dans Réglages, puis Rappels.',
+  n_m_photo_t: 'C’est le moment photo',
+  n_m_photo_b: 'Montre ce que tu fais, là, maintenant. Tes amis aussi.',
+  n_m_show_t: 'Tes amis partagent leur moment',
+  n_m_show_b: 'Poste le tien pour voir les leurs.',
+  chMoments: 'Moment photo',
+  remReasonPhoto: 'Moment photo du jour',
+  remPhoto: 'Moment photo du jour',
+  remPhotoSub: 'Une fois par jour, à une heure surprise, avec tes amis.',
+  remTemp: 'Horaire temporaire',
+  remTempSub: 'Ramadan, examens, travail de nuit : un autre moment pendant quelques jours.',
+  remTempUntil: 'Jusqu’au {date} inclus.',
+  remTemp14: '2 semaines',
+  remTemp30: '30 jours',
 };
 
 export type Dict = Record<keyof typeof fr, string>;
