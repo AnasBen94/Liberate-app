@@ -30,7 +30,7 @@ Sans fichier `.env`, l'appli tourne en **mode local** : tout reste sur l'apparei
 ## Brancher Supabase
 
 1. Dans le tableau de bord Supabase, créer un projet **en région UE** (Francfort ou Paris).
-2. `SQL Editor` → exécuter dans l'ordre les trois fichiers de `supabase/migrations/` (init, irl, ai).
+2. `SQL Editor` → exécuter dans l'ordre tous les fichiers de `supabase/migrations/` (du plus ancien au plus récent).
 3. `Authentication → Email Templates → Magic Link` : remplacer le contenu par un message qui affiche `{{ .Token }}` (le code à 6 chiffres que l'appli demande).
 4. Déployer les fonctions serveur et ajouter la clé de l'API Claude (elle ne quitte jamais le serveur) :
    ```bash
