@@ -9,7 +9,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "app.liberate.ios",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.liberate.android",
@@ -73,14 +76,15 @@
         "expo-image-picker",
         {
           "cameraPermission": "Liberate utilise l’appareil photo pour ton moment du jour et les photos que tu envoies à tes amis. Rien n’est pris sans ton geste.",
-          "photosPermission": false,
-          "microphonePermission": false
+          "photosPermission": "Liberate ouvre tes photos seulement quand tu en choisis une à importer.",
+          "microphonePermission": "Liberate utilise le micro seulement quand tu enregistres une note vocale pour un ami."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Liberate utilise le micro seulement quand tu enregistres une note vocale pour un ami."
+          "microphonePermission": "Liberate utilise le micro seulement quand tu enregistres une note vocale pour un ami.",
+          "enableBackgroundPlayback": false
         }
       ],
       [
