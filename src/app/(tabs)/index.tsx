@@ -23,6 +23,7 @@ import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, localDay, stageName, xpNeeded } from '@/lib/progression';
 import { currentWeek } from '@/lib/streaks';
 import type { Quest } from '@/lib/types';
+import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
@@ -328,7 +329,7 @@ export default function Today() {
               </View>
             ))}
           </View>
-          {!premium ? (
+          {!premium && paywallEnabled ? (
             <Pressable onPress={() => router.push('/paywall')} style={st.premiumHint}>
               <Glyph name="lock" size={16} color={colors.brand} />
               <Txt v="caption" style={{ color: colors.brand, flex: 1 }}>Scan photo et saisie vocale avec Premium</Txt>
