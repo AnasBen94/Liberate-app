@@ -49,6 +49,9 @@ export default function RootLayout() {
           <Stack.Screen name="level-up" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="reglages" />
           <Stack.Screen name="rappels" />
+          <Stack.Screen name="bilan" />
+          <Stack.Screen name="moment" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="objectif" options={{ presentation: 'modal' }} />
           <Stack.Screen name="programme" />
           <Stack.Screen name="exercices" />

@@ -13,7 +13,8 @@ import { finishedFirstRun, newFirstRun, emptyDraft, type FirstRun } from '@/lib/
 import { DEFAULT_PREFS, type NotifType } from '@/lib/notifs/engine';
 import { buildPlan } from '@/lib/plan';
 import { emptyProfile, fmtTime } from '@/lib/profile';
-import { addXp, localDay, nextStreak, openChest, type BadgeId, type ChestResult } from '@/lib/progression';
+import { addXp, applyStreak, localDay, openChest, refillFreezes, type BadgeId, type ChestResult } from '@/lib/progression';
+import { ageFrom } from '@/lib/birthdate';
 import { questsFor } from '@/lib/quests';
 import { deleteDocument, pushDocument, pushProfile, pushQuest, type RemoteAccount } from '@/lib/sync';
 import type { CustomGoal, SleepEntry } from '@/lib/trackers';
@@ -50,6 +51,11 @@ export interface Settings {
   quietEnd: number;
   /** Pause des rappels jusqu'à ce jour inclus (AAAA-MM-JJ). */
   pausedUntil: string | null;
+  /** Horaire temporaire (Ramadan, examens, travail de nuit) jusqu'à ce jour inclus. */
+  tempAt: number | null;
+  tempUntil: string | null;
+  /** Moment photo du jour avec les amis (façon BeReal). null = réglage par défaut : oui pour un adulte, non pour un 15-17 ans. */
+  photoMoment: boolean | null;
   /** « Ne pas déranger » automatique pendant les séances et les minuteurs focus. */
   autoFocus: boolean;
   /** iPhone : la personne a réglé l'activation automatique de Concentration pour Liberate. */
@@ -76,6 +82,12 @@ export interface Training {
   splitId: string | null; // null : split conseillé
   next: number; // prochain jour du split
   swaps: Record<string, string>; // « split:jour:emplacement » → exercice choisi
+}
+
+/** 15-17 ans : d'après la date de naissance, sinon l'âge enregistré. */
+export function isMinorProfile(p: { naissance?: string | null; age: number | null }, now = new Date()) {
+  const age = p.naissance ? ageFrom(p.naissance, now) : p.age;
+  return age != null && age < 18;
 }
 
 /** Mémoire des rappels, sur le téléphone seulement. */
@@ -131,6 +143,16 @@ interface AppState {
   settings: Settings;
   notif: NotifMemory;
   questTimes: number[];
+  /** Gels de série en réserve, semaine de la dernière recharge, jours couverts. */
+  freezes: number;
+  freezeWeek: string | null;
+  frozenDays: string[];
+  lastFreezeUse: { day: string; count: number; streak: number } | null;
+  /** Semaines (lundi) où la question « utile ? » du bilan a reçu une réponse. */
+  reviewAnswers: Record<string, boolean>;
+  /** Nombre d'amis (cache), pour ne proposer le moment photo qu'à ceux qui en ont. */
+  friendCount: number;
+  setFriendCount: (n: number) => void;
   tracks: Record<string, Record<string, number>>;
   sleepLog: Record<string, SleepEntry>;
   customGoals: CustomGoal[];
@@ -175,6 +197,10 @@ interface AppState {
   saveWeights: (w: Record<string, number>) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setNotif: (patch: Partial<NotifMemory>) => void;
+  /** Recharge des gels du lundi (à l'ouverture d'Aujourd'hui). */
+  refreshFreezes: () => void;
+  dismissFreezeNotice: () => void;
+  answerReview: (week: string, useful: boolean) => void;
   markNotifOpened: (id: string) => void;
   reset: () => void;
 }
@@ -221,6 +247,9 @@ const initial = () => ({
     quietStart: DEFAULT_PREFS.quietStart,
     quietEnd: DEFAULT_PREFS.quietEnd,
     pausedUntil: null,
+    tempAt: null,
+    tempUntil: null,
+    photoMoment: null,
     autoFocus: true,
     iosFocusSetup: false,
   } as Settings,
@@ -228,6 +257,12 @@ const initial = () => ({
   notif: { planned: [], lastSent: {}, ignored: {}, saverMutedUntil: null, opened: [] } as NotifMemory,
   // Moments où des quêtes ont été validées (pour l'heure intelligente et la mesure des rappels).
   questTimes: [] as number[],
+  freezes: 1,
+  freezeWeek: null as string | null,
+  frozenDays: [] as string[],
+  lastFreezeUse: null as { day: string; count: number; streak: number } | null,
+  reviewAnswers: {} as Record<string, boolean>,
+  friendCount: 0,
   training: { splitId: null, next: 0, swaps: {} } as Training,
   integrations: { calendarRead: false, calendarWrite: false, healthSleep: false, healthSteps: false, healthWorkouts: false, events: {} } as Integrations,
   // Journal : valeurs par suivi et par jour, nuits, objectifs perso, objectifs ajustés à la main.
@@ -328,7 +363,10 @@ export const useApp = create<AppState>()(
         const lv = addXp({ xp: s.xp, level: s.level }, gained);
         const badges = chest.badge && !s.badges.includes(chest.badge) ? [...s.badges, chest.badge] : s.badges;
         const today = s.day;
-        const streak = nextStreak(s.streak, s.lastQuestDay, today);
+        // Gels de série : recharge du lundi, puis couverture automatique des jours manqués.
+        const refill = refillFreezes(s.freezes, s.freezeWeek, today, isMinorProfile(s.profile));
+        const applied = applyStreak(s.streak, s.lastQuestDay, today, refill.stock);
+        const streak = applied.streak;
         const streakUp = s.lastQuestDay !== today;
         // On garde 120 jours d'historique par quête.
         const keep = Object.keys(s.log).sort().slice(-119);
@@ -352,7 +390,12 @@ export const useApp = create<AppState>()(
           history: { ...s.history, [today]: (s.history[today] ?? 0) + gained },
           log,
           questTimes: [...s.questTimes, Date.now()].slice(-60),
+          freezes: refill.stock - applied.used,
+          freezeWeek: refill.week,
+          frozenDays: applied.used ? [...s.frozenDays, ...applied.frozen].slice(-30) : s.frozenDays,
+          lastFreezeUse: applied.used ? { day: today, count: applied.used, streak } : s.lastFreezeUse,
         });
+        if (applied.used) track('streak_freeze_used', { count: applied.used, streak });
         track('quest_completed', { quest: questId, tier: chest.tier });
         // Première vraie action après le premier lancement.
         if (!s.firstRun.firstActionDone) {
@@ -518,6 +561,18 @@ export const useApp = create<AppState>()(
       },
 
       setNotif: (patch) => set({ notif: { ...get().notif, ...patch } }),
+      refreshFreezes: () => {
+        const s = get();
+        const r = refillFreezes(s.freezes, s.freezeWeek, localDay(), isMinorProfile(s.profile));
+        if (r.week !== s.freezeWeek || r.stock !== s.freezes) set({ freezes: r.stock, freezeWeek: r.week });
+      },
+      dismissFreezeNotice: () => set({ lastFreezeUse: null }),
+      setFriendCount: (n) => get().friendCount !== n && set({ friendCount: n }),
+      answerReview: (week, useful) => {
+        set({ reviewAnswers: { ...get().reviewAnswers, [week]: useful } });
+        // Seule mesure de ressenti : oui ou non, sans texte libre.
+        track('wellbeing_check', { useful, week });
+      },
       markNotifOpened: (id) => {
         const n = get().notif;
         if (!n.opened.includes(id)) set({ notif: { ...n, opened: [...n.opened, id].slice(-40) } });

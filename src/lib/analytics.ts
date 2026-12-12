@@ -29,6 +29,8 @@ export type EventName =
   | 'notification_opened'
   | 'notification_outcome'
   | 'notification_muted'
+  | 'streak_freeze_used'
+  | 'wellbeing_check'
   | 'paywall_viewed'
   | 'trial_started'
   | 'purchase_completed'

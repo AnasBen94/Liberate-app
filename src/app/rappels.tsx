@@ -18,12 +18,13 @@ import { MINOR_QUIET, dayKey, effectiveQuiet, outOfQuiet, smartMinute, type Noti
 import { useApp, type Settings } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
-const REASON: Record<NotifType, 'remReasonDaily' | 'remReasonComeback' | 'remReasonSaver' | 'remReasonWeekly' | 'remReasonPause'> = {
+const REASON: Record<NotifType, 'remReasonDaily' | 'remReasonComeback' | 'remReasonSaver' | 'remReasonWeekly' | 'remReasonPause' | 'remReasonPhoto'> = {
   daily: 'remReasonDaily',
   comeback: 'remReasonComeback',
   saver: 'remReasonSaver',
   weekly: 'remReasonWeekly',
   pause: 'remReasonPause',
+  photo: 'remReasonPhoto',
 };
 
 const plusDays = (n: number) => {
@@ -64,7 +65,8 @@ export default function Rappels() {
   const smart = s.smartTime ? smartMinute(st.questTimes, new Date()) : null;
   const fatigue = (st.notif.ignored.daily ?? 0) + (st.notif.ignored.comeback ?? 0) >= 5;
   const paused = s.pausedUntil && s.pausedUntil >= dayKey(new Date()) ? s.pausedUntil : null;
-  const quiet = effectiveQuiet(prefsFrom(s), minor);
+  const temp = s.tempAt != null && s.tempUntil && s.tempUntil >= dayKey(new Date()) ? s.tempUntil : null;
+  const quiet = effectiveQuiet(prefsFrom(s, minor), minor);
   // Heure réellement utilisée si « ton moment » tombe pendant le silence.
   const shifted = smart == null ? outOfQuiet(s.reminderAt, quiet) : null;
 
@@ -162,6 +164,12 @@ export default function Rappels() {
                 />
               ) : null}
               <Row
+                icon="camera"
+                label={t('remPhoto')}
+                sub={t('remPhotoSub')}
+                right={<Ltr><Switch on={s.photoMoment ?? !minor} onPress={() => update({ photoMoment: !(s.photoMoment ?? !minor) })} label={t('remPhoto')} /></Ltr>}
+              />
+              <Row
                 icon="leaf"
                 label={t('remCalm')}
                 sub={t('remCalmSub')}
@@ -184,6 +192,40 @@ export default function Rappels() {
                   <Chip key={m} on={s.quietEnd === m} label={fmtMinute(m, lang)} onPress={() => update({ quietEnd: m })} />
                 ))}
               </View>
+            </Section>
+
+            <Section title={t('remTemp')}>
+              <Row
+                icon="moon"
+                label={t('remTemp')}
+                sub={temp ? t('remTempUntil', { date: fmtDay(temp, lang) }) : t('remTempSub')}
+                right={
+                  <Ltr>
+                    <Switch
+                      on={!!temp}
+                      onPress={() => update(temp ? { tempAt: null, tempUntil: null } : { tempAt: s.tempAt ?? 21 * 60, tempUntil: plusDays(6) })}
+                      label={t('remTemp')}
+                    />
+                  </Ltr>
+                }
+                last={!temp}
+              />
+              {temp ? (
+                <>
+                  <View style={st2.moment}>
+                    <Stepper label={t('remEarlier')} icon="minus" onPress={() => update({ tempAt: ((s.tempAt ?? 21 * 60) + 24 * 60 - 15) % (24 * 60) })} />
+                    <View style={{ alignItems: 'center', flex: 1 }}>
+                      <Text style={st2.bigTime}>{fmtMinute(s.tempAt ?? 21 * 60, lang)}</Text>
+                    </View>
+                    <Stepper label={t('remLater')} icon="plus" onPress={() => update({ tempAt: ((s.tempAt ?? 21 * 60) + 15) % (24 * 60) })} />
+                  </View>
+                  <View style={[st2.chips, { paddingBottom: 16 }]}>
+                    <Chip on={s.tempUntil === plusDays(6)} label={t('remPause7')} onPress={() => update({ tempUntil: plusDays(6) })} />
+                    <Chip on={s.tempUntil === plusDays(13)} label={t('remTemp14')} onPress={() => update({ tempUntil: plusDays(13) })} />
+                    <Chip on={s.tempUntil === plusDays(29)} label={t('remTemp30')} onPress={() => update({ tempUntil: plusDays(29) })} />
+                  </View>
+                </>
+              ) : null}
             </Section>
 
             <Section title={t('remPause')}>

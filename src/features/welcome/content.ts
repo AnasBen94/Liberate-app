@@ -34,6 +34,13 @@ const QUEST_GOAL: Record<string, GoalId> = {
   screen: 'ecran',
 };
 
+/** Domaine d'une quête d'après son identifiant (les sorties « irl » comptent dans Fun). */
+export function questDomain(id: string): DomainId | null {
+  if (id === 'irl' || id.startsWith('irl-')) return 'fun';
+  const g = QUEST_GOAL[id];
+  return GOAL_CONTENT.find((x) => x.id === g)?.domain ?? null;
+}
+
 /** Titre d'une quête dans la langue choisie. En français, le titre détaillé d'origine. */
 export function questTitle(q: Quest, lang: Lang): string {
   if (lang === 'fr') return q.title;

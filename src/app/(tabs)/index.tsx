@@ -15,6 +15,7 @@ import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { Card, ProgressBar, Txt } from '@/components/ui';
 import { useToday } from '@/features/today/useToday';
 import { useTraining } from '@/features/training/useTraining';
+import { FreezeNotice } from '@/features/streak/FreezeNotice';
 import { HomeWelcome } from '@/features/welcome/HomeWelcome';
 import { tap } from '@/lib/device';
 import { getEvents, type EventCategory, type IrlEvent } from '@/lib/irl';
@@ -50,6 +51,9 @@ export default function Today() {
   const [filter, setFilter] = useState<DomainId | 'tout'>('tout');
   const [events, setEvents] = useState<IrlEvent[]>([]);
   const scroll = useRef<ScrollViewInstance>(null);
+  const refreshFreezes = useApp((s) => s.refreshFreezes);
+  // Gels de série : la recharge du lundi se fait à l'ouverture.
+  useEffect(() => refreshFreezes(), [refreshFreezes]);
   const bentoY = useRef(0);
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
@@ -130,6 +134,8 @@ export default function Today() {
             <Glyph name="spark" size={22} />
           </Pressable>
         </View>
+
+        <FreezeNotice />
 
         {/* Premier passage : bienvenue et première quête à faire */}
         <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
