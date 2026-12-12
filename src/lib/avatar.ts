@@ -1,16 +1,15 @@
 /**
- * Avatars personnalisables (façon Duolingo), dans le style des illustrations de l'appli :
- * aplats de couleur et trait encre épais. Fonctions pures : la config donne une liste de formes SVG,
+ * Avatars personnalisables (façon Duolingo), en aplat : couleurs franches, formes géométriques
+ * simples, aucun contour, grand sourire. Fonctions pures : la config donne une liste de formes SVG,
  * dessinées ensuite par le composant <Avatar />. Certains objets se débloquent avec le niveau.
  */
 
 export const INK = '#1E1F22';
-const SW = 4.5;
 
 export const SKINS = ['#FFE3CC', '#F7CBA4', '#E4A97A', '#C4844F', '#8E5A35', '#5B3923'];
-export const HAIR_COLORS = ['#1E1F22', '#3A2A20', '#6B4426', '#E3BC63', '#BF5A2B', '#B9B9C2', '#7C39D6', '#3D7BFF', '#E83F8A'];
-export const TOP_COLORS = ['#7C39D6', '#FF5A3C', '#3D7BFF', '#E83F8A', '#1F9D57', '#F2B544', '#2A2B30', '#F4F4F6', '#8C8C96'];
-export const BG_COLORS = ['#E9DCFF', '#FFE1D2', '#D6F2E6', '#DCE8FF', '#FFF1C2', '#FFDDEB', '#2A2B30', '#F2C14E'];
+export const HAIR_COLORS = ['#12233A', '#3A2A20', '#7A4A26', '#F7CB2E', '#E0502E', '#C3CCD6', '#7C39D6', '#3D7BFF', '#F0559B'];
+export const TOP_COLORS = ['#7C39D6', '#FF6A2B', '#2F7BF5', '#FF45A8', '#22B86A', '#FFC21A', '#24324A', '#F4F4F6', '#8C96A6'];
+export const BG_COLORS = ['#A99CFF', '#FFB78A', '#5EE6A0', '#86E0F5', '#FFDB4D', '#FF9FC4', '#2A2B30', '#F5B82E'];
 
 export type Hair = 'boucles' | 'court' | 'meche' | 'rase' | 'chauve' | 'long' | 'afro' | 'chignon' | 'tresses' | 'queue';
 export type Eyes = 'points' | 'sourire' | 'clin' | 'grands' | 'calmes';
@@ -232,90 +231,24 @@ export function sanitize(cfg: Partial<AvatarConfig> | undefined, level: number):
 /* ------------------------------------------------------------------------------------- dessin */
 
 export type Shape =
-  | { t: 'path'; d: string; fill?: string; stroke?: string; sw?: number; op?: number }
-  | { t: 'circle'; cx: number; cy: number; r: number; fill?: string; stroke?: string; sw?: number; op?: number }
-  | { t: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill?: string; stroke?: string; sw?: number; op?: number }
-  | { t: 'rect'; x: number; y: number; w: number; h: number; rx?: number; fill?: string; stroke?: string; sw?: number; op?: number };
+  | { t: 'path'; d: string; fill?: string; stroke?: string; sw?: number; op?: number; fr?: 'evenodd' }
+  | { t: 'circle'; cx: number; cy: number; r: number; fill?: string; stroke?: string; sw?: number; op?: number; fr?: 'evenodd' }
+  | { t: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill?: string; stroke?: string; sw?: number; op?: number; fr?: 'evenodd' }
+  | { t: 'rect'; x: number; y: number; w: number; h: number; rx?: number; fill?: string; stroke?: string; sw?: number; op?: number; fr?: 'evenodd' };
 
-const P = (d: string, fill = 'none', stroke: string | undefined = INK, sw = SW): Shape => ({ t: 'path', d, fill, stroke, sw });
-const C = (cx: number, cy: number, r: number, fill: string, stroke: string | undefined = INK, sw = SW): Shape => ({ t: 'circle', cx, cy, r, fill, stroke, sw });
+// Style aplat : uniquement des formes pleines, sans trait.
+const P = (d: string, fill: string, op?: number): Shape => ({ t: 'path', d, fill, ...(op === undefined ? {} : { op }) });
+const C = (cx: number, cy: number, r: number, fill: string, op?: number): Shape => ({ t: 'circle', cx, cy, r, fill, ...(op === undefined ? {} : { op }) });
+const E = (cx: number, cy: number, rx: number, ry: number, fill: string): Shape => ({ t: 'ellipse', cx, cy, rx, ry, fill });
+const R = (x: number, y: number, w: number, h: number, rx: number, fill: string, op?: number): Shape => ({ t: 'rect', x, y, w, h, rx, fill, ...(op === undefined ? {} : { op }) });
 
-/** Nuage de cercles avec un seul contour extérieur (cheveux bouclés, afro, chignon). */
-function cloud(circles: [number, number, number][], fill: string): Shape[] {
-  return [...circles.map(([x, y, r]) => C(x, y, r + SW / 2, INK, undefined)), ...circles.map(([x, y, r]) => C(x, y, r - SW / 2, fill, undefined))];
-}
+/** Encre des traits du visage (yeux, sourcils) : bleu nuit plutôt que noir pur. */
+const DARK = '#12233A';
+const MOUTH = '#8B1538';
+const TEETH = '#FFFFFF';
+const TONGUE = '#FF6B8A';
 
-const HEAD = { cx: 100, cy: 94, rx: 39, ry: 45 };
-
-function hairBack(cfg: AvatarConfig, hc: string): Shape[] {
-  if (cfg.hat === 'foulard') return [P('M50 112 C 44 60 70 38 100 38 C 130 38 156 60 150 112 C 154 140 146 160 140 172 L 60 172 C 54 160 46 140 50 112 Z', TOP_COLORS[cfg.topColor] === '#F4F4F6' ? '#E9DCFF' : shade(TOP_COLORS[cfg.topColor]))];
-  switch (cfg.hair) {
-    case 'long':
-      return [P('M54 96 C 48 56 74 40 100 40 C 126 40 152 56 146 96 L 152 158 C 140 166 128 164 122 156 L 78 156 C 72 164 60 166 48 158 Z', hc)];
-    case 'afro':
-      return cloud(
-        [
-          [100, 66, 46],
-          [62, 84, 28],
-          [138, 84, 28],
-          [66, 112, 20],
-          [134, 112, 20],
-        ],
-        hc,
-      );
-    case 'chignon':
-      return cloud([[100, 38, 17]], hc);
-    case 'tresses':
-      return [0, 1].flatMap((side) => {
-        const x = side ? 141 : 59;
-        return [118, 132, 146, 160].flatMap((y) => [{ t: 'ellipse', cx: x, cy: y, rx: 9, ry: 8, fill: hc, stroke: INK, sw: 3.5 } as Shape]);
-      });
-    case 'queue':
-      return [P('M128 62 C 160 66 166 104 154 134 C 150 120 142 104 134 92 Z', hc)];
-    default:
-      return [];
-  }
-}
-
-function hairFront(cfg: AvatarConfig, hc: string): Shape[] {
-  if (cfg.hat === 'foulard') return [];
-  switch (cfg.hair) {
-    case 'boucles':
-      return cloud(
-        [
-          [64, 82, 14],
-          [70, 62, 17],
-          [86, 49, 18],
-          [106, 45, 18],
-          [126, 52, 17],
-          [138, 68, 15],
-          [140, 86, 10],
-          [100, 60, 14],
-          [80, 64, 12],
-          [120, 64, 12],
-        ],
-        hc,
-      );
-    case 'court':
-      return [P('M60 96 C 54 58 78 44 102 44 C 126 44 148 58 140 96 C 136 80 126 70 102 68 C 84 68 66 76 60 96 Z', hc)];
-    case 'meche':
-      return [P('M60 98 C 52 56 82 40 108 44 C 132 46 150 64 140 96 C 134 76 118 64 96 70 C 108 60 96 56 82 70 C 72 78 64 86 60 98 Z', hc)];
-    case 'rase':
-      return [{ t: 'path', d: 'M62 86 C 62 60 80 50 100 50 C 120 50 138 60 138 86 C 128 72 116 66 100 66 C 84 66 72 72 62 86 Z', fill: hc, op: 0.55 }];
-    case 'long':
-      return [P('M58 100 C 56 58 80 44 100 44 C 120 44 144 58 142 100 C 134 76 120 62 102 60 C 106 72 92 80 76 80 C 66 84 60 92 58 100 Z', hc)];
-    case 'afro':
-      return [];
-    case 'chignon':
-    case 'tresses':
-    case 'queue':
-      return [P('M60 94 C 56 60 78 46 100 46 C 122 46 144 60 140 94 C 134 76 120 66 100 66 C 80 66 66 76 60 94 Z', hc), P('M100 48 L 100 66', 'none', INK, 3)];
-    default:
-      return [];
-  }
-}
-
-/** Couleur un peu plus sombre (ombres des vêtements, foulard). */
+/** Couleur un peu plus sombre (cou, ombres des vêtements). */
 function shade(hex: string, k = 0.82) {
   const n = parseInt(hex.slice(1), 16);
   const r = Math.round(((n >> 16) & 255) * k);
@@ -324,121 +257,198 @@ function shade(hex: string, k = 0.82) {
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
 }
 
-function body(cfg: AvatarConfig, skin: string): Shape[] {
-  const c = TOP_COLORS[cfg.topColor];
-  const line = cfg.topColor === 6 ? '#55565C' : INK;
-  const torso = 'M28 206 C 30 168 58 150 100 150 C 142 150 170 168 172 206 Z';
-  const neck: Shape = P('M86 124 L 86 152 C 92 158 108 158 114 152 L 114 124', skin);
-  const out: Shape[] = [neck];
-  switch (cfg.top) {
-    case 'debardeur':
-      out.push(P(torso, skin));
-      out.push(P('M66 206 C 66 182 70 162 76 154 C 84 166 116 166 124 154 C 130 162 134 182 134 206 Z', c));
-      break;
-    case 'sweat':
-      out.push(P(torso, c));
-      out.push(P('M70 156 C 74 140 126 140 130 156 C 120 170 80 170 70 156 Z', shade(c)));
-      out.push(P('M92 166 L 90 188 M108 166 L 110 188', 'none', line, 3.5));
-      break;
-    case 'chemise':
-      out.push(P(torso, c));
-      out.push(P('M100 168 L 100 206', 'none', line, 3));
-      out.push(P('M84 150 L 100 168 L 90 176 Z', '#FFFFFF'), P('M116 150 L 100 168 L 110 176 Z', '#FFFFFF'));
-      break;
-    case 'maillot':
-      out.push(P(torso, c));
-      out.push({ t: 'path', d: 'M64 206 L 70 160 L 82 154 L 80 206 Z M136 206 L 130 160 L 118 154 L 120 206 Z', fill: '#FFFFFF', op: 0.85 });
-      out.push(P('M86 152 C 92 162 108 162 114 152', 'none', line, 3.5));
-      break;
-    default:
-      out.push(P(torso, c));
-      out.push(P('M84 152 C 90 164 110 164 116 152', 'none', line, 3.5));
-  }
-  return out;
+/** Contour de rectangle arrondi (sous-chemin), pour les montures évidées. */
+function rr(x: number, y: number, w: number, h: number, r: number) {
+  return `M${x + r} ${y} L ${x + w - r} ${y} Q ${x + w} ${y} ${x + w} ${y + r} L ${x + w} ${y + h - r} Q ${x + w} ${y + h} ${x + w - r} ${y + h} L ${x + r} ${y + h} Q ${x} ${y + h} ${x} ${y + h - r} L ${x} ${y + r} Q ${x} ${y} ${x + r} ${y} Z`;
+}
+/** Anneau (monture ronde) : cercle évidé. */
+function ring(cx: number, cy: number, r: number, w: number, fill: string): Shape {
+  const ri = r - w;
+  return { t: 'path', fill, fr: 'evenodd', d: `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z M${cx - ri} ${cy} a${ri} ${ri} 0 1 1 ${2 * ri} 0 a${ri} ${ri} 0 1 1 ${-2 * ri} 0 Z` };
 }
 
-function face(cfg: AvatarConfig, hc: string): Shape[] {
-  const out: Shape[] = [];
-  const ey = 94;
-  const lx = 84;
-  const rx = 116;
-  // Yeux
+// Tête : rectangle très arrondi, large, posé un peu au-dessus du centre.
+const HEAD = { x: 60, y: 44, w: 80, h: 98, r: 30 };
+const EY = 94;
+const LX = 83;
+const RX = 117;
+
+function hairBack(cfg: AvatarConfig, hc: string): Shape[] {
+  if (cfg.hat === 'foulard') {
+    const c = TOP_COLORS[cfg.topColor] === '#F4F4F6' ? '#A99CFF' : shade(TOP_COLORS[cfg.topColor], 0.88);
+    return [P('M46 112 C 42 56 70 30 100 30 C 130 30 158 56 154 112 L 160 180 L 40 180 Z', c)];
+  }
+  switch (cfg.hair) {
+    case 'long':
+      return [P('M52 100 C 46 56 72 34 100 34 C 128 34 154 56 148 100 L 154 162 C 140 172 126 168 120 160 L 80 160 C 74 168 60 172 46 162 Z', hc)];
+    case 'afro':
+      return [[100, 62, 48], [60, 84, 30], [140, 84, 30], [62, 114, 22], [138, 114, 22]].map(([x, y, r]) => C(x, y, r, hc));
+    case 'chignon':
+      return [C(100, 30, 19, hc)];
+    case 'tresses':
+      return [0, 1].flatMap((side) => {
+        const x = side ? 144 : 56;
+        return [C(x, 112, 14, hc), C(x, 136, 12, hc), C(x, 156, 10, hc)];
+      });
+    case 'queue':
+      return [P('M128 60 C 166 62 172 110 156 146 C 150 124 142 104 132 92 Z', hc)];
+    default:
+      return [];
+  }
+}
+
+function hairFront(cfg: AvatarConfig, hc: string): Shape[] {
+  if (cfg.hat === 'foulard') return [];
+  const cap = (d: string) => P(d, hc);
+  switch (cfg.hair) {
+    case 'boucles':
+      // Boucles en rangée de petites bulles, comme une illustration plate
+      return [
+        cap('M58 96 L 58 74 C 58 54 76 40 100 40 C 124 40 142 54 142 74 L 142 96 C 138 80 130 70 120 66 C 108 70 92 70 80 66 C 70 70 62 80 58 96 Z'),
+        ...[[66, 58], [80, 46], [96, 40], [112, 41], [127, 48], [138, 60], [72, 70], [128, 70]].map(([x, y]) => C(x, y, 12, hc)),
+      ];
+    case 'court':
+      return [cap('M58 96 C 56 60 76 42 100 42 C 124 42 144 60 142 96 C 138 78 128 68 116 64 C 104 68 92 68 82 64 C 72 68 62 78 58 96 Z')];
+    case 'meche':
+      return [
+        cap('M58 96 C 54 58 78 40 104 42 C 128 44 146 60 142 94 C 136 76 120 66 98 68 C 80 70 66 80 58 96 Z'),
+        cap('M70 64 C 86 38 128 34 146 62 C 128 54 104 56 84 72 Z'),
+      ];
+    case 'rase':
+      return [P('M62 84 C 62 58 80 46 100 46 C 120 46 138 58 138 84 C 128 70 116 64 100 64 C 84 64 72 70 62 84 Z', hc, 0.5)];
+    case 'long':
+      return [cap('M58 98 C 56 62 76 42 100 42 C 124 42 144 60 142 96 C 134 70 116 58 92 60 C 80 66 66 78 58 98 Z')];
+    case 'afro':
+      return [];
+    case 'chignon':
+    case 'tresses':
+    case 'queue':
+      return [
+        cap('M58 96 C 56 60 78 42 100 42 C 122 42 144 60 142 96 C 136 76 120 64 100 64 C 80 64 64 76 58 96 Z'),
+        R(98.5, 44, 3, 18, 1.5, shade(hc, 0.75)),
+      ];
+    default:
+      return [];
+  }
+}
+
+function body(cfg: AvatarConfig, skin: string): Shape[] {
+  const c = TOP_COLORS[cfg.topColor];
+  const dark = shade(c, 0.84);
+  const torso = 'M42 214 L 42 180 C 42 160 58 148 78 148 L 122 148 C 142 148 158 160 158 180 L 158 214 Z';
+  const neck = R(84, 116, 32, 46, 8, shade(skin, 0.86));
+  const crew = [P('M80 148 C 84 166 116 166 120 148 Z', dark), P('M86 148 C 90 159 110 159 114 148 Z', shade(skin, 0.86))];
+  switch (cfg.top) {
+    case 'debardeur':
+      return [neck, P(torso, skin), P('M62 214 L 62 172 C 62 160 70 152 80 150 C 86 164 114 164 120 150 C 130 152 138 160 138 172 L 138 214 Z', c)];
+    case 'sweat':
+      return [neck, P(torso, c), P('M68 150 C 72 136 128 136 132 150 C 122 166 78 166 68 150 Z', dark), R(89, 162, 4, 26, 2, '#FFFFFF'), R(107, 162, 4, 26, 2, '#FFFFFF')];
+    case 'chemise':
+      return [neck, P(torso, c), R(98, 168, 4, 46, 2, dark), C(100, 182, 2.6, '#FFFFFF'), C(100, 198, 2.6, '#FFFFFF'), P('M80 148 L 100 168 L 90 178 L 76 156 Z', '#FFFFFF'), P('M120 148 L 100 168 L 110 178 L 124 156 Z', '#FFFFFF')];
+    case 'maillot':
+      return [neck, P(torso, c), R(42, 174, 116, 9, 0, dark), R(42, 192, 116, 9, 0, dark), ...crew];
+    default:
+      return [neck, P(torso, c), ...crew];
+  }
+}
+
+function eyes(cfg: AvatarConfig): Shape[] {
+  const happy = (x: number) => P(`M${x - 7} ${EY + 3} C ${x - 5} ${EY - 7} ${x + 5} ${EY - 7} ${x + 7} ${EY + 3} C ${x + 3} ${EY - 1} ${x - 3} ${EY - 1} ${x - 7} ${EY + 3} Z`, DARK);
+  const calm = (x: number) => P(`M${x - 7} ${EY - 1} C ${x - 5} ${EY + 8} ${x + 5} ${EY + 8} ${x + 7} ${EY - 1} C ${x + 3} ${EY + 3} ${x - 3} ${EY + 3} ${x - 7} ${EY - 1} Z`, DARK);
+  const dot = (x: number) => E(x, EY, 4.6, 6.2, DARK);
   switch (cfg.eyes) {
     case 'grands':
-      out.push(C(lx, ey, 7, '#FFFFFF', INK, 3), C(rx, ey, 7, '#FFFFFF', INK, 3), C(lx + 1, ey + 1, 3.6, INK, undefined), C(rx + 1, ey + 1, 3.6, INK, undefined));
-      break;
+      return [E(LX, EY, 6.2, 7.8, DARK), E(RX, EY, 6.2, 7.8, DARK), C(LX + 2, EY - 3, 2.2, '#FFFFFF'), C(RX + 2, EY - 3, 2.2, '#FFFFFF')];
     case 'sourire':
-      out.push(P(`M${lx - 6} ${ey + 2} C ${lx - 4} ${ey - 5} ${lx + 4} ${ey - 5} ${lx + 6} ${ey + 2}`, 'none', INK, 3.8), P(`M${rx - 6} ${ey + 2} C ${rx - 4} ${ey - 5} ${rx + 4} ${ey - 5} ${rx + 6} ${ey + 2}`, 'none', INK, 3.8));
-      break;
+      return [happy(LX), happy(RX)];
     case 'calmes':
-      out.push(P(`M${lx - 6} ${ey} C ${lx - 4} ${ey + 5} ${lx + 4} ${ey + 5} ${lx + 6} ${ey}`, 'none', INK, 3.8), P(`M${rx - 6} ${ey} C ${rx - 4} ${ey + 5} ${rx + 4} ${ey + 5} ${rx + 6} ${ey}`, 'none', INK, 3.8));
-      break;
+      return [calm(LX), calm(RX)];
     case 'clin':
-      out.push({ t: 'ellipse', cx: lx, cy: ey, rx: 3.6, ry: 5, fill: INK }, P(`M${rx - 6} ${ey + 1} C ${rx - 4} ${ey - 4} ${rx + 4} ${ey - 4} ${rx + 6} ${ey + 1}`, 'none', INK, 3.8));
-      break;
+      return [dot(LX), happy(RX)];
     default:
-      out.push({ t: 'ellipse', cx: lx, cy: ey, rx: 3.6, ry: 5, fill: INK }, { t: 'ellipse', cx: rx, cy: ey, rx: 3.6, ry: 5, fill: INK });
+      return [dot(LX), dot(RX)];
   }
-  // Sourcils
-  const by = ey - 13;
+}
+
+function brows(cfg: AvatarConfig, hc: string): Shape[] {
+  const by = EY - 15;
+  const col = hc === '#C3CCD6' ? '#8A96A6' : hc === '#F7CB2E' ? '#C99A12' : hc === HAIR_COLORS[0] ? DARK : shade(hc, 0.8);
   switch (cfg.brows) {
     case 'epais':
-      out.push(P(`M${lx - 9} ${by + 2} C ${lx - 4} ${by - 4} ${lx + 4} ${by - 4} ${lx + 8} ${by}`, 'none', hc === '#B9B9C2' ? '#7D7D86' : hc === '#E3BC63' ? '#9C7A33' : INK, 6), P(`M${rx - 8} ${by} C ${rx - 4} ${by - 4} ${rx + 4} ${by - 4} ${rx + 9} ${by + 2}`, 'none', hc === '#B9B9C2' ? '#7D7D86' : hc === '#E3BC63' ? '#9C7A33' : INK, 6));
-      break;
+      return [R(LX - 9, by - 1, 18, 6.5, 3.25, col), R(RX - 9, by - 1, 18, 6.5, 3.25, col)];
     case 'determines':
-      out.push(P(`M${lx - 9} ${by - 3} L ${lx + 7} ${by + 3}`, 'none', INK, 4.5), P(`M${rx - 7} ${by + 3} L ${rx + 9} ${by - 3}`, 'none', INK, 4.5));
-      break;
+      return [P(`M${LX - 9} ${by - 3} L ${LX + 8} ${by + 1} L ${LX + 8} ${by + 6} L ${LX - 9} ${by + 2} Z`, col), P(`M${RX + 9} ${by - 3} L ${RX - 8} ${by + 1} L ${RX - 8} ${by + 6} L ${RX + 9} ${by + 2} Z`, col)];
     case 'aucun':
-      break;
+      return [];
     default:
-      out.push(P(`M${lx - 8} ${by + 1} C ${lx - 4} ${by - 3} ${lx + 3} ${by - 3} ${lx + 7} ${by}`, 'none', INK, 3.5), P(`M${rx - 7} ${by} C ${rx - 3} ${by - 3} ${rx + 4} ${by - 3} ${rx + 8} ${by + 1}`, 'none', INK, 3.5));
+      return [R(LX - 8, by, 16, 4.2, 2.1, col), R(RX - 8, by, 16, 4.2, 2.1, col)];
   }
-  // Nez (même dessin que les illustrations)
-  out.push(P('M100 99 C 97 105 96 110 101 111', 'none', INK, 3.5));
-  // Joues
-  out.push({ t: 'ellipse', cx: 74, cy: 112, rx: 7, ry: 4, fill: '#FF8FA3', op: 0.28 }, { t: 'ellipse', cx: 126, cy: 112, rx: 7, ry: 4, fill: '#FF8FA3', op: 0.28 });
-  // Barbe (sous la bouche)
-  const beardColor = hc;
-  if (cfg.beard === 'courte') out.push({ t: 'path', d: 'M64 108 C 66 132 82 140 100 140 C 118 140 134 132 136 108 C 128 124 116 128 100 128 C 84 128 72 124 64 108 Z', fill: beardColor, op: 0.38 });
-  if (cfg.beard === 'pleine') out.push(P('M62 104 C 62 134 80 144 100 144 C 120 144 138 134 138 104 C 130 120 118 124 110 120 C 104 116 96 116 90 120 C 82 124 70 120 62 104 Z', beardColor, INK, 3.5));
-  if (cfg.beard === 'moustache' || cfg.beard === 'pleine') out.push(P('M86 118 C 90 112 98 113 100 116 C 102 113 110 112 114 118 C 108 119 104 118 100 117 C 96 118 92 119 86 118 Z', beardColor, INK, 3));
-  // Bouche
-  const my = cfg.beard === 'moustache' || cfg.beard === 'pleine' ? 125 : 121;
+}
+
+function beard(cfg: AvatarConfig, hc: string): Shape[] {
+  const full = 'M60 102 C 60 144 80 158 100 158 C 120 158 140 144 140 102 C 136 122 122 132 100 132 C 78 132 64 122 60 102 Z';
+  const stache = 'M84 116 C 90 108 98 110 100 113 C 102 110 110 108 116 116 C 109 117 104 115 100 114 C 96 115 91 117 84 116 Z';
+  switch (cfg.beard) {
+    case 'courte':
+      return [P(full, hc, 0.35)];
+    case 'pleine':
+      return [P(full, hc), P(stache, shade(hc, 0.85))];
+    case 'moustache':
+      return [P(stache, hc)];
+    default:
+      return [];
+  }
+}
+
+/** Haut de la bouche (sous la moustache quand il y en a une). */
+const mouthTop = (cfg: AvatarConfig) => (cfg.beard === 'moustache' || cfg.beard === 'pleine' ? 119 : 115);
+
+/** Bouche ouverte en D : dents en haut, langue en bas. `w` = demi-largeur, `d` = profondeur. */
+function openMouth(my: number, w: number, d: number): Shape[] {
+  return [
+    P(`M${100 - w} ${my} L ${100 + w} ${my} C ${100 + w} ${my + d * 0.72} ${100 + w * 0.45} ${my + d} 100 ${my + d} C ${100 - w * 0.45} ${my + d} ${100 - w} ${my + d * 0.72} ${100 - w} ${my} Z`, MOUTH),
+    P(`M${100 - w + 3} ${my} L ${100 + w - 3} ${my} L ${100 + w - 4} ${my + 6} C ${100 + w * 0.4} ${my + 8.5} ${100 - w * 0.4} ${my + 8.5} ${100 - w + 4} ${my + 6} Z`, TEETH),
+    P(`M${100 - w * 0.55} ${my + d * 0.78} C ${100 - w * 0.35} ${my + d * 0.55} ${100 + w * 0.35} ${my + d * 0.55} ${100 + w * 0.55} ${my + d * 0.78} C ${100 + w * 0.3} ${my + d * 0.96} ${100 - w * 0.3} ${my + d * 0.96} ${100 - w * 0.55} ${my + d * 0.78} Z`, TONGUE),
+  ];
+}
+
+function mouth(cfg: AvatarConfig): Shape[] {
+  const my = mouthTop(cfg);
   switch (cfg.mouth) {
     case 'grand':
-      out.push(P(`M88 ${my - 2} C 90 ${my + 12} 110 ${my + 12} 112 ${my - 2} Z`, '#B8323F', INK, 3.5), P(`M94 ${my + 6} C 98 ${my + 3} 104 ${my + 3} 107 ${my + 6}`, 'none', '#FF8FA3', 3));
-      break;
+      return openMouth(my - 1, 20, 29);
     case 'neutre':
-      out.push(P(`M92 ${my + 2} L 108 ${my + 2}`, 'none', INK, 3.5));
-      break;
+      return [R(90, my + 6, 20, 5, 2.5, MOUTH)];
     case 'malicieux':
-      out.push(P(`M90 ${my + 2} C 98 ${my + 6} 106 ${my + 4} 112 ${my - 3}`, 'none', INK, 3.5));
-      break;
+      return [P(`M87 ${my + 5} C 96 ${my + 13} 108 ${my + 11} 115 ${my} C 113 ${my + 10} 100 ${my + 18} 87 ${my + 5} Z`, MOUTH)];
     default:
-      out.push(P(`M89 ${my} C 94 ${my + 8} 106 ${my + 8} 111 ${my}`, 'none', INK, 3.5));
+      return openMouth(my, 16, 22);
   }
-  return out;
+}
+
+/** Grand rire (animations) : même bouche que « Rire ». */
+export function laughMouth(cfg: AvatarConfig): Shape[] {
+  return openMouth(mouthTop(cfg) - 1, 20, 29);
 }
 
 function glasses(cfg: AvatarConfig): Shape[] {
-  const ey = 94;
+  const tint = (x: number, y: number, w: number, h: number, r: number): Shape => R(x, y, w, h, r, '#FFFFFF', 0.22);
   switch (cfg.glasses) {
-    case 'rondes':
-      return [C(84, ey, 12, 'rgba(255,255,255,0.25)', INK, 3.5), C(116, ey, 12, 'rgba(255,255,255,0.25)', INK, 3.5), P(`M96 ${ey} C 98 ${ey - 3} 102 ${ey - 3} 104 ${ey}`, 'none', INK, 3), P(`M72 ${ey - 2} L 62 ${ey - 5} M128 ${ey - 2} L 138 ${ey - 5}`, 'none', INK, 3)];
-    case 'carrees':
-      return [
-        { t: 'rect', x: 70, y: ey - 10, w: 26, h: 19, rx: 5, fill: 'rgba(255,255,255,0.25)', stroke: INK, sw: 3.5 },
-        { t: 'rect', x: 104, y: ey - 10, w: 26, h: 19, rx: 5, fill: 'rgba(255,255,255,0.25)', stroke: INK, sw: 3.5 },
-        P(`M96 ${ey - 2} L 104 ${ey - 2}`, 'none', INK, 3),
-        P(`M70 ${ey - 4} L 62 ${ey - 6} M130 ${ey - 4} L 138 ${ey - 6}`, 'none', INK, 3),
-      ];
-    case 'soleil':
-      return [
-        P(`M68 ${ey - 9} L 97 ${ey - 9} C 97 ${ey + 6} 92 ${ey + 11} 82 ${ey + 11} C 72 ${ey + 11} 68 ${ey + 4} 68 ${ey - 9} Z`, '#2A2B30', INK, 3.5),
-        P(`M103 ${ey - 9} L 132 ${ey - 9} C 132 ${ey + 4} 128 ${ey + 11} 118 ${ey + 11} C 108 ${ey + 11} 103 ${ey + 6} 103 ${ey - 9} Z`, '#2A2B30', INK, 3.5),
-        P(`M97 ${ey - 7} L 103 ${ey - 7} M68 ${ey - 8} L 62 ${ey - 8} M132 ${ey - 8} L 138 ${ey - 8}`, 'none', INK, 3),
-        P(`M74 ${ey - 5} L 80 ${ey - 5} M109 ${ey - 5} L 115 ${ey - 5}`, 'none', 'rgba(255,255,255,0.5)', 3),
-      ];
+    case 'rondes': {
+      const f = '#14A39A';
+      return [tint(LX - 10, EY - 10, 20, 20, 10), tint(RX - 10, EY - 10, 20, 20, 10), ring(LX, EY, 14, 4.5, f), ring(RX, EY, 14, 4.5, f), R(96, EY - 3, 8, 4.5, 2, f), R(56, EY - 4, 13, 4.5, 2, f), R(131, EY - 4, 13, 4.5, 2, f)];
+    }
+    case 'carrees': {
+      const f = '#FF7A1A';
+      const frame = (x: number): Shape => ({ t: 'path', fill: f, fr: 'evenodd', d: rr(x, EY - 12, 30, 24, 7) + ' ' + rr(x + 4.5, EY - 7.5, 21, 15, 4) });
+      return [tint(LX - 11, EY - 8, 22, 16, 4), tint(RX - 11, EY - 8, 22, 16, 4), frame(LX - 15), frame(RX - 15), R(97, EY - 4, 6, 4.5, 2, f), R(56, EY - 6, 12, 4.5, 2, f), R(132, EY - 6, 12, 4.5, 2, f)];
+    }
+    case 'soleil': {
+      const f = '#24324A';
+      const lens = (x: number) => P(`M${x - 15} ${EY - 10} L ${x + 15} ${EY - 10} C ${x + 15} ${EY + 6} ${x + 9} ${EY + 12} ${x} ${EY + 12} C ${x - 9} ${EY + 12} ${x - 15} ${EY + 6} ${x - 15} ${EY - 10} Z`, f);
+      const shine = (x: number) => P(`M${x - 11} ${EY - 7} L ${x + 1} ${EY - 7} L ${x - 9} ${EY + 4} C ${x - 11} ${EY + 1} ${x - 11} ${EY - 3} ${x - 11} ${EY - 7} Z`, '#FFFFFF', 0.35);
+      return [lens(LX), lens(RX), shine(LX), shine(RX), R(97, EY - 9, 6, 5, 2, f), R(56, EY - 9, 13, 5, 2, f), R(131, EY - 9, 13, 5, 2, f)];
+    }
     default:
       return [];
   }
@@ -446,46 +456,60 @@ function glasses(cfg: AvatarConfig): Shape[] {
 
 function hat(cfg: AvatarConfig): Shape[] {
   const c = TOP_COLORS[cfg.topColor];
-  const accent = cfg.topColor === 0 ? '#FF5A3C' : '#7C39D6';
+  const accent = cfg.topColor === 0 ? '#FF6A2B' : '#7C39D6';
   switch (cfg.hat) {
     case 'casquette':
-      return [P('M58 80 C 58 50 78 38 100 38 C 122 38 142 50 142 80 Z', accent), P('M58 80 L 150 80 C 162 80 170 84 170 88 L 60 88 C 56 88 56 82 58 80 Z', shade(accent)), C(100, 40, 4, INK, undefined)];
+      return [P('M58 78 C 58 48 78 36 100 36 C 122 36 142 48 142 78 Z', accent), R(56, 72, 112, 12, 6, shade(accent)), C(100, 38, 4, shade(accent))];
     case 'bonnet':
-      return [P('M58 84 C 56 50 76 36 100 36 C 124 36 144 50 142 84 Z', accent), { t: 'rect', x: 54, y: 72, w: 92, h: 16, rx: 7, fill: shade(accent), stroke: INK, sw: SW }, ...cloud([[100, 32, 9]], '#FFFFFF')];
+      return [P('M58 78 C 58 46 78 30 100 30 C 122 30 142 46 142 78 Z', accent), R(54, 64, 92, 20, 8, shade(accent)), C(100, 28, 11, '#FFFFFF')];
     case 'bandeau':
-      return [P('M60 72 C 76 62 124 62 140 72 L 141 84 C 124 74 76 74 59 84 Z', accent), P('M138 78 C 146 82 150 92 146 100', 'none', INK, 3.5)];
+      return [P('M59 70 C 76 60 124 60 141 70 L 142 82 C 124 72 76 72 58 82 Z', accent), P('M138 74 C 150 74 156 88 150 98 C 148 90 144 84 138 82 Z', shade(accent))];
     case 'casque':
-      return [P('M56 96 C 52 50 76 34 100 34 C 124 34 148 50 144 96', 'none', '#2A2B30', 8), { t: 'rect', x: 46, y: 86, w: 18, h: 28, rx: 8, fill: accent, stroke: INK, sw: 3.5 }, { t: 'rect', x: 136, y: 86, w: 18, h: 28, rx: 8, fill: accent, stroke: INK, sw: 3.5 }];
+      return [P('M52 98 C 48 48 74 28 100 28 C 126 28 152 48 148 98 L 140 98 C 142 56 122 38 100 38 C 78 38 58 56 60 98 Z', '#24324A'), R(46, 84, 18, 30, 8, accent), R(136, 84, 18, 30, 8, accent)];
     case 'foulard':
-      return [P('M56 100 C 54 62 74 46 100 46 C 126 46 146 62 144 100 C 140 82 126 72 100 72 C 74 72 60 82 56 100 Z', c === '#F4F4F6' ? '#E9DCFF' : c)];
+      return [
+        P('M58 106 C 58 66 76 46 100 46 C 124 46 142 66 142 106 C 140 76 124 60 100 60 C 76 60 60 76 58 106 Z', c === '#F4F4F6' ? '#B8AEFF' : c),
+        P('M58 110 C 60 140 80 151 100 151 C 120 151 140 140 142 110 L 152 152 C 138 176 62 176 48 152 Z', c === '#F4F4F6' ? '#B8AEFF' : c),
+      ];
     case 'couronne':
-      return [P('M66 58 L 70 30 L 86 46 L 100 26 L 114 46 L 130 30 L 134 58 Z', '#F2C14E'), C(100, 26, 4, '#E83F8A', INK, 2.5), C(70, 30, 3.5, '#3D7BFF', INK, 2.5), C(130, 30, 3.5, '#3D7BFF', INK, 2.5)];
+      return [P('M66 58 L 70 30 L 86 46 L 100 26 L 114 46 L 130 30 L 134 58 Z', '#F5B82E'), R(66, 52, 68, 8, 3, '#E09A12'), C(100, 26, 4.5, '#FF45A8'), C(70, 30, 4, '#2F7BF5'), C(130, 30, 4, '#2F7BF5')];
     default:
       return [];
   }
 }
 
-/** Toutes les formes de l'avatar, dans l'ordre de dessin (fond non compris). */
-export function avatarShapes(cfg: AvatarConfig): Shape[] {
+/** Calques de l'avatar (pour l'animer : tête, yeux, bouche, cheveux et corps séparés). */
+export function avatarLayers(cfg: AvatarConfig) {
   const skin = SKINS[cfg.skin] ?? SKINS[2];
   const hc = HAIR_COLORS[cfg.hairColor] ?? HAIR_COLORS[0];
-  const hatHidesHair = cfg.hat === 'foulard';
-  return [
-    ...hairBack(cfg, hc),
-    ...body(cfg, skin),
-    // oreilles (cachées par le foulard)
-    ...(hatHidesHair ? [] : [C(HEAD.cx - HEAD.rx + 1, 100, 9, skin), C(HEAD.cx + HEAD.rx - 1, 100, 9, skin)]),
-    { t: 'ellipse', cx: HEAD.cx, cy: HEAD.cy, rx: HEAD.rx, ry: HEAD.ry, fill: skin, stroke: INK, sw: SW },
-    ...face(cfg, hc),
-    ...(cfg.hat === 'casquette' || cfg.hat === 'bonnet' ? [] : hairFront(cfg, hc)),
-    ...glasses(cfg),
-    ...hat(cfg),
-  ];
+  const covered = cfg.hat === 'foulard';
+  return {
+    bg: BG_COLORS[cfg.bg] ?? BG_COLORS[0],
+    hairBack: hairBack(cfg, hc),
+    body: body(cfg, skin),
+    ears: covered ? [] : [C(HEAD.x, 100, 10, skin), C(HEAD.x + HEAD.w, 100, 10, skin)],
+    head: [R(HEAD.x, HEAD.y, HEAD.w, HEAD.h, HEAD.r, skin)],
+    eyes: eyes(cfg),
+    brows: brows(cfg, hc),
+    nose: [E(100, 107, 4.5, 3.6, shade(skin, 0.86))],
+    beard: beard(cfg, hc),
+    mouth: mouth(cfg),
+    hairFront: cfg.hat === 'casquette' || cfg.hat === 'bonnet' ? [] : hairFront(cfg, hc),
+    glasses: glasses(cfg),
+    hat: hat(cfg),
+  };
+}
+
+/** Toutes les formes de l'avatar, dans l'ordre de dessin (fond non compris). */
+export function avatarShapes(cfg: AvatarConfig): Shape[] {
+  const l = avatarLayers(cfg);
+  return [...l.hairBack, ...l.body, ...l.ears, ...l.head, ...l.eyes, ...l.brows, ...l.nose, ...l.beard, ...l.mouth, ...l.hairFront, ...l.glasses, ...l.hat];
 }
 
 /** Version SVG texte (aperçus, tests). */
 export function avatarSvg(cfg: AvatarConfig, size = 200): string {
-  const a = (s: Shape) => `${s.fill ? ` fill="${s.fill}"` : ' fill="none"'}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.sw ?? SW}" stroke-linecap="round" stroke-linejoin="round"` : ''}${s.op !== undefined ? ` opacity="${s.op}"` : ''}`;
+  const a = (s: Shape) =>
+    `${s.fill ? ` fill="${s.fill}"` : ' fill="none"'}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.sw ?? 4}" stroke-linecap="round" stroke-linejoin="round"` : ''}${s.op !== undefined ? ` opacity="${s.op}"` : ''}${s.fr ? ` fill-rule="${s.fr}"` : ''}`;
   const el = (s: Shape) =>
     s.t === 'path'
       ? `<path d="${s.d}"${a(s)}/>`
