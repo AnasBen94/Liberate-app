@@ -36,6 +36,11 @@ Liberate est éditée par Anas Ben Abdallah, en France. Pour toute question sur 
 - **Les fonctions entre amis**, si elles sont activées : ton pseudo, ta liste d'amis, tes moments du jour, tes
   messages, notes vocales et photos sont enregistrés pour être montrés aux amis à qui tu les envoies. Tu peux
   signaler ou bloquer quelqu'un à tout moment. Pour les 15-17 ans, le profil n'est pas trouvable par défaut.
+- **La carte** : si tu l'autorises, ta position sert à centrer la carte, seulement quand elle est ouverte. Pour
+  afficher les lieux, seule la zone de carte visible (un rectangle d'environ quelques kilomètres) est envoyée à
+  nos serveurs, puis à OpenStreetMap (Overpass) ; elle n'est liée ni à ton compte ni à ton identité, et n'est pas
+  enregistrée. Le fond de carte est chargé depuis OpenFreeMap. Les lieux proviennent d'OpenStreetMap
+  (© les contributeurs OpenStreetMap, licence ODbL).
 - **L'appareil photo et le micro** ne s'ouvrent que quand tu prends une photo ou enregistres une note vocale.
 
 ## Ce que Liberate ne fait pas
