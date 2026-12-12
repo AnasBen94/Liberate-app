@@ -18,6 +18,7 @@ import { tap, warn } from '@/lib/device';
 import { emptyDraft, firstSteps, profileFromDraft, resumeStep, type FirstDraft, type FirstStep } from '@/lib/firstRun';
 import { buildPlan } from '@/lib/plan';
 import { MAX_GOALS, MIN_AGE, emptyProfile, isEmail } from '@/lib/profile';
+import { paywallEnabled } from '@/lib/purchases';
 import { questsFor } from '@/lib/quests';
 import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supabase';
 import { pullAccount } from '@/lib/sync';
@@ -95,7 +96,7 @@ export function FirstLaunch() {
       st.completeOnboarding(profile, plan, uid ?? d.userId, coach);
       // Les réponses sont dans le profil : le brouillon (e-mail compris) n'a plus à être gardé.
       st.setFirstRun({ step: 'done', draft: emptyDraft() });
-      router.replace('/paywall?from=onboarding');
+      router.replace(paywallEnabled ? '/paywall?from=onboarding' : '/(tabs)');
     },
     [lang],
   );
