@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
@@ -11,6 +11,8 @@ import { Row, Section, Switch } from '@/components/settings';
 import { Txt } from '@/components/ui';
 import { fmtMinute } from '@/features/notifications/format';
 import { track } from '@/lib/analytics';
+import { PRIVACY_URL } from '@/lib/legal';
+import { paywallEnabled } from '@/lib/purchases';
 import { signOut } from '@/lib/supabase';
 import { deleteAccountRemote } from '@/lib/sync';
 import { useApp } from '@/store/app';
@@ -99,14 +101,17 @@ export default function Reglages() {
 
         <Appear index={3}>
           <Section title="Confidentialité">
-            <Row icon="heart" label="Données santé" sub="Poids, sommeil, humeur et repas. Sans ton accord, elles restent sur ton téléphone." right={<Switch on={p.consent.sante} onPress={() => setHealthConsent(!p.consent.sante)} label="Données santé" />} last />
+            <Row icon="heart" label="Données santé" sub="Poids, sommeil, humeur et repas. Sans ton accord, elles restent sur ton téléphone." right={<Switch on={p.consent.sante} onPress={() => setHealthConsent(!p.consent.sante)} label="Données santé" />} />
+            <Row icon="lock" label="Politique de confidentialité" sub="Ce que Liberate garde, où, et comment tout supprimer." onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} last />
           </Section>
         </Appear>
 
         <Appear index={4}>
           <Section title="Compte">
             <Row icon="profile" label="Modifier mes réponses" onPress={() => router.push('/edit-profile')} />
-            <Row icon="trophy" label={premium ? 'Liberate Premium' : 'Passer à Premium'} sub={premium ? 'Abonnement actif' : 'Scan photo, coach illimité, programmes complets'} onPress={() => router.push('/paywall')} />
+            {paywallEnabled ? (
+              <Row icon="trophy" label={premium ? 'Liberate Premium' : 'Passer à Premium'} sub={premium ? 'Abonnement actif' : 'Scan photo, coach illimité, programmes complets'} onPress={() => router.push('/paywall')} />
+            ) : null}
             <Row icon="close" label="Se déconnecter" onPress={async () => { await signOut(); reset(); router.replace('/intro'); }} last />
           </Section>
         </Appear>

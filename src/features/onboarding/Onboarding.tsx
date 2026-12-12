@@ -11,6 +11,7 @@ import { enableReminders } from '@/features/notifications/scheduler';
 import { AppIcon, Glyph, Wordmark } from '@/components/brand';
 import { Button, Checkbox, Choice, ChoiceGroup, Field, ProgressBar, Stepper, Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
+import { paywallEnabled } from '@/lib/purchases';
 import { checkBirthdate, splitBirthdate } from '@/lib/birthdate';
 import { buildPlan, kcalFloor, safeRythme } from '@/lib/plan';
 import { GOALS, MAX_GOALS, STUDENT, emptyProfile, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
@@ -120,7 +121,7 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
   const finish = (uid: string | null) => {
     const coach = welcomeCoach(p, questsFor(p, plan).length);
     completeOnboarding(p, plan, uid, coach);
-    router.replace('/paywall?from=onboarding');
+    router.replace(paywallEnabled ? '/paywall?from=onboarding' : '/(tabs)');
   };
 
   const next = async () => {

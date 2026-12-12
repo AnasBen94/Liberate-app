@@ -9,6 +9,7 @@ import { PressableScale } from '@/components/motion';
 import { Button, Card, Txt } from '@/components/ui';
 import { GOALS, STUDENT, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { stageName } from '@/lib/progression';
+import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { colors, domains, fonts, radius, space } from '@/theme';
 
@@ -56,16 +57,18 @@ export default function Profil() {
           <Txt v="small">Niveau {level} · {stageName(level)}</Txt>
         </View>
 
-        <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
-          <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? 'Liberate Premium' : 'Passer à Premium'}</Txt>
-          <Txt v="small" style={{ color: premium ? colors.muted : 'rgba(255,255,255,0.85)' }}>
-            {premium
-              ? trialEndsAt
-                ? `Essai gratuit jusqu'au ${new Date(trialEndsAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
-                : 'Abonnement actif'
-              : 'Scan photo, coach illimité, programmes complets'}
-          </Txt>
-        </Pressable>
+        {paywallEnabled ? (
+          <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
+            <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? 'Liberate Premium' : 'Passer à Premium'}</Txt>
+            <Txt v="small" style={{ color: premium ? colors.muted : 'rgba(255,255,255,0.85)' }}>
+              {premium
+                ? trialEndsAt
+                  ? `Essai gratuit jusqu'au ${new Date(trialEndsAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
+                  : 'Abonnement actif'
+                : 'Scan photo, coach illimité, programmes complets'}
+            </Txt>
+          </Pressable>
+        ) : null}
 
         <Txt v="h2" style={st.h}>Toi</Txt>
         <Card style={{ paddingVertical: 4 }}>
