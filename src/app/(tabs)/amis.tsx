@@ -8,9 +8,18 @@ import { Glyph } from '@/components/brand';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { MediaImage } from '@/features/social/media';
 import { InviteSheet, ReportSheet } from '@/features/social/sheets';
-import { tap } from '@/lib/device';
+import { success, tap } from '@/lib/device';
 import { localDay } from '@/lib/progression';
-import { preview, useSocial, type ChatMessage, type Friend, type Moment, type SocialApi, type TodayMoments } from '@/lib/social';
+import {
+  preview,
+  useSocial,
+  type ChatMessage,
+  type Friend,
+  type FriendRequest,
+  type Moment,
+  type SocialApi,
+  type TodayMoments,
+} from '@/lib/social';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
@@ -30,7 +39,7 @@ function MomentCard({ api, m, friend, onReport }: { api: SocialApi; m: Moment; f
   return (
     <View style={st.moment}>
       <View style={st.momentHead}>
-        <AvatarView config={friendAvatar(friend.prenom)} size={36} />
+        <AvatarView config={friendAvatar(friend.pseudo ?? friend.prenom)} size={36} />
         <View style={{ flex: 1 }}>
           <Text style={st.name}>{friend.prenom}</Text>
           <Text style={st.meta}>{ago(m.createdAt)}</Text>
@@ -76,14 +85,18 @@ export default function Amis() {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [invite, setInvite] = useState(false);
-  const [report, setReport] = useState<{ friend: Friend; momentId: string } | null>(null);
+  const [report, setReport] = useState<{ friend: Friend; momentId?: string } | null>(null);
+  const [requests, setRequests] = useState<FriendRequest[]>([]);
+  const [pseudo, setPseudo] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!api) return;
     setLoading(true);
     try {
-      const [f, i, t] = await Promise.all([api.friends(), api.inbox(), api.today(localDay())]);
+      const [f, i, t, r, p] = await Promise.all([api.friends(), api.inbox(), api.today(localDay()), api.requests(), api.profile()]);
       setFriends(f);
+      setRequests(r);
+      setPseudo(p.pseudo);
       setInbox(i);
       setToday(t);
       setFailed(false);
@@ -115,7 +128,7 @@ export default function Amis() {
         <View style={st.head}>
           <View style={{ flex: 1 }}>
             <Text accessibilityRole="header" style={st.title}>Amis</Text>
-            <Text style={st.sub}>Ton moment du jour et tes discussions</Text>
+            <Text style={st.sub}>{pseudo ? `@${pseudo}` : 'Ton moment du jour et tes discussions'}</Text>
           </View>
           {api ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un ami" onPress={() => (tap(), setInvite(true))} style={st.addBtn}>
@@ -140,6 +153,53 @@ export default function Amis() {
               </View>
             ) : null}
             {failed ? <Text style={[st.text, { color: colors.danger }]}>Impossible de charger. Tire vers le bas pour réessayer.</Text> : null}
+
+            {/* Demandes d'amis reçues par recherche */}
+            {requests.length > 0 ? (
+              <View style={st.card}>
+                <Text accessibilityRole="header" style={st.cardTitle}>
+                  {requests.length > 1 ? `${requests.length} demandes d’amis` : 'Une demande d’ami'}
+                </Text>
+                {requests.map((r) => {
+                  const who = r.prenom || (r.pseudo ? `@${r.pseudo}` : 'Quelqu’un');
+                  const answer = async (accept: boolean) => {
+                    tap();
+                    setRequests((cur) => cur.filter((x) => x.id !== r.id));
+                    const ok = await api.respond(r.id, accept).catch(() => false);
+                    if (ok && accept) success();
+                    void load();
+                  };
+                  return (
+                    <View key={r.id} style={st.requestRow}>
+                      <View style={st.row}>
+                        <AvatarView config={friendAvatar(r.pseudo ?? r.prenom)} size={44} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={st.name} numberOfLines={1}>{who}</Text>
+                          <Text style={st.meta} numberOfLines={1}>{r.pseudo ? `@${r.pseudo} · ` : ''}{ago(r.createdAt)}</Text>
+                        </View>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Signaler ou bloquer ${who}`}
+                          onPress={() => setReport({ friend: { id: r.id, prenom: who } })}
+                          style={st.smallBtn}
+                        >
+                          <Glyph name="flag" size={18} color={colors.muted} />
+                        </Pressable>
+                      </View>
+                      <View style={st.row}>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`Refuser la demande de ${who}`} onPress={() => void answer(false)} style={[st.answer, { backgroundColor: colors.field }]}>
+                          <Text style={[st.answerText, { color: colors.ink }]}>Refuser</Text>
+                        </Pressable>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`Accepter la demande de ${who}`} onPress={() => void answer(true)} style={st.answer}>
+                          <Text style={st.answerText}>Accepter</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  );
+                })}
+                <Text style={st.meta}>Refuser ne prévient pas la personne.</Text>
+              </View>
+            ) : null}
 
             {/* Moment du jour */}
             {today && !today.mine ? (
@@ -197,7 +257,7 @@ export default function Amis() {
             {friends.length === 0 && !loading ? (
               <View style={st.card}>
                 <Text style={st.cardTitle}>Ajoute ton premier ami</Text>
-                <Text style={st.text}>Envoie ton code à un ami, ou entre le sien. Seuls tes amis peuvent t’écrire.</Text>
+                <Text style={st.text}>Cherche son pseudo, ou échangez vos codes. Seuls tes amis peuvent t’écrire.</Text>
                 <Pressable accessibilityRole="button" onPress={() => setInvite(true)} style={st.primary}>
                   <Text style={st.primaryText}>Ajouter un ami</Text>
                 </Pressable>
@@ -215,7 +275,7 @@ export default function Amis() {
                       onPress={() => router.push({ pathname: '/chat/[id]', params: { id: f.id, name: f.prenom } })}
                       style={[st.chatRow, i > 0 && st.chatSep]}
                     >
-                      <AvatarView config={friendAvatar(f.prenom)} size={48} />
+                      <AvatarView config={friendAvatar(f.pseudo ?? f.prenom)} size={48} />
                       <View style={{ flex: 1 }}>
                         <View style={st.row}>
                           <Text style={[st.name, { flex: 1 }]} numberOfLines={1}>{f.prenom}</Text>
@@ -243,7 +303,7 @@ export default function Amis() {
         <ReportSheet
           api={api}
           friend={report.friend}
-          target={{ momentId: report.momentId }}
+          target={report.momentId ? { momentId: report.momentId } : null}
           visible
           onClose={() => setReport(null)}
           onBlocked={() => {
@@ -291,5 +351,8 @@ const st = StyleSheet.create({
   chatSep: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   preview: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
   unread: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.brand },
+  requestRow: { gap: 10, paddingVertical: 4 },
+  answer: { flex: 1, minHeight: 44, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
+  answerText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
   note: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.muted, textAlign: 'center' },
 });

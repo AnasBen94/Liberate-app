@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { useApp } from '@/store/app';
+import { isMinorProfile, useApp } from '@/store/app';
 
-import { demoSocial } from './demo';
+import { demoSocial, setDemoMinor } from './demo';
 import { liveSocial } from './live';
 import type { SocialApi } from './types';
 
@@ -21,8 +21,12 @@ let demo: SocialApi | null = null;
 /** L'accès au social : démo sans serveur, Supabase sinon ; `null` tant qu'il n'y a pas de compte. */
 export function useSocial(): SocialApi | null {
   const userId = useApp((s) => s.userId);
+  const minor = useApp((s) => isMinorProfile(s.profile, new Date()));
   return useMemo(() => {
-    if (!isSupabaseConfigured) return (demo ??= demoSocial());
+    if (!isSupabaseConfigured) {
+      setDemoMinor(minor);
+      return (demo ??= demoSocial());
+    }
     return userId ? liveSocial(userId) : null;
-  }, [userId]);
+  }, [userId, minor]);
 }

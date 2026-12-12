@@ -1,6 +1,6 @@
 -- Liberate : amis, discussions (texte, notes vocales, photos) et moment photo du jour (façon BeReal).
 -- Règles de sécurité, appliquées ici et pas seulement dans l'appli :
---   * on devient amis uniquement avec un code d'invitation partagé (pas de recherche, pas de profil public) ;
+--   * on devient amis avec un code d'invitation partagé, ou par recherche de pseudo (voir 20261212020000_friend_search.sql) ;
 --   * pas de lien entre un adulte et un 15-17 ans ;
 --   * on n'écrit qu'à un ami, jamais à quelqu'un qui nous a bloqués ;
 --   * on ne voit les moments de ses amis qu'après avoir posté le sien, le même jour ;

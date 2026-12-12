@@ -1,4 +1,4 @@
-import type { ChatMessage, Friend, Moment, SocialApi, TodayMoments } from './types';
+import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, TodayMoments } from './types';
 
 /**
  * Aperçu sans serveur : trois amis fictifs, clairement marqués « démo », pour voir les écrans.
@@ -15,11 +15,30 @@ const IMG = {
   sommeil: require('../../../assets/illustrations/sommeil.png'),
 };
 
-const FRIENDS: Friend[] = [
-  { id: 'demo-lea', prenom: 'Léa', demo: true },
-  { id: 'demo-yanis', prenom: 'Yanis', demo: true },
-  { id: 'demo-ines', prenom: 'Inès', demo: true },
+let friends: Friend[] = [
+  { id: 'demo-lea', prenom: 'Léa', pseudo: 'lea_run', demo: true },
+  { id: 'demo-yanis', prenom: 'Yanis', pseudo: 'yanis.b', demo: true },
+  { id: 'demo-ines', prenom: 'Inès', pseudo: 'ines_k', demo: true },
 ];
+
+/** Annuaire fictif pour essayer la recherche. Certains acceptent tout seuls après quelques secondes. */
+const DIRECTORY: { id: string; pseudo: string; prenom: string; accepts?: boolean }[] = [
+  { id: 'demo-sami', pseudo: 'sami.runs', prenom: 'Sami', accepts: true },
+  { id: 'demo-sara', pseudo: 'sara_yoga', prenom: 'Sara', accepts: true },
+  { id: 'demo-max', pseudo: 'max.fit', prenom: 'Max' },
+  { id: 'demo-nora', pseudo: 'nora_lit', prenom: 'Nora', accepts: true },
+  { id: 'demo-samy', pseudo: 'samy_92', prenom: 'Samy' },
+  { id: 'demo-jules', pseudo: 'jules.velo', prenom: 'Jules' },
+];
+const sent = new Set<string>();
+let incoming: FriendRequest[] = [{ id: 'demo-jules', pseudo: 'jules.velo', prenom: 'Jules', createdAt: Date.now() - 3 * 3600000 }];
+const profile: SocialProfile = { pseudo: null, discoverable: null, minor: false };
+const makeFriend = (id: string) => {
+  const d = DIRECTORY.find((x) => x.id === id);
+  if (d && !friends.some((f) => f.id === id)) friends = [...friends, { id, prenom: d.prenom, pseudo: d.pseudo, demo: true }];
+  sent.delete(id);
+  incoming = incoming.filter((r) => r.id !== id);
+};
 
 const ago = (min: number) => Date.now() - min * 60000;
 
@@ -39,11 +58,16 @@ const friendMoments = (day: string): Moment[] => [
 const listeners = new Set<(m: ChatMessage) => void>();
 let seq = 0;
 
+/** L'aperçu suit l'âge saisi au premier lancement. */
+export function setDemoMinor(minor: boolean) {
+  profile.minor = minor;
+}
+
 export function demoSocial(): SocialApi {
   return {
     mode: 'demo',
     me: ME,
-    friends: async () => FRIENDS,
+    friends: async () => friends,
     createInvite: async () => 'DEMO2026',
     acceptInvite: async (code) => {
       if (code.trim().toUpperCase() === 'DEMO2026') return { ok: false, error: 'self' };
@@ -91,7 +115,53 @@ export function demoSocial(): SocialApi {
       return mine;
     },
     mediaUrl: async (_bucket, media) => media,
-    block: async () => {},
+    block: async (id) => {
+      friends = friends.filter((f) => f.id !== id);
+      incoming = incoming.filter((r) => r.id !== id);
+    },
+    profile: async () => ({ ...profile }),
+    setPseudo: async (p) => {
+      const v = p.trim().replace(/^@/, '').toLowerCase();
+      if (!/^[a-z0-9._]{3,20}$/.test(v) || /^[._]|[._]$/.test(v)) return { ok: false, error: 'invalid' };
+      if (DIRECTORY.some((d) => d.pseudo === v) || friends.some((f) => f.pseudo === v)) return { ok: false, error: 'taken' };
+      profile.pseudo = v;
+      return { ok: true, pseudo: v };
+    },
+    setDiscoverable: async (v) => {
+      profile.discoverable = v;
+    },
+    search: async (q) => {
+      const t = q.trim().replace(/^@/, '').toLowerCase();
+      // Les fictifs sont tous adultes : un 15-17 ans ne les voit pas, comme sur le serveur.
+      if (t.length < 3 || profile.minor !== false) return [];
+      const state = (id: string): FriendState =>
+        friends.some((f) => f.id === id) ? 'friend' : sent.has(id) ? 'sent' : incoming.some((r) => r.id === id) ? 'received' : 'none';
+      const all = [...friends.map((f) => ({ id: f.id, pseudo: f.pseudo ?? '' })), ...DIRECTORY.filter((d) => !friends.some((f) => f.id === d.id))];
+      return all
+        .filter((u) => u.pseudo.startsWith(t))
+        .sort((a, b) => Number(b.pseudo === t) - Number(a.pseudo === t) || a.pseudo.length - b.pseudo.length)
+        .map((u) => ({ id: u.id, pseudo: u.pseudo, state: state(u.id) }));
+    },
+    request: async (id) => {
+      if (!profile.pseudo) return { ok: false, error: 'pseudo_required' };
+      if (incoming.some((r) => r.id === id)) {
+        makeFriend(id);
+        return { ok: true, state: 'friend' };
+      }
+      sent.add(id);
+      if (DIRECTORY.find((d) => d.id === id)?.accepts) setTimeout(() => sent.has(id) && makeFriend(id), 4000);
+      return { ok: true, state: 'sent' };
+    },
+    cancelRequest: async (id) => {
+      sent.delete(id);
+    },
+    // Les fictifs sont adultes : un 15-17 ans ne reçoit pas leurs demandes, comme sur le serveur.
+    requests: async () => (profile.minor === false ? incoming : []),
+    respond: async (id, accept) => {
+      if (accept) makeFriend(id);
+      else incoming = incoming.filter((r) => r.id !== id);
+      return true;
+    },
     report: async () => {},
   };
 }

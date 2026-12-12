@@ -3,6 +3,7 @@
 export interface Friend {
   id: string;
   prenom: string;
+  pseudo?: string | null;
   /** Ami fictif de l'aperçu (mode démo, sans serveur). */
   demo?: boolean;
 }
@@ -59,6 +60,32 @@ export interface OutgoingMessage {
   momentId?: string;
 }
 
+/** Où on en est avec quelqu'un trouvé par recherche. */
+export type FriendState = 'none' | 'sent' | 'received' | 'friend';
+
+export interface UserResult {
+  id: string;
+  pseudo: string;
+  state: FriendState;
+}
+
+export interface FriendRequest {
+  id: string;
+  pseudo: string | null;
+  prenom: string;
+  createdAt: number;
+}
+
+export interface SocialProfile {
+  pseudo: string | null;
+  /** null = réglage par défaut selon l'âge (adulte : visible, 15-17 ans : invisible). */
+  discoverable: boolean | null;
+  minor: boolean | null;
+}
+
+export type PseudoError = 'invalid' | 'taken' | 'network';
+export type RequestError = 'self' | 'not_found' | 'age_unknown' | 'pseudo_required' | 'limit' | 'network';
+
 export interface SocialApi {
   mode: 'demo' | 'live';
   me: string;
@@ -77,5 +104,15 @@ export interface SocialApi {
   /** Adresse affichable (lien signé d'une heure, ou fichier local). */
   mediaUrl(bucket: 'chat' | 'moments', media: Media): Promise<Media>;
   block(friendId: string): Promise<void>;
+  profile(): Promise<SocialProfile>;
+  setPseudo(pseudo: string): Promise<{ ok: true; pseudo: string } | { ok: false; error: PseudoError }>;
+  setDiscoverable(visible: boolean): Promise<void>;
+  /** Recherche par pseudo (3 caractères minimum ; pseudo exact entre 15-17 ans). */
+  search(q: string): Promise<UserResult[]>;
+  request(userId: string): Promise<{ ok: true; state: FriendState } | { ok: false; error: RequestError }>;
+  cancelRequest(userId: string): Promise<void>;
+  /** Demandes reçues, en attente. */
+  requests(): Promise<FriendRequest[]>;
+  respond(userId: string, accept: boolean): Promise<boolean>;
   report(r: { targetId: string; messageId?: string; momentId?: string; reason: ReportReason }): Promise<void>;
 }
