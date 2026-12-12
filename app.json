@@ -99,6 +99,12 @@
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
+    },
+    "owner": "anas948",
+    "extra": {
+      "eas": {
+        "projectId": "a8c698ec-c69c-4a18-817a-57d92399a7ce"
+      }
     }
   }
 }
