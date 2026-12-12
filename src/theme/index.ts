@@ -1,15 +1,18 @@
+import { Platform } from 'react-native';
+
 // Identité Liberate : Poppins, violet du logo, une couleur par domaine.
 
-// Style « sable » : fond beige chaud, feuilles et cartes blanches arrondies, actions principales
-// en pilule noire, barre d'onglets noire. Le violet est réservé à la marque (logo, XP, accents).
+// Style « pastel » : fond clair, cartes blanches ou pastel très arrondies, actions principales en pilule
+// noire, barre d'onglets noire flottante. Le violet reste la couleur de la marque ; le corail sert aux
+// écrans d'accueil et d'inscription.
 export const colors = {
-  bg: '#F2EDE6',
+  bg: '#F4F3F0',
   surface: '#FFFFFF',
   dark: '#1E1F22',
   darkSoft: 'rgba(30,31,34,0.72)',
   ink: '#1E1F22',
   muted: '#6B6760',
-  line: '#ECE6DE',
+  line: '#E6E3DE',
   card: '#FFFFFF',
   brand: '#7C39D6',
   brandLight: '#A762F5',
@@ -18,9 +21,29 @@ export const colors = {
   danger: '#D93A2B',
   success: '#1F9D57',
   white: '#FFFFFF',
-  bar: '#111113',
-  barMuted: '#9A9A9A',
+  bar: '#16161B',
+  barMuted: '#9A9AA3',
+  coral: '#F0806F',
+  coralDark: '#CC4A37',
+  field: '#EBE9E4',
 } as const;
+
+/** Aplats pastel des cartes (défi du jour, quêtes), un par domaine. Le texte posé dessus reste `ink`. */
+export const pastel = {
+  lavender: '#C3B3FF',
+  orange: '#FFC468',
+  sky: '#B3CCFF',
+  pink: '#F8B4EE',
+  mint: '#A9E5C6',
+  coral: '#F7B1A6',
+} as const;
+
+export const domainPastel: Record<'corps' | 'esprit' | 'liens' | 'fun', string> = {
+  corps: pastel.orange,
+  esprit: pastel.sky,
+  liens: pastel.pink,
+  fun: pastel.mint,
+};
 
 export type DomainId = 'corps' | 'esprit' | 'liens' | 'fun';
 
@@ -31,11 +54,15 @@ export const domains: Record<DomainId, { label: string; color: string; hint: str
   fun: { label: 'Fun', color: '#D99A00', hint: 'sorties, déconnexion' },
 };
 
+// Poppins n'a ni cyrillique, ni arabe, ni chinois. Sur téléphone, le système prend le relais tout seul ;
+// sur le web, on lui indique une police sans empattement plutôt que la police par défaut du navigateur.
+const face = (name: string) => (Platform.OS === 'web' ? `${name}, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif` : name);
+
 export const fonts = {
-  regular: 'Poppins_400Regular',
-  medium: 'Poppins_500Medium',
-  semibold: 'Poppins_600SemiBold',
-  bold: 'Poppins_700Bold',
+  regular: face('Poppins_400Regular'),
+  medium: face('Poppins_500Medium'),
+  semibold: face('Poppins_600SemiBold'),
+  bold: face('Poppins_700Bold'),
 } as const;
 
 export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;

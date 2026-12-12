@@ -10,9 +10,10 @@ import { Row, Section, Switch } from '@/components/settings';
 import { Txt } from '@/components/ui';
 import { FOCUS_LABEL, FocusSheet, currentFocusStatus } from '@/features/focus/FocusMode';
 import { accessHint, useDeviceAccess } from '@/features/integrations/useDeviceAccess';
-import { askNotifications, cancelReminders, scheduleDailyReminder } from '@/lib/device';
 import { requestCalendar } from '@/lib/integrations/calendar';
 import { HEALTH_NAME, openHealthApp, requestHealth, type HealthScopes } from '@/lib/integrations/health';
+import { fmtMinute } from '@/features/notifications/format';
+import { disableReminders, enableReminders } from '@/features/notifications/scheduler';
 import { useApp, type Integrations } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
@@ -32,7 +33,6 @@ export default function Connexions() {
   const update = useApp((s) => s.updateIntegrations);
   const settings = useApp((s) => s.settings);
   const updateSettings = useApp((s) => s.updateSettings);
-  const prenom = useApp((s) => s.profile.prenom);
   const { cal, health, refresh } = useDeviceAccess();
   const [pending, setPending] = useState<keyof Integrations | 'reminder' | null>(null);
   const [msg, setMsg] = useState<{ where: 'agenda' | 'sante' | 'rappels'; text: string } | null>(null);
@@ -66,14 +66,10 @@ export default function Connexions() {
 
   const toggleReminder = async () => {
     setMsg(null);
-    if (settings.reminder) {
-      await cancelReminders();
-      return updateSettings({ reminder: false });
-    }
+    if (settings.reminder) return disableReminders();
     setPending('reminder');
-    const ok = (await askNotifications()) && (await scheduleDailyReminder(settings.reminderHour, prenom));
+    const ok = await enableReminders('settings');
     setPending(null);
-    updateSettings({ reminder: ok });
     if (!ok) setMsg({ where: 'rappels', text: 'Les notifications sont bloquées. Autorise-les dans les réglages du téléphone.' });
   };
 
@@ -178,10 +174,10 @@ export default function Connexions() {
             <Row
               icon="bell"
               label="Rappel quotidien"
-              sub={`Un seul message par jour, à ${settings.reminderHour}\u00A0h.`}
+              sub={`Ton moment\u00A0: ${fmtMinute(settings.reminderAt, 'fr')}. Jamais pendant tes heures de silence.`}
               right={<Switch on={settings.reminder} busy={pending === 'reminder'} onPress={toggleReminder} label="Rappel quotidien" />}
             />
-            <Row icon="settings" label="Changer l’heure" onPress={() => router.push('/reglages')} last />
+            <Row icon="settings" label="Heure, silence, pause" onPress={() => router.push('/rappels')} last />
           </Section>
           {msg?.where === 'rappels' ? <Note text={msg.text} action={['Ouvrir les réglages', () => Linking.openSettings()]} /> : null}
         </Appear>

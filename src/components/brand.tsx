@@ -3,7 +3,7 @@ import { useId } from 'react';
 import {
   Activity, ArrowRight, Bell, CalendarCheck, CalendarPlus, Footprints, Link2, RefreshCw, BookOpen, Dices, Calendar, Droplet, Pencil, Smartphone, Smile, Target, Trash2, Users, ChartColumn, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Gift, Heart, House, Lock, MapPin, Minus,
   Moon, NotebookPen, Pause, Play, Plus, RotateCcw, ScanLine, Search, Settings, Share2, SkipForward, SlidersHorizontal, Sparkles, Timer,
-  Trophy, UserRound, Utensils, X, Map as MapIcon, Navigation, Music, Ticket, Leaf, Palette, Zap, Compass, Clock, List, LocateFixed, Ellipsis,
+  Trophy, UserRound, Utensils, X, Map as MapIcon, Navigation, Music, Ticket, Leaf, Palette, Zap, Compass, Clock, List, LocateFixed, Ellipsis, Globe, HeartHandshake, Sun, Sunset, BellOff, Camera, Mic, Send, Image as ImageIcon, Flag, Ban, Snowflake, UserPlus, MessageCircle, Square, Copy,
 } from 'lucide-react-native';
 import { View, type ColorValue } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -128,6 +128,23 @@ const ICONS = {
   list: List,
   locate: LocateFixed,
   more: Ellipsis,
+  globe: Globe,
+  sun: Sun,
+  sunset: Sunset,
+  bellOff: BellOff,
+  camera: Camera,
+  mic: Mic,
+  send: Send,
+  image: ImageIcon,
+  flag: Flag,
+  ban: Ban,
+  snowflake: Snowflake,
+  userPlus: UserPlus,
+  chat: MessageCircle,
+  swap: RefreshCw,
+  stop: Square,
+  copy: Copy,
+  couple: HeartHandshake,
 } as const;
 export type GlyphName = keyof typeof ICONS;
 
