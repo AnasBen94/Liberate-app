@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Lang } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { setHaptics } from '@/lib/device';
+import { paywallEnabled } from '@/lib/purchases';
 import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
 import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
 import { addEvent, removeEvent } from '@/lib/integrations/calendar';
@@ -489,7 +490,7 @@ export const useApp = create<AppState>()(
 
       chatLeft: () => {
         const s = get();
-        if (s.premium) return Infinity;
+        if (s.premium || !paywallEnabled) return Infinity;
         const used = s.chatUsed.day === localDay() ? s.chatUsed.count : 0;
         return Math.max(0, FREE_CHAT_PER_DAY - used);
       },

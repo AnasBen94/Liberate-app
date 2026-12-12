@@ -7,6 +7,14 @@ import { OFFERS, type Offer } from './pricing';
  */
 export const purchasesAreSimulated = true;
 
+/**
+ * L'offre Premium ne s'affiche que si le paiement est réel. Une version publiée ne doit jamais montrer un faux
+ * paiement (refus de l'App Store et de Google Play) : tant que les achats sont simulés, tout est ouvert et rien
+ * n'est proposé à l'achat. En développement, ou avec EXPO_PUBLIC_PAYWALL_DEMO=1, l'écran reste visible pour les démos.
+ */
+export const paywallEnabled =
+  !purchasesAreSimulated || (typeof __DEV__ !== 'undefined' && __DEV__) || process.env.EXPO_PUBLIC_PAYWALL_DEMO === '1';
+
 export async function getOffers(): Promise<Offer[]> {
   return OFFERS;
 }

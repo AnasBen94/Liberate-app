@@ -9,6 +9,7 @@ import { Glyph } from '@/components/brand';
 import { Button, Txt } from '@/components/ui';
 import { FREE_CHAT_PER_DAY, aiIsLive, askCoach, readAsBase64, readDocument, type ChatMsg, type CoachContext, type PickedFile } from '@/lib/ai';
 import { track } from '@/lib/analytics';
+import { paywallEnabled } from '@/lib/purchases';
 import { success, tap } from '@/lib/device';
 import { ImportError, WEEKDAYS, weekPlan, weekdayOf, type DocKind, type ImportResult, type WeekDay } from '@/lib/organizer';
 import { GOALS, fmtTime } from '@/lib/profile';
@@ -37,7 +38,7 @@ export default function Coach() {
     () => (s.plan ? weekPlan({ program: s.program, timetable: s.timetable, seances: s.plan.seances }) : []),
     [s.plan, s.program, s.timetable],
   );
-  const left = s.premium ? Infinity : Math.max(0, FREE_CHAT_PER_DAY - (s.chatUsed.day === s.day ? s.chatUsed.count : 0));
+  const left = s.premium || !paywallEnabled ? Infinity : Math.max(0, FREE_CHAT_PER_DAY - (s.chatUsed.day === s.day ? s.chatUsed.count : 0));
 
   useEffect(() => {
     const id = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);
@@ -211,7 +212,7 @@ export default function Coach() {
         {left <= 0 ? (
           <View style={st.limit}>
             <Txt v="small" style={{ flex: 1, color: colors.ink }}>Tu as utilisé tes {FREE_CHAT_PER_DAY} messages gratuits du jour. Les imports restent gratuits.</Txt>
-            <Button label="Premium" onPress={() => router.push('/paywall')} style={{ minHeight: 40, paddingHorizontal: 14 }} />
+            {paywallEnabled ? <Button label="Premium" onPress={() => router.push('/paywall')} style={{ minHeight: 40, paddingHorizontal: 14 }} /> : null}
           </View>
         ) : null}
 
