@@ -10,7 +10,7 @@ import { GlassBg, glassHost } from '@/components/glass';
 import { PressableScale } from '@/components/motion';
 import { Txt } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { CATEGORIES, isLocked, nextUnlock, randomAvatar, swatchColor, type AvatarConfig, type Category } from '@/lib/avatar';
+import { CATEGORIES, NONE, capFits, isLocked, nextUnlock, randomAvatar, swatchColor, type AvatarConfig, type Category } from '@/lib/avatar';
 import { success, tap } from '@/lib/device';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
@@ -18,7 +18,7 @@ import { bouncy } from '@/theme/motion';
 
 /**
  * Éditeur d'avatar, façon Duolingo : aperçu en grand, catégories en onglets,
- * vignettes qui montrent chaque choix sur ton propre avatar (coiffures, tenues et accessoires du pack). Certains objets se débloquent en montant de niveau.
+ * vignettes qui montrent chaque choix sur ton propre avatar (style Notionists). Certains objets se débloquent en montant de niveau.
  */
 export default function AvatarEditor() {
   const { width } = useWindowDimensions();
@@ -39,7 +39,11 @@ export default function AvatarEditor() {
   const choose = (value: string | number, locked: boolean) => {
     if (locked) return;
     tap();
-    setCfg((c) => ({ ...c, [cat]: value }));
+    // Une coiffure trop volumineuse retire la casquette (elle ne tiendrait pas dessus).
+    setCfg((c) => {
+      const next = { ...c, [cat]: value };
+      return capFits(next.hair) ? next : { ...next, accessory: NONE };
+    });
     bounce();
   };
   const shuffle = () => {
@@ -50,7 +54,7 @@ export default function AvatarEditor() {
   const save = () => {
     success();
     updateProfile({ ...profile, avatar: cfg });
-    track('avatar_saved', { hair: cfg.hair, top: cfg.top, glasses: cfg.glasses });
+    track('avatar_saved', { hair: cfg.hair, body: cfg.body, eyes: cfg.eyes });
     router.back();
   };
 
@@ -95,15 +99,17 @@ export default function AvatarEditor() {
       <ScrollView contentContainerStyle={st.grid} showsVerticalScrollIndicator={false}>
         <Animated.View key={cat} entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)} style={st.gridInner}>
           {category.options.map((o) => {
-            const locked = isLocked(o, level);
+            // La casquette ne s'affiche qu'avec une coiffure courte.
+            const noCap = cat === 'accessory' && o.value !== NONE && !capFits(cfg.hair);
+            const locked = isLocked(o, level) || noCap;
             const on = cfg[cat] === o.value;
-            const sw = category.kind === 'color' ? swatchColor(cat, o.value as number, cfg) : undefined;
+            const sw = category.kind === 'color' ? swatchColor(cat, o.value as number) : undefined;
             return (
               <PressableScale
                 key={String(o.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on, disabled: locked }}
-                accessibilityLabel={locked ? `${o.label}, débloqué au niveau ${o.level}` : o.label}
+                accessibilityLabel={noCap ? `${o.label}, pas avec cette coiffure` : locked ? `${o.label}, débloqué au niveau ${o.level}` : o.label}
                 haptic={false}
                 onPress={() => choose(o.value, locked)}
                 style={[st.option, { width: tile }]}
@@ -112,10 +118,14 @@ export default function AvatarEditor() {
                   <View style={[st.swatch, { width: tile - 14, height: tile - 14, backgroundColor: sw }, on && st.selected]} />
                 ) : (
                   <View style={[st.thumb, on && st.selected, locked && { opacity: 0.45 }]}>
-                    <AvatarView config={{ ...cfg, [cat]: o.value }} size={tile - 14} />
+                    <AvatarView config={{ ...cfg, [cat]: o.value }} size={tile - 14} frame={category.face ? 'face' : 'bust'} />
                   </View>
                 )}
-                {locked ? (
+                {noCap ? (
+                  <View style={st.lock}>
+                    <Txt v="caption" style={st.lockText}>Coiffure courte</Txt>
+                  </View>
+                ) : locked ? (
                   <View style={st.lock}>
                     <Glyph name="lock" size={12} color={colors.white} />
                     <Txt v="caption" style={st.lockText}>Niv. {o.level}</Txt>
