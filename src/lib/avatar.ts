@@ -395,6 +395,25 @@ export function beardFit(beard: string, lips: string, nose: string): { mouthDy: 
   };
 }
 
+/**
+ * Contour du crâne : le pack ne trace pas le haut de la tête (les coiffures le recouvrent). Dessiné sous les
+ * cheveux, il referme la tête là où une coiffure la laisse dépasser.
+ */
+const SKULL_OUTLINE = (() => {
+  const d = /<g transform="translate\(5\.7, 0\)" fill="#FFFFFF"><path d="([^"]+)"/.exec(NOTIONISTS.base.items[0].svg)?.[1];
+  return d
+    ? `<g transform="translate(537.6 285.8)"><path d="${d}" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="round"/></g>`
+    : '';
+})();
+
+/** Sous la casquette, les cheveux ne dépassent pas au-dessus : on masque tout ce qui est plus haut que son bord. */
+const CAP_EDGE: [number, number][] = [[583, 470], [695, 468], [791, 450], [887, 408], [935, 398], [1015, 411], [1079, 443], [1143, 490], [1175, 498], [1207, 486], [1222, 468]];
+const CAP_MASK =
+  '<mask id="cap-hair" maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">' +
+  '<rect x="-500" y="-500" width="3000" height="3000" fill="#FFFFFF"/>' +
+  // Au-dessus du bord de la casquette, et sur les côtés : à gauche jusqu'à l'oreille, à droite au-delà de la visière.
+  `<path fill="#000000" d="M420 -500L1400 -500L1400 600L1240 600${[...CAP_EDGE].reverse().map(([x, y]) => `L${x} ${y}`).join('')}L420 ${CAP_EDGE[0][1] + 45}Z"/></mask>`;
+
 /** Le dessin de l'avatar (sans fond), du fond vers l'avant, en coordonnées de la toile du pack. */
 export function avatarMarkup(input: AvatarConfig): string {
   const ex = withExpression(input);
@@ -423,7 +442,10 @@ export function avatarMarkup(input: AvatarConfig): string {
       continue;
     }
     const dy = layer === 'lips' && fit ? fit.mouthDy : 0;
-    out += `<g transform="translate(${x} ${y + dy})">${part.svg}</g>`;
+    const g = `<g transform="translate(${x} ${y + dy})">${part.svg}</g>`;
+    if (layer === 'hair' && cfg.accessory !== NONE) out += `${CAP_MASK}<g mask="url(#cap-hair)">${g}</g>`;
+    else out += g;
+    if (layer === 'base') out += SKULL_OUTLINE;
   }
   return out;
 }
