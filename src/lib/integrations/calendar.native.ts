@@ -11,9 +11,10 @@ import { Platform } from 'react-native';
 import type { Busy } from '@/lib/slots';
 
 import type { CalendarAccess, NewEvent } from './calendar';
+import { tr } from '@/i18n/tr';
 
 export type { CalendarAccess, NewEvent } from './calendar';
-export const CALENDAR_NAME = 'Liberate';
+export const CALENDAR_NAME = tr('Liberate');
 const COLOR = '#7C5CFF';
 
 const toAccess = (p: Cal.PermissionResponse): CalendarAccess =>

@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, t
 import { Glyph } from '@/components/brand';
 import { fmtDuration, type Media, type SocialApi } from '@/lib/social';
 import { colors, fonts } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /** Résout une image ou un son stocké (lien signé) ou local. */
 export function useMediaUrl(api: SocialApi | null, bucket: 'chat' | 'moments', media: Media | null) {
@@ -76,7 +77,7 @@ export function VoiceBubble({ api, media, durationMs, mine }: { api: SocialApi |
     <View style={st.voice}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={playing ? 'Mettre en pause la note vocale' : `Écouter la note vocale, ${fmtDuration(total)}`}
+        accessibilityLabel={playing ? tr('Mettre en pause la note vocale') : tr('Écouter la note vocale, {0}', fmtDuration(total))}
         disabled={url == null}
         onPress={() => {
           if (playing) player.pause();

@@ -6,6 +6,7 @@
  */
 
 import { NOTIONISTS } from './notionists';
+import { tr } from '@/i18n/tr';
 
 export const INK = '#1E1F22';
 
@@ -72,9 +73,9 @@ function eyeOptions(): Option<string>[] {
   const all = ids('eyes');
   const glasses = all.filter((id) => !BARE_EYES.includes(id) && !SUNGLASSES.includes(id));
   return [
-    ...BARE_EYES.map((id, i) => ({ value: id, label: `Yeux ${i + 1}` })),
-    ...glasses.map((id, i) => ({ value: id, label: `Lunettes ${i + 1}` })),
-    ...SUNGLASSES.map((id, i) => ({ value: id, label: `Soleil ${i + 1}`, level: 2 + i })),
+    ...BARE_EYES.map((id, i) => ({ value: id, label: tr('Yeux {0}', i + 1) })),
+    ...glasses.map((id, i) => ({ value: id, label: tr('Lunettes {0}', i + 1) })),
+    ...SUNGLASSES.map((id, i) => ({ value: id, label: tr('Soleil {0}', i + 1), level: 2 + i })),
   ];
 }
 
@@ -82,7 +83,7 @@ function eyeOptions(): Option<string>[] {
 export const CLASSIC_LIPS = ['23', '22', '3', '4', '14', '25', '7'];
 /** Les autres bouches du pack sont écartées (traits de côté, grimaces, langue, dents, doublons…). */
 export const ODD_LIPS = Array.from({ length: 30 }, (_, i) => String(i + 1)).filter((id) => !CLASSIC_LIPS.includes(id));
-const lipsOptions = (): Option<string>[] => CLASSIC_LIPS.map((id, i) => ({ value: id, label: `Bouche ${i + 1}` }));
+const lipsOptions = (): Option<string>[] => CLASSIC_LIPS.map((id, i) => ({ value: id, label: tr('Bouche {0}', i + 1) }));
 
 // ————— Expressions —————
 
@@ -104,10 +105,10 @@ export interface Expression {
  * du pack (yeux, sourcils, bouche) et, au besoin, quelques traits dessinés à la même épaisseur.
  */
 export const EXPRESSIONS: Expression[] = [
-  { id: 'content', label: 'Content', brows: '1', lips: '22' },
-  { id: 'rire', label: 'Rire', custom: 'happy', brows: '12', lips: '25' },
-  { id: 'clin', label: 'Clin d’œil', custom: 'wink', brows: '1', lips: '14' },
-  { id: 'cool', label: 'Cool', eyes: '1', brows: NONE, lips: '14', level: 3 },
+  { id: 'content', label: tr('Content'), brows: '1', lips: '22' },
+  { id: 'rire', label: tr('Rire'), custom: 'happy', brows: '12', lips: '25' },
+  { id: 'clin', label: tr('Clin d’œil'), custom: 'wink', brows: '1', lips: '14' },
+  { id: 'cool', label: tr('Cool'), eyes: '1', brows: NONE, lips: '14', level: 3 },
 ];
 
 /** Centres des yeux du visage de référence, sur la toile du pack. */
@@ -149,31 +150,31 @@ function hairOptions(): Option<string>[] {
   const extra = NOTIONISTS.hair.items.filter((i) => i.id.startsWith('x-')).map((i) => ({ value: i.id, label: i.label ?? i.id }));
   const pack = items('hair', 'Coiffure', 44, { none: 'Crâne rasé' })
     .filter((o) => !o.value.startsWith('x-') && !ODD_HAIRS.includes(o.value))
-    .map((o, i) => (o.value === NONE ? o : { ...o, label: `Coiffure ${i}` }));
+    .map((o, i) => (o.value === NONE ? o : { ...o, label: tr('Coiffure {0}', i) }));
   return [pack[0], ...extra, ...pack.slice(1)];
 }
 
 const GESTURE_LABELS: Record<string, string> = {
-  '1': 'Téléphone', '2': 'Main', '3': 'OK', '4': 'Doigt levé', '5': 'OK bras long', '7': 'Doigt bras long', '9': 'Coucou', '10': 'Coucou à deux mains', '11': 'Coucou et OK', '12': 'Coucou et doigt',
+  '1': tr('Téléphone'), '2': tr('Main'), '3': 'OK', '4': tr('Doigt levé'), '5': tr('OK bras long'), '7': tr('Doigt bras long'), '9': tr('Coucou'), '10': tr('Coucou à deux mains'), '11': tr('Coucou et OK'), '12': tr('Coucou et doigt'),
 };
 
 export const CATEGORIES: Category[] = [
-  { id: 'hair', label: 'Coiffure', kind: 'item', options: hairOptions() },
-  { id: 'eyes', label: 'Yeux', kind: 'item', face: true, options: eyeOptions() },
-  { id: 'brows', label: 'Sourcils', kind: 'item', face: true, options: items('brows', 'Sourcils', 13, { none: 'Aucun' }) },
-  { id: 'expression', label: 'Expression', kind: 'item', face: true, options: [{ value: NONE, label: 'Normale' }, ...EXPRESSIONS.map((e) => ({ value: e.id, label: e.label, ...(e.level ? { level: e.level } : {}) }))] },
-  { id: 'lips', label: 'Bouche', kind: 'item', face: true, options: lipsOptions() },
-  { id: 'nose', label: 'Nez', kind: 'item', face: true, options: items('nose', 'Nez', 20) },
-  { id: 'beard', label: 'Barbe', kind: 'item', face: true, options: items('beard', 'Barbe', 12, { none: 'Aucune' }) },
-  { id: 'body', label: 'Tenue', kind: 'item', options: items('body', 'Tenue', 40) },
-  { id: 'accessory', label: 'Casquette', kind: 'item', options: [{ value: NONE, label: 'Aucune' }, { value: ids('accessories')[0], label: 'Casquette', level: 3 }] },
+  { id: 'hair', label: tr('Coiffure'), kind: 'item', options: hairOptions() },
+  { id: 'eyes', label: tr('Yeux'), kind: 'item', face: true, options: eyeOptions() },
+  { id: 'brows', label: tr('Sourcils'), kind: 'item', face: true, options: items('brows', tr('Sourcils'), 13, { none: tr('Aucun') }) },
+  { id: 'expression', label: tr('Expression'), kind: 'item', face: true, options: [{ value: NONE, label: tr('Normale') }, ...EXPRESSIONS.map((e) => ({ value: e.id, label: e.label, ...(e.level ? { level: e.level } : {}) }))] },
+  { id: 'lips', label: tr('Bouche'), kind: 'item', face: true, options: lipsOptions() },
+  { id: 'nose', label: tr('Nez'), kind: 'item', face: true, options: items('nose', tr('Nez'), 20) },
+  { id: 'beard', label: tr('Barbe'), kind: 'item', face: true, options: items('beard', tr('Barbe'), 12, { none: tr('Aucune') }) },
+  { id: 'body', label: tr('Tenue'), kind: 'item', options: items('body', tr('Tenue'), 40) },
+  { id: 'accessory', label: tr('Casquette'), kind: 'item', options: [{ value: NONE, label: tr('Aucune') }, { value: ids('accessories')[0], label: tr('Casquette'), level: 3 }] },
   {
     id: 'gesture',
-    label: 'Geste',
+    label: tr('Geste'),
     kind: 'item',
-    options: [{ value: NONE, label: 'Aucun' }, ...ids('gesture').map((id, i) => ({ value: id, label: GESTURE_LABELS[id] ?? `Geste ${i + 1}`, ...(i >= 2 ? { level: Math.min(10, 2 + i) } : {}) }))],
+    options: [{ value: NONE, label: tr('Aucun') }, ...ids('gesture').map((id, i) => ({ value: id, label: GESTURE_LABELS[id] ?? tr('Geste {0}', i + 1), ...(i >= 2 ? { level: Math.min(10, 2 + i) } : {}) }))],
   },
-  { id: 'bg', label: 'Fond', kind: 'color', options: BG_COLORS.map((_, i) => ({ value: i, label: ['Lavande', 'Pêche', 'Menthe', 'Ciel', 'Citron', 'Corail', 'Brume', 'Lilas', 'Abricot', 'Lagon'][i], ...(i >= 8 ? { level: i === 8 ? 5 : 8 } : {}) })) },
+  { id: 'bg', label: tr('Fond'), kind: 'color', options: BG_COLORS.map((_, i) => ({ value: i, label: [tr('Lavande'), tr('Pêche'), tr('Menthe'), tr('Ciel'), tr('Citron'), tr('Corail'), tr('Brume'), tr('Lilas'), tr('Abricot'), tr('Lagon')][i], ...(i >= 8 ? { level: i === 8 ? 5 : 8 } : {}) })) },
 ];
 
 export const isLocked = (opt: Option<unknown>, level: number) => (opt.level ?? 1) > level;

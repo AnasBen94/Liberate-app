@@ -1,16 +1,17 @@
+import { tr } from '@/i18n/tr';
 /** XP, niveaux (métamorphose du papillon), séries et coffres à récompense variable. */
 
 export const STAGES = [
   'Œuf',
-  'Chenille',
-  'Chenille curieuse',
-  'Chenille vorace',
-  'Cocon',
-  'Cocon qui bouge',
-  'Éclosion',
-  'Jeune papillon',
-  'Papillon',
-  'Papillon légendaire',
+  tr('Chenille'),
+  tr('Chenille curieuse'),
+  tr('Chenille vorace'),
+  tr('Cocon'),
+  tr('Cocon qui bouge'),
+  tr('Éclosion'),
+  tr('Jeune papillon'),
+  tr('Papillon'),
+  tr('Papillon légendaire'),
 ] as const;
 
 export const MAX_LEVEL = STAGES.length;
@@ -32,10 +33,10 @@ export function addXp(state: { xp: number; level: number }, gain: number) {
 
 export type BadgeId = 'flamme' | 'eclair' | 'coeur' | 'papillon-dore';
 export const BADGES: Record<BadgeId, { label: string; color: string; rare: boolean }> = {
-  flamme: { label: 'Le badge Flamme', color: '#FF5A3C', rare: false },
-  eclair: { label: 'Le badge Éclair', color: '#3D7BFF', rare: false },
-  coeur: { label: 'Le badge Cœur', color: '#E83F8A', rare: false },
-  'papillon-dore': { label: 'Le papillon doré', color: '#D99A00', rare: true },
+  flamme: { label: tr('Le badge Flamme'), color: '#FF5A3C', rare: false },
+  eclair: { label: tr('Le badge Éclair'), color: '#3D7BFF', rare: false },
+  coeur: { label: tr('Le badge Cœur'), color: '#E83F8A', rare: false },
+  'papillon-dore': { label: tr('Le papillon doré'), color: '#D99A00', rare: true },
 };
 
 export type ChestTier = 'Commun' | 'Rare' | 'Légendaire';

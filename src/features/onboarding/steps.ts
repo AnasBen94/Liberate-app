@@ -1,6 +1,7 @@
 import { checkBirthdate, splitBirthdate } from '@/lib/birthdate';
 import { GOALS, MIN_AGE, STUDENT, isEmail, isTel } from '@/lib/profile';
 import type { Profile } from '@/lib/types';
+import { tr } from '@/i18n/tr';
 
 export type StepKey =
   | 'welcome'
@@ -39,8 +40,8 @@ export interface StepDef {
 export const SOURCES = ['TikTok', 'Instagram', 'Un ami', 'App Store ou Google Play', 'YouTube', 'Autre'];
 export const GENRES = ['Femme', 'Homme', 'Non-binaire', 'Je préfère ne pas dire'] as const;
 export const ACTIVITES = [STUDENT, 'Salarié·e', 'Indépendant·e ou entrepreneur·e', "En recherche d'emploi", 'Autre'];
-export const NIVEAUX_ETUDES = ['Lycée', 'BTS ou BUT', 'Licence', 'Master', "École d'ingé ou de commerce", 'Formation pro'];
-export const ENSEIGNES = ['Basic-Fit', 'Fitness Park', 'On Air', 'Neoness', "L'Orange Bleue", 'Keep Cool', "Je m'entraîne chez moi"];
+export const NIVEAUX_ETUDES = ['Lycée', 'BTS ou BUT', 'Licence', 'Master', 'École d\'ingé ou de commerce', 'Formation pro'];
+export const ENSEIGNES = ['Basic-Fit', 'Fitness Park', 'On Air', 'Neoness', 'L\'Orange Bleue', 'Keep Cool', 'Je m\'entraîne chez moi'];
 export const NIVEAUX_SPORT = ['Débutant', 'Intermédiaire', 'Confirmé'];
 export const MATERIEL = ['Salle complète', 'Haltères à la maison', 'Poids du corps'];
 export const REGIMES = ['Classique', 'Végétarien', 'Végan', 'Pescétarien', 'Halal', 'Sans porc', 'Sans gluten'];
@@ -111,8 +112,8 @@ export function validate(
       const r = checkBirthdate(b.day, b.month, b.year);
       if (r.ok) return { ok: true, error: null };
       if (r.error === 'incomplete') return { ok: false, error: null };
-      if (r.error === 'young') return { ok: false, error: `Liberate est accessible à partir de ${MIN_AGE} ans.` };
-      return { ok: false, error: 'Cette date n’existe pas. Vérifie le jour, le mois et l’année.' };
+      if (r.error === 'young') return { ok: false, error: tr('Liberate est accessible à partir de {0} ans.', MIN_AGE) };
+      return { ok: false, error: tr('Cette date n’existe pas. Vérifie le jour, le mois et l’année.') };
     }
     case 'genre':
       return { ok: !!p.genre, error: null };
@@ -127,8 +128,8 @@ export function validate(
     case 'nutriMesures': {
       const t = n.tailleCm, w = n.poidsKg;
       if (t == null || w == null) return { ok: false, error: null };
-      if (t < 120 || t > 230) return { ok: false, error: 'Vérifie ta taille (en centimètres).' };
-      if (w < 30 || w > 300) return { ok: false, error: 'Vérifie ton poids (en kilos).' };
+      if (t < 120 || t > 230) return { ok: false, error: tr('Vérifie ta taille (en centimètres).') };
+      if (w < 30 || w > 300) return { ok: false, error: tr('Vérifie ton poids (en kilos).') };
       return { ok: true, error: null };
     }
     case 'nutriBut': {
@@ -137,10 +138,10 @@ export function validate(
       if (c == null) return { ok: false, error: null };
       if (n.but === 'perdre') {
         const min = Math.ceil(18.5 * t * t);
-        if (c >= w) return { ok: false, error: 'Ton poids visé doit être sous ton poids actuel.' };
-        if (c < min) return { ok: false, error: `Ce poids serait trop bas pour ta taille. Vise au moins ${min} kg.` };
+        if (c >= w) return { ok: false, error: tr('Ton poids visé doit être sous ton poids actuel.') };
+        if (c < min) return { ok: false, error: tr('Ce poids serait trop bas pour ta taille. Vise au moins {0} kg.', min) };
       }
-      if (n.but === 'muscle' && c <= w) return { ok: false, error: 'Ton poids visé doit être au-dessus de ton poids actuel.' };
+      if (n.but === 'muscle' && c <= w) return { ok: false, error: tr('Ton poids visé doit être au-dessus de ton poids actuel.') };
       return { ok: true, error: null };
     }
     case 'apprendre':
@@ -149,8 +150,8 @@ export function validate(
       return { ok: p.consent.cgu, error: null };
     case 'compte': {
       if (!p.email) return { ok: false, error: null };
-      if (!isEmail(p.email)) return { ok: false, error: "Cette adresse mail n'a pas l'air complète." };
-      if (!isTel(p.tel)) return { ok: false, error: 'Ce numéro ne semble pas valide.' };
+      if (!isEmail(p.email)) return { ok: false, error: tr('Cette adresse mail n\'a pas l\'air complète.') };
+      if (!isTel(p.tel)) return { ok: false, error: tr('Ce numéro ne semble pas valide.') };
       return { ok: true, error: null };
     }
     case 'code':

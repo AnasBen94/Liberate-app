@@ -12,6 +12,7 @@ import { stageName } from '@/lib/progression';
 import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { colors, domains, fonts, radius, space } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 export default function Profil() {
   const p = useApp((s) => s.profile);
@@ -25,52 +26,52 @@ export default function Profil() {
   const removeDocument = useApp((s) => s.removeDocument);
 
   const rows: [string, string][] = [
-    ['Prénom', p.prenom],
-    ['Mail', p.email],
-    ['Téléphone', p.tel || 'non renseigné'],
-    ['Âge', p.age ? `${p.age} ans` : ''],
-    ['Genre', p.genre ?? ''],
-    ['Activité', p.activites.join(' et ') + (p.metier ? ` · ${p.metier}` : '')],
+    [tr('Prénom'), p.prenom],
+    [tr('Mail'), p.email],
+    [tr('Téléphone'), p.tel || tr('non renseigné')],
+    [tr('Âge'), p.age ? tr('{0} ans', p.age) : ''],
+    [tr('Genre'), p.genre ? tr(p.genre) : ''],
+    [tr('Activité'), p.activites.map((a) => tr(a)).join(tr(' et ')) + (p.metier ? ` · ${p.metier}` : '')],
   ];
-  if (p.activites.includes(STUDENT)) rows.push(['École', `${p.ecole}${p.niveauEtudes ? ' · ' + p.niveauEtudes : ''}`]);
-  if (p.goals.includes('salle')) rows.push(['Salle', p.salle.nom]);
+  if (p.activites.includes(STUDENT)) rows.push([tr('École'), `${p.ecole}${p.niveauEtudes ? ' · ' + tr(p.niveauEtudes) : ''}`]);
+  if (p.goals.includes('salle')) rows.push([tr('Salle'), tr(p.salle.nom)]);
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <ScrollView contentContainerStyle={st.body}>
         <View style={st.titleRow}>
-          <Txt v="title">Profil</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel="Réglages" onPress={() => router.push('/reglages')} style={[st.gear, glassHost]}>
+          <Txt v="title">{tr('Profil')}</Txt>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Réglages')} onPress={() => router.push('/reglages')} style={[st.gear, glassHost]}>
             <GlassBg />
             <Glyph name="settings" size={22} />
           </Pressable>
         </View>
 
         <View style={st.me}>
-          <PressableScale accessibilityRole="button" accessibilityLabel="Modifier mon avatar" onPress={() => router.push('/avatar')}>
+          <PressableScale accessibilityRole="button" accessibilityLabel={tr('Modifier mon avatar')} onPress={() => router.push('/avatar')}>
             <AvatarView config={avatar} size={120} ring={{ color: colors.white, width: 4 }} />
             <View style={st.editBadge}>
               <Glyph name="pencil" size={16} color={colors.white} />
             </View>
           </PressableScale>
-          <Txt v="h2" style={{ marginTop: space.sm }}>{p.prenom || 'Toi'}</Txt>
-          <Txt v="small">Niveau {level} · {stageName(level)}</Txt>
+          <Txt v="h2" style={{ marginTop: space.sm }}>{p.prenom || tr('Toi')}</Txt>
+          <Txt v="small">{tr('Niveau {0} · {1}', level, stageName(level))}</Txt>
         </View>
 
         {paywallEnabled ? (
           <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
-            <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? 'Liberate Premium' : 'Passer à Premium'}</Txt>
+            <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? tr('Liberate Premium') : tr('Passer à Premium')}</Txt>
             <Txt v="small" style={{ color: premium ? colors.muted : 'rgba(255,255,255,0.85)' }}>
               {premium
                 ? trialEndsAt
-                  ? `Essai gratuit jusqu'au ${new Date(trialEndsAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
-                  : 'Abonnement actif'
-                : 'Scan photo, coach illimité, programmes complets'}
+                  ? tr('Essai gratuit jusqu\'au {0}', new Date(trialEndsAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }))
+                  : tr('Abonnement actif')
+                : tr('Scan photo, coach illimité, programmes complets')}
             </Txt>
           </Pressable>
         ) : null}
 
-        <Txt v="h2" style={st.h}>Toi</Txt>
+        <Txt v="h2" style={st.h}>{tr('Toi')}</Txt>
         <Card style={{ paddingVertical: 4 }}>
           {rows.map(([k, v], i) => (
             <View key={k} style={[st.row, i === rows.length - 1 && { borderBottomWidth: 0 }]}>
@@ -80,7 +81,7 @@ export default function Profil() {
           ))}
         </Card>
 
-        <Txt v="h2" style={st.h}>Objectifs et plan</Txt>
+        <Txt v="h2" style={st.h}>{tr('Objectifs et plan')}</Txt>
         <View style={st.goals}>
           {p.goals.map((g) => {
             const def = GOALS.find((x) => x.id === g)!;
@@ -109,9 +110,9 @@ export default function Profil() {
               ))}
           </Card>
         ) : null}
-        <Button label="Modifier mes réponses" kind="ink" onPress={() => router.push('/edit-profile')} style={{ marginTop: space.lg }} />
+        <Button label={tr('Modifier mes réponses')} kind="ink" onPress={() => router.push('/edit-profile')} style={{ marginTop: space.lg }} />
 
-        <Txt v="h2" style={st.h}>Mes documents</Txt>
+        <Txt v="h2" style={st.h}>{tr('Mes documents')}</Txt>
         <Card style={{ paddingVertical: 4 }}>
           {[
             ['Programme de muscu', program ? `${program.title} · ${program.sessions.length} séances` : null, 'programme'] as const,
@@ -120,12 +121,12 @@ export default function Profil() {
             <View key={kind} style={[st.row, i === 1 && { borderBottomWidth: 0 }]}>
               <View style={{ flex: 1 }}>
                 <Txt v="label">{label}</Txt>
-                <Txt v="small">{value ?? 'Pas encore importé'}</Txt>
+                <Txt v="small">{value ?? tr('Pas encore importé')}</Txt>
               </View>
               {value ? (
-                <Button kind="link" label="Retirer" onPress={() => removeDocument(kind)} />
+                <Button kind="link" label={tr('Retirer')} onPress={() => removeDocument(kind)} />
               ) : (
-                <Button kind="link" label="Importer" onPress={() => router.push({ pathname: '/coach', params: { import: '1' } })} />
+                <Button kind="link" label={tr('Importer')} onPress={() => router.push({ pathname: '/coach', params: { import: '1' } })} />
               )}
             </View>
           ))}
@@ -136,8 +137,8 @@ export default function Profil() {
             <GlassBg radius={22} />
             <Glyph name="dumbbell" size={20} color={colors.brand} />
             <View style={{ flex: 1 }}>
-              <Txt v="label" style={{ fontFamily: fonts.semibold }}>Mon programme</Txt>
-              <Txt v="small">Split, exercices et séances de la semaine</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Mon programme')}</Txt>
+              <Txt v="small">{tr('Split, exercices et séances de la semaine')}</Txt>
             </View>
             <Glyph name="next" size={20} color={colors.muted} />
           </Pressable>
@@ -146,8 +147,8 @@ export default function Profil() {
           <GlassBg radius={22} />
           <Glyph name="link" size={20} color={colors.brand} />
           <View style={{ flex: 1 }}>
-            <Txt v="label" style={{ fontFamily: fonts.semibold }}>Connexions</Txt>
-            <Txt v="small">Agenda, Santé, Ne pas déranger, rappels</Txt>
+            <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Connexions')}</Txt>
+            <Txt v="small">{tr('Agenda, Santé, Ne pas déranger, rappels')}</Txt>
           </View>
           <Glyph name="next" size={20} color={colors.muted} />
         </Pressable>
@@ -155,8 +156,8 @@ export default function Profil() {
           <GlassBg radius={22} />
           <Glyph name="settings" size={20} color={colors.brand} />
           <View style={{ flex: 1 }}>
-            <Txt v="label" style={{ fontFamily: fonts.semibold }}>Réglages</Txt>
-            <Txt v="small">Rappels, vibrations, données santé, compte</Txt>
+            <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Réglages')}</Txt>
+            <Txt v="small">{tr('Rappels, vibrations, données santé, compte')}</Txt>
           </View>
           <Glyph name="next" size={20} color={colors.muted} />
         </Pressable>

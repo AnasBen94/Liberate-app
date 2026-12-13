@@ -14,10 +14,11 @@ import { questsFor } from '@/lib/quests';
 import { habitStats, lastDays, level as dotLevel, nextMilestone } from '@/lib/streaks';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius, shadow, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const greeting = () => {
   const h = new Date().getHours();
-  return h < 5 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
+  return h < 5 ? tr('Bonne nuit') : h < 12 ? tr('Bonjour') : h < 18 ? tr('Bon après-midi') : tr('Bonsoir');
 };
 
 export default function Progres() {
@@ -62,25 +63,25 @@ export default function Progres() {
           <View style={st.head}>
             <View style={st.headRow}>
               <View style={st.avatar}><Txt v="h2" style={{ color: colors.brand }}>{(profile.prenom || '?').charAt(0).toUpperCase()}</Txt></View>
-              <View style={st.streakPill} accessibilityLabel={`Série de ${streak} jours`}>
+              <View style={st.streakPill} accessibilityLabel={tr('Série de {0} jours', streak)}>
                 <Glyph name="flame" size={18} color={colors.white} />
                 <Txt v="h3" style={{ color: colors.white }}>{streak}</Txt>
               </View>
             </View>
             <Txt v="body" style={{ color: 'rgba(255,255,255,0.85)', marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
-            <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>Garde ta série en vie, un jour à la fois.</Txt>
+            <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>{tr('Garde ta série en vie, un jour à la fois.')}</Txt>
           </View>
 
           <View style={st.sheet}>
             <View style={st.handle} />
-            <Txt v="title" style={{ textAlign: 'center' }}>{streak} jour{streak > 1 ? 's' : ''} de série</Txt>
+            <Txt v="title" style={{ textAlign: 'center' }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
             <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>
-              {streak === 0 ? 'Valide une quête aujourd’hui pour lancer ta série.' : `Plus que ${goal - streak} jour${goal - streak > 1 ? 's' : ''} pour atteindre ${goal} jours.`}
+              {streak === 0 ? tr('Valide une quête aujourd’hui pour lancer ta série.') : tr('Plus que {0} jour{1} pour atteindre {2} jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}
             </Txt>
 
             <Pressable accessibilityRole="button" onPress={() => router.push('/bilan')} style={st.review}>
               <Glyph name="calendar" size={20} color={colors.brand} />
-              <Txt v="h3" style={{ flex: 1 }}>Bilan de la semaine</Txt>
+              <Txt v="h3" style={{ flex: 1 }}>{tr('Bilan de la semaine')}</Txt>
               <Glyph name="next" size={18} color={colors.muted} />
             </Pressable>
 
@@ -88,33 +89,33 @@ export default function Progres() {
               <WeekFlames active={(d) => (history[d] ?? 0) > 0} />
               <View style={st.stats}>
                 <View style={{ flex: 1 }}>
-                  <Txt v="h2">{goal} <Txt v="small">jours</Txt></Txt>
-                  <Txt v="small" style={{ color: colors.ink }}>Prochain palier</Txt>
+                  <Txt v="h2">{goal} <Txt v="small">{tr('jours')}</Txt></Txt>
+                  <Txt v="small" style={{ color: colors.ink }}>{tr('Prochain palier')}</Txt>
                 </View>
                 <View style={st.sep} />
                 <View style={{ flex: 1 }}>
-                  <Txt v="h2" style={{ color: colors.brand }}>{streak} <Txt v="small" style={{ color: colors.brand }}>jours</Txt></Txt>
-                  <Txt v="small" style={{ color: colors.brand }}>Accomplis</Txt>
+                  <Txt v="h2" style={{ color: colors.brand }}>{streak} <Txt v="small" style={{ color: colors.brand }}>{tr('jours')}</Txt></Txt>
+                  <Txt v="small" style={{ color: colors.brand }}>{tr('Accomplis')}</Txt>
                 </View>
               </View>
               <View style={st.line}>
                 <Glyph name="check" size={16} color={colors.brand} />
-                <Txt v="small" style={{ color: colors.ink }}>{questsMonth} quête{questsMonth > 1 ? 's' : ''} validée{questsMonth > 1 ? 's' : ''} ces 30 derniers jours</Txt>
+                <Txt v="small" style={{ color: colors.ink }}>{tr('{0} quête{1} validée{2} ces 30 derniers jours', questsMonth, questsMonth > 1 ? 's' : '', questsMonth > 1 ? 's' : '')}</Txt>
               </View>
               <View style={{ marginTop: space.md, alignItems: 'center' }}>
                 <DotGrid values={values} cols={14} size={dot} />
               </View>
-              <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>10 dernières semaines · plus c’est foncé, plus tu as gagné d’XP</Txt>
+              <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>{tr('10 dernières semaines · plus c’est foncé, plus tu as gagné d’XP')}</Txt>
             </Card>
 
-            {habits.length ? <Txt v="h2" style={st.h}>Tes habitudes</Txt> : null}
+            {habits.length ? <Txt v="h2" style={st.h}>{tr('Tes habitudes')}</Txt> : null}
             {habits.map((h, i) => (
               <Appear key={h.goal} index={i}>
               <Card style={st.habit}>
                 <View style={{ flex: 1 }}>
                   <View style={st.habitTag}>
                     <Glyph name="flame" size={14} color={colors.brand} />
-                    <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{h.stats.streak} jour{h.stats.streak > 1 ? 's' : ''} de série</Txt>
+                    <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('{0} jour{1} de série', h.stats.streak, h.stats.streak > 1 ? 's' : '')}</Txt>
                   </View>
                   <Txt v="h3" style={{ marginTop: 6 }} numberOfLines={2}>{h.label}</Txt>
                   <Txt v="small" style={{ marginTop: 6, color: colors.ink }}>{h.stats.doneDays}/60 jours</Txt>
@@ -129,14 +130,14 @@ export default function Progres() {
               </Appear>
             ))}
 
-            <Txt v="h2" style={st.h}>Ta métamorphose</Txt>
+            <Txt v="h2" style={st.h}>{tr('Ta métamorphose')}</Txt>
             <Card>
               <View style={st.stageHero}>
                 <StageArt level={level} size={120} />
                 <View style={{ flex: 1 }}>
-                  <Txt v="caption">Niveau {level}</Txt>
+                  <Txt v="caption">{tr('Niveau {0}', level)}</Txt>
                   <Txt v="h2">{STAGES[Math.min(level, STAGES.length) - 1]}</Txt>
-                  <Txt v="small">{level < STAGES.length ? `Prochaine forme : ${STAGES[level].toLowerCase()}` : 'Forme finale atteinte'}</Txt>
+                  <Txt v="small">{level < STAGES.length ? tr('Prochaine forme : {0}', STAGES[level].toLowerCase()) : tr('Forme finale atteinte')}</Txt>
                 </View>
               </View>
               {STAGES.map((s, k) => {
@@ -151,7 +152,7 @@ export default function Progres() {
               })}
             </Card>
 
-            <Txt v="h2" style={st.h}>Badges</Txt>
+            <Txt v="h2" style={st.h}>{tr('Badges')}</Txt>
             <View style={st.badges}>
               {(Object.keys(BADGES) as BadgeId[]).map((b) => {
                 const own = badges.includes(b);

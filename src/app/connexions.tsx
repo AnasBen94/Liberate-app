@@ -16,6 +16,7 @@ import { fmtMinute } from '@/features/notifications/format';
 import { disableReminders, enableReminders } from '@/features/notifications/scheduler';
 import { useApp, type Integrations } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { tr, currentLang } from '@/i18n/tr';
 
 type CalKey = 'calendarRead' | 'calendarWrite';
 type HealthKey = 'healthSleep' | 'healthSteps' | 'healthWorkouts';
@@ -47,21 +48,21 @@ export default function Connexions() {
     setPending(null);
     refresh();
     if (a === 'granted') update({ [key]: true });
-    else setMsg({ where: 'agenda', text: accessHint(a) ?? 'Autorise l’accès à ton agenda pour activer ce lien.' });
+    else setMsg({ where: 'agenda', text: accessHint(a) ?? tr('Autorise l’accès à ton agenda pour activer ce lien.') });
   };
 
   const toggleHealth = async (key: HealthKey) => {
     setMsg(null);
     if (integ[key]) return update({ [key]: false });
     if (health !== 'ready') {
-      setMsg({ where: 'sante', text: accessHint(health) ?? 'Pas disponible sur ce téléphone.' });
+      setMsg({ where: 'sante', text: accessHint(health) ?? tr('Pas disponible sur ce téléphone.') });
       return;
     }
     setPending(key);
     const ok = await requestHealth({ sleep: false, steps: false, workouts: false, [SCOPE[key]]: true });
     setPending(null);
     if (ok) update({ [key]: true });
-    else setMsg({ where: 'sante', text: `Accès refusé. Tu peux l’autoriser dans ${HEALTH_NAME}.` });
+    else setMsg({ where: 'sante', text: tr('Accès refusé. Tu peux l’autoriser dans {0}.', HEALTH_NAME) });
   };
 
   const toggleReminder = async () => {
@@ -70,7 +71,7 @@ export default function Connexions() {
     setPending('reminder');
     const ok = await enableReminders('settings');
     setPending(null);
-    if (!ok) setMsg({ where: 'rappels', text: 'Les notifications sont bloquées. Autorise-les dans les réglages du téléphone.' });
+    if (!ok) setMsg({ where: 'rappels', text: tr('Les notifications sont bloquées. Autorise-les dans les réglages du téléphone.') });
   };
 
   const calOn = integ.calendarRead || integ.calendarWrite;
@@ -80,11 +81,11 @@ export default function Connexions() {
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
-        <Txt v="h2">Connexions</Txt>
+        <Txt v="h2">{tr('Connexions')}</Txt>
         <View style={{ width: 48 }} />
       </View>
 
@@ -95,68 +96,66 @@ export default function Connexions() {
             <View style={st.heroIcon}>
               <Glyph name="link" size={26} color={colors.white} />
             </View>
-            <Txt v="h3" style={{ color: colors.white, marginTop: space.sm }}>{count} lien{count > 1 ? 's' : ''} actif{count > 1 ? 's' : ''} sur 4</Txt>
-            <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center', marginTop: 2 }}>
-              Relie Liberate à ton téléphone : moins de saisie, des séances au bon moment. Rien ne s’active sans toi.
-            </Txt>
+            <Txt v="h3" style={{ color: colors.white, marginTop: space.sm }}>{tr('{0} lien{1} actif{2} sur 4', count, count > 1 ? 's' : '', count > 1 ? 's' : '')}</Txt>
+            <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center', marginTop: 2 }}>{tr('Relie Liberate à ton téléphone : moins de saisie, des séances au bon moment. Rien ne s’active sans toi.')}</Txt>
           </View>
         </Appear>
 
         <Appear index={1}>
-          <Section title="Agenda">
+          <Section title={tr('Agenda')}>
             <Row
               icon="calendar"
-              label="Trouver mes créneaux libres"
-              sub="Liberate lit tes rendez-vous pour placer tes séances. Ils restent sur ton téléphone."
-              right={<Switch on={integ.calendarRead} busy={pending === 'calendarRead'} onPress={() => toggleCalendar('calendarRead')} label="Trouver mes créneaux libres" />}
+              label={tr('Trouver mes créneaux libres')}
+              sub={tr('Liberate lit tes rendez-vous pour placer tes séances. Ils restent sur ton téléphone.')}
+              right={<Switch on={integ.calendarRead} busy={pending === 'calendarRead'} onPress={() => toggleCalendar('calendarRead')} label={tr('Trouver mes créneaux libres')} />}
             />
             <Row
               icon="calendarAdd"
-              label="Ajouter mes sorties"
-              sub="Chaque « J’y vais » arrive dans un calendrier « Liberate », avec un rappel une heure avant."
-              right={<Switch on={integ.calendarWrite} busy={pending === 'calendarWrite'} onPress={() => toggleCalendar('calendarWrite')} label="Ajouter mes sorties" />}
+              label={tr('Ajouter mes sorties')}
+              sub={tr('Chaque « J’y vais » arrive dans un calendrier « Liberate », avec un rappel une heure avant.')}
+              right={<Switch on={integ.calendarWrite} busy={pending === 'calendarWrite'} onPress={() => toggleCalendar('calendarWrite')} label={tr('Ajouter mes sorties')} />}
             />
-            <Row icon="dumbbell" label="Planifier mes séances" sub="Créneaux proposés, ajoutés en un geste." onPress={() => router.push('/programme')} last />
+            <Row icon="dumbbell" label={tr('Planifier mes séances')} sub={tr('Créneaux proposés, ajoutés en un geste.')} onPress={() => router.push('/programme')} last />
           </Section>
-          {msg?.where === 'agenda' ? <Note text={msg.text} action={cal === 'denied' ? ['Ouvrir les réglages', () => Linking.openSettings()] : undefined} /> : null}
+          {msg?.where === 'agenda' ? <Note text={msg.text} action={cal === 'denied' ? [tr('Ouvrir les réglages'), () => Linking.openSettings()] : undefined} /> : null}
         </Appear>
 
         <Appear index={2}>
           <Section title={HEALTH_TITLE}>
             <Row
               icon="moon"
-              label="Sommeil"
-              sub="Ta nuit se remplit toute seule dans le journal. Tu valides d’un geste."
-              right={<Switch on={integ.healthSleep} busy={pending === 'healthSleep'} onPress={() => toggleHealth('healthSleep')} label="Importer mon sommeil" />}
+              label={tr('Sommeil')}
+              sub={tr('Ta nuit se remplit toute seule dans le journal. Tu valides d’un geste.')}
+              right={<Switch on={integ.healthSleep} busy={pending === 'healthSleep'} onPress={() => toggleHealth('healthSleep')} label={tr('Importer mon sommeil')} />}
             />
             <Row
               icon="steps"
-              label="Pas"
-              sub="Un suivi « Pas » apparaît dans le journal, mis à jour à chaque ouverture."
-              right={<Switch on={integ.healthSteps} busy={pending === 'healthSteps'} onPress={() => toggleHealth('healthSteps')} label="Importer mes pas" />}
+              label={tr('Pas')}
+              sub={tr('Un suivi « Pas » apparaît dans le journal, mis à jour à chaque ouverture.')}
+              right={<Switch on={integ.healthSteps} busy={pending === 'healthSteps'} onPress={() => toggleHealth('healthSteps')} label={tr('Importer mes pas')} />}
             />
             <Row
               icon="activity"
-              label="Séances"
-              sub={`Tes séances guidées s’enregistrent dans ${WORKOUTS_IN}.`}
-              right={<Switch on={integ.healthWorkouts} busy={pending === 'healthWorkouts'} onPress={() => toggleHealth('healthWorkouts')} label="Enregistrer mes séances" />}
+              label={tr('Séances')}
+              sub={tr('Tes séances guidées s’enregistrent dans {0}.', WORKOUTS_IN)}
+              right={<Switch on={integ.healthWorkouts} busy={pending === 'healthWorkouts'} onPress={() => toggleHealth('healthWorkouts')} label={tr('Enregistrer mes séances')} />}
               last={health !== 'ready'}
             />
-            {health === 'ready' ? <Row icon="settings" label={`Gérer les accès dans ${HEALTH_NAME}`} onPress={openHealthApp} last /> : null}
+            {health === 'ready' ? <Row icon="settings" label={tr('Gérer les accès dans {0}', HEALTH_NAME)} onPress={openHealthApp} last /> : null}
           </Section>
           {msg?.where === 'sante' ? (
-            <Note text={msg.text} action={health === 'needs-app' ? ['Ouvrir le Play Store', () => Linking.openURL('market://details?id=com.google.android.apps.healthdata')] : undefined} />
+            <Note text={msg.text} action={health === 'needs-app' ? [tr('Ouvrir le Play Store'), () => Linking.openURL('market://details?id=com.google.android.apps.healthdata')] : undefined} />
           ) : null}
-          <Txt v="caption" style={st.privacy}>Sommeil et pas restent sur ton téléphone : Liberate ne les envoie jamais à son serveur.</Txt>
+          <Txt v="caption" style={st.privacy}>{tr('Sommeil et pas restent sur ton téléphone : Liberate ne les envoie jamais à son serveur.')}</Txt>
         </Appear>
 
         <Appear index={3}>
-          <Section title="Ne pas déranger">
+          <Section title={tr('Ne pas déranger')}>
             <Row
               icon="moon"
-              label="Pendant les séances et minuteurs"
-              sub="Ton téléphone reste silencieux, puis tout revient à la fin."
-              right={<Switch on={settings.autoFocus} onPress={() => updateSettings({ autoFocus: !settings.autoFocus })} label="Ne pas déranger pendant l’effort" />}
+              label={tr('Pendant les séances et minuteurs')}
+              sub={tr('Ton téléphone reste silencieux, puis tout revient à la fin.')}
+              right={<Switch on={settings.autoFocus} onPress={() => updateSettings({ autoFocus: !settings.autoFocus })} label={tr('Ne pas déranger pendant l’effort')} />}
             />
             <Row icon="settings" label={FOCUS_LABEL[focusState][0]} sub={FOCUS_LABEL[focusState][1]} onPress={() => setFocusSheet(true)} last />
           </Section>
@@ -170,16 +169,16 @@ export default function Connexions() {
         />
 
         <Appear index={4}>
-          <Section title="Notifications">
+          <Section title={tr('Notifications')}>
             <Row
               icon="bell"
-              label="Rappel quotidien"
-              sub={`Ton moment\u00A0: ${fmtMinute(settings.reminderAt, 'fr')}. Jamais pendant tes heures de silence.`}
-              right={<Switch on={settings.reminder} busy={pending === 'reminder'} onPress={toggleReminder} label="Rappel quotidien" />}
+              label={tr('Rappel quotidien')}
+              sub={tr('Ton moment : {0}. Jamais pendant tes heures de silence.', fmtMinute(settings.reminderAt, currentLang()))}
+              right={<Switch on={settings.reminder} busy={pending === 'reminder'} onPress={toggleReminder} label={tr('Rappel quotidien')} />}
             />
-            <Row icon="settings" label="Heure, silence, pause" onPress={() => router.push('/rappels')} last />
+            <Row icon="settings" label={tr('Heure, silence, pause')} onPress={() => router.push('/rappels')} last />
           </Section>
-          {msg?.where === 'rappels' ? <Note text={msg.text} action={['Ouvrir les réglages', () => Linking.openSettings()]} /> : null}
+          {msg?.where === 'rappels' ? <Note text={msg.text} action={[tr('Ouvrir les réglages'), () => Linking.openSettings()]} /> : null}
         </Appear>
       </ScrollView>
     </SafeAreaView>

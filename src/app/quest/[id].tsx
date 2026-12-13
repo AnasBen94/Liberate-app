@@ -22,23 +22,24 @@ import type { Quest } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, domains, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /** Durée de concentration proposée par défaut, selon la quête (en minutes). */
 const FOCUS: Record<string, number> = { gym: 45, learn: 25, mood: 5, sleep: 15, screen: 30, family: 15, friend: 15, couple: 30, outing: 45, meal: 15 };
 const PRESETS = [5, 15, 25, 45];
 
 const TIPS: Record<string, string> = {
-  gym: 'Échauffe-toi 5 minutes et note tes charges : la progression se voit sur plusieurs semaines, pas en une séance.',
-  meal: "Commence par les légumes et les protéines, mange lentement : ton corps met environ 20 minutes à sentir qu'il est rassasié.",
-  sleep: 'Écran coupé 30 minutes avant, chambre fraîche et sombre. Même heure de coucher le week-end, autant que possible.',
-  learn: "Une seule chose à la fois, téléphone dans une autre pièce. À la fin, résume en 3 phrases ce que tu as appris.",
+  gym: tr('Échauffe-toi 5 minutes et note tes charges : la progression se voit sur plusieurs semaines, pas en une séance.'),
+  meal: tr('Commence par les légumes et les protéines, mange lentement : ton corps met environ 20 minutes à sentir qu\'il est rassasié.'),
+  sleep: tr('Écran coupé 30 minutes avant, chambre fraîche et sombre. Même heure de coucher le week-end, autant que possible.'),
+  learn: tr('Une seule chose à la fois, téléphone dans une autre pièce. À la fin, résume en 3 phrases ce que tu as appris.'),
   mood: "Note une chose qui t'a pesé et une chose qui t'a fait du bien aujourd'hui. Pas besoin d'en écrire plus.",
-  family: "Un appel de 10 minutes compte plus qu'un long message. Pose une question précise sur leur semaine.",
-  friend: "Propose une date et un lieu tout de suite : « on se voit jeudi ? » marche mieux que « faudrait qu'on se voie ».",
-  couple: 'Un moment sans téléphone, même court. Demande ce qui a été le meilleur moment de sa journée.',
-  outing: "Sors sans but précis : marche, parc, expo gratuite. Le plus dur, c'est de passer la porte.",
+  family: tr('Un appel de 10 minutes compte plus qu\'un long message. Pose une question précise sur leur semaine.'),
+  friend: tr('Propose une date et un lieu tout de suite : « on se voit jeudi ? » marche mieux que « faudrait qu\'on se voie ».'),
+  couple: tr('Un moment sans téléphone, même court. Demande ce qui a été le meilleur moment de sa journée.'),
+  outing: tr('Sors sans but précis : marche, parc, expo gratuite. Le plus dur, c\'est de passer la porte.'),
   screen: 'Mets le téléphone en mode avion ou dans un tiroir. Prévois quoi faire à la place avant de commencer.',
-  irl: 'Arrive un peu en avance, présente-toi à quelqu\'un. Tu valides sur place, à partir de 30 minutes avant le début.',
+  irl: tr('Arrive un peu en avance, présente-toi à quelqu\'un. Tu valides sur place, à partir de 30 minutes avant le début.'),
 };
 
 export default function QuestDetail() {
@@ -66,10 +67,10 @@ export default function QuestDetail() {
   if (!q) {
     return (
       <SafeAreaView style={[st.safe, { padding: space.xl }]}>
-        <Txt v="h2">Cette quête n’est plus disponible</Txt>
-        <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>Elle a peut-être changé avec la nouvelle journée.</Txt>
+        <Txt v="h2">{tr('Cette quête n’est plus disponible')}</Txt>
+        <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>{tr('Elle a peut-être changé avec la nouvelle journée.')}</Txt>
         <PressableScale onPress={() => router.back()} style={[st.cta, { marginTop: space.xl }]}>
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Retour</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Retour')}</Txt>
         </PressableScale>
       </SafeAreaView>
     );
@@ -96,7 +97,7 @@ export default function QuestDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
         <Hero ill={ill} q={q} topInset={insets.top}>
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()}>
               <Glass radius={24} interactive style={st.round}>
                 <Glyph name="back" size={22} color={colors.dark} />
               </Glass>
@@ -126,9 +127,9 @@ export default function QuestDetail() {
           <View style={st.handle} />
           <View style={st.stats}>
             {[
-              ['Gain', `+${q.xp} XP`],
-              ['Domaine', d.label],
-              ['Série', `${streak} j`],
+              [tr('Gain'), `+${q.xp} XP`],
+              [tr('Domaine'), d.label],
+              [tr('Série'), tr('{0} j', streak)],
             ].map(([k, v]) => (
               <View key={k} style={st.stat}>
                 <Txt v="caption">{k}</Txt>
@@ -139,15 +140,15 @@ export default function QuestDetail() {
 
           <Animated.View entering={FadeInDown.delay(150).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <Txt v="h3">Mode focus</Txt>
+              <Txt v="h3">{tr('Mode focus')}</Txt>
               <FocusPill status={focus.status} onPress={() => setFocusSheet(true)} />
             </View>
-            <Txt v="small" style={{ marginTop: 2 }}>Lance le minuteur : ton téléphone passe en « Ne pas déranger » jusqu’à la fin. Tu peux valider quand tu veux.</Txt>
+            <Txt v="small" style={{ marginTop: 2 }}>{tr('Lance le minuteur : ton téléphone passe en « Ne pas déranger » jusqu’à la fin. Tu peux valider quand tu veux.')}</Txt>
             <FocusSheet visible={focusSheet} onClose={() => setFocusSheet(false)} onRetry={focus.retry} />
             <View style={{ alignItems: 'center', marginVertical: space.lg }}>
               <Ring value={timer.progress} size={210} stroke={14}>
-                <Txt v="display" style={{ fontSize: 44, lineHeight: 52 }} accessibilityLabel={`Temps restant ${fmtClock(timer.left)}`}>{fmtClock(timer.left)}</Txt>
-                <Txt v="small">{finished ? 'Terminé, bravo' : timer.running ? 'En cours' : 'Prêt'}</Txt>
+                <Txt v="display" style={{ fontSize: 44, lineHeight: 52 }} accessibilityLabel={tr('Temps restant {0}', fmtClock(timer.left))}>{fmtClock(timer.left)}</Txt>
+                <Txt v="small">{finished ? tr('Terminé, bravo') : timer.running ? tr('En cours') : tr('Prêt')}</Txt>
               </Ring>
             </View>
             <View style={st.presets}>
@@ -161,13 +162,13 @@ export default function QuestDetail() {
               })}
             </View>
             <View style={st.controls}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Recommencer" onPress={() => { tap(); setFinished(false); timer.reset(); }} style={st.ctrlSmall}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Recommencer')} onPress={() => { tap(); setFinished(false); timer.reset(); }} style={st.ctrlSmall}>
                 <Glyph name="reset" size={20} />
               </Pressable>
-              <PressableScale accessibilityRole="button" accessibilityLabel={timer.running ? 'Pause' : 'Démarrer'} onPress={() => { setFinished(false); if (timer.running) timer.pause(); else timer.start(); }} style={st.ctrlBig}>
+              <PressableScale accessibilityRole="button" accessibilityLabel={timer.running ? tr('Pause') : tr('Démarrer')} onPress={() => { setFinished(false); if (timer.running) timer.pause(); else timer.start(); }} style={st.ctrlBig}>
                 <Glyph name={timer.running ? 'pause' : 'play'} size={28} color={colors.white} filled />
               </PressableScale>
-              <Pressable accessibilityRole="button" accessibilityLabel="Ajouter 5 minutes" onPress={() => { tap(); timer.add(300); }} style={st.ctrlSmall}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter 5 minutes')} onPress={() => { tap(); timer.add(300); }} style={st.ctrlSmall}>
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>+5</Txt>
               </Pressable>
             </View>
@@ -178,8 +179,8 @@ export default function QuestDetail() {
               <PressableScale accessibilityRole="button" onPress={() => router.replace('/seance')} style={st.seance}>
                 <View style={st.seanceIcon}><Glyph name="dumbbell" size={22} color={colors.white} /></View>
                 <View style={{ flex: 1 }}>
-                  <Txt v="h3" style={{ color: colors.white }}>Séance guidée</Txt>
-                  <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>{session ? session.name : 'Full body'} · séries, charges et repos</Txt>
+                  <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
+                  <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
                 </View>
                 <Glyph name="next" size={22} color={colors.white} />
               </PressableScale>
@@ -189,9 +190,9 @@ export default function QuestDetail() {
           <Animated.View entering={FadeInDown.delay(280).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Glyph name="spark" size={18} color={colors.brand} />
-              <Txt v="h3">Le conseil du coach</Txt>
+              <Txt v="h3">{tr('Le conseil du coach')}</Txt>
             </View>
-            <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{TIPS[base] ?? 'Fais-la simplement, même en version courte : la régularité compte plus que la perfection.'}</Txt>
+            <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{TIPS[base] ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>
           </Animated.View>
         </View>
       </ScrollView>
@@ -199,7 +200,7 @@ export default function QuestDetail() {
       <Animated.View entering={FadeIn.delay(300)} style={st.bottom}>
         <Glass radius={0} style={[st.bottomGlass, { paddingBottom: insets.bottom + 12 }]}>
           {notice ? <Txt v="small" style={st.notice}>{notice}</Txt> : null}
-          <SwipeToConfirm label="Glisse quand c'est fait" doneLabel="Quête validée" done={isDone} onConfirm={confirm} tint={colors.dark} />
+          <SwipeToConfirm label={tr('Glisse quand c\'est fait')} doneLabel={tr('Quête validée')} done={isDone} onConfirm={confirm} tint={colors.dark} />
         </Glass>
       </Animated.View>
       <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#F2B544', '#FFFFFF']} originY={0.7} />

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DICTS, LANGS, pickLang, translate } from '../../i18n';
 import { fr } from '../../i18n/locales/fr';
 import { withName } from '../../features/welcome/content';
+import { locale } from '@/i18n/tr';
 
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
 
@@ -28,7 +29,7 @@ describe('traductions du premier lancement', () => {
   });
 
   it('choisit la langue de l’appareil, sinon l’anglais', () => {
-    expect(pickLang(['fr-FR'])).toBe('fr');
+    expect(pickLang([locale()])).toBe('fr');
     expect(pickLang(['zh-Hans-CN'])).toBe('zh');
     expect(pickLang(['pt_BR'])).toBe('pt');
     expect(pickLang(['ja-JP', 'de-DE'])).toBe('de');

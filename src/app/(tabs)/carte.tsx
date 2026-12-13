@@ -13,6 +13,7 @@ import { tap } from '@/lib/device';
 import { KIND_ORDER, PLACE_KINDS, distanceLabel, distanceM, pitchName, type Bbox, type Place, type PlaceKind, type PitchSport } from '@/lib/osm';
 import { directionsUrl, fetchPlaces } from '@/lib/places';
 import { colors, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /** Fond de carte OpenFreeMap (données OpenStreetMap) : gratuit, sans clé, couvre le monde entier. */
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
@@ -34,7 +35,9 @@ const ICON: Record<PlaceKind, GlyphName> = {
 /** Icône du sport précis d'un terrain. */
 const SPORT_ICON: Record<PitchSport, GlyphName> = { foot: 'goal', basket: 'ball', tennis: 'racket', volley: 'ball', hand: 'ball', multi: 'goal' };
 /** « Terrain de foot », « Restaurant »… */
-const kindName = (p: Place) => (p.kind === 'sport' ? pitchName(p.sport) : PLACE_KINDS[p.kind].unnamed);
+const kindName = (p: Place) => tr(p.kind === 'sport' ? pitchName(p.sport) : PLACE_KINDS[p.kind].unnamed);
+/** Les détails viennent en français d'osm.ts (partagé avec le serveur) : traduits morceau par morceau. */
+const detailText = (d?: string) => d?.split(' · ').map((x) => tr(x)).join(' · ');
 
 type LngLat = [number, number];
 
@@ -156,7 +159,7 @@ export default function Carte() {
             const icon = p.kind === 'sport' && p.sport ? SPORT_ICON[p.sport] : ICON[p.kind];
             return (
               <Marker key={p.id} id={p.id} lngLat={[p.lng, p.lat]} anchor="center" onPress={() => { tap(); setPicked(p); }}>
-                <View style={[st.pin, { backgroundColor: look.color }, on && st.pinOn]} accessibilityLabel={`${p.name}, ${kindName(p)}`}>
+                <View style={[st.pin, { backgroundColor: look.color }, on && st.pinOn]} accessibilityLabel={`${tr(p.name)}, ${kindName(p)}`}>
                   <Glyph name={icon} size={on ? 18 : 14} color={colors.white} strokeWidth={2.4} />
                 </View>
               </Marker>
@@ -171,19 +174,19 @@ export default function Carte() {
 
       <SafeAreaView edges={['top']} style={st.overlay} pointerEvents="box-none">
         <View style={{ paddingHorizontal: space.xl, paddingTop: space.md }}>
-          <PlaceHeader subtitle={me ? 'Autour de toi' : 'Active ta position pour voir autour de toi'} />
+          <PlaceHeader subtitle={me ? tr('Autour de toi') : tr('Active ta position pour voir autour de toi')} />
         </View>
         <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
-          <Chip label="Tout" on={kind === null} onPress={() => setKind(null)} />
+          <Chip label={tr('Tout')} on={kind === null} onPress={() => setKind(null)} />
           {KIND_ORDER.map((k) => (
-            <Chip key={k} label={PLACE_KINDS[k].label} icon={ICON[k]} iconColor={PLACE_KINDS[k].color} on={kind === k} onPress={() => setKind(kind === k ? null : k)} />
+            <Chip key={k} label={tr(PLACE_KINDS[k].label)} icon={ICON[k]} iconColor={PLACE_KINDS[k].color} on={kind === k} onPress={() => setKind(kind === k ? null : k)} />
           ))}
         </ScrollView>
         <View style={st.status} pointerEvents="none">
-          {zoomedOut ? <Txt v="caption" style={st.pill}>Zoome pour voir les lieux</Txt> : null}
-          {!zoomedOut && loading ? <Txt v="caption" style={st.pill}>Recherche des lieux… (la première fois peut prendre jusqu’à une minute)</Txt> : null}
-          {!zoomedOut && !loading && failed ? <Txt v="caption" style={st.pill}>Lieux indisponibles pour l’instant</Txt> : null}
-          {!zoomedOut && !loading && !failed && view && !shown.length ? <Txt v="caption" style={st.pill}>Aucun lieu de ce type ici</Txt> : null}
+          {zoomedOut ? <Txt v="caption" style={st.pill}>{tr('Zoome pour voir les lieux')}</Txt> : null}
+          {!zoomedOut && loading ? <Txt v="caption" style={st.pill}>{tr('Recherche des lieux… (la première fois peut prendre jusqu’à une minute)')}</Txt> : null}
+          {!zoomedOut && !loading && failed ? <Txt v="caption" style={st.pill}>{tr('Lieux indisponibles pour l’instant')}</Txt> : null}
+          {!zoomedOut && !loading && !failed && view && !shown.length ? <Txt v="caption" style={st.pill}>{tr('Aucun lieu de ce type ici')}</Txt> : null}
         </View>
       </SafeAreaView>
 
@@ -194,9 +197,9 @@ export default function Carte() {
           <View style={st.row} pointerEvents="box-none">
             <Pressable accessibilityRole="button" onPress={() => router.navigate('/(tabs)/sorties')} style={st.listBtn}>
               <Glyph name="list" size={20} color={colors.white} />
-              <Text style={st.listText}>Voir les sorties</Text>
+              <Text style={st.listText}>{tr('Voir les sorties')}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Me recentrer" onPress={recenter} style={st.round}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Me recentrer')} onPress={recenter} style={st.round}>
               <Glyph name="locate" size={22} color={colors.ink} />
             </Pressable>
           </View>
@@ -209,7 +212,7 @@ export default function Carte() {
 function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; onClose: () => void }) {
   const look = PLACE_KINDS[place.kind];
   const dist = me ? distanceLabel(distanceM({ lng: me[0], lat: me[1] }, place)) : null;
-  const sub = [kindName(place) === place.name ? null : kindName(place), place.detail, dist].filter(Boolean).join(' · ');
+  const sub = [kindName(place) === tr(place.name) ? null : kindName(place), detailText(place.detail), dist].filter(Boolean).join(' · ');
   return (
     <View style={st.card}>
       <View style={st.cardHead}>
@@ -217,15 +220,15 @@ function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; on
           <Glyph name={place.kind === 'sport' && place.sport ? SPORT_ICON[place.sport] : ICON[place.kind]} size={22} color={colors.white} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt v="h3" numberOfLines={2}>{place.name}</Txt>
+          <Txt v="h3" numberOfLines={2}>{tr(place.name)}</Txt>
           {sub ? <Txt v="small" numberOfLines={2}>{sub}</Txt> : null}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={onClose} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={onClose} hitSlop={10}>
           <Glyph name="close" size={22} color={colors.muted} />
         </Pressable>
       </View>
       {place.address ? <Txt v="small" style={st.line}>{place.address}</Txt> : null}
-      {place.hours ? <Txt v="small" style={st.line} numberOfLines={2}>Horaires : {place.hours}</Txt> : null}
+      {place.hours ? <Txt v="small" style={st.line} numberOfLines={2}>{tr('Horaires : {0}', place.hours)}</Txt> : null}
       <View style={st.actions}>
         <Pressable
           accessibilityRole="button"
@@ -236,12 +239,12 @@ function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; on
           }}
         >
           <Glyph name="navigate" size={18} color={colors.white} />
-          <Text style={[st.actionText, { color: colors.white }]}>Y aller</Text>
+          <Text style={[st.actionText, { color: colors.white }]}>{tr('Y aller')}</Text>
         </Pressable>
         {place.website ? (
           <Pressable accessibilityRole="button" style={st.action} onPress={() => Linking.openURL(place.website!).catch(() => undefined)}>
             <Glyph name="globe" size={18} color={colors.ink} />
-            <Text style={st.actionText}>Site web</Text>
+            <Text style={st.actionText}>{tr('Site web')}</Text>
           </Pressable>
         ) : null}
       </View>

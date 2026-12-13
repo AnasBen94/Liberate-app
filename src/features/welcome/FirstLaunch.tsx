@@ -33,6 +33,7 @@ import { enableReminders } from '../notifications/scheduler';
 import { DemoCard, DemoOutcome, WelcomeArt } from './art';
 import { DOMAIN_KEY, GOAL_CONTENT, questTitle, withName } from './content';
 import { EASE_IN_OUT, EASE_OUT, Footer, LanguageChip, LanguageSheet, MOTION, PrimaryButton, StepTitle, TextButton, TopBar, itemEnter, screenEnter, selectEnter } from './kit';
+import { tr } from '@/i18n/tr';
 
 /**
  * Premier lancement : révélation de la marque, accueil, démo, trois questions, aperçu de la journée,
@@ -422,7 +423,7 @@ function Welcome({ onStart, onSkip, onSignIn, onLang, revealing }: { onStart: ()
     <View style={{ flex: 1 }}>
       <View style={[st.wTop, { paddingTop: insets.top + 6 }]}>
         <LanguageChip light onPress={onLang} />
-        <View accessibilityRole="header" accessibilityLabel="Liberate">
+        <View accessibilityRole="header" accessibilityLabel={tr('Liberate')}>
           <Wordmark height={22} color={colors.white} />
         </View>
         <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8} style={st.wSkip}>

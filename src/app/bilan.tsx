@@ -13,6 +13,7 @@ import { localDay } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { useApp } from '@/store/app';
 import { colors, domainPastel, domains, fonts, space, type DomainId } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 const DAY = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const DOMAINS: DomainId[] = ['corps', 'esprit', 'liens', 'fun'];
@@ -21,8 +22,8 @@ const fmtRange = (week: string) => {
   const [y, m, d] = week.split('-').map(Number);
   const start = new Date(y, m - 1, d);
   const end = new Date(y, m - 1, d + 6);
-  const f = (x: Date) => x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-  return `du ${f(start)} au ${f(end)}`;
+  const f = (x: Date) => x.toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
+  return tr('du {0} au {1}', f(start), f(end));
 };
 
 /**
@@ -45,7 +46,7 @@ export default function Bilan() {
   const today = localDay();
   const w = useMemo(() => summarizeWeek(today, log, history, frozenDays), [today, log, history, frozenDays]);
   const quests = plan ? questsFor(profile, plan) : [];
-  const topTitle = w.top ? (quests.find((q) => q.id === w.top!.id)?.title ?? (w.top.id === 'irl' ? 'Sorties' : w.top.id)) : null;
+  const topTitle = w.top ? (quests.find((q) => q.id === w.top!.id)?.title ?? (w.top.id === 'irl' ? tr('Sorties') : w.top.id)) : null;
   const diff = w.quests - w.prevQuests;
   const max = Math.max(1, ...DOMAINS.map((d) => w.byDomain[d]));
   const suggestion = quests.find((q) => questDomain(q.id) === w.weakest);
@@ -54,25 +55,23 @@ export default function Bilan() {
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={st.title}>Bilan de la semaine</Text>
+          <Text accessibilityRole="header" style={st.title}>{tr('Bilan de la semaine')}</Text>
           <Text style={st.sub}>{fmtRange(w.week)}</Text>
         </View>
       </View>
       <ScrollView contentContainerStyle={st.body}>
         <Animated.View entering={itemEnter(0)} style={st.hero}>
           <Text style={st.big}>{w.quests}</Text>
-          <Text style={st.heroText}>
-            quête{w.quests > 1 ? 's' : ''} faite{w.quests > 1 ? 's' : ''} sur {w.activeDays} jour{w.activeDays > 1 ? 's' : ''}
-          </Text>
+          <Text style={st.heroText}>{tr('quête{0} faite{1} sur {2} jour{3}', w.quests > 1 ? 's' : '', w.quests > 1 ? 's' : '', w.activeDays, w.activeDays > 1 ? 's' : '')}</Text>
           <Text style={st.heroSmall}>
-            {diff > 0 ? `${diff} de plus que la semaine dernière.` : diff < 0 ? `${-diff} de moins que la semaine dernière, et c’est OK.` : 'Autant que la semaine dernière.'}
+            {diff > 0 ? tr('{0} de plus que la semaine dernière.', diff) : diff < 0 ? tr('{0} de moins que la semaine dernière, et c’est OK.', -diff) : tr('Autant que la semaine dernière.')}
           </Text>
-          <View style={st.week} accessibilityLabel={`Jours actifs : ${w.activeDays} sur 7`}>
+          <View style={st.week} accessibilityLabel={tr('Jours actifs : {0} sur 7', w.activeDays)}>
             {w.days.map((d, i) => (
               <View key={d.day} style={st.dayCol}>
                 <View style={[st.dayDot, d.count > 0 && st.dayOn, d.frozen && st.dayFrozen, d.future && { opacity: 0.35 }]}>
@@ -85,13 +84,13 @@ export default function Bilan() {
         </Animated.View>
 
         <Animated.View entering={itemEnter(1)} style={st.row3}>
-          <Stat icon="bolt" value={`${w.xp}`} label="XP gagnés" />
-          <Stat icon="flame" value={`${streak}`} label="jours de série" />
-          <Stat icon="snowflake" value={`${freezes}`} label={freezes > 1 ? 'gels en réserve' : 'gel en réserve'} />
+          <Stat icon="bolt" value={`${w.xp}`} label={tr('XP gagnés')} />
+          <Stat icon="flame" value={`${streak}`} label={tr('jours de série')} />
+          <Stat icon="snowflake" value={`${freezes}`} label={freezes > 1 ? tr('gels en réserve') : tr('gel en réserve')} />
         </Animated.View>
 
         <Animated.View entering={itemEnter(2)} style={st.card}>
-          <Text style={st.cardTitle}>Par domaine</Text>
+          <Text style={st.cardTitle}>{tr('Par domaine')}</Text>
           {DOMAINS.map((d) => (
             <View key={d} style={st.barRow} accessibilityLabel={`${domains[d].label} : ${w.byDomain[d]}`}>
               <Text style={st.barLabel}>{domains[d].label}</Text>
@@ -101,39 +100,35 @@ export default function Bilan() {
               <Text style={st.barValue}>{w.byDomain[d]}</Text>
             </View>
           ))}
-          {topTitle ? <Text style={st.note}>Ta régularité de la semaine : « {topTitle} », {w.top!.count} fois.</Text> : null}
+          {topTitle ? <Text style={st.note}>{tr('Ta régularité de la semaine : « {0} », {1} fois.', topTitle, w.top!.count)}</Text> : null}
         </Animated.View>
 
         {suggestion ? (
           <Animated.View entering={itemEnter(3)} style={st.card}>
-            <Text style={st.cardTitle}>Pour la semaine prochaine</Text>
-            <Text style={st.text}>
-              {domains[w.weakest].label} a été le domaine le plus calme. Une idée : « {suggestion.title} ».
-            </Text>
+            <Text style={st.cardTitle}>{tr('Pour la semaine prochaine')}</Text>
+            <Text style={st.text}>{tr('{0} a été le domaine le plus calme. Une idée : « {1}  ».', domains[w.weakest].label, suggestion.title)}</Text>
           </Animated.View>
         ) : null}
 
         <Animated.View entering={itemEnter(4)} style={st.card}>
-          <Text style={st.cardTitle}>Gels de série</Text>
-          <Text style={st.text}>
-            Un gel couvre automatiquement un jour manqué. Tu en reçois un nouveau chaque lundi (deux si tu as moins de 18 ans), jusqu’à 2 en réserve.
-          </Text>
+          <Text style={st.cardTitle}>{tr('Gels de série')}</Text>
+          <Text style={st.text}>{tr('Un gel couvre automatiquement un jour manqué. Tu en reçois un nouveau chaque lundi (deux si tu as moins de 18 ans), jusqu’à 2 en réserve.')}</Text>
         </Animated.View>
 
         <Animated.View entering={itemEnter(5)} style={[st.card, { backgroundColor: colors.brandSoft }]}>
-          <Text style={st.cardTitle}>Cette semaine, Liberate t’a-t-il été utile ?</Text>
+          <Text style={st.cardTitle}>{tr('Cette semaine, Liberate t’a-t-il été utile ?')}</Text>
           {answered == null ? (
             <View style={st.answers}>
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, true)} style={[st.answer, { backgroundColor: colors.dark }]}>
-                <Text style={[st.answerText, { color: colors.white }]}>Oui</Text>
+                <Text style={[st.answerText, { color: colors.white }]}>{tr('Oui')}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, false)} style={[st.answer, { backgroundColor: colors.white }]}>
-                <Text style={st.answerText}>Pas vraiment</Text>
+                <Text style={st.answerText}>{tr('Pas vraiment')}</Text>
               </Pressable>
             </View>
           ) : (
             <Text style={st.text} accessibilityLiveRegion="polite">
-              {answered ? 'Merci ! On garde le cap.' : 'Merci de le dire. Change l’heure de tes rappels ou passe en mode calme dans Réglages, Rappels.'}
+              {answered ? tr('Merci ! On garde le cap.') : tr('Merci de le dire. Change l’heure de tes rappels ou passe en mode calme dans Réglages, Rappels.')}
             </Text>
           )}
         </Animated.View>

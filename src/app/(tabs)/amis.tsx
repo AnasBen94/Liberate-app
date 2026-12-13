@@ -22,13 +22,14 @@ import {
 } from '@/lib/social';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 const ago = (t: number) => {
   const min = Math.max(0, Math.round((Date.now() - t) / 60000));
-  if (min < 1) return 'à l’instant';
-  if (min < 60) return `il y a ${min} min`;
+  if (min < 1) return tr('à l’instant');
+  if (min < 60) return tr('il y a {0} min', min);
   const h = Math.round(min / 60);
-  return h < 24 ? `il y a ${h} h` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  return h < 24 ? tr('il y a {0} h', h) : new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 };
 
 /** Un moment d'ami : la photo de ce qu'il fait, son selfie en médaillon (touche pour inverser). */
@@ -44,15 +45,15 @@ function MomentCard({ api, m, friend, onReport }: { api: SocialApi; m: Moment; f
           <Text style={st.name}>{friend.prenom}</Text>
           <Text style={st.meta}>{ago(m.createdAt)}</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Signaler le moment de ${friend.prenom}`} onPress={onReport} style={st.smallBtn} hitSlop={4}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Signaler le moment de {0}', friend.prenom)} onPress={onReport} style={st.smallBtn} hitSlop={4}>
           <Glyph name="flag" size={18} color={colors.muted} />
         </Pressable>
       </View>
       <View>
-        <MediaImage api={api} bucket="moments" media={big} style={st.momentBig} label={swap ? `Selfie de ${friend.prenom}` : `Ce que fait ${friend.prenom}`} />
+        <MediaImage api={api} bucket="moments" media={big} style={st.momentBig} label={swap ? tr('Selfie de {0}', friend.prenom) : tr('Ce que fait {0}', friend.prenom)} />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Inverser les deux photos"
+          accessibilityLabel={tr('Inverser les deux photos')}
           onPress={() => (tap(), setSwap((v) => !v))}
           style={st.inset}
         >
@@ -66,7 +67,7 @@ function MomentCard({ api, m, friend, onReport }: { api: SocialApi; m: Moment; f
         style={st.reply}
       >
         <Glyph name="chat" size={18} color={colors.ink} />
-        <Text style={st.replyText}>Répondre à {friend.prenom}</Text>
+        <Text style={st.replyText}>{tr('Répondre à {0}', friend.prenom)}</Text>
       </Pressable>
     </View>
   );
@@ -127,11 +128,11 @@ export default function Amis() {
       >
         <View style={st.head}>
           <View style={{ flex: 1 }}>
-            <Text accessibilityRole="header" style={st.title}>Amis</Text>
-            <Text style={st.sub}>{pseudo ? `@${pseudo}` : 'Ton moment du jour et tes discussions'}</Text>
+            <Text accessibilityRole="header" style={st.title}>{tr('Amis')}</Text>
+            <Text style={st.sub}>{pseudo ? `@${pseudo}` : tr('Ton moment du jour et tes discussions')}</Text>
           </View>
           {api ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un ami" onPress={() => (tap(), setInvite(true))} style={st.addBtn}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un ami')} onPress={() => (tap(), setInvite(true))} style={st.addBtn}>
               <Glyph name="userPlus" size={22} color={colors.white} />
             </Pressable>
           ) : null}
@@ -139,29 +140,29 @@ export default function Amis() {
 
         {!api ? (
           <View style={st.card}>
-            <Text style={st.cardTitle}>Les amis demandent un compte</Text>
-            <Text style={st.text}>Connecte ton compte Liberate pour ajouter des amis avec un code, partager ton moment du jour et discuter.</Text>
+            <Text style={st.cardTitle}>{tr('Les amis demandent un compte')}</Text>
+            <Text style={st.text}>{tr('Connecte ton compte Liberate pour ajouter des amis avec un code, partager ton moment du jour et discuter.')}</Text>
             <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={st.primary}>
-              <Text style={st.primaryText}>Ouvrir les réglages</Text>
+              <Text style={st.primaryText}>{tr('Ouvrir les réglages')}</Text>
             </Pressable>
           </View>
         ) : (
           <>
             {api.mode === 'demo' ? (
               <View style={st.demoBanner}>
-                <Text style={st.demoText}>Aperçu : Léa, Yanis et Inès sont des amis fictifs. Rien n’est envoyé.</Text>
+                <Text style={st.demoText}>{tr('Aperçu : Léa, Yanis et Inès sont des amis fictifs. Rien n’est envoyé.')}</Text>
               </View>
             ) : null}
-            {failed ? <Text style={[st.text, { color: colors.danger }]}>Impossible de charger. Tire vers le bas pour réessayer.</Text> : null}
+            {failed ? <Text style={[st.text, { color: colors.danger }]}>{tr('Impossible de charger. Tire vers le bas pour réessayer.')}</Text> : null}
 
             {/* Demandes d'amis reçues par recherche */}
             {requests.length > 0 ? (
               <View style={st.card}>
                 <Text accessibilityRole="header" style={st.cardTitle}>
-                  {requests.length > 1 ? `${requests.length} demandes d’amis` : 'Une demande d’ami'}
+                  {requests.length > 1 ? tr('{0} demandes d’amis', requests.length) : tr('Une demande d’ami')}
                 </Text>
                 {requests.map((r) => {
-                  const who = r.prenom || (r.pseudo ? `@${r.pseudo}` : 'Quelqu’un');
+                  const who = r.prenom || (r.pseudo ? `@${r.pseudo}` : tr('Quelqu’un'));
                   const answer = async (accept: boolean) => {
                     tap();
                     setRequests((cur) => cur.filter((x) => x.id !== r.id));
@@ -179,7 +180,7 @@ export default function Amis() {
                         </View>
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={`Signaler ou bloquer ${who}`}
+                          accessibilityLabel={tr('Signaler ou bloquer {0}', who)}
                           onPress={() => setReport({ friend: { id: r.id, prenom: who } })}
                           style={st.smallBtn}
                         >
@@ -187,17 +188,17 @@ export default function Amis() {
                         </Pressable>
                       </View>
                       <View style={st.row}>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`Refuser la demande de ${who}`} onPress={() => void answer(false)} style={[st.answer, { backgroundColor: colors.field }]}>
-                          <Text style={[st.answerText, { color: colors.ink }]}>Refuser</Text>
+                        <Pressable accessibilityRole="button" accessibilityLabel={tr('Refuser la demande de {0}', who)} onPress={() => void answer(false)} style={[st.answer, { backgroundColor: colors.field }]}>
+                          <Text style={[st.answerText, { color: colors.ink }]}>{tr('Refuser')}</Text>
                         </Pressable>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`Accepter la demande de ${who}`} onPress={() => void answer(true)} style={st.answer}>
-                          <Text style={st.answerText}>Accepter</Text>
+                        <Pressable accessibilityRole="button" accessibilityLabel={tr('Accepter la demande de {0}', who)} onPress={() => void answer(true)} style={st.answer}>
+                          <Text style={st.answerText}>{tr('Accepter')}</Text>
                         </Pressable>
                       </View>
                     </View>
                   );
                 })}
-                <Text style={st.meta}>Refuser ne prévient pas la personne.</Text>
+                <Text style={st.meta}>{tr('Refuser ne prévient pas la personne.')}</Text>
               </View>
             ) : null}
 
@@ -206,25 +207,21 @@ export default function Amis() {
               <View style={[st.card, { backgroundColor: colors.dark }]}>
                 <View style={st.row}>
                   <Glyph name="camera" size={22} color={colors.white} />
-                  <Text style={[st.cardTitle, { color: colors.white }]}>Ton moment du jour</Text>
+                  <Text style={[st.cardTitle, { color: colors.white }]}>{tr('Ton moment du jour')}</Text>
                 </View>
-                <Text style={[st.text, { color: 'rgba(255,255,255,0.85)' }]}>
-                  Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.
-                </Text>
+                <Text style={[st.text, { color: 'rgba(255,255,255,0.85)' }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
                 {today.postedCount > 0 ? (
-                  <View style={st.locked} accessibilityLabel={`${today.postedCount} ami${today.postedCount > 1 ? 's ont' : ' a'} déjà posté`}>
+                  <View style={st.locked} accessibilityLabel={tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}>
                     {Array.from({ length: Math.min(3, today.postedCount) }, (_, i) => (
                       <View key={i} style={[st.blurTile, { transform: [{ rotate: `${(i - 1) * 6}deg` }] }]}>
                         <Glyph name="lock" size={18} color="rgba(255,255,255,0.7)" />
                       </View>
                     ))}
-                    <Text style={[st.meta, { color: 'rgba(255,255,255,0.8)', flex: 1 }]}>
-                      {today.postedCount} ami{today.postedCount > 1 ? 's ont' : ' a'} déjà posté
-                    </Text>
+                    <Text style={[st.meta, { color: 'rgba(255,255,255,0.8)', flex: 1 }]}>{tr('{0} ami{1}  déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
                   </View>
                 ) : null}
                 <Pressable accessibilityRole="button" onPress={() => router.push('/moment')} style={[st.primary, { backgroundColor: colors.white }]}>
-                  <Text style={[st.primaryText, { color: colors.ink }]}>Prendre mon moment</Text>
+                  <Text style={[st.primaryText, { color: colors.ink }]}>{tr('Prendre mon moment')}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -232,20 +229,20 @@ export default function Amis() {
             {today?.mine ? (
               <View style={st.mineRow}>
                 <View>
-                  <MediaImage api={api} bucket="moments" media={today.mine.back} style={st.mineThumb} label="Ton moment du jour" />
+                  <MediaImage api={api} bucket="moments" media={today.mine.back} style={st.mineThumb} label={tr('Ton moment du jour')} />
                   <View style={st.mineInset}>
                     <MediaImage api={api} bucket="moments" media={today.mine.front} style={StyleSheet.absoluteFill} label="" />
                   </View>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={st.cardTitle}>Ton moment est posté</Text>
-                  <Text style={st.meta}>{today.mine.caption ?? 'Sans légende'} · {ago(today.mine.createdAt)}</Text>
+                  <Text style={st.cardTitle}>{tr('Ton moment est posté')}</Text>
+                  <Text style={st.meta}>{today.mine.caption ?? tr('Sans légende')} · {ago(today.mine.createdAt)}</Text>
                 </View>
               </View>
             ) : null}
 
             {today?.mine && today.friends.length === 0 ? (
-              <Text style={st.text}>Aucun ami n’a encore posté aujourd’hui. Leurs moments apparaîtront ici.</Text>
+              <Text style={st.text}>{tr('Aucun ami n’a encore posté aujourd’hui. Leurs moments apparaîtront ici.')}</Text>
             ) : null}
             {today?.friends.map((m) => {
               const f = byId.get(m.userId);
@@ -253,13 +250,13 @@ export default function Amis() {
             })}
 
             {/* Discussions */}
-            <Text accessibilityRole="header" style={st.section}>Discussions</Text>
+            <Text accessibilityRole="header" style={st.section}>{tr('Discussions')}</Text>
             {friends.length === 0 && !loading ? (
               <View style={st.card}>
-                <Text style={st.cardTitle}>Ajoute ton premier ami</Text>
-                <Text style={st.text}>Cherche son pseudo, ou échangez vos codes. Seuls tes amis peuvent t’écrire.</Text>
+                <Text style={st.cardTitle}>{tr('Ajoute ton premier ami')}</Text>
+                <Text style={st.text}>{tr('Cherche son pseudo, ou échangez vos codes. Seuls tes amis peuvent t’écrire.')}</Text>
                 <Pressable accessibilityRole="button" onPress={() => setInvite(true)} style={st.primary}>
-                  <Text style={st.primaryText}>Ajouter un ami</Text>
+                  <Text style={st.primaryText}>{tr('Ajouter un ami')}</Text>
                 </Pressable>
               </View>
             ) : (
@@ -271,7 +268,7 @@ export default function Amis() {
                     <Pressable
                       key={f.id}
                       accessibilityRole="button"
-                      accessibilityLabel={`${f.prenom}${unread ? ', nouveau message' : ''}${last ? `, ${preview(last)}` : ''}`}
+                      accessibilityLabel={`${f.prenom}${unread ? tr(', nouveau message') : ''}${last ? `, ${preview(last)}` : ''}`}
                       onPress={() => router.push({ pathname: '/chat/[id]', params: { id: f.id, name: f.prenom } })}
                       style={[st.chatRow, i > 0 && st.chatSep]}
                     >
@@ -282,7 +279,7 @@ export default function Amis() {
                           {last ? <Text style={st.meta}>{ago(last.createdAt)}</Text> : null}
                         </View>
                         <Text style={[st.preview, unread && { color: colors.ink, fontFamily: fonts.semibold }]} numberOfLines={1}>
-                          {last ? `${last.from === api.me ? 'Toi : ' : ''}${preview(last)}` : 'Dis bonjour'}
+                          {last ? `${last.from === api.me ? tr('Toi : ') : ''}${preview(last)}` : tr('Dis bonjour')}
                         </Text>
                       </View>
                       {unread ? <View style={st.unread} /> : null}
@@ -291,9 +288,7 @@ export default function Amis() {
                 })}
               </View>
             )}
-            <Text style={st.note}>
-              Tes moments et messages ne sont visibles que par tes amis. Appui long sur un message pour le signaler.
-            </Text>
+            <Text style={st.note}>{tr('Tes moments et messages ne sont visibles que par tes amis. Appui long sur un message pour le signaler.')}</Text>
           </>
         )}
       </ScrollView>

@@ -12,9 +12,10 @@ import type { SleepEntry } from '@/lib/trackers';
 
 import type { HealthAccess, HealthScopes } from './health';
 import { mainSleep, nightWindowStart } from './sleep';
+import { tr } from '@/i18n/tr';
 
 export type { HealthAccess, HealthScopes } from './health';
-export const HEALTH_NAME = 'Santé';
+export const HEALTH_NAME = tr('Santé');
 
 // Valeurs Apple pour le sommeil : 0 = au lit, 2 = éveillé ; le reste = endormi (cœur, profond, paradoxal).
 const IN_BED = 0;
@@ -91,7 +92,7 @@ export async function saveWorkout(start: Date, end: Date, title: string): Promis
   const h = await hk();
   if (!h) return false;
   try {
-    await h.saveWorkoutSample(h.WorkoutActivityType.traditionalStrengthTraining, [], start, end, undefined, { HKWorkoutBrandName: 'Liberate', Titre: title });
+    await h.saveWorkoutSample(h.WorkoutActivityType.traditionalStrengthTraining, [], start, end, undefined, { HKWorkoutBrandName: tr('Liberate'), Titre: title });
     return true;
   } catch {
     return false;

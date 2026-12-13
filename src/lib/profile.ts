@@ -1,17 +1,18 @@
 import type { GoalId, Profile } from './types';
 import type { DomainId } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 export const GOALS: { id: GoalId; domain: DomainId; label: string }[] = [
-  { id: 'salle', domain: 'corps', label: 'Aller à la salle régulièrement' },
-  { id: 'nutri', domain: 'corps', label: 'Mieux manger, suivre mes calories' },
-  { id: 'sommeil', domain: 'corps', label: 'Mieux dormir' },
-  { id: 'apprendre', domain: 'esprit', label: 'Apprendre quelque chose de nouveau' },
-  { id: 'moral', domain: 'esprit', label: 'Prendre soin de mon moral' },
-  { id: 'famille', domain: 'liens', label: 'Plus de temps avec ma famille' },
-  { id: 'amis', domain: 'liens', label: 'Voir plus mes amis' },
-  { id: 'couple', domain: 'liens', label: 'Prendre soin de mon couple' },
-  { id: 'sortir', domain: 'fun', label: 'Sortir et découvrir plus' },
-  { id: 'ecran', domain: 'fun', label: 'Moins de temps sur mon téléphone' },
+  { id: 'salle', domain: 'corps', label: tr('Aller à la salle régulièrement') },
+  { id: 'nutri', domain: 'corps', label: tr('Mieux manger, suivre mes calories') },
+  { id: 'sommeil', domain: 'corps', label: tr('Mieux dormir') },
+  { id: 'apprendre', domain: 'esprit', label: tr('Apprendre quelque chose de nouveau') },
+  { id: 'moral', domain: 'esprit', label: tr('Prendre soin de mon moral') },
+  { id: 'famille', domain: 'liens', label: tr('Plus de temps avec ma famille') },
+  { id: 'amis', domain: 'liens', label: tr('Voir plus mes amis') },
+  { id: 'couple', domain: 'liens', label: tr('Prendre soin de mon couple') },
+  { id: 'sortir', domain: 'fun', label: tr('Sortir et découvrir plus') },
+  { id: 'ecran', domain: 'fun', label: tr('Moins de temps sur mon téléphone') },
 ];
 
 export const MAX_GOALS = 3;
@@ -70,4 +71,4 @@ export const fmtHours = (h: number) => {
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
 };
 
-export const fmtNumber = (n: number) => Math.round(n).toLocaleString('fr-FR');
+export const fmtNumber = (n: number) => Math.round(n).toLocaleString(locale());

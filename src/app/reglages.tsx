@@ -17,6 +17,7 @@ import { signOut } from '@/lib/supabase';
 import { deleteAccountRemote } from '@/lib/sync';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { tr, currentLang } from '@/i18n/tr';
 
 
 
@@ -48,7 +49,7 @@ export default function Reglages() {
     }
     const r = await deleteAccountRemote();
     if (!r.ok) {
-      setMsg("La suppression n'a pas abouti. Réessaie dans un instant.");
+      setMsg(tr('La suppression n\'a pas abouti. Réessaie dans un instant.'));
       return;
     }
     track('account_deleted');
@@ -59,26 +60,26 @@ export default function Reglages() {
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
-        <Txt v="h2">Réglages</Txt>
+        <Txt v="h2">{tr('Réglages')}</Txt>
         <View style={{ width: 48 }} />
       </View>
       <ScrollView contentContainerStyle={st.body}>
         <Appear index={0}>
-          <Section title="Connexions">
-            <Row icon="link" label="Agenda, Santé, Ne pas déranger" sub="Ce que Liberate peut faire avec ton téléphone." onPress={() => router.push('/connexions')} last />
+          <Section title={tr('Connexions')}>
+            <Row icon="link" label={tr('Agenda, Santé, Ne pas déranger')} sub={tr('Ce que Liberate peut faire avec ton téléphone.')} onPress={() => router.push('/connexions')} last />
           </Section>
         </Appear>
 
         <Appear index={0}>
-          <Section title="Rappels">
+          <Section title={tr('Rappels')}>
             <Row
               icon={settings.reminder ? 'bell' : 'bellOff'}
-              label="Rappels"
-              sub={settings.reminder ? `Activés · ton moment\u00A0: ${fmtMinute(settings.reminderAt, 'fr')}${settings.calmMode ? ' · mode calme' : ''}` : 'Désactivés'}
+              label={tr('Rappels')}
+              sub={settings.reminder ? tr('Activés · ton moment : {0}{1}', fmtMinute(settings.reminderAt, currentLang()), settings.calmMode ? tr(' · mode calme') : '') : tr('Désactivés')}
               onPress={() => router.push('/rappels')}
               last
             />
@@ -86,41 +87,41 @@ export default function Reglages() {
         </Appear>
 
         <Appear index={1}>
-          <Section title="Expérience">
-            <Row icon="spark" label="Vibrations" sub="Petits retours tactiles quand tu valides ou touches un bouton." right={<Switch on={settings.haptics} onPress={() => updateSettings({ haptics: !settings.haptics })} label="Vibrations" />} last />
+          <Section title={tr('Expérience')}>
+            <Row icon="spark" label={tr('Vibrations')} sub={tr('Petits retours tactiles quand tu valides ou touches un bouton.')} right={<Switch on={settings.haptics} onPress={() => updateSettings({ haptics: !settings.haptics })} label={tr('Vibrations')} />} last />
           </Section>
         </Appear>
 
         <Appear index={2}>
-          <Section title="Mode focus">
-            <Row icon="moon" label="Ne pas déranger pendant l'effort" sub="Séances guidées et minuteurs : ton téléphone reste silencieux, puis tout revient à la fin." right={<Switch on={settings.autoFocus} onPress={() => updateSettings({ autoFocus: !settings.autoFocus })} label="Ne pas déranger pendant l'effort" />} />
+          <Section title={tr('Mode focus')}>
+            <Row icon="moon" label={tr('Ne pas déranger pendant l\'effort')} sub={tr('Séances guidées et minuteurs : ton téléphone reste silencieux, puis tout revient à la fin.')} right={<Switch on={settings.autoFocus} onPress={() => updateSettings({ autoFocus: !settings.autoFocus })} label={tr('Ne pas déranger pendant l\'effort')} />} />
             <Row icon="settings" label={FOCUS_LABEL[focusState][0]} sub={FOCUS_LABEL[focusState][1]} onPress={() => setFocusSheet(true)} last />
           </Section>
         </Appear>
         <FocusSheet visible={focusSheet} onClose={() => { setFocusSheet(false); setTick((t) => t + 1); }} />
 
         <Appear index={3}>
-          <Section title="Confidentialité">
-            <Row icon="heart" label="Données santé" sub="Poids, sommeil, humeur et repas. Sans ton accord, elles restent sur ton téléphone." right={<Switch on={p.consent.sante} onPress={() => setHealthConsent(!p.consent.sante)} label="Données santé" />} />
-            <Row icon="lock" label="Politique de confidentialité" sub="Ce que Liberate garde, où, et comment tout supprimer." onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} last />
+          <Section title={tr('Confidentialité')}>
+            <Row icon="heart" label={tr('Données santé')} sub={tr('Poids, sommeil, humeur et repas. Sans ton accord, elles restent sur ton téléphone.')} right={<Switch on={p.consent.sante} onPress={() => setHealthConsent(!p.consent.sante)} label={tr('Données santé')} />} />
+            <Row icon="lock" label={tr('Politique de confidentialité')} sub={tr('Ce que Liberate garde, où, et comment tout supprimer.')} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} last />
           </Section>
         </Appear>
 
         <Appear index={4}>
-          <Section title="Compte">
-            <Row icon="profile" label="Modifier mes réponses" onPress={() => router.push('/edit-profile')} />
+          <Section title={tr('Compte')}>
+            <Row icon="profile" label={tr('Modifier mes réponses')} onPress={() => router.push('/edit-profile')} />
             {paywallEnabled ? (
-              <Row icon="trophy" label={premium ? 'Liberate Premium' : 'Passer à Premium'} sub={premium ? 'Abonnement actif' : 'Scan photo, coach illimité, programmes complets'} onPress={() => router.push('/paywall')} />
+              <Row icon="trophy" label={premium ? tr('Liberate Premium') : tr('Passer à Premium')} sub={premium ? tr('Abonnement actif') : tr('Scan photo, coach illimité, programmes complets')} onPress={() => router.push('/paywall')} />
             ) : null}
-            <Row icon="close" label="Se déconnecter" onPress={async () => { await signOut(); reset(); router.replace('/intro'); }} last />
+            <Row icon="close" label={tr('Se déconnecter')} onPress={async () => { await signOut(); reset(); router.replace('/intro'); }} last />
           </Section>
         </Appear>
 
         <Pressable accessibilityRole="button" onPress={del} style={st.danger}>
-          <Txt v="label" style={{ color: colors.danger, fontFamily: fonts.semibold }}>{armed ? 'Appuie encore pour tout supprimer' : 'Supprimer mon compte et mes données'}</Txt>
+          <Txt v="label" style={{ color: colors.danger, fontFamily: fonts.semibold }}>{armed ? tr('Appuie encore pour tout supprimer') : tr('Supprimer mon compte et mes données')}</Txt>
         </Pressable>
         {msg ? <Txt v="small" style={{ color: colors.danger, textAlign: 'center', marginTop: 8 }}>{msg}</Txt> : null}
-        <Txt v="caption" style={{ textAlign: 'center', marginTop: space.xl }}>Liberate · version 1.0</Txt>
+        <Txt v="caption" style={{ textAlign: 'center', marginTop: space.xl }}>{tr('Liberate · version 1.0')}</Txt>
       </ScrollView>
     </SafeAreaView>
   );

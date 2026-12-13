@@ -28,6 +28,7 @@ import { localDay } from '@/lib/progression';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, fonts, radius, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const PREVIEW = 3;
 
@@ -75,19 +76,19 @@ export default function Sorties() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Gratuit ce soir, sport avec Karim…"
+              placeholder={tr('Gratuit ce soir, sport avec Karim…')}
               placeholderTextColor={colors.muted}
               style={st.searchInput}
               returnKeyType="search"
-              accessibilityLabel="Rechercher une sortie, par exemple gratuit ce soir"
+              accessibilityLabel={tr('Rechercher une sortie, par exemple gratuit ce soir')}
             />
             {query ? (
-              <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Effacer" hitSlop={10}>
+              <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={tr('Effacer')} hitSlop={10}>
                 <Glyph name="close" size={18} color={colors.muted} />
               </Pressable>
             ) : null}
           </View>
-          <RoundButton icon="plus" label="Créer un plan" onPress={() => router.push('/new-plan')} dark size={52} />
+          <RoundButton icon="plus" label={tr('Créer un plan')} onPress={() => router.push('/new-plan')} dark size={52} />
         </View>
 
         <View style={st.cats}>
@@ -106,7 +107,7 @@ export default function Sorties() {
         {/* Tes plans : le check-in « J'y suis » s'ouvre 30 min avant. */}
         {irlPlans.length > 0 && !searching ? (
           <>
-            <View style={st.sectionGap}><SectionHead title="Tes plans" /></View>
+            <View style={st.sectionGap}><SectionHead title={tr('Tes plans')} /></View>
             <View style={st.list}>
               {irlPlans.map((pl) => {
                 const isToday = pl.day === today;
@@ -125,12 +126,12 @@ export default function Sorties() {
                     </View>
                     {open ? (
                       <Pressable accessibilityRole="button" onPress={() => checkIn(pl.id)} style={st.checkBtn}>
-                        <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>J’y suis · +{IRL_XP}</Txt>
+                        <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('J’y suis · +{0}', IRL_XP)}</Txt>
                       </Pressable>
                     ) : checked ? (
-                      <Txt v="caption" style={{ color: colors.success, fontFamily: fonts.semibold }}>Fait ✓</Txt>
+                      <Txt v="caption" style={{ color: colors.success, fontFamily: fonts.semibold }}>{tr('Fait ✓')}</Txt>
                     ) : isToday ? (
-                      <Txt v="caption">{`Dès ${whenLabel(pl.time - 30)}`}</Txt>
+                      <Txt v="caption">{tr('Dès {0}', whenLabel(pl.time - 30))}</Txt>
                     ) : null}
                   </View>
                 );
@@ -141,7 +142,7 @@ export default function Sorties() {
 
         {searching ? (
           <>
-            <View style={st.sectionGap}><SectionHead title={`${results.length} résultat${results.length > 1 ? 's' : ''}`} /></View>
+            <View style={st.sectionGap}><SectionHead title={tr('{0} résultat{1}', results.length, results.length > 1 ? 's' : '')} /></View>
             <View style={st.list}>
               {results.map((e, i) => <Appear key={e.id} index={i}><EventRow e={e} /></Appear>)}
             </View>
@@ -149,15 +150,15 @@ export default function Sorties() {
         ) : (
           <>
             <View style={st.sectionGap}>
-              <SectionHead title="Recommandé pour toi" onMore={reco.length > PREVIEW ? () => setAllReco((v) => !v) : undefined} moreLabel={allReco ? 'Voir moins' : 'Tout voir'} />
+              <SectionHead title={tr('Recommandé pour toi')} onMore={reco.length > PREVIEW ? () => setAllReco((v) => !v) : undefined} moreLabel={allReco ? tr('Voir moins') : tr('Tout voir')} />
             </View>
             <View style={st.list}>
               {reco.length ? (
                 (allReco ? reco : reco.slice(0, PREVIEW)).map((e, i) => <Appear key={e.id} index={i}><EventRow e={e} /></Appear>)
               ) : (
                 <View style={st.empty}>
-                  <Txt v="h3">Rien dans cette catégorie</Txt>
-                  <Txt v="small" style={{ marginTop: 4 }}>Essaie une autre catégorie, ou crée ton propre plan.</Txt>
+                  <Txt v="h3">{tr('Rien dans cette catégorie')}</Txt>
+                  <Txt v="small" style={{ marginTop: 4 }}>{tr('Essaie une autre catégorie, ou crée ton propre plan.')}</Txt>
                 </View>
               )}
             </View>
@@ -165,7 +166,7 @@ export default function Sorties() {
             {friends.length ? (
               <>
                 <View style={st.sectionGap}>
-                  <SectionHead title="Populaire chez tes amis" onMore={friends.length > PREVIEW ? () => setAllFriends((v) => !v) : undefined} moreLabel={allFriends ? 'Voir moins' : 'Tout voir'} />
+                  <SectionHead title={tr('Populaire chez tes amis')} onMore={friends.length > PREVIEW ? () => setAllFriends((v) => !v) : undefined} moreLabel={allFriends ? tr('Voir moins') : tr('Tout voir')} />
                 </View>
                 <View style={st.list}>
                   {(allFriends ? friends : friends.slice(0, PREVIEW)).map((e, i) => <Appear key={e.id} index={i}><EventRow e={e} /></Appear>)}
@@ -174,7 +175,7 @@ export default function Sorties() {
             ) : null}
           </>
         )}
-        <Txt v="caption" style={{ marginTop: space.xl, textAlign: 'center' }}>Événements et amis d’exemple. Les vrais agendas arrivent avec la prochaine version.</Txt>
+        <Txt v="caption" style={{ marginTop: space.xl, textAlign: 'center' }}>{tr('Événements et amis d’exemple. Les vrais agendas arrivent avec la prochaine version.')}</Txt>
       </ScrollView>
     </SafeAreaView>
   );
