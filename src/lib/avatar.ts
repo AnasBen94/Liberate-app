@@ -73,7 +73,7 @@ function eyeOptions(): Option<string>[] {
   return [
     ...BARE_EYES.map((id, i) => ({ value: id, label: `Yeux ${i + 1}` })),
     ...glasses.map((id, i) => ({ value: id, label: `Lunettes ${i + 1}` })),
-    ...SUNGLASSES.map((id, i) => ({ value: id, label: `Lunettes de soleil ${i + 1}`, level: 2 + i })),
+    ...SUNGLASSES.map((id, i) => ({ value: id, label: `Soleil ${i + 1}`, level: 2 + i })),
   ];
 }
 
@@ -134,15 +134,18 @@ function withExpression(cfg: AvatarConfig): { cfg: AvatarConfig; custom?: Custom
   return { cfg: out, custom: bare ? e.custom : undefined };
 }
 
-/** Coiffures du pack écartées : elles laissent le haut du crâne à découvert. */
-export const ODD_HAIRS = ['31'];
+/**
+ * Coiffures du pack écartées pour un rendu homogène : celle qui laisse le haut du crâne à découvert, et celles en
+ * hachures ou motifs (gribouillis, spirales, pointillés) qui tranchent avec les aplats noirs des autres.
+ */
+export const ODD_HAIRS = ['26', '31', '32', '42'];
 
 const GESTURE_LABELS: Record<string, string> = {
   '1': 'Téléphone', '2': 'Main', '3': 'OK', '4': 'Doigt levé', '5': 'OK bras long', '7': 'Doigt bras long', '9': 'Coucou', '10': 'Coucou à deux mains', '11': 'Coucou et OK', '12': 'Coucou et doigt',
 };
 
 export const CATEGORIES: Category[] = [
-  { id: 'hair', label: 'Coiffure', kind: 'item', options: items('hair', 'Coiffure', 44, { none: 'Crâne rasé' }).filter((o) => !ODD_HAIRS.includes(o.value)) },
+  { id: 'hair', label: 'Coiffure', kind: 'item', options: items('hair', 'Coiffure', 44, { none: 'Crâne rasé' }).filter((o) => !ODD_HAIRS.includes(o.value)).map((o, i) => (o.value === NONE ? o : { ...o, label: `Coiffure ${i}` })) },
   { id: 'eyes', label: 'Yeux', kind: 'item', face: true, options: eyeOptions() },
   { id: 'brows', label: 'Sourcils', kind: 'item', face: true, options: items('brows', 'Sourcils', 13, { none: 'Aucun' }) },
   { id: 'expression', label: 'Expression', kind: 'item', face: true, options: [{ value: NONE, label: 'Normale' }, ...EXPRESSIONS.map((e) => ({ value: e.id, label: e.label, ...(e.level ? { level: e.level } : {}) }))] },
