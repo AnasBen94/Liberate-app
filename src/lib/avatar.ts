@@ -75,8 +75,11 @@ function eyeOptions(): Option<string>[] {
   ];
 }
 
-/** Bouches du pack écartées : traits de côté, gribouillis et formes tordues qui rendent mal sur un visage. */
-export const ODD_LIPS = ['9', '10', '16', '17', '18', '19', '20'];
+/**
+ * Bouches du pack écartées pour ne garder que des styles classiques (lèvres, sourires, bouche entrouverte) :
+ * traits de côté, gribouillis, formes tordues, langue tirée, « O » de surprise et grimaces.
+ */
+export const ODD_LIPS = ['5', '8', '9', '10', '11', '12', '15', '16', '17', '18', '19', '20', '28', '29'];
 const lipsOptions = (): Option<string>[] =>
   ids('lips')
     .filter((id) => !ODD_LIPS.includes(id))
