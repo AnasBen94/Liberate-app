@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, NONE, avatarMarkup, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, NONE, avatarMarkup, beardShift, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -50,6 +50,22 @@ describe('avatars Notionists', () => {
     expect(sanitize({ hair: 'inconnu' }, 1).hair).toBe(DEFAULT_AVATAR.hair);
     expect(isLegacyAvatar({ hair: 'boucles', skin: 2 })).toBe(true);
     expect(isLegacyAvatar(DEFAULT_AVATAR)).toBe(false);
+  });
+
+  it('déplace la barbe avec la bouche', () => {
+    expect(beardShift('1')).toEqual([2, 3]);
+    const [dx] = beardShift('10'); // bouche grande ouverte, sur le côté
+    expect(dx).toBeLessThan(-30);
+    const a = avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '1' });
+    const b = avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '10' });
+    expect(a).not.toBe(b);
+    // Collier : la bouche passe devant la barbe.
+    const [fx, fy] = beardShift('7');
+    const full = avatarMarkup({ ...DEFAULT_AVATAR, beard: '1', lips: '7' });
+    const beardAt = full.indexOf(`translate(${653 + fx} ${603 + fy})`);
+    expect(beardAt).toBeGreaterThan(-1);
+    expect(full.indexOf('stroke-width="22"')).toBeGreaterThan(beardAt);
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '7' })).not.toContain('stroke-width="22"');
   });
 
   it('annonce les déblocages par niveau', () => {

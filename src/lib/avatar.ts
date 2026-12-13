@@ -194,14 +194,52 @@ const LAYERS: [Layer | 'base', CategoryId | null][] = [
   ['gesture', 'gesture'],
 ];
 
+/** Centre de la bouche pour laquelle les barbes du pack ont été dessinées. */
+const MOUTH_REF: [number, number] = [940, 752];
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/**
+ * Décalage de la barbe et de la moustache pour suivre la bouche choisie (sourire en coin, bouche grande
+ * ouverte…). Bornée pour que la moustache ne monte pas sur le nez ni ne quitte le visage.
+ */
+export function beardShift(lips: string): [number, number] {
+  const c = NOTIONISTS.lips.items.find((i) => i.id === lips)?.c;
+  if (!c) return [0, 0];
+  return [Math.round(clamp(c[0] - MOUTH_REF[0], -45, 20)), Math.round(clamp(c[1] - MOUTH_REF[1], -12, 22))];
+}
+
+/** Barbes qui entourent la bouche (collier, bouc…) : la bouche passe devant, détourée de blanc. */
+const FULL_BEARDS = new Set(['1', '2', '8', '11', '12']);
+
+/** Silhouette blanche élargie d'une pièce : découpe la barbe autour de la bouche. */
+const halo = (svg: string) =>
+  svg
+    .replace(/fill="#000000"/g, 'fill="#FFFFFF"')
+    .replace(/stroke="(#000000|none)"/g, 'stroke="#FFFFFF"')
+    .replace(/stroke-width="[^"]*"/g, 'stroke-width="22"');
+
 /** Le dessin de l'avatar (sans fond), du fond vers l'avant, en coordonnées de la toile du pack. */
 export function avatarMarkup(cfg: AvatarConfig): string {
+  const full = FULL_BEARDS.has(cfg.beard);
+  const order = full
+    ? LAYERS.map(([l, k]) => (l === 'lips' ? (['beard', 'beard'] as const) : l === 'beard' ? (['lips', 'lips'] as const) : ([l, k] as const)))
+    : LAYERS;
   let out = '';
-  for (const [layer, key] of LAYERS) {
+  for (const [layer, key] of order) {
     const l = NOTIONISTS[layer];
     const id = key ? String(cfg[key]) : l.items[0].id;
     const part = l.items.find((i) => i.id === id);
-    if (part) out += `<g transform="translate(${l.pos[0]} ${l.pos[1]})">${part.svg}</g>`;
+    if (!part) continue;
+    let [x, y] = l.pos;
+    if (layer === 'beard') {
+      const [dx, dy] = beardShift(cfg.lips);
+      x += dx;
+      y += dy;
+    }
+    if (layer === 'lips' && full) {
+      out += `<g transform="translate(${x} ${y})" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">${halo(part.svg)}</g>`;
+    }
+    out += `<g transform="translate(${x} ${y})">${part.svg}</g>`;
   }
   return out;
 }
