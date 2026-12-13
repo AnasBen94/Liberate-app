@@ -185,8 +185,8 @@ const LAYERS: [Layer | 'base', CategoryId | null][] = [
   ['base', null],
   ['body', 'body'],
   ['hair', 'hair'],
-  ['lips', 'lips'],
   ['beard', 'beard'],
+  ['lips', 'lips'],
   ['nose', 'nose'],
   ['eyes', 'eyes'],
   ['brows', 'brows'],
@@ -194,52 +194,96 @@ const LAYERS: [Layer | 'base', CategoryId | null][] = [
   ['gesture', 'gesture'],
 ];
 
-/** Centre de la bouche pour laquelle les barbes du pack ont été dessinées. */
-const MOUTH_REF: [number, number] = [940, 752];
+type Box = [number, number, number, number];
+const boxOf = (layer: Layer, id: string) => NOTIONISTS[layer].items.find((i) => i.id === id)?.b;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const r1 = (v: number) => Math.round(v * 1000) / 1000;
 
-/**
- * Décalage de la barbe et de la moustache pour suivre la bouche choisie (sourire en coin, bouche grande
- * ouverte…). Bornée pour que la moustache ne monte pas sur le nez ni ne quitte le visage.
- */
-export function beardShift(lips: string): [number, number] {
-  const c = NOTIONISTS.lips.items.find((i) => i.id === lips)?.c;
-  if (!c) return [0, 0];
-  return [Math.round(clamp(c[0] - MOUTH_REF[0], -45, 20)), Math.round(clamp(c[1] - MOUTH_REF[1], -12, 22))];
+/** Boîte de la bouche pour laquelle les barbes du pack ont été dessinées. */
+const MOUTH_REF: Box = [884, 720, 1000, 790];
+/** Espace laissé entre la bouche et la barbe. */
+const GAP = 4;
+
+/** Une tranche horizontale de la barbe et la transformation affine (x' = a·x + e, y' = d·y + f) qui la déforme. */
+export interface BeardSlice {
+  y1: number;
+  y2: number;
+  m: [number, number, number, number, number, number];
 }
 
-/** Barbes qui entourent la bouche (collier, bouc…) : la bouche passe devant, détourée de blanc. */
-const FULL_BEARDS = new Set(['1', '2', '8', '11', '12']);
+const shiftM = (dx: number, dy: number): BeardSlice['m'] => [1, 0, 0, 1, r1(dx), r1(dy)];
 
-/** Silhouette blanche élargie d'une pièce : découpe la barbe autour de la bouche. */
-const halo = (svg: string) =>
-  svg
-    .replace(/fill="#000000"/g, 'fill="#FFFFFF"')
-    .replace(/stroke="(#000000|none)"/g, 'stroke="#FFFFFF"')
-    .replace(/stroke-width="[^"]*"/g, 'stroke-width="22"');
+/**
+ * Adapte la barbe à la bouche choisie pour que rien ne disparaisse :
+ * - moustache seule : posée juste au-dessus de la lèvre, sans monter sur le nez ;
+ * - menton seul : juste sous la lèvre du bas ;
+ * - collier, bouc, barbe pleine : la partie haute reste près de sa place, le menton passe sous la lèvre du bas
+ *   et les côtés s'étirent entre les deux.
+ * Si la bouche est trop haute pour laisser la place à la moustache, c'est la bouche qui descend un peu.
+ */
+export function beardFit(beard: string, lips: string, nose: string): { mouthDy: number; slices: BeardSlice[] } {
+  const part = NOTIONISTS.beard.items.find((i) => i.id === beard);
+  const M0 = boxOf('lips', lips);
+  if (!part?.b || !part.h || !M0) return { mouthDy: 0, slices: part ? [{ y1: -1e4, y2: 1e4, m: shiftM(0, 0) }] : [] };
+  const B = part.b;
+  const [h1, h2] = part.h;
+  const noseBottom = boxOf('nose', nose)?.[3] ?? 680;
+  const rcx = (MOUTH_REF[0] + MOUTH_REF[2]) / 2;
+  const mcx = (M0[0] + M0[2]) / 2;
+  const hasTop = h1 > B[1];
+  const hasChin = h2 < B[3];
+
+  if (hasTop && !hasChin) {
+    // Moustache seule.
+    const height = B[3] - B[1];
+    const mouthDy = Math.round(clamp(noseBottom + 3 + height + GAP - M0[1], 0, 30));
+    const dy = M0[1] + mouthDy - GAP - B[3];
+    return { mouthDy, slices: [{ y1: -1e4, y2: 1e4, m: shiftM(clamp(mcx - rcx, -45, 25), dy) }] };
+  }
+  if (!hasTop) {
+    // Menton seul.
+    return { mouthDy: 0, slices: [{ y1: -1e4, y2: 1e4, m: shiftM(clamp(mcx - rcx, -30, 20), M0[3] + GAP - h2) }] };
+  }
+  // Collier, bouc, barbe pleine : la partie haute bouge peu (elle tient aux joues).
+  const dxFull = clamp(mcx - rcx, -15, 15);
+  const topDy = clamp(M0[1] - GAP - h1, -10, 8);
+  const mouthDy = Math.round(clamp(h1 + topDy + GAP - M0[1], 0, 30));
+  const top = h1 + topDy;
+  const bot = Math.max(M0[3] + mouthDy + GAP, top + 10);
+  const d = (bot - top) / (h2 - h1);
+  return {
+    mouthDy,
+    slices: [
+      { y1: -1e4, y2: h1, m: shiftM(dxFull, topDy) },
+      { y1: h1, y2: h2, m: [1, 0, 0, r1(d), r1(dxFull), r1(top - d * h1)] },
+      { y1: h2, y2: 1e4, m: shiftM(dxFull, bot - h2) },
+    ],
+  };
+}
 
 /** Le dessin de l'avatar (sans fond), du fond vers l'avant, en coordonnées de la toile du pack. */
 export function avatarMarkup(cfg: AvatarConfig): string {
-  const full = FULL_BEARDS.has(cfg.beard);
-  const order = full
-    ? LAYERS.map(([l, k]) => (l === 'lips' ? (['beard', 'beard'] as const) : l === 'beard' ? (['lips', 'lips'] as const) : ([l, k] as const)))
-    : LAYERS;
+  const fit = cfg.beard !== NONE ? beardFit(cfg.beard, cfg.lips, cfg.nose) : null;
   let out = '';
-  for (const [layer, key] of order) {
+  for (const [layer, key] of LAYERS) {
     const l = NOTIONISTS[layer];
     const id = key ? String(cfg[key]) : l.items[0].id;
     const part = l.items.find((i) => i.id === id);
     if (!part) continue;
-    let [x, y] = l.pos;
-    if (layer === 'beard') {
-      const [dx, dy] = beardShift(cfg.lips);
-      x += dx;
-      y += dy;
+    const [x, y] = l.pos;
+    if (layer === 'beard' && fit) {
+      // La barbe est découpée en tranches horizontales (qui se chevauchent d'un pixel), chacune déformée.
+      const g = `<g transform="translate(${x} ${y})">${part.svg}</g>`;
+      fit.slices.forEach((sl, i) => {
+        const cid = `beard-cut-${i}`;
+        out +=
+          `<clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><rect x="-10000" y="${sl.y1 - 1.5}" width="30000" height="${sl.y2 - sl.y1 + 3}"/></clipPath>` +
+          `<g transform="matrix(${sl.m.join(' ')})"><g clip-path="url(#${cid})">${g}</g></g>`;
+      });
+      continue;
     }
-    if (layer === 'lips' && full) {
-      out += `<g transform="translate(${x} ${y})" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">${halo(part.svg)}</g>`;
-    }
-    out += `<g transform="translate(${x} ${y})">${part.svg}</g>`;
+    const dy = layer === 'lips' && fit ? fit.mouthDy : 0;
+    out += `<g transform="translate(${x} ${y + dy})">${part.svg}</g>`;
   }
   return out;
 }

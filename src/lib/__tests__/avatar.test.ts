@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, NONE, avatarMarkup, beardShift, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, NONE, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -52,20 +52,32 @@ describe('avatars Notionists', () => {
     expect(isLegacyAvatar(DEFAULT_AVATAR)).toBe(false);
   });
 
-  it('déplace la barbe avec la bouche', () => {
-    expect(beardShift('1')).toEqual([2, 3]);
-    const [dx] = beardShift('10'); // bouche grande ouverte, sur le côté
-    expect(dx).toBeLessThan(-30);
-    const a = avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '1' });
-    const b = avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '10' });
-    expect(a).not.toBe(b);
-    // Collier : la bouche passe devant la barbe.
-    const [fx, fy] = beardShift('7');
-    const full = avatarMarkup({ ...DEFAULT_AVATAR, beard: '1', lips: '7' });
-    const beardAt = full.indexOf(`translate(${653 + fx} ${603 + fy})`);
-    expect(beardAt).toBeGreaterThan(-1);
-    expect(full.indexOf('stroke-width="22"')).toBeGreaterThan(beardAt);
-    expect(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '7' })).not.toContain('stroke-width="22"');
+  it('adapte la barbe pour que la bouche et la moustache restent entières', () => {
+    for (const beard of NOTIONISTS.beard.items) {
+      const [, by1, , by2] = beard.b!;
+      const [h1, h2] = beard.h!;
+      for (const lips of NOTIONISTS.lips.items) {
+        for (const nose of ['1', '20']) {
+          const { mouthDy, slices } = beardFit(beard.id, lips.id, nose);
+          const M = lips.b!;
+          const top = M[1] + mouthDy;
+          const bottom = M[3] + mouthDy;
+          for (const s of slices) {
+            expect(s.m[3]).toBeGreaterThan(0);
+            const y1 = Math.max(s.y1, by1);
+            const y2 = Math.min(s.y2, by2);
+            if (y2 <= y1) continue;
+            const t1 = s.m[3] * y1 + s.m[5];
+            const t2 = s.m[3] * y2 + s.m[5];
+            const mustacheOnly = h2 >= by2;
+            if (mustacheOnly) expect(t2).toBeLessThanOrEqual(top);
+            if (h1 <= by1) expect(t1).toBeGreaterThanOrEqual(bottom);
+            if (s.y1 === h2) expect(t1).toBeGreaterThanOrEqual(bottom);
+          }
+        }
+      }
+    }
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '1' })).not.toBe(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '10' }));
   });
 
   it('annonce les déblocages par niveau', () => {
