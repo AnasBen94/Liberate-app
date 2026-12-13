@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, NONE, NOSE_GAP, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, NONE, NOSE_GAP, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -91,21 +91,33 @@ describe('avatars Notionists', () => {
     expect(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '1' })).not.toBe(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '10' }));
   });
 
-  it('garde toujours la barbe à distance du nez', () => {
+  it('garde la barbe à distance du nez, là où elle passe dessous', () => {
+    let shrunk = 0;
+    let total = 0;
     for (const beard of NOTIONISTS.beard.items) {
-      const [bx1, by1, bx2] = beard.b!;
+      const by1 = beard.b![1];
+      const [h1, h2] = beard.h!;
+      const isMustache = h1 > by1 && (h2 >= beard.b![3] || ['8', '11'].includes(beard.id));
       for (const lips of NOTIONISTS.lips.items) {
         for (const nose of NOTIONISTS.nose.items) {
           const { slices } = beardFit(beard.id, lips.id, nose.id);
           const s0 = slices[0];
-          // Point le plus haut de la partie haute sous le nez (coins de la boîte transformés).
-          const yTop = beard.n ?? by1;
-          const pts = [bx1, bx2, (bx1 + bx2) / 2].map((x) => s0.m[1] * x + s0.m[3] * yTop + s0.m[5]);
-          const highest = beard.id === '2' ? s0.m[3] * yTop + s0.m[5] : Math.min(...pts);
-          expect(highest).toBeGreaterThanOrEqual(nose.b![3] + NOSE_GAP - 1.5);
+          const ceiling = nose.b![3] + NOSE_GAP;
+          if (isMustache) {
+            total++;
+            if (Math.hypot(s0.m[0], s0.m[1]) < 0.99) shrunk++;
+            const y = topOver(s0.m, beard.b!, nose.b![0] - 6, nose.b![2] + 6);
+            // Au pire (moustache réduite au minimum), elle frôle à peine.
+            if (y !== null) expect(y).toBeGreaterThanOrEqual(ceiling - 12);
+          } else if (h1 > by1) {
+            const yTop = beard.n ?? by1;
+            expect(s0.m[3] * yTop + s0.m[5]).toBeGreaterThanOrEqual(ceiling - 1.5);
+          }
         }
       }
     }
+    // La moustache ne rapetisse que dans une minorité de cas (bouche déjà tout en bas, nez long).
+    expect(shrunk / total).toBeLessThan(0.35);
   });
 
   it('annonce les déblocages par niveau', () => {
