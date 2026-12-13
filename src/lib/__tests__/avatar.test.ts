@@ -51,7 +51,8 @@ describe('avatars Notionists', () => {
     const sans = avatarMarkup({ ...DEFAULT_AVATAR, hair: '9' });
     expect(sans).toContain('stroke-width="12"');
     expect(sans).not.toContain('cap-hair');
-    expect(avatarMarkup({ ...DEFAULT_AVATAR, hair: '8', accessory: '1' })).toContain('mask="url(#cap-hair)"');
+    // Coiffure courte : les cheveux passent sous la casquette, sans être coupés.
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, hair: '8', accessory: '1' })).not.toContain('mask=');
     // Coiffure volumineuse : pas de casquette, plutôt que des mèches coupées.
     expect(capFits('9')).toBe(false);
     // Hijab et casquette ne se combinent pas.
