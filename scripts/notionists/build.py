@@ -117,6 +117,40 @@ def hole(path, pos):
         down += 1
     return [pos[1] + up + 1, pos[1] + down]
 
+CAP_EDGE = [(583, 470), (695, 468), (791, 450), (887, 408), (935, 398), (1015, 411), (1079, 443), (1143, 490), (1175, 498), (1207, 486), (1222, 468)]
+
+def edge_y(x):
+    """Bord bas de la casquette sur la toile (et ses prolongements à gauche et à droite)."""
+    if x < 583:
+        return 515 if x < 420 else 470 + 45 * (583 - x) / 163
+    if x > 1222:
+        return 600
+    for (x1, y1), (x2, y2) in zip(CAP_EDGE, CAP_EDGE[1:]):
+        if x1 <= x <= x2:
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+    return 470
+
+def placed_alpha(path, pos):
+    from PIL import Image
+    with tempfile.NamedTemporaryFile(suffix='.png') as tmp:
+        subprocess.run(['rsvg-convert', path, '-o', tmp.name], check=True)
+        im = Image.open(tmp.name).convert('RGBA').split()[3]
+    can = Image.new('L', (1744, 1561), 0)
+    can.paste(im, pos)
+    return can.load()
+
+def cap_poke(hair_path, cap_path):
+    """Surface de cheveux qui dépasserait de la casquette (au-dessus de son bord, hors de la casquette)."""
+    h = placed_alpha(hair_path, (266, 5))
+    c = placed_alpha(cap_path, (583, 137))
+    n = 0
+    for x in range(300, 1400, 2):
+        top = edge_y(x)
+        for y in range(0, int(top), 2):
+            if h[x, y] > 40 and c[x, y] <= 20:
+                n += 1
+    return n
+
 def key(name):
     m = re.match(r'(\d+)', name)
     return int(m.group(1)) if m else -1
@@ -133,6 +167,9 @@ def main(src, out):
                 continue
             n = key(f)
             item = {'id': str(n), 'svg': part(os.path.join(src, folder, f), f'{cat[0]}{n}_')}
+            if cat == 'hair' and cap_poke(os.path.join(src, folder, f), os.path.join(src, 'Accessories', '1.svg')) < 3000:
+                # Coiffure assez courte pour la casquette : presque rien ne dépasse, la coupe ne se voit pas.
+                item['k'] = 1
             if cat in ('lips', 'beard', 'nose'):
                 # Boîte visible de la pièce sur la toile : la barbe s'adapte à la bouche, sous le nez.
                 b = bbox(os.path.join(src, folder, f))
@@ -148,8 +185,8 @@ def main(src, out):
         fh.write('// Fichier généré par scripts/notionists/build.py à partir du pack « Notionists » de Zoish\n')
         fh.write('// (https://heyzoish.gumroad.com/l/notionists, licence CC0 1.0). Ne pas modifier à la main.\n')
         fh.write('// Chaque pièce est du SVG (traits noirs, aplats blancs) posé à sa place sur la toile 1744 x 1561.\n\n')
-        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas] ; t : haut de la bouche à ses coins [xG, yG, xD, yD] ; n : haut de la barbe sous le nez. */\n')
-        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number]; n?: number }\n')
+        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas] ; t : haut de la bouche à ses coins [xG, yG, xD, yD] ; n : haut de la barbe sous le nez ; k : coiffure compatible avec la casquette. */\n')
+        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number]; n?: number; k?: 1 }\n')
         fh.write('export interface NotionLayer { pos: [number, number]; items: NotionPart[] }\n\n')
         fh.write('export const NOTIONISTS: Record<string, NotionLayer> = ')
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
