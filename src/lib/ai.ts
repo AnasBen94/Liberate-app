@@ -19,6 +19,7 @@ import {
 } from './organizer';
 import { isSupabaseConfigured, supabase } from './supabase';
 import type { CoachContext } from './coachLocal';
+import { currentLang, tr } from '@/i18n/tr';
 
 export const aiIsLive = isSupabaseConfigured;
 export const FREE_CHAT_PER_DAY = 5;
@@ -80,9 +81,9 @@ export async function askCoach(history: ChatMsg[], ctx: CoachContext, docs: { pr
     return localCoach(history[history.length - 1]?.text ?? '', ctx, docs);
   }
   const { data, error } = await supabase.functions.invoke('coach-chat', {
-    body: { messages: history.map((m) => ({ role: m.role, text: m.text })), context: ctx },
+    body: { messages: history.map((m) => ({ role: m.role, text: m.text })), context: ctx, lang: currentLang() },
   });
-  if (error || !(data as { reply?: string })?.reply) return "Je n'arrive pas à te répondre pour l'instant. Réessaie dans un moment.";
+  if (error || !(data as { reply?: string })?.reply) return tr('Je n\'arrive pas à te répondre pour l\'instant. Réessaie dans un moment.');
   return (data as { reply: string }).reply;
 }
 

@@ -15,6 +15,7 @@ import { success, tap } from '@/lib/device';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 import { bouncy } from '@/theme/motion';
+import { tr } from '@/i18n/tr';
 
 /**
  * Éditeur d'avatar, façon Duolingo : aperçu en grand, catégories en onglets,
@@ -63,12 +64,12 @@ export default function AvatarEditor() {
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer sans enregistrer" onPress={() => router.back()} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer sans enregistrer')} onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="close" size={20} />
         </Pressable>
-        <Txt v="h2">Mon avatar</Txt>
-        <Pressable accessibilityRole="button" accessibilityLabel="Avatar au hasard" onPress={shuffle} style={[st.round, glassHost]}>
+        <Txt v="h2">{tr('Mon avatar')}</Txt>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Avatar au hasard')} onPress={shuffle} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="dice" size={20} />
         </Pressable>
@@ -78,10 +79,7 @@ export default function AvatarEditor() {
         <Animated.View style={popStyle}>
           <AvatarView config={cfg} size={176} ring={{ color: colors.white, width: 5 }} />
         </Animated.View>
-        <Txt v="small" style={{ marginTop: space.sm }}>
-          Niveau {level}
-          {next ? ` · nouveaux objets au niveau ${next}` : ' · tout est débloqué'}
-        </Txt>
+        <Txt v="small" style={{ marginTop: space.sm }}>{tr('Niveau  {0}{1}', level, next ? tr(' · nouveaux objets au niveau {0}', next) : tr(' · tout est débloqué'))}</Txt>
       </View>
 
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={st.tabs} showsHorizontalScrollIndicator={false}>
@@ -109,7 +107,7 @@ export default function AvatarEditor() {
                 key={String(o.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on, disabled: locked }}
-                accessibilityLabel={noCap ? `${o.label}, pas avec cette coiffure` : locked ? `${o.label}, débloqué au niveau ${o.level}` : o.label}
+                accessibilityLabel={noCap ? tr('{0}, pas avec cette coiffure', o.label) : locked ? tr('{0}, débloqué au niveau {1}', o.label, o.level) : o.label}
                 haptic={false}
                 onPress={() => choose(o.value, locked)}
                 style={[st.option, { width: tile }]}
@@ -123,12 +121,12 @@ export default function AvatarEditor() {
                 )}
                 {noCap ? (
                   <View style={st.lock}>
-                    <Txt v="caption" style={st.lockText}>Coiffure courte</Txt>
+                    <Txt v="caption" style={st.lockText}>{tr('Coiffure courte')}</Txt>
                   </View>
                 ) : locked ? (
                   <View style={st.lock}>
                     <Glyph name="lock" size={12} color={colors.white} />
-                    <Txt v="caption" style={st.lockText}>Niv. {o.level}</Txt>
+                    <Txt v="caption" style={st.lockText}>{tr('Niv. {0}', o.level)}</Txt>
                   </View>
                 ) : on ? (
                   <View style={st.check}>
@@ -144,7 +142,7 @@ export default function AvatarEditor() {
 
       <View style={st.foot}>
         <PressableScale accessibilityRole="button" onPress={save} style={st.cta}>
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>Enregistrer</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Enregistrer')}</Txt>
         </PressableScale>
       </View>
     </SafeAreaView>

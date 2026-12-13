@@ -15,6 +15,7 @@ import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
 import { accessHint, useDeviceAccess } from './useDeviceAccess';
+import { tr } from '@/i18n/tr';
 
 const DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 const DAY_MS = 86_400_000;
@@ -58,7 +59,7 @@ export function PlanWeekCard() {
     const s = suggestSlots({ now: start, count: perWeek, busy: blocks, durationMin: 60 });
     setSlots(s);
     setBusy(false);
-    if (!s.length) setMsg('Aucun créneau libre sur les 7 prochains jours. Libère une soirée ou réessaie demain.');
+    if (!s.length) setMsg(tr('Aucun créneau libre sur les 7 prochains jours. Libère une soirée ou réessaie demain.'));
   };
 
   const replan = async () => {
@@ -79,7 +80,7 @@ export function PlanWeekCard() {
     }
     if (access !== 'granted') {
       // Web ou Expo Go : la phrase sous le bouton l'explique déjà.
-      if (access !== 'unavailable' && access !== 'devbuild') setMsg(accessHint(access) ?? 'Autorise l’accès à ton agenda pour y ajouter tes séances.');
+      if (access !== 'unavailable' && access !== 'devbuild') setMsg(accessHint(access) ?? tr('Autorise l’accès à ton agenda pour y ajouter tes séances.'));
       return;
     }
     setBusy(true);
@@ -88,7 +89,7 @@ export function PlanWeekCard() {
     let n = 0;
     for (const [i, d] of slots.entries()) {
       const name = nameFor(i);
-      const id = await addEvent({ title: `Séance Liberate · ${name}`, start: d, end: new Date(d.getTime() + 60 * 60_000), notes: 'Ouvre Liberate pour ta séance guidée : charges et repos sont prêts.', alarmMin: 30 });
+      const id = await addEvent({ title: tr('Séance Liberate · {0}', name), start: d, end: new Date(d.getTime() + 60 * 60_000), notes: tr('Ouvre Liberate pour ta séance guidée : charges et repos sont prêts.'), alarmMin: 30 });
       if (id) {
         linkEvent(`seance-${d.toISOString()}`, { id, start: d.getTime() });
         n++;
@@ -99,8 +100,8 @@ export function PlanWeekCard() {
     if (n) {
       success();
       track('week_planned', { sessions: n, withBusy: calendarRead });
-      setMsg(`${n} séance${n > 1 ? 's' : ''} dans ton agenda, avec un rappel 30 minutes avant.`);
-    } else setMsg('L’ajout n’a pas marché. Vérifie l’accès à l’agenda dans les réglages du téléphone.');
+      setMsg(tr('{0} séance{1} dans ton agenda, avec un rappel 30 minutes avant.', n, n > 1 ? 's' : ''));
+    } else setMsg(tr('L’ajout n’a pas marché. Vérifie l’accès à l’agenda dans les réglages du téléphone.'));
   };
 
   const hint = accessHint(cal);
@@ -113,13 +114,13 @@ export function PlanWeekCard() {
           <Glyph name="calendar" size={20} color={colors.brand} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt v="h3">Planifier ma semaine</Txt>
+          <Txt v="h3">{tr('Planifier ma semaine')}</Txt>
           <Txt v="small">
             {planned.length
-              ? `${planned.length} séance${planned.length > 1 ? 's' : ''} dans ton agenda`
+              ? tr('{0} séance{1} dans ton agenda', planned.length, planned.length > 1 ? 's' : '')
               : calendarRead && cal === 'granted'
-                ? `${perWeek} séances placées entre tes rendez-vous`
-                : `${perWeek} séances réparties sur 7 jours, jamais deux jours de suite`}
+                ? tr('{0} séances placées entre tes rendez-vous', perWeek)
+                : tr('{0} séances réparties sur 7 jours, jamais deux jours de suite', perWeek)}
           </Txt>
         </View>
       </View>
@@ -142,11 +143,11 @@ export function PlanWeekCard() {
               <View style={st.dot} />
               <View style={{ flex: 1 }}>
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtSlot(d)}</Txt>
-                <Txt v="caption">{nameFor(i)} · 1 h</Txt>
+                <Txt v="caption">{tr('{0} · 1 h', nameFor(i))}</Txt>
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Retirer le créneau ${fmtSlot(d)}`}
+                accessibilityLabel={tr('Retirer le créneau {0}', fmtSlot(d))}
                 hitSlop={10}
                 onPress={() => {
                   tap();
@@ -166,19 +167,19 @@ export function PlanWeekCard() {
         <>
           <PressableScale accessibilityRole="button" accessibilityState={{ disabled: blocked || busy }} disabled={blocked || busy} onPress={add} style={[st.cta, (busy || blocked) && { opacity: 0.5 }]}>
             <Glyph name="calendarAdd" size={18} color={colors.white} />
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Ajouter à mon agenda</Txt>
+            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Ajouter à mon agenda')}</Txt>
           </PressableScale>
           {hint ? <Txt v="caption" style={{ textAlign: 'center', marginTop: 6 }}>{hint}</Txt> : null}
           {cal === 'denied' ? (
             <Pressable accessibilityRole="button" onPress={() => Linking.openSettings()} style={st.link}>
-              <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Ouvrir les réglages</Txt>
+              <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Ouvrir les réglages')}</Txt>
             </Pressable>
           ) : null}
         </>
       ) : (
         <PressableScale accessibilityRole="button" disabled={busy} onPress={planned.length ? replan : propose} style={[st.cta, st.ctaSoft, busy && { opacity: 0.6 }]}>
           <Glyph name={planned.length ? 'refresh' : 'search'} size={18} color={colors.white} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{planned.length ? 'Replanifier' : 'Trouver mes créneaux'}</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{planned.length ? tr('Replanifier') : tr('Trouver mes créneaux')}</Txt>
         </PressableScale>
       )}
     </Card>

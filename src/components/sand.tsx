@@ -8,6 +8,7 @@ import { Glyph, type GlyphName } from '@/components/brand';
 import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
 import { colors, fonts } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /* Briques du style « sable » : puces blanches, ligne d'infos, XP, boutons ronds, en-tête « À proximité ». */
 
@@ -112,7 +113,7 @@ export function MapTile({ size = 52, bg = colors.surface }: { size?: number; bg?
 }
 
 /** En-tête des onglets Sorties et Carte : « À proximité », puis l'avatar qui ouvre le profil. */
-export function PlaceHeader({ title = 'À proximité', subtitle = 'Autour de toi' }: { title?: string; subtitle?: string }) {
+export function PlaceHeader({ title = tr('À proximité'), subtitle = tr('Autour de toi') }: { title?: string; subtitle?: string }) {
   const avatar = useMyAvatar();
   return (
     <View style={st.header}>
@@ -121,7 +122,7 @@ export function PlaceHeader({ title = 'À proximité', subtitle = 'Autour de toi
         <Txt v="h3" style={{ fontSize: 20, lineHeight: 26 }} accessibilityRole="header">{title}</Txt>
         <Txt v="small">{subtitle}</Txt>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Profil" onPress={() => router.navigate('/(tabs)/profil')}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
         <AvatarView config={avatar.config} size={52} ring={{ color: colors.white, width: 2 }} />
       </Pressable>
     </View>
@@ -129,7 +130,7 @@ export function PlaceHeader({ title = 'À proximité', subtitle = 'Autour de toi
 }
 
 /** Titre de section avec la flèche ronde « Tout voir » à droite. */
-export function SectionHead({ title, onMore, moreLabel = 'Tout voir' }: { title: string; onMore?: () => void; moreLabel?: string }) {
+export function SectionHead({ title, onMore, moreLabel = tr('Tout voir') }: { title: string; onMore?: () => void; moreLabel?: string }) {
   return (
     <View style={st.section}>
       <Txt v="h2" style={{ flex: 1 }} accessibilityRole="header">{title}</Txt>

@@ -6,6 +6,7 @@ import { PressableScale } from '@/components/motion';
 import { itemEnter } from '@/features/welcome/kit';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /** « Un gel a protégé ta série » : affiché le jour où un gel a servi, jusqu'à ce qu'on le ferme. */
 export function FreezeNotice() {
@@ -21,13 +22,11 @@ export function FreezeNotice() {
       </View>
       <View style={{ flex: 1 }}>
         <Text style={st.title}>
-          {use.count > 1 ? `${use.count} gels ont protégé ta série` : 'Un gel a protégé ta série'}
+          {use.count > 1 ? tr('{0} gels ont protégé ta série', use.count) : tr('Un gel a protégé ta série')}
         </Text>
-        <Text style={st.text}>
-          {use.streak} jours, toujours en vie. {left > 0 ? `Il te reste ${left} gel${left > 1 ? 's' : ''}.` : 'Un nouveau gel arrive lundi.'}
-        </Text>
+        <Text style={st.text}>{tr('{0} jours, toujours en vie. {1}', use.streak, left > 0 ? tr('Il te reste {0} gel{1}.', left, left > 1 ? 's' : '') : tr('Un nouveau gel arrive lundi.'))}</Text>
       </View>
-      <PressableScale accessibilityRole="button" accessibilityLabel="Fermer" onPress={dismiss} style={st.close}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={dismiss} style={st.close}>
         <Glyph name="close" size={18} color={colors.ink} />
       </PressableScale>
     </Animated.View>

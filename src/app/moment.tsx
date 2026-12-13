@@ -11,6 +11,7 @@ import { success, tap, warn } from '@/lib/device';
 import { localDay } from '@/lib/progression';
 import { useSocial } from '@/lib/social';
 import { colors, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /**
  * Moment du jour, façon BeReal : d'abord ce que tu as devant toi, puis ton selfie, à l'appareil photo
@@ -30,7 +31,7 @@ export default function MomentCapture() {
     setError(null);
     const uri = await takePhoto(which);
     if (!uri) {
-      setError('Pas de photo. Si l’appareil photo est bloqué, autorise-le dans les réglages du téléphone.');
+      setError(tr('Pas de photo. Si l’appareil photo est bloqué, autorise-le dans les réglages du téléphone.'));
       return;
     }
     if (which === 'back') setBack(uri);
@@ -46,7 +47,7 @@ export default function MomentCapture() {
       router.back();
     } catch (e) {
       warn();
-      setError(String(e).includes('duplicate') ? 'Tu as déjà posté ton moment aujourd’hui.' : 'Publication impossible. Vérifie ta connexion.');
+      setError(String(e).includes('duplicate') ? tr('Tu as déjà posté ton moment aujourd’hui.') : tr('Publication impossible. Vérifie ta connexion.'));
     }
     setBusy(false);
   };
@@ -58,12 +59,12 @@ export default function MomentCapture() {
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={() => (router.canGoBack() ? router.back() : router.replace('/amis'))} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/amis'))} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="close" size={22} />
         </Pressable>
-        <Text accessibilityRole="header" style={st.title}>Ton moment du jour</Text>
-        <Text style={st.step} accessibilityLabel={`Étape ${step} sur 3`}>{step}/3</Text>
+        <Text accessibilityRole="header" style={st.title}>{tr('Ton moment du jour')}</Text>
+        <Text style={st.step} accessibilityLabel={tr('Étape {0} sur 3', step)}>{step}/3</Text>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -71,59 +72,59 @@ export default function MomentCapture() {
           {step < 3 ? (
             <>
               <View style={st.frame}>
-                {back ? <Image source={{ uri: back }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Ta première photo" /> : null}
+                {back ? <Image source={{ uri: back }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={tr('Ta première photo')} /> : null}
                 <View style={st.frameInner}>
                   <View style={st.bigIcon}>
                     <Glyph name="camera" size={36} color={colors.white} />
                   </View>
-                  <Text style={st.frameTitle}>{step === 1 ? 'Ce que tu fais, là maintenant' : 'Maintenant, ton selfie'}</Text>
+                  <Text style={st.frameTitle}>{step === 1 ? tr('Ce que tu fais, là maintenant') : tr('Maintenant, ton selfie')}</Text>
                   <Text style={st.frameText}>
-                    {step === 1 ? 'Ta séance, ton repas, ta vue, ton bureau. Pas besoin que ce soit beau.' : 'Pour que tes amis voient ta tête du moment.'}
+                    {step === 1 ? tr('Ta séance, ton repas, ta vue, ton bureau. Pas besoin que ce soit beau.') : tr('Pour que tes amis voient ta tête du moment.')}
                   </Text>
                 </View>
               </View>
               <Pressable accessibilityRole="button" onPress={() => void shoot(step === 1 ? 'back' : 'front')} style={st.primary}>
                 <Glyph name="camera" size={20} color={colors.white} />
-                <Text style={st.primaryText}>{step === 1 ? 'Prendre la photo' : 'Prendre mon selfie'}</Text>
+                <Text style={st.primaryText}>{step === 1 ? tr('Prendre la photo') : tr('Prendre mon selfie')}</Text>
               </Pressable>
               {step === 2 ? (
                 <Pressable accessibilityRole="button" onPress={() => setBack(null)} style={st.ghost}>
-                  <Text style={st.ghostText}>Reprendre la première photo</Text>
+                  <Text style={st.ghostText}>{tr('Reprendre la première photo')}</Text>
                 </Pressable>
               ) : null}
             </>
           ) : (
             <>
               <View style={st.frame}>
-                <Image source={{ uri: big! }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={swap ? 'Ton selfie' : 'Ta photo'} />
-                <Pressable accessibilityRole="button" accessibilityLabel="Inverser les deux photos" onPress={() => (tap(), setSwap((v) => !v))} style={st.inset}>
+                <Image source={{ uri: big! }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={swap ? tr('Ton selfie') : tr('Ta photo')} />
+                <Pressable accessibilityRole="button" accessibilityLabel={tr('Inverser les deux photos')} onPress={() => (tap(), setSwap((v) => !v))} style={st.inset}>
                   <Image source={{ uri: small! }} style={StyleSheet.absoluteFill} contentFit="cover" />
                 </Pressable>
               </View>
               <View style={st.row}>
                 <Pressable accessibilityRole="button" onPress={() => (setBack(null), setFront(null), setSwap(false))} style={[st.ghost, { flex: 1 }]}>
                   <Glyph name="reset" size={18} color={colors.ink} />
-                  <Text style={st.ghostText}>Recommencer</Text>
+                  <Text style={st.ghostText}>{tr('Recommencer')}</Text>
                 </Pressable>
               </View>
               <TextInput
                 value={caption}
                 onChangeText={(v) => setCaption(v.slice(0, 140))}
-                placeholder="Une légende ? (facultatif)"
+                placeholder={tr('Une légende ? (facultatif)')}
                 placeholderTextColor="#8E8C88"
                 maxLength={140}
-                accessibilityLabel="Légende"
+                accessibilityLabel={tr('Légende')}
                 style={st.input}
               />
               <Text style={st.count}>{caption.length}/140</Text>
               <Pressable accessibilityRole="button" onPress={post} disabled={busy || !api} style={[st.primary, busy && { opacity: 0.6 }]}>
                 {busy ? <ActivityIndicator color={colors.white} /> : <Glyph name="send" size={20} color={colors.white} />}
-                <Text style={st.primaryText}>Publier pour mes amis</Text>
+                <Text style={st.primaryText}>{tr('Publier pour mes amis')}</Text>
               </Pressable>
             </>
           )}
           {error ? <Text style={st.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-          <Text style={st.note}>Visible uniquement par tes amis qui ont aussi posté leur moment ce jour-là. Une publication par jour.</Text>
+          <Text style={st.note}>{tr('Visible uniquement par tes amis qui ont aussi posté leur moment ce jour-là. Une publication par jour.')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

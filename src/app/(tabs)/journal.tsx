@@ -19,8 +19,9 @@ import { illusForLabel } from '@/components/illustrations';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, domains, fonts, shadow, space } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
-const fmtDay = () => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const fmtDay = () => new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 
 /**
  * Journal : un suivi par objectif (calories, sommeil, eau, apprentissage, humeur, salle, liens, sorties, écran)
@@ -55,8 +56,8 @@ export default function Journal() {
             <GlassBg radius={20} />
             <Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtDay()}</Txt>
           </View>
-          <Txt v="h3">Journal</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel="Demander au coach" onPress={() => router.push('/coach')} style={[st.roundBtn, glassHost]}>
+          <Txt v="h3">{tr('Journal')}</Txt>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => router.push('/coach')} style={[st.roundBtn, glassHost]}>
             <GlassBg radius={20} />
             <Glyph name="spark" size={18} color={colors.brand} />
           </Pressable>
@@ -82,9 +83,9 @@ export default function Journal() {
               </Pressable>
             );
           })}
-          <Pressable accessibilityRole="button" accessibilityLabel="Créer un objectif perso" onPress={() => router.push('/objectif')} style={[st.chip, st.chipAdd]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Créer un objectif perso')} onPress={() => router.push('/objectif')} style={[st.chip, st.chipAdd]}>
             <Glyph name="plus" size={16} color={colors.brand} />
-            <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.brand }}>Objectif perso</Txt>
+            <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.brand }}>{tr('Objectif perso')}</Txt>
           </Pressable>
         </ScrollView>
 
@@ -94,8 +95,8 @@ export default function Journal() {
           </Animated.View>
         ) : (
           <Card style={{ marginTop: space.xl }}>
-            <Txt v="h3">Crée ton premier suivi</Txt>
-            <Txt v="small" style={{ marginTop: 4 }}>Lecture, eau, pas, méditation… choisis ce que tu veux suivre chaque jour ou chaque semaine.</Txt>
+            <Txt v="h3">{tr('Crée ton premier suivi')}</Txt>
+            <Txt v="small" style={{ marginTop: 4 }}>{tr('Lecture, eau, pas, méditation… choisis ce que tu veux suivre chaque jour ou chaque semaine.')}</Txt>
           </Card>
         )}
       </ScrollView>
@@ -124,25 +125,25 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
     switch (def.kind) {
       case 'calories': {
         const v = meals.reduce((a, m) => a + m.kcal, 0);
-        return { value: v, week: null, todayLogged: meals.length > 0, caption: "Aujourd'hui" };
+        return { value: v, week: null, todayLogged: meals.length > 0, caption: tr('Aujourd\'hui') };
       }
       case 'sommeil': {
         const e = sleepLog[day];
         const days = lastDays(7).map((d) => ({ day: d, value: sleepLog[d] ? sleepHours(sleepLog[d]) : 0 }));
-        return { value: e ? sleepHours(e) : 0, week: days, todayLogged: !!e, caption: 'Nuit dernière' };
+        return { value: e ? sleepHours(e) : 0, week: days, todayLogged: !!e, caption: tr('Nuit dernière') };
       }
       case 'salle': {
         const days = lastDays(7).map((d) => ({ day: d, value: log[d]?.includes('gym') ? 1 : 0 }));
         const v = periodValue(Object.fromEntries(Object.entries(log).map(([d, ids]) => [d, ids.includes('gym') ? 1 : 0])), 'semaine');
-        return { value: v, week: days, todayLogged: !!log[day]?.includes('gym'), caption: 'Cette semaine' };
+        return { value: v, week: days, todayLogged: !!log[day]?.includes('gym'), caption: tr('Cette semaine') };
       }
       case 'humeur': {
         const v = values?.[day] ?? 0;
-        return { value: v, week: lastWeek(values), todayLogged: v > 0, caption: "Aujourd'hui" };
+        return { value: v, week: lastWeek(values), todayLogged: v > 0, caption: tr('Aujourd\'hui') };
       }
       default: {
         const v = periodValue(values, def.period);
-        return { value: v, week: lastWeek(values), todayLogged: (values?.[day] ?? 0) > 0, caption: def.period === 'jour' ? "Aujourd'hui" : 'Cette semaine' };
+        return { value: v, week: lastWeek(values), todayLogged: (values?.[day] ?? 0) > 0, caption: def.period === 'jour' ? tr('Aujourd\'hui') : tr('Cette semaine') };
       }
     }
   }, [def, meals, sleepLog, log, values, day]);
@@ -167,30 +168,30 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
     const left = Math.max(0, def.target - value);
     switch (def.id) {
       case 'eau':
-        return { id: 'eau' as const, title: left ? 'Un verre maintenant ?' : 'Bien hydraté !', text: left ? `Encore ${fmtValue(def, left)} pour ta journée.` : "Objectif d'eau atteint aujourd'hui." };
+        return { id: 'eau' as const, title: left ? tr('Un verre maintenant ?') : tr('Bien hydraté !'), text: left ? tr('Encore {0} pour ta journée.', fmtValue(def, left)) : tr('Objectif d\'eau atteint aujourd\'hui.') };
       case 'calories':
         return meals.length
-          ? { id: 'repas' as const, title: `${meals.length} repas noté${meals.length > 1 ? 's' : ''}`, text: value <= def.target ? `Il te reste ${fmtValue(def, def.target - value)} aujourd'hui.` : `Tu as dépassé ta limite de ${fmtValue(def, value - def.target)}.` }
-          : { id: 'repas' as const, title: 'Rien de noté', text: 'Note ton prochain repas : dix secondes suffisent.' };
+          ? { id: 'repas' as const, title: tr('{0} repas noté{1}', meals.length, meals.length > 1 ? 's' : ''), text: value <= def.target ? tr('Il te reste {0} aujourd\'hui.', fmtValue(def, def.target - value)) : tr('Tu as dépassé ta limite de {0}.', fmtValue(def, value - def.target)) }
+          : { id: 'repas' as const, title: tr('Rien de noté'), text: tr('Note ton prochain repas : dix secondes suffisent.') };
       case 'sommeil':
-        return { id: 'sommeil' as const, title: todayLogged ? `${fmtHours(value)} cette nuit` : 'Comment as-tu dormi ?', text: `Coucher prévu à ${fmtTime(plan?.coucher ?? 23 * 60)} pour ${fmtHours(def.target)} de sommeil.` };
+        return { id: 'sommeil' as const, title: todayLogged ? tr('{0} cette nuit', fmtHours(value)) : tr('Comment as-tu dormi ?'), text: tr('Coucher prévu à {0} pour {1} de sommeil.', fmtTime(plan?.coucher ?? 23 * 60), fmtHours(def.target)) };
       case 'salle':
-        return { id: 'muscle' as const, title: value >= def.target ? 'Semaine bouclée !' : `${value} séance${value > 1 ? 's' : ''} sur ${def.target}`, text: value >= def.target ? 'Objectif de séances atteint cette semaine.' : 'Lance une séance guidée : charges et repos sont prêts.' };
+        return { id: 'muscle' as const, title: value >= def.target ? tr('Semaine bouclée !') : tr('{0} séance{1} sur {2}', value, value > 1 ? 's' : '', def.target), text: value >= def.target ? tr('Objectif de séances atteint cette semaine.') : tr('Lance une séance guidée : charges et repos sont prêts.') };
       case 'humeur':
         return mood
-          ? { id: 'meditation' as const, title: `Noté : ${mood.label.toLowerCase()}`, text: 'Merci de prendre ce temps. Reviens demain, même 10 secondes.' }
-          : { id: 'meditation' as const, title: 'Une minute pour toi', text: 'Respire profondément trois fois, puis dis comment tu te sens.' };
+          ? { id: 'meditation' as const, title: tr('Noté : {0}', mood.label.toLowerCase()), text: tr('Merci de prendre ce temps. Reviens demain, même 10 secondes.') }
+          : { id: 'meditation' as const, title: tr('Une minute pour toi'), text: tr('Respire profondément trois fois, puis dis comment tu te sens.') };
       case 'apprendre':
-        return { id: 'focus' as const, title: left ? `Encore ${fmtValue(def, left)}` : 'Objectif atteint !', text: left ? 'Téléphone dans une autre pièce, un seul sujet, et c\'est parti.' : "Tu as appris aujourd'hui. Résume-le en trois phrases." };
+        return { id: 'focus' as const, title: left ? tr('Encore {0}', fmtValue(def, left)) : tr('Objectif atteint !'), text: left ? tr('Téléphone dans une autre pièce, un seul sujet, et c\'est parti.') : tr('Tu as appris aujourd\'hui. Résume-le en trois phrases.') };
       default: {
         const ill = def.custom ? illusForLabel(def.label) : undefined;
         if (!ill) return null;
         const ok = reached(def, value);
-        return { id: ill, title: ok ? (def.mode === 'auPlus' ? 'Sous ta limite' : 'Objectif atteint !') : def.mode === 'auPlus' ? `Limite : ${fmtValue(def, def.target)}` : `Encore ${fmtValue(def, left)}`, text: def.period === 'semaine' ? 'Sur la semaine en cours.' : "Pour aujourd'hui." };
+        return { id: ill, title: ok ? (def.mode === 'auPlus' ? tr('Sous ta limite') : tr('Objectif atteint !')) : def.mode === 'auPlus' ? tr('Limite : {0}', fmtValue(def, def.target)) : tr('Encore {0}', fmtValue(def, left)), text: def.period === 'semaine' ? tr('Sur la semaine en cours.') : tr('Pour aujourd\'hui.') };
       }
     }
   })();
-  const big = def.kind === 'humeur' ? (mood ? mood.label : 'À noter') : fmtValue(def, shown);
+  const big = def.kind === 'humeur' ? (mood ? mood.label : tr('À noter')) : fmtValue(def, shown);
 
   return (
     <View>
@@ -207,11 +208,11 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
         <Txt v="small" style={{ textAlign: 'center', marginTop: -6 }}>
           {def.mode === 'auPlus'
             ? value > def.target
-              ? `${fmtValue(def, value - def.target)} au-dessus de ta limite`
-              : `Encore ${fmtValue(def, def.target - value)} avant ta limite`
+              ? tr('{0} au-dessus de ta limite', fmtValue(def, value - def.target))
+              : tr('Encore {0} avant ta limite', fmtValue(def, def.target - value))
             : value >= def.target
-              ? 'Objectif atteint, bravo !'
-              : `Encore ${fmtValue(def, def.target - value)} ${def.period === 'semaine' ? 'cette semaine' : "aujourd'hui"}`}
+              ? tr('Objectif atteint, bravo !')
+              : tr('Encore {0} {1}', fmtValue(def, def.target - value), def.period === 'semaine' ? tr('cette semaine') : tr("aujourd'hui"))}
         </Txt>
       ) : null}
 
@@ -225,7 +226,7 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
           style={[st.questBtn, { backgroundColor: c }]}
         >
           <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }} numberOfLines={1}>Valider « {quest.title} » · +{quest.xp} XP</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }} numberOfLines={1}>{tr('Valider « {0} » · +{1} XP', quest.title, quest.xp)}</Txt>
         </PressableScale>
       ) : null}
 
@@ -238,12 +239,12 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
       {def.kind === 'salle' ? <GymPanel /> : null}
 
       {week ? (
-        <HistoryCard title="7 derniers jours">
+        <HistoryCard title={tr('7 derniers jours')}>
           <WeekBars
             days={week}
             color={c}
             target={def.period === 'jour' && def.kind !== 'humeur' ? def.target : undefined}
-            fmt={def.kind === 'sommeil' ? fmtHours : def.kind === 'humeur' ? (v) => MOODS.find((m) => m.value === v)?.label ?? 'non noté' : (v) => fmtValue(def, v)}
+            fmt={def.kind === 'sommeil' ? fmtHours : def.kind === 'humeur' ? (v) => MOODS.find((m) => m.value === v)?.label ?? tr('non noté') : (v) => fmtValue(def, v)}
           />
         </HistoryCard>
       ) : null}
@@ -251,7 +252,7 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
       {def.custom ? (
         <Pressable accessibilityRole="button" onPress={() => removeCustomGoal(def.id)} style={st.remove}>
           <Glyph name="trash" size={16} color={colors.danger} />
-          <Txt v="label" style={{ color: colors.danger, fontFamily: fonts.semibold }}>Supprimer cet objectif</Txt>
+          <Txt v="label" style={{ color: colors.danger, fontFamily: fonts.semibold }}>{tr('Supprimer cet objectif')}</Txt>
         </Pressable>
       ) : null}
     </View>
@@ -265,11 +266,11 @@ function TargetEdit({ def }: { def: TrackerDef }) {
   const step = def.unit === 'h' ? 0.25 : def.unit === 'min' ? 5 : def.unit === 'pas' ? 500 : def.target >= 100 ? 10 : 1;
   const min = def.unit === 'h' ? 5 : step;
   const max = def.unit === 'h' ? 11 : def.target * 10 + step * 10;
-  const label = `${def.mode === 'auPlus' ? 'Limite' : 'Objectif'} ${fmtValue(def, def.target)}${def.period === 'semaine' ? ' / sem.' : ''}`;
+  const label = `${def.mode === 'auPlus' ? tr('Limite') : tr('Objectif')} ${fmtValue(def, def.target)}${def.period === 'semaine' ? ' / sem.' : ''}`;
   if (def.kind === 'calories') return <Txt v="label" style={{ color: colors.brand }}>{label}</Txt>;
   if (!open) {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}, modifier`} onPress={() => setOpen(true)} style={st.targetPill} hitSlop={8}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('{0}, modifier', label)} onPress={() => setOpen(true)} style={st.targetPill} hitSlop={8}>
         <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{label}</Txt>
         <Glyph name="pencil" size={14} color={colors.brand} />
       </Pressable>
@@ -281,14 +282,14 @@ function TargetEdit({ def }: { def: TrackerDef }) {
   };
   return (
     <View style={st.targetEdit}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Baisser l'objectif" onPress={() => change(-step)} style={st.tBtn}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Baisser l\'objectif')} onPress={() => change(-step)} style={st.tBtn}>
         <Glyph name="minus" size={16} />
       </Pressable>
       <Txt v="label" style={{ fontFamily: fonts.semibold, minWidth: 70, textAlign: 'center' }}>{fmtValue(def, def.target)}</Txt>
-      <Pressable accessibilityRole="button" accessibilityLabel="Monter l'objectif" onPress={() => change(step)} style={st.tBtn}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Monter l\'objectif')} onPress={() => change(step)} style={st.tBtn}>
         <Glyph name="plus" size={16} />
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Terminer" onPress={() => setOpen(false)} style={[st.tBtn, { backgroundColor: colors.dark }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Terminer')} onPress={() => setOpen(false)} style={[st.tBtn, { backgroundColor: colors.dark }]}>
         <Glyph name="check" size={16} color={colors.white} />
       </Pressable>
     </View>

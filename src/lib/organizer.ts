@@ -4,6 +4,7 @@
  * Tout est déterministe et testé ; l'IA ne fait que lire le document.
  */
 import { fmtTime } from './profile';
+import { tr } from '@/i18n/tr';
 
 export const WEEKDAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
@@ -100,22 +101,22 @@ export function parseImport(raw: unknown, kind: DocKind, now = new Date()): Impo
             };
           })
           .filter((e) => e.name);
-        return { name: str(r.name) || `Séance ${String.fromCharCode(65 + i)}`, day: toWeekday(r.day), exercises };
+        return { name: str(r.name) || tr('Séance {0}', String.fromCharCode(65 + i)), day: toWeekday(r.day), exercises };
       })
       .filter((s) => s.exercises.length > 0);
     if (!sessions.length) throw new ImportError("Je n'ai trouvé aucune séance dans ce document. Vérifie que c'est bien un programme d'entraînement.");
-    return { kind, program: { title: str(o.title) || 'Mon programme', sessions, importedAt } };
+    return { kind, program: { title: str(o.title) || tr('Mon programme'), sessions, importedAt } };
   }
 
   const blocks: Block[] = (Array.isArray(o.blocks) ? o.blocks : [])
     .slice(0, 80)
     .map((b) => {
       const r = (b ?? {}) as Record<string, unknown>;
-      return { day: toWeekday(r.day), start: toMinutes(r.start), end: toMinutes(r.end), label: str(r.label) || 'Occupé' };
+      return { day: toWeekday(r.day), start: toMinutes(r.start), end: toMinutes(r.end), label: str(r.label) || tr('Occupé') };
     })
     .filter((b): b is Block => b.day !== null && b.start !== null && b.end !== null && b.end > b.start);
   if (!blocks.length) throw new ImportError("Je n'ai trouvé aucun créneau dans ce document. Vérifie que les jours et les heures sont visibles.");
-  return { kind, timetable: { title: str(o.title) || 'Mon emploi du temps', blocks, importedAt } };
+  return { kind, timetable: { title: str(o.title) || tr('Mon emploi du temps'), blocks, importedAt } };
 }
 
 /* ---------- Créneaux libres et semaine ---------- */
@@ -215,7 +216,7 @@ export function weekSummary(week: WeekDay[]) {
   return week
     .map((w) => {
       const cap = w.day.charAt(0).toUpperCase() + w.day.slice(1);
-      const busy = w.blocks.length ? `${fmtTime(w.blocks[0].start)}–${fmtTime(w.blocks[w.blocks.length - 1].end)} occupé` : 'libre';
+      const busy = w.blocks.length ? tr('{0}–{1} occupé', fmtTime(w.blocks[0].start), fmtTime(w.blocks[w.blocks.length - 1].end)) : 'libre';
       return `${cap} : ${busy}${w.session ? ` · ${w.session.name} à ${fmtTime(w.session.at)}` : ''}`;
     })
     .join('\n');
@@ -224,41 +225,41 @@ export function weekSummary(week: WeekDay[]) {
 /* ---------- Exemples pour l'aperçu sans serveur IA ---------- */
 
 export const SAMPLE_PROGRAM: Omit<Program, 'importedAt'> = {
-  title: 'Programme full body 3 jours',
+  title: tr('Programme full body 3 jours'),
   demo: true,
   sessions: [
-    { name: 'Séance A · Poussée', day: null, exercises: [
-      { name: 'Développé couché', sets: 4, reps: '8', restSec: 120 },
-      { name: 'Développé militaire', sets: 3, reps: '10', restSec: 90 },
-      { name: 'Dips', sets: 3, reps: '10-12', restSec: 90 },
-      { name: 'Extensions triceps poulie', sets: 3, reps: '12', restSec: 60 },
+    { name: tr('Séance A · Poussée'), day: null, exercises: [
+      { name: tr('Développé couché'), sets: 4, reps: '8', restSec: 120 },
+      { name: tr('Développé militaire'), sets: 3, reps: '10', restSec: 90 },
+      { name: tr('Dips'), sets: 3, reps: '10-12', restSec: 90 },
+      { name: tr('Extensions triceps poulie'), sets: 3, reps: '12', restSec: 60 },
     ] },
-    { name: 'Séance B · Tirage', day: null, exercises: [
-      { name: 'Tractions', sets: 4, reps: '6-8', restSec: 120 },
-      { name: 'Rowing barre', sets: 3, reps: '10', restSec: 90 },
-      { name: 'Tirage vertical', sets: 3, reps: '12', restSec: 60 },
-      { name: 'Curl haltères', sets: 3, reps: '12', restSec: 60 },
+    { name: tr('Séance B · Tirage'), day: null, exercises: [
+      { name: tr('Tractions'), sets: 4, reps: '6-8', restSec: 120 },
+      { name: tr('Rowing barre'), sets: 3, reps: '10', restSec: 90 },
+      { name: tr('Tirage vertical'), sets: 3, reps: '12', restSec: 60 },
+      { name: tr('Curl haltères'), sets: 3, reps: '12', restSec: 60 },
     ] },
-    { name: 'Séance C · Jambes', day: null, exercises: [
-      { name: 'Squat', sets: 4, reps: '8', restSec: 150 },
-      { name: 'Soulevé de terre roumain', sets: 3, reps: '10', restSec: 120 },
-      { name: 'Fentes marchées', sets: 3, reps: '12', restSec: 90 },
-      { name: 'Mollets debout', sets: 4, reps: '15', restSec: 60 },
+    { name: tr('Séance C · Jambes'), day: null, exercises: [
+      { name: tr('Squat'), sets: 4, reps: '8', restSec: 150 },
+      { name: tr('Soulevé de terre roumain'), sets: 3, reps: '10', restSec: 120 },
+      { name: tr('Fentes marchées'), sets: 3, reps: '12', restSec: 90 },
+      { name: tr('Mollets debout'), sets: 4, reps: '15', restSec: 60 },
     ] },
   ],
 };
 
 export const SAMPLE_TIMETABLE: Omit<Timetable, 'importedAt'> = {
-  title: 'Emploi du temps (exemple)',
+  title: tr('Emploi du temps (exemple)'),
   demo: true,
   blocks: [
-    { day: 'lundi', start: 9 * 60, end: 12 * 60, label: 'Statistiques' },
-    { day: 'lundi', start: 13 * 60 + 30, end: 17 * 60, label: 'Travail' },
-    { day: 'mardi', start: 8 * 60, end: 16 * 60, label: 'Travail' },
-    { day: 'mercredi', start: 10 * 60, end: 12 * 60, label: 'Programmation' },
-    { day: 'mercredi', start: 14 * 60, end: 18 * 60, label: 'Travail' },
-    { day: 'jeudi', start: 8 * 60, end: 16 * 60, label: 'Travail' },
-    { day: 'vendredi', start: 9 * 60, end: 12 * 60, label: 'Économie' },
-    { day: 'samedi', start: 9 * 60, end: 13 * 60, label: 'Travail' },
+    { day: 'lundi', start: 9 * 60, end: 12 * 60, label: tr('Statistiques') },
+    { day: 'lundi', start: 13 * 60 + 30, end: 17 * 60, label: tr('Travail') },
+    { day: 'mardi', start: 8 * 60, end: 16 * 60, label: tr('Travail') },
+    { day: 'mercredi', start: 10 * 60, end: 12 * 60, label: tr('Programmation') },
+    { day: 'mercredi', start: 14 * 60, end: 18 * 60, label: tr('Travail') },
+    { day: 'jeudi', start: 8 * 60, end: 16 * 60, label: tr('Travail') },
+    { day: 'vendredi', start: 9 * 60, end: 12 * 60, label: tr('Économie') },
+    { day: 'samedi', start: 9 * 60, end: 13 * 60, label: tr('Travail') },
   ],
 };

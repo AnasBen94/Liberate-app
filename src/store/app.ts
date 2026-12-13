@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { Lang } from '@/i18n';
+import { applyLang, tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { setHaptics } from '@/lib/device';
 import { paywallEnabled } from '@/lib/purchases';
@@ -292,6 +293,8 @@ export const useApp = create<AppState>()(
       setLang: (lang) => {
         set({ lang });
         track('language_changed', { lang });
+        // Le reste de l'appli suit : redémarrage dans la nouvelle langue.
+        setTimeout(() => void applyLang(lang), 300);
       },
 
       setFirstRun: (patch) => set((st) => ({ firstRun: { ...st.firstRun, ...patch } })),
@@ -323,7 +326,7 @@ export const useApp = create<AppState>()(
 
       updateProfile: (profile) => {
         const plan = buildPlan(profile);
-        set({ profile, plan, coach: `C'est noté, ${profile.prenom}. Tes quêtes et ton plan sont à jour.` });
+        set({ profile, plan, coach: tr('C\'est noté, {0}. Tes quêtes et ton plan sont à jour.', profile.prenom) });
         const { userId } = get();
         if (userId) void pushProfile(userId, profile, plan);
       },
@@ -356,7 +359,7 @@ export const useApp = create<AppState>()(
         // Une sortie IRL se valide sur place : pas avant 30 minutes avant l'heure prévue.
         const irl = s.irlPlans.find((pl) => `irl-${pl.id}` === questId);
         if (irl && !irlCheckInOpen(irl.time)) {
-          set({ coach: `Rendez-vous à ${fmtTime(irl.time)} pour « ${irl.title} ». Tu pourras valider sur place à partir de ${fmtTime(irl.time - 30)}.` });
+          set({ coach: tr('Rendez-vous à {0} pour « {1} ». Tu pourras valider sur place à partir de {2}.', fmtTime(irl.time), irl.title, fmtTime(irl.time - 30)) });
           return null;
         }
         const chest = openChest(s.badges, s.firstChest);
@@ -446,7 +449,7 @@ export const useApp = create<AppState>()(
         if (get().integrations.calendarWrite) {
           const [y, m, d] = plan.day.split('-').map(Number);
           const start = new Date(y, m - 1, d, Math.floor(plan.time / 60), plan.time % 60);
-          const who = plan.friends.length ? `Avec ${plan.friends.join(', ')}. ` : '';
+          const who = plan.friends.length ? tr('Avec {0}. ', plan.friends.join(', ')) : '';
           void addEvent({ title: plan.title, start, end: new Date(start.getTime() + 2 * 3600_000), location: plan.venue, notes: `${who}Sortie prévue avec Liberate.`, alarmMin: 60 }).then(
             (evId) => evId && get().linkEvent(`irl-${plan.id}`, { id: evId, start: start.getTime() }),
           );

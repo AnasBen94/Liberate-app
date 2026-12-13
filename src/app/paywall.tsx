@@ -11,13 +11,14 @@ import { PREMIUM_FEATURES, euro, monthlyEquivalent, type Offer } from '@/lib/pri
 import { getOffers, purchase, purchasesAreSimulated, restore } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { colors, radius, space } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 /**
  * Paywall honnête : le montant réellement facturé est le texte de prix le plus grand,
  * la fin d'essai et le rappel sont datés, la version gratuite reste accessible.
  */
 
-const fmtDate = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const fmtDate = (d: Date) => d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
 
 export default function Paywall() {
   const { from } = useLocalSearchParams<{ from?: string }>();
@@ -45,7 +46,7 @@ export default function Paywall() {
     const r = await purchase(offer);
     setBusy(false);
     if (!r.ok) {
-      setMsg("L'achat n'a pas abouti. Aucun montant n'a été prélevé.");
+      setMsg(tr('L\'achat n\'a pas abouti. Aucun montant n\'a été prélevé.'));
       return;
     }
     success();
@@ -69,13 +70,13 @@ export default function Paywall() {
       <ScrollView contentContainerStyle={st.body}>
         <View style={st.top}>
           <AppIcon size={64} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={skip} style={st.close}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={skip} style={st.close}>
             <Txt v="h3" style={{ color: colors.muted }}>✕</Txt>
           </Pressable>
         </View>
 
-        <Txt v="title" style={{ marginTop: space.lg }}>{prenom ? `${prenom}, débloque tout Liberate` : 'Débloque tout Liberate'}</Txt>
-        <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>Ton plan est prêt. Premium t’aide à le tenir.</Txt>
+        <Txt v="title" style={{ marginTop: space.lg }}>{prenom ? tr('{0}, débloque tout Liberate', prenom) : tr('Débloque tout Liberate')}</Txt>
+        <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>{tr('Ton plan est prêt. Premium t’aide à le tenir.')}</Txt>
 
         <View style={{ marginTop: space.xl, gap: 10 }}>
           {PREMIUM_FEATURES.map((f) => (
@@ -93,9 +94,9 @@ export default function Paywall() {
               <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => setSel(o.id)} style={[st.offer, on && st.offerOn]}>
                 <View style={[st.radio, on && { borderColor: colors.brand }]}>{on ? <View style={st.radioDot} /> : null}</View>
                 <View style={{ flex: 1 }}>
-                  <Txt v="label">{o.label}{o.trialDays ? ` · ${o.trialDays} jours gratuits` : ''}</Txt>
-                  <Txt v="h2" style={{ marginTop: 2 }}>{euro(o.price)} <Txt v="body" style={{ color: colors.muted }}>par {o.period}</Txt></Txt>
-                  {o.period === 'an' ? <Txt v="caption">soit {euro(monthlyEquivalent(o))} par mois, facturé {euro(o.price)} une fois par an</Txt> : <Txt v="caption">sans engagement</Txt>}
+                  <Txt v="label">{o.label}{o.trialDays ? tr(' · {0} jours gratuits', o.trialDays) : ''}</Txt>
+                  <Txt v="h2" style={{ marginTop: 2 }}>{euro(o.price)} <Txt v="body" style={{ color: colors.muted }}>{o.period === 'an' ? tr('par an') : tr('par mois')}</Txt></Txt>
+                  {o.period === 'an' ? <Txt v="caption">{tr('soit {0} par mois, facturé {1} une fois par an', euro(monthlyEquivalent(o)), euro(o.price))}</Txt> : <Txt v="caption">{tr('sans engagement')}</Txt>}
                 </View>
               </Pressable>
             );
@@ -121,25 +122,25 @@ export default function Paywall() {
         )}
 
         {msg ? <Txt v="small" style={{ color: colors.danger, marginTop: space.md }}>{msg}</Txt> : null}
-        {purchasesAreSimulated ? <Txt v="caption" style={{ marginTop: space.md, color: colors.brand }}>Aperçu : paiement simulé, aucun montant réel.</Txt> : null}
+        {purchasesAreSimulated ? <Txt v="caption" style={{ marginTop: space.md, color: colors.brand }}>{tr('Aperçu : paiement simulé, aucun montant réel.')}</Txt> : null}
       </ScrollView>
 
       <View style={st.foot}>
         <Button
-          label={offer?.trialDays ? `Commencer mes ${offer.trialDays} jours gratuits` : offer ? `S'abonner pour ${euro(offer.price)} par ${offer.period}` : 'Chargement…'}
+          label={offer?.trialDays ? tr('Commencer mes {0} jours gratuits', offer.trialDays) : offer ? tr('S\'abonner pour {0} par {1}', euro(offer.price), tr(offer.period)) : tr('Chargement…')}
           onPress={buy}
           loading={busy}
           disabled={!offer}
         />
-        <Txt v="caption" style={{ textAlign: 'center', marginTop: 8 }}>Annulable à tout moment dans les réglages de ton compte Apple ou Google.</Txt>
+        <Txt v="caption" style={{ textAlign: 'center', marginTop: 8 }}>{tr('Annulable à tout moment dans les réglages de ton compte Apple ou Google.')}</Txt>
         <View style={st.links}>
-          <Button kind="link" label="Continuer en gratuit" onPress={skip} />
+          <Button kind="link" label={tr('Continuer en gratuit')} onPress={skip} />
           <Button
             kind="link"
-            label="Restaurer mes achats"
+            label={tr('Restaurer mes achats')}
             onPress={async () => {
               const r = await restore();
-              setMsg(r.premium ? null : 'Aucun abonnement trouvé sur ce compte.');
+              setMsg(r.premium ? null : tr('Aucun abonnement trouvé sur ce compte.'));
               if (r.premium) {
                 setPaywallResult(true, 0);
                 leave();

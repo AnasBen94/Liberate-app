@@ -3,6 +3,7 @@
  * Les deux fichiers exposent exactement les mêmes fonctions.
  */
 import type { Busy } from '@/lib/slots';
+import { tr } from '@/i18n/tr';
 
 /**
  * unavailable : pas d'agenda ici (web) · devbuild : il faut l'appli Liberate installée (pas Expo Go)
@@ -20,7 +21,7 @@ export interface NewEvent {
   alarmMin?: number;
 }
 
-export const CALENDAR_NAME = 'Liberate';
+export const CALENDAR_NAME = tr('Liberate');
 
 export async function calendarAccess(): Promise<CalendarAccess> {
   return 'unavailable';

@@ -9,6 +9,7 @@ import { success, tap } from '@/lib/device';
 import type { EventCategory } from '@/lib/irl';
 import type { Quest } from '@/lib/types';
 import { colors, domainPastel, domains, fonts } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /**
  * Carte pastel d'une quête : domaine, titre, détail, XP et rond blanc pour valider.
@@ -60,7 +61,7 @@ export function QuestTile({
           scaleTo={0.98}
           haptic={false}
           accessibilityRole="button"
-          accessibilityLabel={`Détail de ${q.title}`}
+          accessibilityLabel={tr('Détail de {0}', q.title)}
           onPress={() => router.push({ pathname: '/quest/[id]', params: { id: q.id } })}
           style={{ flex: 1 }}
         >
@@ -80,7 +81,7 @@ export function QuestTile({
           <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: done }}
-            accessibilityLabel={done ? `${q.title} : faite` : `Valider ${q.title}`}
+            accessibilityLabel={done ? tr('{0} : faite', q.title) : tr('Valider {0}', q.title)}
             disabled={done}
             onPress={() => {
               tap();

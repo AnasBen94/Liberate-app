@@ -25,6 +25,7 @@ import { fmtClock, useTimer } from '@/lib/useTimer';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 type Phase = 'work' | 'rest' | 'done';
 interface SetLog {
@@ -139,12 +140,12 @@ export default function Seance() {
       {/* Mode focus : barre d'état masquée, « Ne pas déranger » si possible. */}
       <StatusBar hidden />
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quitter la séance" onPress={quit} style={st.round}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Quitter la séance')} onPress={quit} style={st.round}>
           <Glyph name="close" size={20} />
         </Pressable>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Txt v="caption">{plan.name}</Txt>
-          <Txt v="label" style={{ fontFamily: fonts.semibold }}>Exercice {ex + 1} sur {exercises.length}</Txt>
+          <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Exercice {0} sur {1}', ex + 1, exercises.length)}</Txt>
         </View>
         <View style={st.round}>
           <Txt v="caption" style={{ fontFamily: fonts.semibold, color: colors.ink }}>{Math.round(progress * 100)}%</Txt>
@@ -169,18 +170,18 @@ export default function Seance() {
           </Ring>
           <View style={st.restBtns}>
             <Pressable accessibilityRole="button" onPress={() => { tap(); rest.add(15); }} style={st.pill}>
-              <Txt v="label" style={{ fontFamily: fonts.semibold }}>+15 s</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('+15 s')}</Txt>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => { tap(); rest.reset(0); setPhase('work'); }} style={[st.pill, { backgroundColor: colors.dark }]}>
               <Glyph name="skip" size={18} color={colors.white} />
-              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.white }}>Passer</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.white }}>{tr('Passer')}</Txt>
             </Pressable>
           </View>
           {next ? (
             <View style={st.nextCard}>
-              <Txt v="caption">Ensuite</Txt>
+              <Txt v="caption">{tr('Ensuite')}</Txt>
               <Txt v="h3">{next.name}</Txt>
-              <Txt v="small">Série {next === cur ? set : 1} sur {next.sets ?? 3} · {next.reps ?? '10'}{isTimed(next) ? '' : ' répétitions'}</Txt>
+              <Txt v="small">{tr('Série {0} sur {1} · {2}{3}', next === cur ? set : 1, next.sets ?? 3, next.reps ?? '10', isTimed(next) ? '' : tr(' répétitions'))}</Txt>
             </View>
           ) : null}
         </Animated.View>
@@ -190,16 +191,14 @@ export default function Seance() {
             <View style={st.exTop}>
               <View style={st.exIcon}><Glyph name="dumbbell" size={26} color={colors.white} /></View>
               {alts.length && set === 1 ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Remplacer ${cur.name}`} onPress={() => setSwapOpen(true)} style={st.swapBtn}>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr('Remplacer {0}', cur.name)} onPress={() => setSwapOpen(true)} style={st.swapBtn}>
                   <Glyph name="reset" size={16} color={colors.brand} />
-                  <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Remplacer</Txt>
+                  <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Remplacer')}</Txt>
                 </Pressable>
               ) : null}
             </View>
             <Txt v="title" style={{ marginTop: space.md }}>{cur.name}</Txt>
-            <Txt v="body" style={{ color: colors.muted }}>
-              {(cur as SessionExercise).muscle ? `${MUSCLES[(cur as SessionExercise).muscle]} · ` : ''}Objectif : {cur.reps ?? '10'}{timed ? '' : ' répétitions'}
-            </Txt>
+            <Txt v="body" style={{ color: colors.muted }}>{tr('{0}Objectif : {1}{2}', (cur as SessionExercise).muscle ? `${MUSCLES[(cur as SessionExercise).muscle]} · ` : '', cur.reps ?? '10', timed ? '' : tr(' répétitions'))}</Txt>
             {(cur as SessionExercise).cue ? (
               <View style={st.cue}>
                 <Glyph name="spark" size={14} color={colors.brand} />
@@ -210,21 +209,21 @@ export default function Seance() {
               {Array.from({ length: sets }, (_, i) => (
                 <View key={i} style={[st.setDot, i < set - 1 && { backgroundColor: colors.brand }, i === set - 1 && { borderColor: colors.brand, borderWidth: 3 }]} />
               ))}
-              <Txt v="label" style={{ fontFamily: fonts.semibold, marginLeft: 6 }}>Série {set} sur {sets}</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold, marginLeft: 6 }}>{tr('Série {0} sur {1}', set, sets)}</Txt>
             </View>
 
             {!timed ? (
-              <BigStepper label="Charge" unit="kg" value={kg[cur.name]} step={2.5} min={0} onChange={(v) => setKg({ ...kg, [cur.name]: v })} hint={lastWeights[cur.name] !== undefined ? `Dernière fois : ${fmtNumber(lastWeights[cur.name])} kg` : 'Choisis une charge que tu tiens proprement'} />
+              <BigStepper label={tr('Charge')} unit="kg" value={kg[cur.name]} step={2.5} min={0} onChange={(v) => setKg({ ...kg, [cur.name]: v })} hint={lastWeights[cur.name] !== undefined ? tr('Dernière fois : {0} kg', fmtNumber(lastWeights[cur.name])) : tr('Choisis une charge que tu tiens proprement')} />
             ) : null}
-            <BigStepper label={timed ? 'Durée tenue' : 'Répétitions'} unit={timed ? 's' : ''} value={reps[cur.name]} step={timed ? 5 : 1} min={1} onChange={(v) => setReps({ ...reps, [cur.name]: v })} />
+            <BigStepper label={timed ? tr('Durée tenue') : tr('Répétitions')} unit={timed ? 's' : ''} value={reps[cur.name]} step={timed ? 5 : 1} min={1} onChange={(v) => setReps({ ...reps, [cur.name]: v })} />
           </Animated.View>
 
-          <Txt v="h3" style={{ marginTop: space.xl, marginBottom: space.sm }}>Au programme</Txt>
+          <Txt v="h3" style={{ marginTop: space.xl, marginBottom: space.sm }}>{tr('Au programme')}</Txt>
           {exercises.map((e, i) => (
             <View key={e.name + i} style={[st.listRow, i === ex && { borderColor: colors.brand }]}>
               <View style={[st.listDot, i < ex && { backgroundColor: colors.brand }]}>{i < ex ? <Glyph name="check" size={14} color={colors.white} /> : null}</View>
               <Txt v="body" style={[{ flex: 1, fontSize: 15 }, i < ex && { color: colors.muted }]}>{e.name}</Txt>
-              <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ?? 3} × {e.reps ?? '10'}</Txt>
+              <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('{0} × {1}', e.sets ?? 3, e.reps ?? '10')}</Txt>
             </View>
           ))}
         </ScrollView>
@@ -234,7 +233,7 @@ export default function Seance() {
         <View style={st.foot}>
           <PressableScale accessibilityRole="button" onPress={finishSet} style={st.cta}>
             <Glyph name="check" size={22} color={colors.white} strokeWidth={2.6} />
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>Série terminée</Txt>
+            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Série terminée')}</Txt>
           </PressableScale>
         </View>
       ) : null}
@@ -246,11 +245,11 @@ export default function Seance() {
 function SwapSheet({ visible, current, options, onPick, onClose }: { visible: boolean; current?: Exercise; options: ExerciseDef[]; onPick: (d: ExerciseDef) => void; onClose: () => void }) {
   return (
     <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
-      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
+      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel={tr('Fermer')} />
       <View style={st.sheet}>
         <View style={st.handle} />
-        <Txt v="h2">Remplacer</Txt>
-        <Txt v="small" style={{ marginTop: 2 }}>{current ? `${current.name} : machine prise ou pas le matériel ? Choisis une alternative.` : ''}</Txt>
+        <Txt v="h2">{tr('Remplacer')}</Txt>
+        <Txt v="small" style={{ marginTop: 2 }}>{current ? tr('{0} : machine prise ou pas le matériel ? Choisis une alternative.', current.name) : ''}</Txt>
         <ScrollView style={{ maxHeight: 420, marginTop: space.md }}>
           {options.map((o) => (
             <Pressable key={o.id} accessibilityRole="button" onPress={() => onPick(o)} style={st.altRow}>
@@ -276,14 +275,14 @@ function BigStepper({ label, unit, value, step, min, onChange, hint }: { label: 
     <View style={st.stepper}>
       <Txt v="caption" style={{ fontFamily: fonts.semibold }}>{label}</Txt>
       <View style={st.stepRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Moins ${step}`} onPress={() => change(-step)} style={st.stepBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Moins {0}', step)} onPress={() => change(-step)} style={st.stepBtn}>
           <Glyph name="minus" size={22} />
         </Pressable>
         <Txt v="display" style={{ fontSize: 40, lineHeight: 48, minWidth: 120, textAlign: 'center' }} accessibilityLabel={`${label} ${value} ${unit}`}>
           {fmtNumber(value)}
           {unit ? <Txt v="h3" style={{ color: colors.muted }}> {unit}</Txt> : null}
         </Txt>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Plus ${step}`} onPress={() => change(step)} style={[st.stepBtn, { backgroundColor: colors.dark }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Plus {0}', step)} onPress={() => change(step)} style={[st.stepBtn, { backgroundColor: colors.dark }]}>
           <Glyph name="plus" size={22} color={colors.white} />
         </Pressable>
       </View>
@@ -304,8 +303,8 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
             <Illustration id="muscle" height={128} />
           </IllusBackdrop>
         </Animated.View>
-        <Txt v="display" style={{ color: colors.white, textAlign: 'center', marginTop: space.lg }}>Séance terminée</Txt>
-        <Txt v="body" style={{ color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginTop: 4 }}>Bien joué. Tes charges sont gardées pour la prochaine fois.</Txt>
+        <Txt v="display" style={{ color: colors.white, textAlign: 'center', marginTop: space.lg }}>{tr('Séance terminée')}</Txt>
+        <Txt v="body" style={{ color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginTop: 4 }}>{tr('Bien joué. Tes charges sont gardées pour la prochaine fois.')}</Txt>
         <View style={st.sumStats}>
           {[
             [`${minutes} min`, 'Durée'],
@@ -322,7 +321,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
           <Animated.View entering={FadeInDown.delay(500).duration(400).reduceMotion(ReduceMotion.System)} style={st.healthPill}>
             <Glyph name={healthSaved ? 'activity' : 'close'} size={16} color={colors.white} />
             <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>
-              {healthSaved ? `Enregistrée dans ${HEALTH_NAME}` : `Pas enregistrée dans ${HEALTH_NAME}`}
+              {healthSaved ? tr('Enregistrée dans {0}', HEALTH_NAME) : tr('Pas enregistrée dans {0}', HEALTH_NAME)}
             </Txt>
           </Animated.View>
         ) : null}
@@ -333,7 +332,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
             return (
               <View key={name} style={st.sumRow}>
                 <Txt v="label" style={{ color: colors.white, flex: 1 }}>{name}</Txt>
-                <Txt v="label" style={{ color: 'rgba(255,255,255,0.7)' }}>{s.length} × {best ? `${fmtNumber(best)} kg` : `${s[0].reps}`}</Txt>
+                <Txt v="label" style={{ color: 'rgba(255,255,255,0.7)' }}>{tr('{0} × {1}', s.length, best ? `${fmtNumber(best)} kg` : `${s[0].reps}`)}</Txt>
               </View>
             );
           })}
@@ -341,7 +340,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
       </ScrollView>
       <View style={st.foot}>
         <PressableScale accessibilityRole="button" onPress={onValidate} style={[st.cta, { backgroundColor: colors.brand }]}>
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>{gymDone ? 'Terminer' : 'Valider ma quête Salle'}</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>{gymDone ? tr('Terminer') : tr('Valider ma quête Salle')}</Txt>
         </PressableScale>
       </View>
       <Confetti burst={burst} palette={['#FFFFFF', '#F2B544', colors.brandLight, colors.brand]} originY={0.2} />
