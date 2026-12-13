@@ -75,15 +75,11 @@ function eyeOptions(): Option<string>[] {
   ];
 }
 
-/**
- * Bouches du pack écartées pour ne garder que des styles classiques (lèvres, sourires, bouche entrouverte) :
- * traits de côté, gribouillis, formes tordues, langue tirée, « O » de surprise, grimaces et dents.
- */
-export const ODD_LIPS = ['5', '6', '8', '9', '10', '11', '12', '15', '16', '17', '18', '19', '20', '26', '28', '29'];
-const lipsOptions = (): Option<string>[] =>
-  ids('lips')
-    .filter((id) => !ODD_LIPS.includes(id))
-    .map((id, i) => ({ value: id, label: `Bouche ${i + 1}` }));
+/** Bouches gardées : une sélection courte de styles classiques (lèvres, neutre, sourires, bouche entrouverte). */
+export const CLASSIC_LIPS = ['1', '22', '3', '4', '14', '25', '7'];
+/** Les autres bouches du pack sont écartées (traits de côté, grimaces, langue, dents, doublons…). */
+export const ODD_LIPS = Array.from({ length: 30 }, (_, i) => String(i + 1)).filter((id) => !CLASSIC_LIPS.includes(id));
+const lipsOptions = (): Option<string>[] => CLASSIC_LIPS.map((id, i) => ({ value: id, label: `Bouche ${i + 1}` }));
 
 const GESTURE_LABELS: Record<string, string> = {
   '1': 'Téléphone', '2': 'Main', '3': 'OK', '4': 'Doigt levé', '5': 'OK bras long', '7': 'Doigt bras long', '9': 'Coucou', '10': 'Coucou à deux mains', '11': 'Coucou et OK', '12': 'Coucou et doigt',
