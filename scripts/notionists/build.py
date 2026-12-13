@@ -70,6 +70,21 @@ def bbox(path):
         alpha = Image.open(tmp.name).convert('RGBA').split()[3].point(lambda v: 255 if v > 30 else 0)
         return list(alpha.getbbox())
 
+def top_line(path, pos):
+    """Haut de la bouche à ses deux coins : [xG, yG, xD, yD] sur la toile (pour incliner la moustache)."""
+    from PIL import Image
+    with tempfile.NamedTemporaryFile(suffix='.png') as tmp:
+        subprocess.run(['rsvg-convert', path, '-o', tmp.name], check=True)
+        alpha = Image.open(tmp.name).convert('RGBA').split()[3]
+    x1, y1, x2, y2 = alpha.point(lambda v: 255 if v > 30 else 0).getbbox()
+    w = x2 - x1
+    def top(xa, xb):
+        ys = [next((y for y in range(y1, y2) if alpha.getpixel((x, y)) > 30), None) for x in range(xa, xb)]
+        ys = [y for y in ys if y is not None]
+        return sum(ys) / len(ys)
+    band = max(2, w // 5)
+    return [pos[0] + x1 + band / 2, pos[1] + round(top(x1, x1 + band)), pos[0] + x2 - band / 2, pos[1] + round(top(x2 - band, x2))]
+
 def hole(path, pos):
     """Trou de la barbe autour de la bouche d'origine (centre 942, 755 sur la toile) : [haut, bas] du vide,
     mesuré sur une bande verticale au centre. Moustache seule : le trou commence sous elle ; menton seul : au-dessus."""
@@ -109,6 +124,8 @@ def main(src, out):
                 # Boîte visible de la pièce sur la toile : la barbe s'adapte à la bouche, sous le nez.
                 b = bbox(os.path.join(src, folder, f))
                 item['b'] = [pos[0] + b[0], pos[1] + b[1], pos[0] + b[2], pos[1] + b[3]]
+                if cat == 'lips':
+                    item['t'] = [round(v) for v in top_line(os.path.join(src, folder, f), pos)]
                 if cat == 'beard':
                     item['h'] = hole(os.path.join(src, folder, f), pos)
             items.append(item)
@@ -117,8 +134,8 @@ def main(src, out):
         fh.write('// Fichier généré par scripts/notionists/build.py à partir du pack « Notionists » de Zoish\n')
         fh.write('// (https://heyzoish.gumroad.com/l/notionists, licence CC0 1.0). Ne pas modifier à la main.\n')
         fh.write('// Chaque pièce est du SVG (traits noirs, aplats blancs) posé à sa place sur la toile 1744 x 1561.\n\n')
-        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas]. */\n')
-        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number] }\n')
+        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas] ; t : haut de la bouche à ses coins [xG, yG, xD, yD]. */\n')
+        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number] }\n')
         fh.write('export interface NotionLayer { pos: [number, number]; items: NotionPart[] }\n\n')
         fh.write('export const NOTIONISTS: Record<string, NotionLayer> = ')
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))

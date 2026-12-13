@@ -60,7 +60,6 @@ describe('avatars Notionists', () => {
         for (const nose of ['1', '20']) {
           const { mouthDy, slices } = beardFit(beard.id, lips.id, nose);
           const M = lips.b!;
-          const top = M[1] + mouthDy;
           const bottom = M[3] + mouthDy;
           for (const s of slices) {
             expect(s.m[3]).toBeGreaterThan(0);
@@ -68,9 +67,17 @@ describe('avatars Notionists', () => {
             const y2 = Math.min(s.y2, by2);
             if (y2 <= y1) continue;
             const t1 = s.m[3] * y1 + s.m[5];
-            const t2 = s.m[3] * y2 + s.m[5];
             const mustacheOnly = h2 >= by2;
-            if (mustacheOnly) expect(t2).toBeLessThanOrEqual(top);
+            if (mustacheOnly) {
+              // Le bas du milieu de la moustache est posé au-dessus du haut de la bouche, avec la même pente.
+              const [xl, yl, xr, yr] = lips.t!;
+              const mc = (beard.b![0] + beard.b![2]) / 2;
+              const ay = s.m[1] * mc + s.m[3] * by2 + s.m[5];
+              expect(ay).toBeLessThanOrEqual((yl + yr) / 2 + mouthDy);
+              const slope = Math.atan2(yr - yl, xr - xl);
+              expect(Math.abs(Math.atan2(s.m[1], s.m[0]) - Math.max(-0.437, Math.min(0.437, slope)))).toBeLessThan(0.01);
+              continue;
+            }
             if (h1 <= by1) expect(t1).toBeGreaterThanOrEqual(bottom);
             if (s.y1 === h2) expect(t1).toBeGreaterThanOrEqual(bottom);
           }

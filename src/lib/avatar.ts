@@ -204,18 +204,43 @@ const MOUTH_REF: Box = [884, 720, 1000, 790];
 /** Espace laissé entre la bouche et la barbe. */
 const GAP = 4;
 
-/** Une tranche horizontale de la barbe et la transformation affine (x' = a·x + e, y' = d·y + f) qui la déforme. */
+/** Une tranche horizontale de la barbe et la transformation affine (matrix a b c d e f) qui la déforme. */
 export interface BeardSlice {
   y1: number;
   y2: number;
   m: [number, number, number, number, number, number];
 }
 
+/** Boucs : moustache et menton séparés. */
+const GOATEES = new Set(['8', '11']);
+const lipsPart = (id: string) => NOTIONISTS.lips.items.find((i) => i.id === id);
+/** Inclinaison maximale de la moustache (radians). */
+const MAX_TILT = (25 * Math.PI) / 180;
+
 const shiftM = (dx: number, dy: number): BeardSlice['m'] => [1, 0, 0, 1, r1(dx), r1(dy)];
+
+/** Pose une moustache (boîte B, bas à yb) sur le haut de la bouche, inclinée comme elle, sous le nez. */
+function mustache(B: Box, yb: number, lips: string, M0: Box, noseBottom: number, rcx: number) {
+  const t = lipsPart(lips)?.t ?? [M0[0], M0[1], M0[2], M0[1]];
+  const angle = clamp(Math.atan2(t[3] - t[1], t[2] - t[0]), -MAX_TILT, MAX_TILT);
+  const mc = (B[0] + B[2]) / 2;
+  const halfW = (B[2] - B[0]) / 2;
+  const lineY = (t[1] + t[3]) / 2;
+  // Assez de place sous le nez, en comptant l'inclinaison ; sinon la bouche descend un peu.
+  const need = noseBottom + 3 + (yb - B[1]) + Math.abs(Math.sin(angle)) * halfW + GAP;
+  const mouthDy = Math.round(clamp(need - lineY, 0, 30));
+  const cx = rcx + clamp((t[0] + t[2]) / 2 - rcx, -45, 25);
+  const cy = lineY + mouthDy - GAP;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  // Ancre : le bas du milieu de la moustache vient sur le haut du milieu de la bouche.
+  const m: BeardSlice['m'] = [r1(cos), r1(sin), r1(-sin), r1(cos), r1(cx - cos * mc + sin * yb), r1(cy - sin * mc - cos * yb)];
+  return { mouthDy, m, cx, cy };
+}
 
 /**
  * Adapte la barbe à la bouche choisie pour que rien ne disparaisse :
- * - moustache seule : posée juste au-dessus de la lèvre, sans monter sur le nez ;
+ * - moustache seule : posée juste au-dessus de la lèvre et inclinée comme elle, sans monter sur le nez ;
  * - menton seul : juste sous la lèvre du bas ;
  * - collier, bouc, barbe pleine : la partie haute reste près de sa place, le menton passe sous la lèvre du bas
  *   et les côtés s'étirent entre les deux.
@@ -234,17 +259,31 @@ export function beardFit(beard: string, lips: string, nose: string): { mouthDy: 
   const hasChin = h2 < B[3];
 
   if (hasTop && !hasChin) {
-    // Moustache seule.
-    const height = B[3] - B[1];
-    const mouthDy = Math.round(clamp(noseBottom + 3 + height + GAP - M0[1], 0, 30));
-    const dy = M0[1] + mouthDy - GAP - B[3];
-    return { mouthDy, slices: [{ y1: -1e4, y2: 1e4, m: shiftM(clamp(mcx - rcx, -45, 25), dy) }] };
+    // Moustache seule : entière, posée sur le haut de la bouche et inclinée comme elle.
+    const fit = mustache(B, B[3], lips, M0, noseBottom, rcx);
+    return { mouthDy: fit.mouthDy, slices: [{ y1: -1e4, y2: 1e4, m: fit.m }] };
   }
   if (!hasTop) {
     // Menton seul.
     return { mouthDy: 0, slices: [{ y1: -1e4, y2: 1e4, m: shiftM(clamp(mcx - rcx, -30, 20), M0[3] + GAP - h2) }] };
   }
-  // Collier, bouc, barbe pleine : la partie haute bouge peu (elle tient aux joues).
+  if (GOATEES.has(beard)) {
+    // Bouc : la moustache se pose et s'incline comme la bouche, le menton passe dessous.
+    const fit = mustache([B[0], B[1], B[2], h1], h1, lips, M0, noseBottom, rcx);
+    const top = fit.cy;
+    const bot = Math.max(M0[3] + fit.mouthDy + GAP, top + 10);
+    const d = (bot - top) / (h2 - h1);
+    const dx = fit.cx - rcx;
+    return {
+      mouthDy: fit.mouthDy,
+      slices: [
+        { y1: -1e4, y2: h1, m: fit.m },
+        { y1: h1, y2: h2, m: [1, 0, 0, r1(d), r1(dx), r1(top - d * h1)] },
+        { y1: h2, y2: 1e4, m: shiftM(dx, bot - h2) },
+      ],
+    };
+  }
+  // Collier, barbe pleine : la partie haute bouge peu (elle tient aux joues).
   const dxFull = clamp(mcx - rcx, -15, 15);
   const topDy = clamp(M0[1] - GAP - h1, -10, 8);
   const mouthDy = Math.round(clamp(h1 + topDy + GAP - M0[1], 0, 30));
