@@ -78,7 +78,7 @@ function eyeOptions(): Option<string>[] {
 }
 
 /** Bouches gardées : une sélection courte de styles classiques (lèvres, neutre, sourires, bouche entrouverte). */
-export const CLASSIC_LIPS = ['1', '22', '3', '4', '14', '25', '7'];
+export const CLASSIC_LIPS = ['23', '22', '3', '4', '14', '25', '7'];
 /** Les autres bouches du pack sont écartées (traits de côté, grimaces, langue, dents, doublons…). */
 export const ODD_LIPS = Array.from({ length: 30 }, (_, i) => String(i + 1)).filter((id) => !CLASSIC_LIPS.includes(id));
 const lipsOptions = (): Option<string>[] => CLASSIC_LIPS.map((id, i) => ({ value: id, label: `Bouche ${i + 1}` }));
@@ -180,7 +180,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   hair: '1',
   eyes: '31',
   brows: '1',
-  lips: '1',
+  lips: '23',
   nose: '1',
   beard: NONE,
   body: '1',
