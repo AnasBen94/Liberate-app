@@ -43,8 +43,7 @@ describe('avatars Notionists', () => {
     expect(rire).toContain('stroke-width="13"');
     const lunettes = avatarMarkup({ ...DEFAULT_AVATAR, eyes: '21', expression: 'rire' });
     expect(lunettes).toBe(avatarMarkup({ ...DEFAULT_AVATAR, eyes: '21', brows: '12', lips: '25' }));
-    // Triste : bouche retournée, larme.
-    expect(avatarMarkup({ ...DEFAULT_AVATAR, expression: 'triste' })).toContain('rotate(180');
+    expect(EXPRESSIONS).toHaveLength(4);
   });
 
   it('donne toujours le même avatar pour un même prénom', () => {
