@@ -46,6 +46,13 @@ describe('avatars Notionists', () => {
     expect(EXPRESSIONS).toHaveLength(4);
   });
 
+  it('referme le crâne et range les cheveux sous la casquette', () => {
+    const sans = avatarMarkup({ ...DEFAULT_AVATAR, hair: '9' });
+    expect(sans).toContain('stroke-width="12"');
+    expect(sans).not.toContain('cap-hair');
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, hair: '9', accessory: '1' })).toContain('mask="url(#cap-hair)"');
+  });
+
   it('donne toujours le même avatar pour un même prénom', () => {
     expect(randomAvatar('Anas')).toEqual(randomAvatar('Anas'));
     expect(randomAvatar('Anas')).not.toEqual(randomAvatar('Sarah'));
