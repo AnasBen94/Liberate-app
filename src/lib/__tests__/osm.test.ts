@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { KIND_ORDER, MAX_SPAN, buildOverpassQuery, distanceLabel, distanceM, isValidBbox, kindOf, parseOverpass, snapBbox } from '../osm';
+import { KIND_ORDER, MAX_SPAN, buildOverpassQuery, distanceLabel, distanceM, isValidBbox, kindOf, parseOverpass, pitchSport, snapBbox } from '../osm';
 
 describe('lieux OpenStreetMap', () => {
   it('garde la copie du serveur identique à celle de l’appli', () => {
@@ -30,8 +30,11 @@ describe('lieux OpenStreetMap', () => {
   });
 
   it('reconnaît terrains, restos et piscines', () => {
-    expect(kindOf({ leisure: 'pitch', sport: 'soccer' })).toBe('foot');
-    expect(kindOf({ leisure: 'pitch', sport: 'basketball' })).toBe('basket');
+    expect(kindOf({ leisure: 'pitch', sport: 'soccer' })).toBe('sport');
+    expect(kindOf({ leisure: 'pitch', sport: 'basketball' })).toBe('sport');
+    expect(kindOf({ leisure: 'pitch', sport: 'table_soccer' })).toBeNull();
+    expect(pitchSport('multi;soccer')).toBe('foot');
+    expect(pitchSport('table_tennis')).toBeNull();
     expect(kindOf({ amenity: 'restaurant', name: 'Chez Lina' })).toBe('food');
     expect(kindOf({ amenity: 'restaurant' })).toBeNull();
     expect(kindOf({ leisure: 'sports_centre', sport: 'swimming' })).toBe('piscine');
@@ -49,7 +52,7 @@ describe('lieux OpenStreetMap', () => {
       ],
     });
     expect(places).toHaveLength(2);
-    expect(places[0]).toMatchObject({ id: 'w1', kind: 'foot', name: 'Terrain de foot', detail: 'gazon synthétique · éclairé' });
+    expect(places[0]).toMatchObject({ id: 'w1', kind: 'sport', sport: 'foot', name: 'Terrain de foot', detail: 'gazon synthétique · éclairé' });
     expect(places[1]).toMatchObject({ kind: 'food', website: 'https://lecoin.fr', address: '3 rue Jean, Villejuif', detail: 'italian, pizza' });
   });
 
