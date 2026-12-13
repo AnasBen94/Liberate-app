@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, EXPRESSIONS, NONE, capFits, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, EXPRESSIONS, NONE, ODD_HAIRS, capFits, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -20,7 +20,9 @@ describe('avatars Notionists', () => {
     expect(NOTIONISTS.hair.items.length).toBe(58);
     expect(NOTIONISTS.body.items.length).toBe(55);
     expect(NOTIONISTS.eyes.items.length).toBe(31);
-    expect(CATEGORIES.find((c) => c.id === 'hair')!.options).toHaveLength(59);
+    // 58 coiffures du pack + crâne rasé, moins celles écartées.
+    expect(CATEGORIES.find((c) => c.id === 'hair')!.options).toHaveLength(59 - ODD_HAIRS.length);
+    expect(sanitize({ ...DEFAULT_AVATAR, hair: '31' }, 10).hair).toBe(DEFAULT_AVATAR.hair);
   });
 
   it('n’utilise que le noir et le blanc du pack', () => {

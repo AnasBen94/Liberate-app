@@ -134,12 +134,15 @@ function withExpression(cfg: AvatarConfig): { cfg: AvatarConfig; custom?: Custom
   return { cfg: out, custom: bare ? e.custom : undefined };
 }
 
+/** Coiffures du pack écartées : elles laissent le haut du crâne à découvert. */
+export const ODD_HAIRS = ['31'];
+
 const GESTURE_LABELS: Record<string, string> = {
   '1': 'Téléphone', '2': 'Main', '3': 'OK', '4': 'Doigt levé', '5': 'OK bras long', '7': 'Doigt bras long', '9': 'Coucou', '10': 'Coucou à deux mains', '11': 'Coucou et OK', '12': 'Coucou et doigt',
 };
 
 export const CATEGORIES: Category[] = [
-  { id: 'hair', label: 'Coiffure', kind: 'item', options: items('hair', 'Coiffure', 44, { none: 'Crâne rasé' }) },
+  { id: 'hair', label: 'Coiffure', kind: 'item', options: items('hair', 'Coiffure', 44, { none: 'Crâne rasé' }).filter((o) => !ODD_HAIRS.includes(o.value)) },
   { id: 'eyes', label: 'Yeux', kind: 'item', face: true, options: eyeOptions() },
   { id: 'brows', label: 'Sourcils', kind: 'item', face: true, options: items('brows', 'Sourcils', 13, { none: 'Aucun' }) },
   { id: 'expression', label: 'Expression', kind: 'item', face: true, options: [{ value: NONE, label: 'Normale' }, ...EXPRESSIONS.map((e) => ({ value: e.id, label: e.label, ...(e.level ? { level: e.level } : {}) }))] },
@@ -237,7 +240,7 @@ export function sanitize(cfg: Partial<AvatarConfig> | undefined, level: number):
  * La casquette ne va qu'avec les coiffures courtes (ou le crâne rasé) : avec les autres, des mèches dépasseraient
  * ou seraient coupées net.
  */
-export const capFits = (hair: string) => hair === NONE || NOTIONISTS.hair.items.some((i) => i.id === hair && i.k === 1);
+export const capFits = (hair: string) => hair === NONE || (!ODD_HAIRS.includes(hair) && NOTIONISTS.hair.items.some((i) => i.id === hair && i.k === 1));
 
 /** Vrai si l'avatar enregistré vient de l'ancien générateur (il est alors remplacé par un Notionist). */
 export const isLegacyAvatar = (cfg: object | undefined) => !!cfg && !('lips' in cfg);
