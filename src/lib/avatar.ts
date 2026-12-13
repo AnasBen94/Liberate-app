@@ -203,6 +203,10 @@ const r1 = (v: number) => Math.round(v * 1000) / 1000;
 const MOUTH_REF: Box = [884, 720, 1000, 790];
 /** Espace laissé entre la bouche et la barbe. */
 const GAP = 4;
+/** Espace minimal entre le bas du nez et la barbe. */
+export const NOSE_GAP = 16;
+/** Descente maximale de la bouche pour faire de la place à la moustache. */
+const MAX_MOUTH_DROP = 50;
 
 /** Une tranche horizontale de la barbe et la transformation affine (matrix a b c d e f) qui la déforme. */
 export interface BeardSlice {
@@ -219,22 +223,29 @@ const MAX_TILT = (25 * Math.PI) / 180;
 
 const shiftM = (dx: number, dy: number): BeardSlice['m'] => [1, 0, 0, 1, r1(dx), r1(dy)];
 
-/** Pose une moustache (boîte B, bas à yb) sur le haut de la bouche, inclinée comme elle, sous le nez. */
+/** Pose une moustache (boîte B, bas à yb) sur le haut de la bouche, inclinée comme elle, à distance du nez. */
 function mustache(B: Box, yb: number, lips: string, M0: Box, noseBottom: number, rcx: number) {
   const t = lipsPart(lips)?.t ?? [M0[0], M0[1], M0[2], M0[1]];
-  const angle = clamp(Math.atan2(t[3] - t[1], t[2] - t[0]), -MAX_TILT, MAX_TILT);
+  let angle = clamp(Math.atan2(t[3] - t[1], t[2] - t[0]), -MAX_TILT, MAX_TILT);
   const mc = (B[0] + B[2]) / 2;
   const halfW = (B[2] - B[0]) / 2;
+  const height = yb - B[1];
   const lineY = (t[1] + t[3]) / 2;
-  // Assez de place sous le nez, en comptant l'inclinaison ; sinon la bouche descend un peu.
-  const need = noseBottom + 3 + (yb - B[1]) + Math.abs(Math.sin(angle)) * halfW + GAP;
-  const mouthDy = Math.round(clamp(need - lineY, 0, 30));
-  const cx = rcx + clamp((t[0] + t[2]) / 2 - rcx, -45, 25);
+  const ceiling = noseBottom + NOSE_GAP;
+  // Assez de place sous le nez (en comptant l'inclinaison) ; sinon la bouche descend un peu…
+  const mouthDy = Math.round(clamp(ceiling + height + Math.abs(Math.sin(angle)) * halfW + GAP - lineY, 0, MAX_MOUTH_DROP));
   const cy = lineY + mouthDy - GAP;
+  const room = cy - ceiling;
+  // … puis, si ça ne suffit pas, la moustache s'incline moins et s'affine plutôt que de toucher le nez.
+  const maxRise = Math.max(0, room - height * 0.5);
+  if (Math.abs(Math.sin(angle)) * halfW > maxRise) angle = Math.sign(angle) * Math.asin(Math.min(1, maxRise / halfW));
+  const rise = Math.abs(Math.sin(angle)) * halfW;
+  const sy = clamp((room - rise) / height, 0.25, 1);
+  const cx = rcx + clamp((t[0] + t[2]) / 2 - rcx, -45, 25);
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   // Ancre : le bas du milieu de la moustache vient sur le haut du milieu de la bouche.
-  const m: BeardSlice['m'] = [r1(cos), r1(sin), r1(-sin), r1(cos), r1(cx - cos * mc + sin * yb), r1(cy - sin * mc - cos * yb)];
+  const m: BeardSlice['m'] = [r1(cos), r1(sin), r1(-sin * sy), r1(cos * sy), r1(cx - cos * mc + sin * sy * yb), r1(cy - sin * mc - cos * sy * yb)];
   return { mouthDy, m, cx, cy };
 }
 
@@ -285,7 +296,8 @@ export function beardFit(beard: string, lips: string, nose: string): { mouthDy: 
   }
   // Collier, barbe pleine : la partie haute bouge peu (elle tient aux joues).
   const dxFull = clamp(mcx - rcx, -15, 15);
-  const topDy = clamp(M0[1] - GAP - h1, -10, 8);
+  // La partie haute ne remonte jamais vers le nez : elle descend s'il le faut.
+  const topDy = Math.max(clamp(M0[1] - GAP - h1, -10, 8), noseBottom + NOSE_GAP - (part.n ?? B[1]));
   const mouthDy = Math.round(clamp(h1 + topDy + GAP - M0[1], 0, 30));
   const top = h1 + topDy;
   const bot = Math.max(M0[3] + mouthDy + GAP, top + 10);

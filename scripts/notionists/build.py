@@ -85,6 +85,19 @@ def top_line(path, pos):
     band = max(2, w // 5)
     return [pos[0] + x1 + band / 2, pos[1] + round(top(x1, x1 + band)), pos[0] + x2 - band / 2, pos[1] + round(top(x2 - band, x2))]
 
+def top_under_nose(path, pos):
+    """Point le plus haut de la barbe dans la bande sous le nez (x 880 à 1020 sur la toile)."""
+    from PIL import Image
+    with tempfile.NamedTemporaryFile(suffix='.png') as tmp:
+        subprocess.run(['rsvg-convert', path, '-o', tmp.name], check=True)
+        alpha = Image.open(tmp.name).convert('RGBA').split()[3]
+    w, h = alpha.size
+    xs = range(max(0, 880 - pos[0]), min(w, 1020 - pos[0]))
+    for y in range(h):
+        if any(alpha.getpixel((x, y)) > 30 for x in xs):
+            return pos[1] + y
+    return pos[1] + h
+
 def hole(path, pos):
     """Trou de la barbe autour de la bouche d'origine (centre 942, 755 sur la toile) : [haut, bas] du vide,
     mesuré sur une bande verticale au centre. Moustache seule : le trou commence sous elle ; menton seul : au-dessus."""
@@ -128,14 +141,15 @@ def main(src, out):
                     item['t'] = [round(v) for v in top_line(os.path.join(src, folder, f), pos)]
                 if cat == 'beard':
                     item['h'] = hole(os.path.join(src, folder, f), pos)
+                    item['n'] = top_under_nose(os.path.join(src, folder, f), pos)
             items.append(item)
         data[cat] = {'pos': pos, 'items': items}
     with open(out, 'w') as fh:
         fh.write('// Fichier généré par scripts/notionists/build.py à partir du pack « Notionists » de Zoish\n')
         fh.write('// (https://heyzoish.gumroad.com/l/notionists, licence CC0 1.0). Ne pas modifier à la main.\n')
         fh.write('// Chaque pièce est du SVG (traits noirs, aplats blancs) posé à sa place sur la toile 1744 x 1561.\n\n')
-        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas] ; t : haut de la bouche à ses coins [xG, yG, xD, yD]. */\n')
-        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number] }\n')
+        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas] ; t : haut de la bouche à ses coins [xG, yG, xD, yD] ; n : haut de la barbe sous le nez. */\n')
+        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number]; n?: number }\n')
         fh.write('export interface NotionLayer { pos: [number, number]; items: NotionPart[] }\n\n')
         fh.write('export const NOTIONISTS: Record<string, NotionLayer> = ')
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))

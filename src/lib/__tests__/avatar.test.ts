@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, NONE, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, NONE, NOSE_GAP, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -75,7 +75,11 @@ describe('avatars Notionists', () => {
               const ay = s.m[1] * mc + s.m[3] * by2 + s.m[5];
               expect(ay).toBeLessThanOrEqual((yl + yr) / 2 + mouthDy);
               const slope = Math.atan2(yr - yl, xr - xl);
-              expect(Math.abs(Math.atan2(s.m[1], s.m[0]) - Math.max(-0.437, Math.min(0.437, slope)))).toBeLessThan(0.01);
+              // Même sens que la bouche ; jamais plus penchée (elle se redresse un peu si le nez manque de place).
+              const tilt = Math.atan2(s.m[1], s.m[0]);
+              const target = Math.max(-0.437, Math.min(0.437, slope));
+              expect(Math.abs(tilt)).toBeLessThanOrEqual(Math.abs(target) + 0.01);
+              if (Math.abs(target) > 0.05) expect(Math.sign(tilt)).toBe(Math.sign(target));
               continue;
             }
             if (h1 <= by1) expect(t1).toBeGreaterThanOrEqual(bottom);
@@ -85,6 +89,23 @@ describe('avatars Notionists', () => {
       }
     }
     expect(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '1' })).not.toBe(avatarMarkup({ ...DEFAULT_AVATAR, beard: '9', lips: '10' }));
+  });
+
+  it('garde toujours la barbe à distance du nez', () => {
+    for (const beard of NOTIONISTS.beard.items) {
+      const [bx1, by1, bx2] = beard.b!;
+      for (const lips of NOTIONISTS.lips.items) {
+        for (const nose of NOTIONISTS.nose.items) {
+          const { slices } = beardFit(beard.id, lips.id, nose.id);
+          const s0 = slices[0];
+          // Point le plus haut de la partie haute sous le nez (coins de la boîte transformés).
+          const yTop = beard.n ?? by1;
+          const pts = [bx1, bx2, (bx1 + bx2) / 2].map((x) => s0.m[1] * x + s0.m[3] * yTop + s0.m[5]);
+          const highest = beard.id === '2' ? s0.m[3] * yTop + s0.m[5] : Math.min(...pts);
+          expect(highest).toBeGreaterThanOrEqual(nose.b![3] + NOSE_GAP - 1.5);
+        }
+      }
+    }
   });
 
   it('annonce les déblocages par niveau', () => {
