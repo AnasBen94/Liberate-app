@@ -4,7 +4,9 @@
  * (un test vérifie que les deux copies restent identiques).
  */
 
-export type PlaceKind = 'food' | 'foot' | 'basket' | 'tennis' | 'fitness' | 'piscine' | 'parc' | 'culture';
+export type PlaceKind = 'food' | 'sport' | 'fitness' | 'piscine' | 'parc' | 'culture';
+/** Sport précis d'un terrain de la catégorie « Sport ». */
+export type PitchSport = 'foot' | 'basket' | 'tennis' | 'volley' | 'hand' | 'multi';
 
 export interface Place {
   id: string; // « n123 », « w456 » : type et identifiant OpenStreetMap
@@ -16,6 +18,7 @@ export interface Place {
   hours?: string;
   website?: string;
   detail?: string; // cuisine, surface du terrain…
+  sport?: PitchSport; // pour les terrains
 }
 
 /** [ouest, sud, est, nord], en degrés. */
@@ -23,9 +26,7 @@ export type Bbox = [number, number, number, number];
 
 export const PLACE_KINDS: Record<PlaceKind, { label: string; unnamed: string; color: string; selectors: string[] }> = {
   food: { label: 'Restos', unnamed: 'Restaurant', color: '#D99A00', selectors: ['nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["name"]'] },
-  foot: { label: 'Foot', unnamed: 'Terrain de foot', color: '#1F9D57', selectors: ['nwr["leisure"="pitch"]["sport"~"soccer"]'] },
-  basket: { label: 'Basket', unnamed: 'Terrain de basket', color: '#FF5A3C', selectors: ['nwr["leisure"="pitch"]["sport"~"basketball"]'] },
-  tennis: { label: 'Tennis & padel', unnamed: 'Court de tennis', color: '#8DB600', selectors: ['nwr["leisure"="pitch"]["sport"~"tennis|padel"]'] },
+  sport: { label: 'Sport', unnamed: 'Terrain', color: '#1F9D57', selectors: ['nwr["leisure"="pitch"]["sport"~"(^|;)(soccer|futsal|basketball|tennis|padel|volleyball|beachvolleyball|handball|multi)(;|$)"]'] },
   fitness: { label: 'Salles & street workout', unnamed: 'Street workout', color: '#7C39D6', selectors: ['nwr["leisure"~"^(fitness_centre|fitness_station)$"]', 'nwr["sport"="climbing"]["leisure"~"^(sports_centre|fitness_centre)$"]'] },
   piscine: { label: 'Piscines', unnamed: 'Piscine', color: '#3D7BFF', selectors: ['nwr["leisure"~"^(sports_centre|swimming_pool|water_park)$"]["sport"~"swimming"]["access"!~"private"]', 'nwr["leisure"="water_park"]'] },
   parc: { label: 'Parcs', unnamed: 'Parc', color: '#2E8B57', selectors: ['nwr["leisure"="park"]["name"]'] },
@@ -35,7 +36,7 @@ export const PLACE_KINDS: Record<PlaceKind, { label: string; unnamed: string; co
 export const KIND_ORDER = Object.keys(PLACE_KINDS) as PlaceKind[];
 
 /** Nombre maximum de lieux renvoyés par catégorie et par zone. */
-export const PER_KIND_LIMIT = 120;
+export const PER_KIND_LIMIT = 150;
 /** Taille de la grille de cache : une zone demandée est élargie aux cases de 0,02° qui la couvrent. */
 export const GRID = 0.02;
 /** Plus grande zone acceptée (environ 20 km de côté) : au-delà, il faut zoomer. */
@@ -87,14 +88,31 @@ interface OsmElement {
   tags?: Tags;
 }
 
+const PITCH: [RegExp, PitchSport, string][] = [
+  [/(^|;)(soccer|futsal)(;|$)/, 'foot', 'Terrain de foot'],
+  [/(^|;)basketball(;|$)/, 'basket', 'Terrain de basket'],
+  [/(^|;)(tennis|padel)(;|$)/, 'tennis', 'Court de tennis'],
+  [/(^|;)(volleyball|beachvolleyball)(;|$)/, 'volley', 'Terrain de volley'],
+  [/(^|;)handball(;|$)/, 'hand', 'Terrain de hand'],
+  [/(^|;)multi(;|$)/, 'multi', 'City stade'],
+];
+
+/** Sport principal d'un terrain (« table_soccer », le baby-foot, n'en est pas un). */
+export function pitchSport(sport: string): PitchSport | null {
+  return PITCH.find(([re]) => re.test(sport))?.[1] ?? null;
+}
+
+/** Nom affiché d'un terrain sans nom. */
+export function pitchName(s?: PitchSport): string {
+  return PITCH.find(([, k]) => k === s)?.[2] ?? 'Terrain';
+}
+
 /** Retrouve la catégorie d'un élément à partir de ses étiquettes OpenStreetMap. */
 export function kindOf(t: Tags): PlaceKind | null {
   const sport = t.sport ?? '';
   if (/^(restaurant|fast_food|cafe)$/.test(t.amenity ?? '')) return t.name ? 'food' : null;
   if (/swimming/.test(sport) || t.leisure === 'water_park' || t.leisure === 'swimming_pool') return 'piscine';
-  if (t.leisure === 'pitch' && /soccer/.test(sport)) return 'foot';
-  if (t.leisure === 'pitch' && /basketball/.test(sport)) return 'basket';
-  if (t.leisure === 'pitch' && /tennis|padel/.test(sport)) return 'tennis';
+  if (t.leisure === 'pitch' && pitchSport(sport)) return 'sport';
   if (t.leisure === 'fitness_centre' || t.leisure === 'fitness_station' || sport === 'climbing') return 'fitness';
   if (/^(cinema|theatre|arts_centre)$/.test(t.amenity ?? '') || /^(museum|gallery)$/.test(t.tourism ?? '')) return 'culture';
   if (t.leisure === 'park') return t.name ? 'parc' : null;
@@ -112,7 +130,7 @@ function detailOf(kind: PlaceKind, t: Tags): string | undefined {
   if (kind === 'food') {
     if (t.amenity !== 'restaurant') bits.push(DETAIL[t.amenity!]);
     if (t.cuisine) bits.push(t.cuisine.split(';').slice(0, 2).join(', ').replace(/_/g, ' '));
-  } else if (kind === 'foot' || kind === 'basket' || kind === 'tennis') {
+  } else if (kind === 'sport') {
     if (t.surface) bits.push(DETAIL[t.surface] ?? t.surface.replace(/_/g, ' '));
     if (t.lit === 'yes') bits.push('éclairé');
     if (t.access === 'private' || t.access === 'customers') bits.push('accès réservé');
@@ -153,10 +171,12 @@ export function parseOverpass(data: unknown): Place[] {
     const id = `${el.type[0]}${el.id}`;
     if (seen.has(id)) continue;
     seen.add(id);
+    const sport = kind === 'sport' ? pitchSport(t.sport ?? '') ?? undefined : undefined;
     out.push({
       id,
       kind,
-      name: (t.name ?? PLACE_KINDS[kind].unnamed).slice(0, 80),
+      ...(sport ? { sport } : {}),
+      name: (t.name ?? (kind === 'sport' ? pitchName(sport) : PLACE_KINDS[kind].unnamed)).slice(0, 80),
       lat: round(lat),
       lng: round(lng),
       address: addressOf(t),
