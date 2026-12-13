@@ -217,6 +217,7 @@ export function randomAvatar(seed: string = String(Math.random()), level = 1): A
   if (r() < 0.8) cfg.expression = NONE;
   // Les lunettes sont nombreuses dans le pack : on garde des yeux nus la plupart du temps.
   if (r() < 0.6) cfg.eyes = BARE_EYES[Math.floor(r() * BARE_EYES.length)];
+  if (!capFits(cfg.hair)) cfg.accessory = NONE;
   return cfg;
 }
 
@@ -228,8 +229,15 @@ export function sanitize(cfg: Partial<AvatarConfig> | undefined, level: number):
     const opt = c.options.find((o) => o.value === v);
     if (opt && !isLocked(opt, level)) (out as Record<string, unknown>)[c.id] = v;
   }
+  if (!capFits(out.hair)) out.accessory = NONE;
   return out;
 }
+
+/**
+ * La casquette ne va qu'avec les coiffures courtes (ou le crâne rasé) : avec les autres, des mèches dépasseraient
+ * ou seraient coupées net.
+ */
+export const capFits = (hair: string) => hair === NONE || NOTIONISTS.hair.items.some((i) => i.id === hair && i.k === 1);
 
 /** Vrai si l'avatar enregistré vient de l'ancien générateur (il est alors remplacé par un Notionist). */
 export const isLegacyAvatar = (cfg: object | undefined) => !!cfg && !('lips' in cfg);
@@ -423,6 +431,7 @@ export function avatarMarkup(input: AvatarConfig): string {
   for (const [layer, key] of LAYERS) {
     const l = NOTIONISTS[layer];
     const id = key ? String(cfg[key]) : l.items[0].id;
+    if (layer === 'accessories' && !capFits(cfg.hair)) continue;
     const part = l.items.find((i) => i.id === id);
     if (!part) continue;
     const [x, y] = l.pos;
@@ -443,7 +452,7 @@ export function avatarMarkup(input: AvatarConfig): string {
     }
     const dy = layer === 'lips' && fit ? fit.mouthDy : 0;
     const g = `<g transform="translate(${x} ${y + dy})">${part.svg}</g>`;
-    if (layer === 'hair' && cfg.accessory !== NONE) out += `${CAP_MASK}<g mask="url(#cap-hair)">${g}</g>`;
+    if (layer === 'hair' && cfg.accessory !== NONE && capFits(cfg.hair)) out += `${CAP_MASK}<g mask="url(#cap-hair)">${g}</g>`;
     else out += g;
     if (layer === 'base') out += SKULL_OUTLINE;
   }

@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, EXPRESSIONS, NONE, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, EXPRESSIONS, NONE, capFits, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
   it('dessine chaque option de chaque catégorie', () => {
     for (const c of CATEGORIES) {
       for (const o of c.options) {
-        const cfg = { ...DEFAULT_AVATAR, [c.id]: o.value };
+        // La casquette se teste sur une coiffure courte (elle ne va pas avec les autres).
+        const cfg = { ...DEFAULT_AVATAR, ...(c.id === 'accessory' ? { hair: '8' } : {}), [c.id]: o.value };
         const svg = avatarSvg(cfg);
         expect(svg).toContain('<svg');
-        if (c.kind === 'item' && c.id !== 'expression' && o.value !== NONE) expect(avatarMarkup(cfg).length).toBeGreaterThan(avatarMarkup({ ...DEFAULT_AVATAR, [c.id]: NONE }).length);
+        if (c.kind === 'item' && c.id !== 'expression' && o.value !== NONE) expect(avatarMarkup(cfg).length).toBeGreaterThan(avatarMarkup({ ...cfg, [c.id]: NONE }).length);
       }
     }
   });
@@ -50,7 +51,15 @@ describe('avatars Notionists', () => {
     const sans = avatarMarkup({ ...DEFAULT_AVATAR, hair: '9' });
     expect(sans).toContain('stroke-width="12"');
     expect(sans).not.toContain('cap-hair');
-    expect(avatarMarkup({ ...DEFAULT_AVATAR, hair: '9', accessory: '1' })).toContain('mask="url(#cap-hair)"');
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, hair: '8', accessory: '1' })).toContain('mask="url(#cap-hair)"');
+    // Coiffure volumineuse : pas de casquette, plutôt que des mèches coupées.
+    expect(capFits('9')).toBe(false);
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, hair: '9', accessory: '1' })).toBe(avatarMarkup({ ...DEFAULT_AVATAR, hair: '9' }));
+    expect(sanitize({ ...DEFAULT_AVATAR, hair: '9', accessory: '1' }, 10).accessory).toBe(NONE);
+    for (let i = 0; i < 200; i++) {
+      const a = randomAvatar(`c${i}`, 10);
+      if (a.accessory !== NONE) expect(capFits(a.hair)).toBe(true);
+    }
   });
 
   it('donne toujours le même avatar pour un même prénom', () => {
@@ -70,8 +79,8 @@ describe('avatars Notionists', () => {
   });
 
   it('retire un objet verrouillé ou inconnu, et reconnaît les anciens avatars', () => {
-    expect(sanitize({ ...DEFAULT_AVATAR, accessory: '1' }, 1).accessory).toBe(NONE);
-    expect(sanitize({ ...DEFAULT_AVATAR, accessory: '1' }, 10).accessory).toBe('1');
+    expect(sanitize({ ...DEFAULT_AVATAR, hair: '8', accessory: '1' }, 1).accessory).toBe(NONE);
+    expect(sanitize({ ...DEFAULT_AVATAR, hair: '8', accessory: '1' }, 10).accessory).toBe('1');
     expect(sanitize({ hair: 'inconnu' }, 1).hair).toBe(DEFAULT_AVATAR.hair);
     expect(isLegacyAvatar({ hair: 'boucles', skin: 2 })).toBe(true);
     expect(isLegacyAvatar(DEFAULT_AVATAR)).toBe(false);
