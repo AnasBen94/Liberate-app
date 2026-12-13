@@ -1,7 +1,8 @@
 /** Séries : semaine en cours, grilles de points, statistiques par habitude. Fonctions pures et testées. */
 import { localDay } from './progression';
+import { tr } from '@/i18n/tr';
 
-export const WEEK_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+export const WEEK_LABELS = [tr('Lun'), tr('Mar'), tr('Mer'), tr('Jeu'), tr('Ven'), tr('Sam'), tr('Dim')];
 
 const dayOffset = (base: Date, delta: number) => {
   const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + delta);

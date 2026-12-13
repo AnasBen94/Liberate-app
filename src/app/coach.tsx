@@ -16,13 +16,14 @@ import { GOALS, fmtTime } from '@/lib/profile';
 import { questsFor } from '@/lib/quests';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const MAX_BASE64 = 14_000_000;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const KIND_LABEL: Record<DocKind, string> = { programme: 'programme de muscu', 'emploi-du-temps': 'emploi du temps' };
+const KIND_LABEL: Record<DocKind, string> = { programme: tr('programme de muscu'), 'emploi-du-temps': tr('emploi du temps') };
 
-const SUGGESTIONS = ['Organise ma semaine', "C'est quoi ma séance aujourd'hui ?", 'Quelles sont mes quêtes ?'];
+const SUGGESTIONS = [tr('Organise ma semaine'), tr('C\'est quoi ma séance aujourd\'hui ?'), tr('Quelles sont mes quêtes ?')];
 
 export default function Coach() {
   const params = useLocalSearchParams<{ import?: string }>();
@@ -62,7 +63,7 @@ export default function Coach() {
       ? questsFor(s.profile, s.plan, s.todayPlans(), { program: s.program, timetable: s.timetable }).filter((q) => !s.done.includes(q.id)).map((q) => q.title)
       : [],
     semaine: week.length && (s.program || s.timetable)
-      ? week.map((w) => `${w.day}: ${w.blocks.map((b) => `${fmtTime(b.start)}-${fmtTime(b.end)} ${b.label}`).join(', ') || 'libre'}${w.session ? ` | séance ${w.session.name} à ${fmtTime(w.session.at)}` : ''}`).join('\n')
+      ? week.map((w) => `${w.day}: ${w.blocks.map((b) => `${fmtTime(b.start)}-${fmtTime(b.end)} ${b.label}`).join(', ') || 'libre'}${w.session ? tr(' | séance {0} à {1}', w.session.name, fmtTime(w.session.at)) : ''}`).join('\n')
       : undefined,
   });
 
@@ -98,7 +99,7 @@ export default function Coach() {
         if (source === 'camera') {
           const perm = await ImagePicker.requestCameraPermissionsAsync();
           if (!perm.granted) {
-            say("Je n'ai pas accès à l'appareil photo. Tu peux l'autoriser dans les réglages, ou choisir une photo existante.");
+            say(tr('Je n\'ai pas accès à l\'appareil photo. Tu peux l\'autoriser dans les réglages, ou choisir une photo existante.'));
             return;
           }
         }
@@ -109,15 +110,15 @@ export default function Coach() {
         file = { name: a.fileName ?? 'photo', mediaType: a.mimeType ?? 'image/jpeg', base64: await readAsBase64(a.uri, a.base64) };
       }
     } catch {
-      say("Je n'ai pas réussi à ouvrir ce fichier. Réessaie avec une autre photo ou un autre PDF.");
+      say(tr('Je n\'ai pas réussi à ouvrir ce fichier. Réessaie avec une autre photo ou un autre PDF.'));
       return;
     }
     if (!file) return;
     if (file.base64.length > MAX_BASE64) {
-      say('Ce fichier est trop lourd (10 Mo maximum). Une capture d’écran ou une photo suffit.');
+      say(tr('Ce fichier est trop lourd (10 Mo maximum). Une capture d’écran ou une photo suffit.'));
       return;
     }
-    s.pushChat({ id: uid(), role: 'user', text: `Pièce jointe : ${file.name} (${KIND_LABEL[kind]})`, at: new Date().toISOString() });
+    s.pushChat({ id: uid(), role: 'user', text: tr('Pièce jointe : {0} ({1})', file.name, KIND_LABEL[kind]), at: new Date().toISOString() });
     track('ai_import_started', { kind, type: file.mediaType });
     setBusy('read');
     try {
@@ -127,7 +128,7 @@ export default function Coach() {
       setPending(m.id);
     } catch (e) {
       setBusy(null);
-      say(e instanceof ImportError ? e.message : "La lecture n'a pas abouti. Réessaie dans un instant.");
+      say(e instanceof ImportError ? e.message : tr('La lecture n\'a pas abouti. Réessaie dans un instant.'));
     }
   };
 
@@ -139,7 +140,7 @@ export default function Coach() {
     const w = st.plan ? weekPlan({ program: st.program, timetable: st.timetable, seances: st.plan.seances }) : [];
     const today = w.find((x) => x.day === weekdayOf());
     say(
-      `C'est noté. J'ai organisé ta semaine${st.timetable ? ' autour de ton emploi du temps' : ''}.${today?.session ? ` Aujourd'hui : ${today.session.name} à ${fmtTime(today.session.at)}.` : ''}${!st.program ? " Envoie aussi ton programme de muscu pour que je détaille chaque séance." : ''}${!st.timetable ? ' Envoie aussi ton emploi du temps pour que je trouve tes créneaux libres.' : ''}`,
+      tr('C\'est noté. J\'ai organisé ta semaine{0}.{1}{2}{3}', st.timetable ? tr(' autour de ton emploi du temps') : '', today?.session ? tr(' Aujourd\'hui : {0} à {1}.', today.session.name, fmtTime(today.session.at)) : '', !st.program ? tr(' Envoie aussi ton programme de muscu pour que je détaille chaque séance.') : '', !st.timetable ? tr(' Envoie aussi ton emploi du temps pour que je trouve tes créneaux libres.') : ''),
       { type: 'week' },
     );
   };
@@ -147,13 +148,13 @@ export default function Coach() {
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={() => router.back()} style={st.close}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={() => router.back()} style={st.close}>
           <Glyph name="back" size={20} />
         </Pressable>
         <View style={st.avatar}><Glyph name="spark" size={18} color={colors.white} /></View>
         <View style={{ flex: 1 }}>
-          <Txt v="h3">Coach Liberate</Txt>
-          <Txt v="caption">{aiIsLive ? 'Lit tes programmes et emplois du temps' : 'Aperçu : lectures et réponses d’exemple'}</Txt>
+          <Txt v="h3">{tr('Coach Liberate')}</Txt>
+          <Txt v="caption">{aiIsLive ? tr('Lit tes programmes et emplois du temps') : tr('Aperçu : lectures et réponses d’exemple')}</Txt>
         </View>
       </View>
 
@@ -161,18 +162,16 @@ export default function Coach() {
         <ScrollView ref={scroll} contentContainerStyle={st.list} keyboardShouldPersistTaps="handled">
           {s.chat.length === 0 && (
             <View style={st.hello}>
-              <Txt v="h2">Salut {s.profile.prenom || ''} !</Txt>
-              <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>
-                Envoie-moi une photo ou un PDF de ton programme de muscu ou de ton emploi du temps : je le lis et je cale tes séances dans tes créneaux libres.
-              </Txt>
+              <Txt v="h2">{tr('Salut {0} !', s.profile.prenom || '')}</Txt>
+              <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>{tr('Envoie-moi une photo ou un PDF de ton programme de muscu ou de ton emploi du temps : je le lis et je cale tes séances dans tes créneaux libres.')}</Txt>
               <View style={st.bigActions}>
                 <Pressable style={st.bigAction} onPress={() => setSheet('programme')}>
-                  <Txt v="label" style={{ fontFamily: fonts.semibold }}>Mon programme de muscu</Txt>
-                  <Txt v="caption">photo ou PDF</Txt>
+                  <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Mon programme de muscu')}</Txt>
+                  <Txt v="caption">{tr('photo ou PDF')}</Txt>
                 </Pressable>
                 <Pressable style={st.bigAction} onPress={() => setSheet('emploi-du-temps')}>
-                  <Txt v="label" style={{ fontFamily: fonts.semibold }}>Mon emploi du temps</Txt>
-                  <Txt v="caption">cours, travail, planning</Txt>
+                  <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Mon emploi du temps')}</Txt>
+                  <Txt v="caption">{tr('cours, travail, planning')}</Txt>
                 </Pressable>
               </View>
             </View>
@@ -183,7 +182,7 @@ export default function Coach() {
               <View style={[st.bubble, m.role === 'user' ? st.mine : st.theirs]}>
                 <Txt v="body" style={[{ fontSize: 15, lineHeight: 22 }, m.role === 'user' && { color: colors.white }]}>{m.text}</Txt>
                 {m.card?.type === 'import' ? (
-                  <ImportCard result={m.card.result} pending={pending === m.id} onApply={() => apply((m.card as { result: ImportResult }).result)} onIgnore={() => { setPending(null); say("D'accord, je n'en tiens pas compte. Tu peux m'envoyer une photo plus nette si besoin."); }} />
+                  <ImportCard result={m.card.result} pending={pending === m.id} onApply={() => apply((m.card as { result: ImportResult }).result)} onIgnore={() => { setPending(null); say(tr('D\'accord, je n\'en tiens pas compte. Tu peux m\'envoyer une photo plus nette si besoin.')); }} />
                 ) : null}
                 {m.card?.type === 'week' ? <WeekCard week={week} /> : null}
               </View>
@@ -193,7 +192,7 @@ export default function Coach() {
           {busy ? (
             <View style={st.row}>
               <View style={[st.bubble, st.theirs]}>
-                <Txt v="body" style={{ fontSize: 15, color: colors.muted }}>{busy === 'read' ? 'Je lis ton document…' : 'Je réfléchis…'}</Txt>
+                <Txt v="body" style={{ fontSize: 15, color: colors.muted }}>{busy === 'read' ? tr('Je lis ton document…') : tr('Je réfléchis…')}</Txt>
               </View>
             </View>
           ) : null}
@@ -211,52 +210,52 @@ export default function Coach() {
 
         {left <= 0 ? (
           <View style={st.limit}>
-            <Txt v="small" style={{ flex: 1, color: colors.ink }}>Tu as utilisé tes {FREE_CHAT_PER_DAY} messages gratuits du jour. Les imports restent gratuits.</Txt>
-            {paywallEnabled ? <Button label="Premium" onPress={() => router.push('/paywall')} style={{ minHeight: 40, paddingHorizontal: 14 }} /> : null}
+            <Txt v="small" style={{ flex: 1, color: colors.ink }}>{tr('Tu as utilisé tes {0} messages gratuits du jour. Les imports restent gratuits.', FREE_CHAT_PER_DAY)}</Txt>
+            {paywallEnabled ? <Button label={tr('Premium')} onPress={() => router.push('/paywall')} style={{ minHeight: 40, paddingHorizontal: 14 }} /> : null}
           </View>
         ) : null}
 
         <View style={st.inputBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Importer un document" onPress={() => setSheet('kind')} style={st.attach}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Importer un document')} onPress={() => setSheet('kind')} style={st.attach}>
             <Glyph name="plus" size={20} color={colors.brand} />
           </Pressable>
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder={left <= 0 ? 'Limite du jour atteinte' : 'Écris au coach…'}
+            placeholder={left <= 0 ? tr('Limite du jour atteinte') : tr('Écris au coach…')}
             placeholderTextColor="#A7A7B2"
             style={st.input}
             multiline
             maxLength={1000}
             editable={left > 0}
-            accessibilityLabel="Message au coach"
+            accessibilityLabel={tr('Message au coach')}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" onPress={() => void send(input)} disabled={!input.trim() || !!busy || left <= 0} style={[st.send, (!input.trim() || !!busy || left <= 0) && { opacity: 0.35 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer')} onPress={() => void send(input)} disabled={!input.trim() || !!busy || left <= 0} style={[st.send, (!input.trim() || !!busy || left <= 0) && { opacity: 0.35 }]}>
             <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>↑</Txt>
           </Pressable>
         </View>
-        {!s.premium && left > 0 && left < FREE_CHAT_PER_DAY ? <Txt v="caption" style={{ textAlign: 'center', marginBottom: 4 }}>{left} message{left > 1 ? 's' : ''} gratuit{left > 1 ? 's' : ''} restant{left > 1 ? 's' : ''} aujourd’hui</Txt> : null}
+        {!s.premium && left > 0 && left < FREE_CHAT_PER_DAY ? <Txt v="caption" style={{ textAlign: 'center', marginBottom: 4 }}>{tr('{0} message{1} gratuit{2} restant{3} aujourd’hui', left, left > 1 ? 's' : '', left > 1 ? 's' : '', left > 1 ? 's' : '')}</Txt> : null}
       </KeyboardAvoidingView>
 
       <Modal transparent animationType="slide" visible={sheet !== null} onRequestClose={() => setSheet(null)}>
-        <Pressable style={st.backdrop} onPress={() => setSheet(null)} accessibilityLabel="Fermer" />
+        <Pressable style={st.backdrop} onPress={() => setSheet(null)} accessibilityLabel={tr('Fermer')} />
         <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg }]}>
           {sheet === 'kind' ? (
             <>
-              <Txt v="h2">Qu’est-ce que tu m’envoies ?</Txt>
-              <Button kind="secondary" label="Mon programme de muscu" onPress={() => setSheet('programme')} style={{ marginTop: space.lg }} />
-              <Button kind="secondary" label="Mon emploi du temps" onPress={() => setSheet('emploi-du-temps')} style={{ marginTop: space.sm }} />
+              <Txt v="h2">{tr('Qu’est-ce que tu m’envoies ?')}</Txt>
+              <Button kind="secondary" label={tr('Mon programme de muscu')} onPress={() => setSheet('programme')} style={{ marginTop: space.lg }} />
+              <Button kind="secondary" label={tr('Mon emploi du temps')} onPress={() => setSheet('emploi-du-temps')} style={{ marginTop: space.sm }} />
             </>
           ) : sheet ? (
             <>
               <Txt v="h2">{cap(KIND_LABEL[sheet])}</Txt>
-              <Txt v="small" style={{ marginTop: 4 }}>Une photo nette, bien cadrée, ou un PDF. Le fichier n’est pas conservé après la lecture.</Txt>
-              {Platform.OS !== 'web' ? <Button kind="secondary" label="Prendre une photo" onPress={() => void pick(sheet, 'camera')} style={{ marginTop: space.lg }} /> : null}
-              <Button kind="secondary" label="Choisir une photo" onPress={() => void pick(sheet, 'photo')} style={{ marginTop: space.sm }} />
-              <Button kind="secondary" label="Choisir un PDF" onPress={() => void pick(sheet, 'pdf')} style={{ marginTop: space.sm }} />
+              <Txt v="small" style={{ marginTop: 4 }}>{tr('Une photo nette, bien cadrée, ou un PDF. Le fichier n’est pas conservé après la lecture.')}</Txt>
+              {Platform.OS !== 'web' ? <Button kind="secondary" label={tr('Prendre une photo')} onPress={() => void pick(sheet, 'camera')} style={{ marginTop: space.lg }} /> : null}
+              <Button kind="secondary" label={tr('Choisir une photo')} onPress={() => void pick(sheet, 'photo')} style={{ marginTop: space.sm }} />
+              <Button kind="secondary" label={tr('Choisir un PDF')} onPress={() => void pick(sheet, 'pdf')} style={{ marginTop: space.sm }} />
             </>
           ) : null}
-          <Button kind="link" label="Annuler" onPress={() => setSheet(null)} />
+          <Button kind="link" label={tr('Annuler')} onPress={() => setSheet(null)} />
         </View>
       </Modal>
     </SafeAreaView>
@@ -264,13 +263,13 @@ export default function Coach() {
 }
 
 function introFor(r: ImportResult) {
-  const demo = (r.kind === 'programme' ? r.program.demo : r.timetable.demo) ? ' (aperçu : voici un exemple de lecture)' : '';
+  const demo = (r.kind === 'programme' ? r.program.demo : r.timetable.demo) ? tr(' (aperçu : voici un exemple de lecture)') : '';
   if (r.kind === 'programme') {
     const n = r.program.sessions.length;
-    return `J'ai lu « ${r.program.title} » : ${n} séance${n > 1 ? 's' : ''}${demo}. Vérifie, puis valide.`;
+    return tr('J\'ai lu « {0} » : {1} séance{2}{3}. Vérifie, puis valide.', r.program.title, n, n > 1 ? 's' : '', demo);
   }
   const days = new Set(r.timetable.blocks.map((b) => b.day)).size;
-  return `J'ai lu ton emploi du temps : ${r.timetable.blocks.length} créneaux sur ${days} jour${days > 1 ? 's' : ''}${demo}. Vérifie, puis valide.`;
+  return tr('J\'ai lu ton emploi du temps : {0} créneaux sur {1} jour{2}{3}. Vérifie, puis valide.', r.timetable.blocks.length, days, days > 1 ? 's' : '', demo);
 }
 
 function ImportCard({ result, pending, onApply, onIgnore }: { result: ImportResult; pending: boolean; onApply: () => void; onIgnore: () => void }) {
@@ -298,8 +297,8 @@ function ImportCard({ result, pending, onApply, onIgnore }: { result: ImportResu
           ))}
       {pending ? (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-          <Button label="Valider" onPress={onApply} style={{ flex: 1, minHeight: 44 }} />
-          <Button kind="secondary" label="Ignorer" onPress={onIgnore} style={{ flex: 1, minHeight: 44 }} />
+          <Button label={tr('Valider')} onPress={onApply} style={{ flex: 1, minHeight: 44 }} />
+          <Button kind="secondary" label={tr('Ignorer')} onPress={onIgnore} style={{ flex: 1, minHeight: 44 }} />
         </View>
       ) : null}
     </View>
@@ -315,7 +314,7 @@ function WeekCard({ week }: { week: WeekDay[] }) {
           <Txt v="label" style={{ width: 82, fontFamily: fonts.semibold }}>{cap(w.day)}</Txt>
           <View style={{ flex: 1 }}>
             <Txt v="small" style={{ color: colors.muted }}>
-              {w.blocks.length ? `${fmtTime(w.blocks[0].start)}–${fmtTime(w.blocks[w.blocks.length - 1].end)} occupé` : 'Libre'}
+              {w.blocks.length ? tr('{0}–{1} occupé', fmtTime(w.blocks[0].start), fmtTime(w.blocks[w.blocks.length - 1].end)) : tr('Libre')}
             </Txt>
             {w.session ? <Txt v="small" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{w.session.name} · {fmtTime(w.session.at)}</Txt> : null}
           </View>

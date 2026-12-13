@@ -15,6 +15,7 @@ import { fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { MOODS, sleepHours, type TrackerDef } from '@/lib/trackers';
 import { useApp } from '@/store/app';
 import { colors, domains, fonts, radius, space } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 const WEEKDAY = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
@@ -35,7 +36,7 @@ export const ICON_FOR: Record<string, GlyphName> = {
 export const iconFor = (d: TrackerDef): GlyphName => ICON_FOR[d.id] ?? 'target';
 
 /** Valeur affichée avec son unité (les heures de sommeil en « 7 h 30 »). */
-export const fmtValue = (d: TrackerDef, v: number) => (d.unit === 'h' ? fmtHours(v) : `${fmtNumber(Math.round(v * 10) / 10)}${d.unit ? ' ' + d.unit : ''}`);
+export const fmtValue = (d: TrackerDef, v: number) => (d.unit === 'h' ? fmtHours(v) : `${fmtNumber(Math.round(v * 10) / 10)}${d.unit ? ' ' + tr(d.unit) : ''}`);
 
 /* -------------------------------------------------------------------- historique */
 
@@ -91,7 +92,7 @@ export function CounterPanel({ def }: { def: TrackerDef }) {
     <View style={st.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Retirer ${steps[0]} ${def.unit}`}
+        accessibilityLabel={tr('Retirer {0} {1}', steps[0], tr(def.unit))}
         disabled={today <= 0}
         onPress={() => {
           tap();
@@ -105,14 +106,14 @@ export function CounterPanel({ def }: { def: TrackerDef }) {
         <PressableScale
           key={n}
           accessibilityRole="button"
-          accessibilityLabel={`Ajouter ${n} ${def.unit}`}
+          accessibilityLabel={tr('Ajouter {0} {1}', n, tr(def.unit))}
           onPress={() => {
             success();
             addTrack(def.id, n);
           }}
           style={[st.add, { backgroundColor: c }]}
         >
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{fmtNumber(n)}{def.unit.length <= 3 ? ' ' + def.unit : ''}</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{fmtNumber(n)}{def.unit.length <= 3 ? ' ' + tr(def.unit) : ''}</Txt>
         </PressableScale>
       ))}
     </View>
@@ -154,17 +155,17 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
   };
   return (
     <Card style={{ marginTop: space.md }}>
-      <Txt v="h3">{entry ? 'Ta nuit est notée' : 'Ta nuit dernière'}</Txt>
-      <Txt v="small" style={{ marginTop: 2 }}>Ajuste par quarts d’heure. Objectif {fmtHours(def.target)}, coucher vers {fmtTime(plan?.coucher ?? 23 * 60)}.</Txt>
+      <Txt v="h3">{entry ? tr('Ta nuit est notée') : tr('Ta nuit dernière')}</Txt>
+      <Txt v="small" style={{ marginTop: 2 }}>{tr('Ajuste par quarts d’heure. Objectif {0}, coucher vers {1}.', fmtHours(def.target), fmtTime(plan?.coucher ?? 23 * 60))}</Txt>
       {imported && !entry ? (
         <View style={st.synced}>
           <Glyph name="activity" size={14} color={colors.brand} />
-          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Importé depuis {HEALTH_NAME} · vérifie puis enregistre</Txt>
+          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Importé depuis {0} · vérifie puis enregistre', HEALTH_NAME)}</Txt>
         </View>
       ) : !healthSleep && !entry ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/connexions')} style={st.synced}>
           <Glyph name="link" size={14} color={colors.brand} />
-          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Remplir tout seul avec {HEALTH_NAME}</Txt>
+          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Remplir tout seul avec {0}', HEALTH_NAME)}</Txt>
         </Pressable>
       ) : null}
       {(
@@ -178,11 +179,11 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
             <Glyph name={icon} size={18} color={colors.brand} />
           </View>
           <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }}>{label}</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${label} 15 minutes plus tôt`} onPress={() => shift(set, -15)} style={st.small}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('{0} 15 minutes plus tôt', label)} onPress={() => shift(set, -15)} style={st.small}>
             <Glyph name="minus" size={18} />
           </Pressable>
           <Txt v="h2" style={{ width: 86, textAlign: 'center' }}>{fmtTime(v)}</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${label} 15 minutes plus tard`} onPress={() => shift(set, 15)} style={[st.small, { backgroundColor: colors.dark }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('{0} 15 minutes plus tard', label)} onPress={() => shift(set, 15)} style={[st.small, { backgroundColor: colors.dark }]}>
             <Glyph name="plus" size={18} color={colors.white} />
           </Pressable>
         </View>
@@ -195,7 +196,7 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
         }}
         style={[st.cta, { marginTop: space.lg }]}
       >
-        <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{entry ? `Mettre à jour · ${fmtHours(hours)}` : `Enregistrer ma nuit · ${fmtHours(hours)}`}</Txt>
+        <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{entry ? tr('Mettre à jour · {0}', fmtHours(hours)) : tr('Enregistrer ma nuit · {0}', fmtHours(hours))}</Txt>
       </PressableScale>
     </Card>
   );
@@ -241,19 +242,19 @@ export function StepsPanel({ def }: { def: TrackerDef }) {
         </View>
         <View style={{ flex: 1 }}>
           <Txt v="label" style={{ fontFamily: fonts.semibold }}>
-            {state === 'error' ? 'Impossible de lire tes pas' : `Synchronisé avec ${HEALTH_NAME}`}
+            {state === 'error' ? tr('Impossible de lire tes pas') : tr('Synchronisé avec {0}', HEALTH_NAME)}
           </Txt>
           <Txt v="small">
-            {state === 'loading' ? 'Lecture en cours…' : state === 'error' ? `Vérifie que Liberate a accès à tes pas dans ${HEALTH_NAME}.` : `Mis à jour à ${fmtTime(at!.getHours() * 60 + at!.getMinutes())}`}
+            {state === 'loading' ? tr('Lecture en cours…') : state === 'error' ? tr('Vérifie que Liberate a accès à tes pas dans {0}.', HEALTH_NAME) : tr('Mis à jour à {0}', fmtTime(at!.getHours() * 60 + at!.getMinutes()))}
           </Txt>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Relire mes pas" onPress={refresh} disabled={state === 'loading'} style={[st.small, state === 'loading' && { opacity: 0.4 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Relire mes pas')} onPress={refresh} disabled={state === 'loading'} style={[st.small, state === 'loading' && { opacity: 0.4 }]}>
           <Glyph name="refresh" size={18} />
         </Pressable>
       </View>
       {state === 'error' ? (
         <Pressable accessibilityRole="button" onPress={openHealthApp} style={st.stepsLink}>
-          <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Ouvrir {HEALTH_NAME}</Txt>
+          <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Ouvrir {0}', HEALTH_NAME)}</Txt>
         </Pressable>
       ) : null}
     </Card>
@@ -267,8 +268,8 @@ export function MoodPanel({ def }: { def: TrackerDef }) {
   const setTrack = useApp((s) => s.setTrack);
   return (
     <Card style={{ marginTop: space.md }}>
-      <Txt v="h3">Comment tu te sens ?</Txt>
-      <Txt v="small" style={{ marginTop: 2 }}>Juste pour toi : ça reste sur ton téléphone.</Txt>
+      <Txt v="h3">{tr('Comment tu te sens ?')}</Txt>
+      <Txt v="small" style={{ marginTop: 2 }}>{tr('Juste pour toi : ça reste sur ton téléphone.')}</Txt>
       <View style={st.moods}>
         {MOODS.map((m) => {
           const on = mood === m.value;
@@ -331,14 +332,14 @@ export function GymPanel() {
         <Glyph name="dumbbell" size={22} color={colors.white} />
       </View>
       <View style={{ flex: 1 }}>
-        <Txt v="h3" style={{ color: colors.white }}>Séance guidée</Txt>
-        <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>Séries, charges et repos minuté</Txt>
+        <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
+        <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>{tr('Séries, charges et repos minuté')}</Txt>
       </View>
       <Glyph name="next" size={22} color={colors.white} />
     </PressableScale>
     <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programme}>
       <Glyph name="calendar" size={18} color={colors.brand} />
-      <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }}>Mon programme et mes splits</Txt>
+      <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
       <Glyph name="next" size={18} color={colors.muted} />
     </Pressable>
     </>
@@ -352,9 +353,9 @@ export function CaloriesPanel({ goal }: { goal: number }) {
   const removeMeal = useApp((s) => s.removeMeal);
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un repas" onPress={() => router.push('/add-meal')} style={st.addBar}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un repas')} onPress={() => router.push('/add-meal')} style={st.addBar}>
         <Glyph name="plus" size={24} color={colors.dark} />
-        <Txt v="label" style={{ fontFamily: fonts.semibold }}>Ajouter un repas</Txt>
+        <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Ajouter un repas')}</Txt>
       </Pressable>
       {meals.length === 0 ? null : (
         [...meals].reverse().map((m, i) => (
@@ -364,11 +365,11 @@ export function CaloriesPanel({ goal }: { goal: number }) {
                 <Scene kind="food" style={st.thumb} />
                 <View style={{ flex: 1 }}>
                   <Txt v="h3" numberOfLines={1}>{m.label}</Txt>
-                  <Txt v="small" style={{ color: colors.ink }}>{new Date(m.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</Txt>
+                  <Txt v="small" style={{ color: colors.ink }}>{new Date(m.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}</Txt>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Txt v="h2">{fmtNumber(m.kcal)} kcal</Txt>
-                  <Txt v="caption" style={{ color: colors.brand }}>{Math.round((m.kcal / goal) * 100)} % de l’objectif</Txt>
+                  <Txt v="caption" style={{ color: colors.brand }}>{tr('{0} % de l’objectif', Math.round((m.kcal / goal) * 100))}</Txt>
                 </View>
               </View>
               <View style={st.macros}>
@@ -385,7 +386,7 @@ export function CaloriesPanel({ goal }: { goal: number }) {
                   </View>
                 ))}
                 <View style={{ flex: 1 }} />
-                <Pressable accessibilityRole="button" accessibilityLabel={`Supprimer ${m.label}`} onPress={() => removeMeal(m.id)} style={st.del} hitSlop={6}>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr('Supprimer {0}', m.label)} onPress={() => removeMeal(m.id)} style={st.del} hitSlop={6}>
                   <Glyph name="trash" size={18} color={colors.muted} />
                 </Pressable>
               </View>

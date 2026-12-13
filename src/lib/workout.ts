@@ -1,5 +1,6 @@
 import type { Exercise, Session } from './organizer';
 import type { Profile } from './types';
+import { tr } from '@/i18n/tr';
 
 /** « 8-10 » → 10, « 12 » → 12, « 45 s » → 45 (secondes, exercice tenu). Par défaut 10. */
 export const targetReps = (e: Exercise) => {
@@ -18,14 +19,14 @@ export function defaultSession(p: Profile): Session {
   const debutant = p.salle.niveau !== 'Confirmé' && p.salle.niveau !== 'Intermédiaire';
   const sets = debutant ? 3 : 4;
   return {
-    name: 'Full body',
+    name: tr('Full body'),
     day: null,
     exercises: [
-      { name: 'Squat', sets, reps: '10', restSec: 90 },
-      { name: 'Développé couché', sets, reps: '10', restSec: 90 },
-      { name: 'Rowing haltère', sets, reps: '12', restSec: 75 },
-      { name: 'Fentes marchées', sets: 3, reps: '10', restSec: 75 },
-      { name: 'Gainage', sets: 3, reps: '45 s', restSec: 45 },
+      { name: tr('Squat'), sets, reps: '10', restSec: 90 },
+      { name: tr('Développé couché'), sets, reps: '10', restSec: 90 },
+      { name: tr('Rowing haltère'), sets, reps: '12', restSec: 75 },
+      { name: tr('Fentes marchées'), sets: 3, reps: '10', restSec: 75 },
+      { name: tr('Gainage'), sets: 3, reps: tr('45 s'), restSec: 45 },
     ],
   };
 }

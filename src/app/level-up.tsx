@@ -26,6 +26,7 @@ import { unlocksAt } from '@/lib/avatar';
 import { MAX_LEVEL, STAGES, stageName } from '@/lib/progression';
 import { colors, fonts } from '@/theme';
 import { bouncy } from '@/theme/motion';
+import { tr } from '@/i18n/tr';
 
 const RAYS = Array.from({ length: 12 }, (_, i) => {
   const a = (i * Math.PI * 2) / 12;
@@ -96,22 +97,22 @@ export default function LevelUp() {
 
         <View style={st.text}>
           <Animated.View entering={FadeInDown.delay(900).duration(500).reduceMotion(ReduceMotion.System)}>
-            <Txt v="label" style={st.kicker}>NIVEAU SUPÉRIEUR</Txt>
+            <Txt v="label" style={st.kicker}>{tr('NIVEAU SUPÉRIEUR')}</Txt>
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(1050).duration(500).reduceMotion(ReduceMotion.System)}>
-            <Txt v="display" style={st.level}>Niveau {level}</Txt>
+            <Txt v="display" style={st.level}>{tr('Niveau {0}', level)}</Txt>
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(1200).duration(500).reduceMotion(ReduceMotion.System)}>
             <Txt v="h2" style={{ color: colors.white, textAlign: 'center' }}>{stageName(level)}</Txt>
             <Txt v="body" style={st.sub}>
-              {next ? `Continue tes quêtes : prochaine étape, ${next.toLowerCase()} au niveau ${level + 1}.` : 'Tu as atteint la dernière forme. Chapeau.'}
+              {next ? tr('Continue tes quêtes : prochaine étape, {0} au niveau {1}.', next.toLowerCase(), level + 1) : tr('Tu as atteint la dernière forme. Chapeau.')}
             </Txt>
           </Animated.View>
         </View>
 
         {unlocked.length ? (
           <Animated.View entering={FadeInDown.delay(1300).duration(500).reduceMotion(ReduceMotion.System)} style={st.unlocks}>
-            <Txt v="label" style={st.unlockTitle}>Débloqué pour ton avatar</Txt>
+            <Txt v="label" style={st.unlockTitle}>{tr('Débloqué pour ton avatar')}</Txt>
             <View style={st.unlockRow}>
               {unlocked.map((u) => (
                 <View key={u.category + u.label} style={st.unlockChip}>
@@ -124,11 +125,11 @@ export default function LevelUp() {
 
         <Animated.View entering={FadeInDown.delay(1400).duration(500).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: 24, gap: 6 }}>
           <PressableScale accessibilityRole="button" onPress={() => router.back()} style={st.cta}>
-            <Txt v="label" style={{ color: colors.dark, fontFamily: fonts.semibold, fontSize: 16 }}>Continuer</Txt>
+            <Txt v="label" style={{ color: colors.dark, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Continuer')}</Txt>
           </PressableScale>
           {unlocked.length ? (
             <PressableScale accessibilityRole="button" onPress={() => router.replace('/avatar')} style={st.secondary}>
-              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>Essayer sur mon avatar</Txt>
+              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Essayer sur mon avatar')}</Txt>
             </PressableScale>
           ) : null}
         </Animated.View>

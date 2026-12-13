@@ -13,6 +13,7 @@ import { CATEGORIES, getEvents, slugify, venuesFrom, type IrlEvent } from '@/lib
 import { localDay } from '@/lib/progression';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /** Page d'un lieu : son « logo », comment y aller, et toutes les sorties qui s'y passent cette semaine. */
 export default function VenueScreen() {
@@ -32,10 +33,10 @@ export default function VenueScreen() {
   if (!v) {
     return (
       <View style={[st.missing, { paddingTop: insets.top + 24 }]}>
-        <Txt v="h2">Lieu introuvable</Txt>
-        <Txt v="small" style={{ marginTop: 6, textAlign: 'center' }}>Il n’a plus de sortie prévue cette semaine.</Txt>
+        <Txt v="h2">{tr('Lieu introuvable')}</Txt>
+        <Txt v="small" style={{ marginTop: 6, textAlign: 'center' }}>{tr('Il n’a plus de sortie prévue cette semaine.')}</Txt>
         <Pressable accessibilityRole="button" onPress={() => router.back()} style={[st.action, { marginTop: space.xl, flex: 0, paddingHorizontal: 24 }]}>
-          <Txt v="label">Retour</Txt>
+          <Txt v="label">{tr('Retour')}</Txt>
         </Pressable>
       </View>
     );
@@ -46,15 +47,15 @@ export default function VenueScreen() {
 
   const share = async () => {
     try {
-      await Share.share({ message: `${v.name} (${v.area}) : ${v.events.length} sortie${v.events.length > 1 ? 's' : ''} cette semaine sur Liberate.` });
+      await Share.share({ message: tr('{0} ({1}) : {2} sortie{3} cette semaine sur Liberate.', v.name, v.area, v.events.length, v.events.length > 1 ? 's' : '') });
     } catch {
       // Partage indisponible : rien à faire.
     }
   };
   const actions: { icon: GlyphName; label: string; onPress: () => void }[] = [
-    { icon: 'navigate', label: 'Itinéraire', onPress: () => openDirections(v.name) },
-    { icon: 'share', label: 'Partager', onPress: share },
-    { icon: 'calendarAdd', label: 'Créer un plan', onPress: () => router.push('/new-plan') },
+    { icon: 'navigate', label: tr('Itinéraire'), onPress: () => openDirections(v.name) },
+    { icon: 'share', label: tr('Partager'), onPress: share },
+    { icon: 'calendarAdd', label: tr('Créer un plan'), onPress: () => router.push('/new-plan') },
   ];
 
   return (
@@ -62,7 +63,7 @@ export default function VenueScreen() {
       <LinearGradient colors={[`${look.bg}55`, colors.bg]} style={st.tint} pointerEvents="none" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: space.xl, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
         <View style={st.topBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={st.square}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={st.square}>
             <Glyph name="back" size={22} />
           </Pressable>
         </View>
@@ -79,7 +80,7 @@ export default function VenueScreen() {
         <Txt v="small" style={{ textAlign: 'center', marginTop: 2 }}>{CATEGORIES[v.category].label} · {v.area}</Txt>
         <View style={st.badge}>
           <Glyph name={visited ? 'check' : 'spark'} size={14} color={colors.brand} />
-          <Txt v="caption" style={{ color: '#5B2BA8', fontFamily: fonts.semibold }}>{visited ? 'Tu y es déjà allé' : 'Nouveau lieu pour toi'}</Txt>
+          <Txt v="caption" style={{ color: '#5B2BA8', fontFamily: fonts.semibold }}>{visited ? tr('Tu y es déjà allé') : tr('Nouveau lieu pour toi')}</Txt>
         </View>
 
         <View style={st.actions}>
@@ -97,7 +98,7 @@ export default function VenueScreen() {
             return (
               <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: sel }} onPress={() => setTab(t)} style={[st.tab, sel && st.tabOn]}>
                 <Txt v="label" style={{ fontFamily: sel ? fonts.semibold : fonts.medium, color: sel ? colors.ink : colors.muted }}>
-                  {t === 'events' ? `Événements (${v.events.length})` : 'À propos'}
+                  {t === 'events' ? tr('Événements ({0})', v.events.length) : tr('À propos')}
                 </Txt>
               </Pressable>
             );
@@ -110,10 +111,8 @@ export default function VenueScreen() {
           </View>
         ) : (
           <View style={st.about}>
-            <Txt v="body">
-              {v.name}, {v.area} de chez toi. Cette semaine : {v.events.length} sortie{v.events.length > 1 ? 's' : ''} ({cats.join(', ')}).
-            </Txt>
-            <Txt v="small" style={{ marginTop: 8 }}>Horaires, téléphone et site web arrivent avec les vrais agendas.</Txt>
+            <Txt v="body">{tr('{0}, {1} de chez toi. Cette semaine : {2} sortie{3} ({4}).', v.name, v.area, v.events.length, v.events.length > 1 ? 's' : '', cats.join(', '))}</Txt>
+            <Txt v="small" style={{ marginTop: 8 }}>{tr('Horaires, téléphone et site web arrivent avec les vrais agendas.')}</Txt>
           </View>
         )}
       </ScrollView>

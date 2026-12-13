@@ -10,6 +10,7 @@ import { tap } from '@/lib/device';
 import { EQUIP, EXERCISES, MUSCLES, equipFor, type Muscle } from '@/lib/exercises';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -34,18 +35,18 @@ export default function Exercices() {
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
-        <Txt v="h2">{pick ? 'Choisis un exercice' : 'Exercices'}</Txt>
+        <Txt v="h2">{pick ? tr('Choisis un exercice') : tr('Exercices')}</Txt>
         <View style={{ width: 48 }} />
       </View>
 
       <View style={[st.search, glassHost]}>
         <GlassBg />
         <Glyph name="search" size={18} color={colors.muted} />
-        <TextInput value={q} onChangeText={setQ} placeholder="Rechercher (squat, dos, pompes…)" placeholderTextColor={colors.muted} style={st.input} accessibilityLabel="Rechercher un exercice" />
+        <TextInput value={q} onChangeText={setQ} placeholder={tr('Rechercher (squat, dos, pompes…)')} placeholderTextColor={colors.muted} style={st.input} accessibilityLabel={tr('Rechercher un exercice')} />
       </View>
 
       <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={st.chips} showsHorizontalScrollIndicator={false}>
@@ -54,7 +55,7 @@ export default function Exercices() {
           return (
             <Pressable key={k ?? 'tous'} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setMuscle(k); }} style={[st.chip, glassHost, on && st.chipOn]}>
               {on ? null : <GlassBg />}
-              <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{k ? MUSCLES[k] : 'Tous'}</Txt>
+              <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{k ? MUSCLES[k] : tr('Tous')}</Txt>
             </Pressable>
           );
         })}
@@ -64,7 +65,7 @@ export default function Exercices() {
         <Txt v="small">{list.length} exercice{list.length > 1 ? 's' : ''}</Txt>
         <Pressable accessibilityRole="switch" accessibilityState={{ checked: mine }} onPress={() => setMine(!mine)} style={st.mine} hitSlop={8}>
           <View style={[st.box, mine && { backgroundColor: colors.dark, borderColor: colors.dark }]}>{mine ? <Glyph name="check" size={12} color={colors.white} strokeWidth={3} /> : null}</View>
-          <Txt v="label" style={{ fontFamily: fonts.semibold }}>Mon matériel</Txt>
+          <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Mon matériel')}</Txt>
         </Pressable>
       </View>
 
@@ -85,7 +86,7 @@ export default function Exercices() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ flex: 1 }}>
                   <Txt v="label" style={{ fontFamily: fonts.semibold, fontSize: 16 }}>{e.name}</Txt>
-                  <Txt v="caption">{MUSCLES[e.muscle]} · {EQUIP[e.equip]}{e.kind === 'poly' ? ' · polyarticulaire' : ''}</Txt>
+                  <Txt v="caption">{MUSCLES[e.muscle]} · {EQUIP[e.equip]}{e.kind === 'poly' ? tr(' · polyarticulaire') : ''}</Txt>
                 </View>
                 {pick ? <Glyph name="plus" size={20} color={colors.brand} /> : null}
               </View>
@@ -95,8 +96,8 @@ export default function Exercices() {
         ))}
         {list.length === 0 ? (
           <Card style={st.item}>
-            <Txt v="h3">Aucun exercice</Txt>
-            <Txt v="small" style={{ marginTop: 4 }}>Essaie un autre mot, ou décoche « Mon matériel ».</Txt>
+            <Txt v="h3">{tr('Aucun exercice')}</Txt>
+            <Txt v="small" style={{ marginTop: 4 }}>{tr('Essaie un autre mot, ou décoche « Mon matériel ».')}</Txt>
           </Card>
         ) : null}
       </ScrollView>

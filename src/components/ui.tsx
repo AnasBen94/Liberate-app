@@ -15,6 +15,7 @@ import {
 import { PressableScale } from '@/components/motion';
 import { tap } from '@/lib/device';
 import { colors, fonts, radius, shadow, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /* ---------- Texte ---------- */
 
@@ -178,9 +179,9 @@ export function Stepper({
         {hint ? <Text style={s.choiceHint}>{hint}</Text> : null}
       </View>
       <View style={s.stepCtrl}>
-        <RoundBtn label="−" a11y="Moins" disabled={value <= min} onPress={() => set(-1)} />
+        <RoundBtn label="−" a11y={tr('Moins')} disabled={value <= min} onPress={() => set(-1)} />
         <Text style={s.stepValue}>{display}</Text>
-        <RoundBtn label="+" a11y="Plus" disabled={value >= max} onPress={() => set(1)} />
+        <RoundBtn label="+" a11y={tr('Plus')} disabled={value >= max} onPress={() => set(1)} />
       </View>
     </View>
   );

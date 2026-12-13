@@ -4,6 +4,7 @@
  * Les trois fichiers exposent les mêmes fonctions. Les données lues restent sur le téléphone.
  */
 import type { SleepEntry } from '@/lib/trackers';
+import { tr } from '@/i18n/tr';
 
 /**
  * unavailable : pas de données santé ici · devbuild : il faut l'appli Liberate installée (pas Expo Go)
@@ -18,7 +19,7 @@ export interface HealthScopes {
 }
 
 /** Nom de l'appli santé du téléphone, tel que la personne le connaît. */
-export const HEALTH_NAME = 'Santé';
+export const HEALTH_NAME = tr('Santé');
 
 export async function healthAccess(): Promise<HealthAccess> {
   return 'unavailable';
