@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, NONE, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, EXPRESSIONS, NONE, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -10,7 +10,7 @@ describe('avatars Notionists', () => {
         const cfg = { ...DEFAULT_AVATAR, [c.id]: o.value };
         const svg = avatarSvg(cfg);
         expect(svg).toContain('<svg');
-        if (c.kind === 'item' && o.value !== NONE) expect(avatarMarkup(cfg).length).toBeGreaterThan(avatarMarkup({ ...DEFAULT_AVATAR, [c.id]: NONE }).length);
+        if (c.kind === 'item' && c.id !== 'expression' && o.value !== NONE) expect(avatarMarkup(cfg).length).toBeGreaterThan(avatarMarkup({ ...DEFAULT_AVATAR, [c.id]: NONE }).length);
       }
     }
   });
@@ -33,6 +33,18 @@ describe('avatars Notionists', () => {
     expect(lips).toHaveLength(30 - ODD_LIPS.length);
     for (const id of ODD_LIPS) expect(lips).not.toContain(id);
     expect(sanitize({ ...DEFAULT_AVATAR, lips: '17' }, 10).lips).toBe(DEFAULT_AVATAR.lips);
+  });
+
+  it('applique les expressions sans enlever les lunettes de vue', () => {
+    const base = avatarMarkup(DEFAULT_AVATAR);
+    for (const e of EXPRESSIONS) expect(avatarMarkup({ ...DEFAULT_AVATAR, expression: e.id })).not.toBe(base);
+    // Rire : yeux dessinés à la place des yeux du pack ; avec des lunettes de vue, les lunettes restent.
+    const rire = avatarMarkup({ ...DEFAULT_AVATAR, expression: 'rire' });
+    expect(rire).toContain('stroke-width="13"');
+    const lunettes = avatarMarkup({ ...DEFAULT_AVATAR, eyes: '21', expression: 'rire' });
+    expect(lunettes).toBe(avatarMarkup({ ...DEFAULT_AVATAR, eyes: '21', brows: '12', lips: '25' }));
+    // Triste : bouche retournée, larme.
+    expect(avatarMarkup({ ...DEFAULT_AVATAR, expression: 'triste' })).toContain('rotate(180');
   });
 
   it('donne toujours le même avatar pour un même prénom', () => {
