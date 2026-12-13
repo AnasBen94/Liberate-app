@@ -1,12 +1,17 @@
-"""Coiffures ajoutées à Liberate, dessinées dans le style Notionists (aplats noirs, traits blancs).
+"""Coiffures ajoutées à Liberate, dessinées dans le style Notionists.
 
-Création originale (pas de tracé d'images existantes). Chaque coiffure est écrite comme une pièce du pack :
-un SVG de 1059 x 993 posé en (266, 5) sur la toile de l'avatar. Les coordonnées ci-dessous sont celles de la
-toile (1744 x 1561) ; elles sont décalées à l'écriture.
+Le style du pack : des masses noires pleines, aux bords organiques (lobes arrondis de tailles inégales, mèches en
+pointe), presque sans détail blanc — au plus une fine coupe blanche pour séparer une raie, des tresses ou des
+vagues. Création originale (pas de tracé d'images existantes).
+
+Chaque coiffure est écrite comme une pièce du pack : un SVG de 1059 x 993 posé en (266, 5) sur la toile de
+l'avatar. Les coordonnées ci-dessous sont celles de la toile (1744 x 1561) ; elles sont décalées à l'écriture.
 
 Usage : python3 extra_hair.py  (écrit extra-hair/*.svg)
 """
-import math, os
+import math
+import os
+import random
 
 OX, OY = 266, 5
 OUT = os.path.join(os.path.dirname(__file__), 'extra-hair')
@@ -22,16 +27,36 @@ def P(x, y):
     return f'{f(x - OX)} {f(y - OY)}'
 
 
+# ————— Géométrie —————
+
+def catmull(pts, n=16, closed=True):
+    """Points d'une courbe lisse passant par pts."""
+    res = []
+    m = len(pts)
+    rng = range(m) if closed else range(m - 1)
+    for i in rng:
+        p0 = pts[(i - 1) % m] if closed or i > 0 else pts[i]
+        p1, p2 = pts[i], pts[(i + 1) % m]
+        p3 = pts[(i + 2) % m] if closed or i + 2 < m else p2
+        for k in range(n):
+            t = k / n
+            t2, t3 = t * t, t * t * t
+            res.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    if not closed:
+        res.append(pts[-1])
+    return res
+
+
 def smooth(pts, closed=True, t=0.5):
-    """Courbe lisse (Catmull-Rom → Bézier) passant par les points."""
+    """Tracé SVG lisse (Catmull-Rom → Bézier) passant par les points."""
     n = len(pts)
     seg = range(n) if closed else range(n - 1)
     d = f'M{P(*pts[0])}'
     for i in seg:
         p0 = pts[(i - 1) % n] if closed or i > 0 else pts[i]
-        p1 = pts[i]
-        p2 = pts[(i + 1) % n]
-        p3 = pts[(i + 2) % n] if closed or i + 2 < n else pts[(i + 1) % n]
+        p1, p2 = pts[i], pts[(i + 1) % n]
+        p3 = pts[(i + 2) % n] if closed or i + 2 < n else p2
         c1 = (p1[0] + (p2[0] - p0[0]) * t / 3, p1[1] + (p2[1] - p0[1]) * t / 3)
         c2 = (p2[0] - (p3[0] - p1[0]) * t / 3, p2[1] - (p3[1] - p1[1]) * t / 3)
         d += f'C{P(*c1)} {P(*c2)} {P(*p2)}'
@@ -39,7 +64,6 @@ def smooth(pts, closed=True, t=0.5):
 
 
 def resample(pts, step):
-    """Points régulièrement espacés le long d'une polyligne."""
     out = [pts[0]]
     acc = 0.0
     for a, b in zip(pts, pts[1:]):
@@ -52,64 +76,89 @@ def resample(pts, step):
             out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
             pos += step
         acc = (acc + L) % step
-    if math.dist(out[-1], pts[-1]) > step * 0.3:
-        out.append(pts[-1])
     return out
 
 
-def curve_pts(pts, n=24, closed=False):
-    """Échantillonne la courbe lisse en points (pour poser des boucles dessus)."""
-    res = []
-    m = len(pts)
-    rng = range(m) if closed else range(m - 1)
-    for i in rng:
-        p0 = pts[(i - 1) % m] if closed or i > 0 else pts[i]
-        p1, p2 = pts[i], pts[(i + 1) % m]
-        p3 = pts[(i + 2) % m] if closed or i + 2 < m else p2
-        for k in range(n):
-            t = k / n
-            t2, t3 = t * t, t * t * t
-            x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3)
-            y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
-            res.append((x, y))
-    if not closed:
-        res.append(pts[-1])
-    return res
+def fill(d, color=BLACK):
+    return f'<path d="{d}" fill="{color}"/>'
 
 
-def bumpy(pts, step=46, bulge=0.55, closed=True):
-    """Contour en festons (boucles) : chaque segment devient un arc bombé vers l'extérieur (sens horaire)."""
-    path = curve_pts(pts, closed=closed)
-    if closed:
-        path = path + [path[0]]
-    q = resample(path, step)
-    d = f'M{P(*q[0])}'
-    for a, b in zip(q, q[1:]):
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+def circle(x, y, r, color=BLACK):
+    return f'<path d="M{P(x - r, y)}a{f(r)} {f(r)} 0 1 0 {f(2 * r)} 0a{f(r)} {f(r)} 0 1 0 {f(-2 * r)} 0Z" fill="{color}"/>'
+
+
+def ellipse(x, y, rx, ry, angle, color=BLACK):
+    pts = []
+    a = math.radians(angle)
+    for k in range(24):
+        t = 2 * math.pi * k / 24
+        ex, ey = rx * math.cos(t), ry * math.sin(t)
+        pts.append((x + ex * math.cos(a) - ey * math.sin(a), y + ex * math.sin(a) + ey * math.cos(a)))
+    return fill(smooth(pts), color)
+
+
+def lobes(path_pts, rmin, rmax, seed, spacing=0.9, inset=0.35):
+    """Lobes ronds de tailles inégales posés le long d'un bord (boucles, volume) — comme les coiffures frisées du pack."""
+    rnd = random.Random(seed)
+    curve = catmull(path_pts, n=20, closed=False)
+    out = ''
+    s = 0.0
+    total = sum(math.dist(a, b) for a, b in zip(curve, curve[1:]))
+    while s < total:
+        r = rnd.uniform(rmin, rmax)
+        # point à l'abscisse s
+        acc = 0.0
+        for a, b in zip(curve, curve[1:]):
+            L = math.dist(a, b)
+            if acc + L >= s:
+                t = (s - acc) / L if L else 0
+                x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+                nx, ny = (b[1] - a[1]) / (L or 1), -(b[0] - a[0]) / (L or 1)
+                break
+            acc += L
+        out += circle(x - nx * r * inset, y - ny * r * inset, r)
+        s += r * spacing * 2 * rnd.uniform(0.7, 1.0)
+    return out
+
+
+def strand(pts, width, color=WHITE):
+    """Mèche effilée (pleine, qui s'affine aux deux bouts) le long d'une courbe."""
+    c = catmull(pts, n=12, closed=False)
+    left, right = [], []
+    for i, (x, y) in enumerate(c):
+        a = c[max(0, i - 1)]
+        b = c[min(len(c) - 1, i + 1)]
         dx, dy = b[0] - a[0], b[1] - a[1]
         L = math.hypot(dx, dy) or 1
-        nx, ny = dy / L, -dx / L  # normale à gauche du sens de parcours = extérieur pour un tracé horaire
-        c = (mx + nx * L * bulge, my + ny * L * bulge)
-        d += f'Q{P(*c)} {P(*b)}'
-    return d + ('Z' if closed else '')
+        t = i / (len(c) - 1)
+        w = width * math.sin(math.pi * t) ** 0.8 / 2
+        left.append((x - dy / L * w, y + dx / L * w))
+        right.append((x + dy / L * w, y - dx / L * w))
+    poly = left + right[::-1]
+    return fill('M' + 'L'.join(P(*p) for p in poly) + 'Z', color)
 
 
-def bumpy_shape(edge, back, step=46, bulge=0.55):
-    """Forme fermée : bord extérieur en boucles (edge, sens horaire), puis retour lisse par les points « back »."""
-    d = bumpy(edge, step=step, bulge=bulge, closed=False)
-    ret = curve_pts([edge[-1]] + back + [edge[0]], n=10)
-    for x, y in ret[1:]:
-        d += f'L{P(x, y)}'
-    return d + 'Z'
+def strand_full(pts, width, color=BLACK):
+    """Bande pleine d'épaisseur constante qui s'affine seulement au bout (tresse, mèche longue)."""
+    c = catmull(pts, n=12, closed=False)
+    left, right = [], []
+    for i, (x, y) in enumerate(c):
+        a = c[max(0, i - 1)]
+        b = c[min(len(c) - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        t = i / (len(c) - 1)
+        w = width / 2 * (1 - 0.35 * t) * (min(1, (1 - t) * 8) ** 0.5)
+        left.append((x - dy / L * w, y + dx / L * w))
+        right.append((x + dy / L * w, y - dx / L * w))
+    return fill('M' + 'L'.join(P(*p) for p in left + right[::-1]) + 'Z', color)
 
 
-def path(d, fill=BLACK, extra=''):
-    return f'<path d="{d}" fill="{fill}"{extra}/>'
-
-
-def strokes(lines, width=9, color=WHITE):
-    """Mèches : traits blancs arrondis."""
-    return ''.join(f'<path d="{smooth(l, closed=False)}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>' for l in lines)
+def tip(base_a, base_b, point, bend=0.0):
+    """Mèche en pointe : base (a, b), pointe au bout, légèrement courbée."""
+    mx, my = (base_a[0] + point[0]) / 2, (base_a[1] + point[1]) / 2
+    nx, ny = (base_b[0] + point[0]) / 2, (base_b[1] + point[1]) / 2
+    return fill(f'M{P(*base_a)}Q{P(mx + bend, my)} {P(*point)}Q{P(nx + bend, ny)} {P(*base_b)}Z')
 
 
 def svg(body, title):
@@ -121,258 +170,281 @@ def svg(body, title):
 
 
 # ————— Repères de la tête (toile) —————
-# Contour d'une coupe rase, dans le sens horaire depuis la nuque (derrière l'oreille).
-CROP = [(612, 612), (548, 590), (512, 520), (502, 440), (520, 360), (566, 290), (640, 238), (735, 202), (840, 183),
-        (945, 182), (1040, 200), (1112, 240), (1150, 300), (1158, 370), (1140, 430)]
-# Ligne du front et des tempes (de la tempe droite vers l'oreille), là où les cheveux s'arrêtent.
-HAIRLINE = [(1112, 420), (1060, 372), (985, 352), (900, 350), (815, 360), (745, 382), (695, 418), (664, 468), (654, 528),
-            (640, 512), (612, 500), (585, 515), (575, 560)]
+# Calotte : le crâne et l'arrière de la tête, couverts même par une coupe très courte (sens horaire depuis la nuque).
+CAP = [(608, 610), (546, 586), (510, 515), (500, 435), (518, 352), (565, 282), (640, 230), (735, 196), (840, 178),
+       (945, 177), (1040, 195), (1110, 236), (1150, 298), (1160, 372), (1142, 425)]
+# Bas de la calotte : tempe droite → front → devant de l'oreille → derrière l'oreille.
+FRONT = [(1112, 418), (1060, 372), (985, 352), (900, 350), (815, 360), (745, 382), (695, 418), (664, 468), (654, 528),
+         (640, 512), (612, 500), (585, 515), (575, 562)]
 
 
-def scale(pts, s, c=(840, 470)):
-    return [(c[0] + (x - c[0]) * s, c[1] + (y - c[1]) * s) for x, y in pts]
+def cap_shape(extra_top=0.0, front=FRONT):
+    top = [(x, y - extra_top * max(0.0, (470 - y) / 290)) for x, y in CAP]
+    return top[:-1] + [(1140, 412)] + front
 
 
-def lift(pts, dy_top, y_ref=470):
-    """Monte le haut de la coiffure (volume), sans bouger le bas."""
-    out = []
-    for x, y in pts:
-        k = max(0.0, (y_ref - y) / (y_ref - 180))
-        out.append((x, y - dy_top * k))
-    return out
+def bob_at(pts, dy):
+    return [(x, y + dy) for x, y in pts]
 
 
 HAIRS = {}
-# Noms affichés dans l'éditeur, dans l'ordre.
-LABELS = {
-    'french-crop': 'Coupe courte', 'texture-crop': 'Crop bouclé', 'curtain': 'Raie au milieu', 'mullet': 'Mulet',
-    'curly-mullet': 'Mulet bouclé', 'korean-perm': 'Frange ondulée', 'undercut': 'Undercut', 'flat-top': 'Flat top',
-    'tight-curls': 'Boucles serrées', 'twists': 'Vanilles', 'waves': 'Waves', 'cornrows': 'Nattes collées',
-    'afro': 'Afro', 'afro-puff': 'Afro puff', 'top-bun': 'Chignon haut', 'box-braids': 'Box braids',
-}
+LABELS = {}
 
 
-def hair(name):
+def hair(name, label):
     def deco(fn):
         HAIRS[name] = fn
+        LABELS[name] = label
         return fn
     return deco
 
 
-@hair('french-crop')
+# ————— Coupes courtes et mi-longues —————
+
+@hair('french-crop', 'Coupe courte')
 def french_crop():
-    top = lift(CROP, 25)
-    fringe = [(1120, 410), (1050, 392), (980, 400), (905, 392), (830, 402), (760, 396), (705, 420), (668, 470), (656, 530)]
-    shape = smooth(top[:-1] + [(1140, 400)] + fringe + HAIRLINE[-4:], closed=True)
-    lines = [[(760, 300), (830, 260), (920, 245)], [(980, 280), (1050, 300)], [(700, 330), (740, 300)]]
-    return path(shape) + strokes(lines, 8)
+    # Dessus court et dense, frange droite un peu dentelée, petite patte devant l'oreille.
+    shape = cap_shape(28, [(1122, 404), (1090, 412), (1050, 400), (1000, 410), (950, 398), (900, 408), (850, 396),
+                           (800, 406), (752, 404), (712, 424), (682, 462), (664, 510), (656, 540), (640, 512),
+                           (612, 500), (585, 515), (575, 562)])
+    out = fill(smooth(shape))
+    out += lobes([(560, 330), (640, 240), (760, 175), (900, 152), (1030, 168), (1120, 220), (1160, 300)], 26, 40, 11, inset=0.5)
+    # Frange : petites pointes.
+    out += tip((700, 420), (746, 404), (712, 462), bend=-4)
+    out += tip((650, 480), (676, 470), (662, 560))
+    return out
 
 
-@hair('texture-crop')
+@hair('texture-crop', 'Crop bouclé')
 def texture_crop():
-    top = lift(CROP, 45)
-    fringe = [(1125, 405), (1060, 420), (990, 410), (920, 425), (850, 410), (780, 422), (715, 430), (672, 480), (658, 530)]
-    body = bumpy_shape(top[1:-1] + [(1145, 395)], fringe + HAIRLINE[-4:] + [top[0]], step=58, bulge=0.5)
-    curls = ''.join(
-        f'<path d="M{P(x - 14, y + 6)}Q{P(x, y - 16)} {P(x + 14, y + 6)}" fill="none" stroke="{WHITE}" stroke-width="7" stroke-linecap="round"/>'
-        for x, y in [(760, 300), (850, 270), (940, 265), (1030, 290), (810, 350), (900, 330), (990, 345), (700, 360)]
-    )
-    return path(body) + curls
+    # Boucles serrées sur le dessus et en frange, côtés courts.
+    shape = cap_shape(20)
+    out = fill(smooth(shape))
+    out += lobes([(540, 420), (548, 330), (620, 245), (730, 180), (860, 150), (990, 158), (1100, 205), (1162, 290), (1170, 380)],
+                 30, 50, 21, inset=0.45)
+    # Frange bouclée sur le front.
+    out += lobes([(1130, 392), (1060, 380), (980, 372), (900, 372), (820, 380), (750, 398), (700, 430)], 22, 34, 22, inset=0.45)
+    out += tip((650, 480), (676, 470), (662, 556))
+    return out
 
 
-@hair('curtain')
+@hair('curtain', 'Raie au milieu')
 def curtain():
-    top = lift(CROP, 40)
-    left_curtain = [(890, 300), (820, 330), (760, 380), (720, 440), (700, 500), (690, 545)]
-    right_curtain = [(1130, 520), (1125, 460), (1095, 395), (1040, 345), (960, 315), (895, 300)]
-    back = [(600, 700), (545, 660), (510, 580)]
-    shape = smooth(back + top[2:-1] + [(1165, 380), (1160, 470)] + right_curtain + left_curtain + [(665, 540), (650, 515), (612, 500), (585, 520), (585, 620)], closed=True)
-    lines = [[(893, 220), (893, 300)], [(840, 290), (770, 350), (735, 420)], [(950, 300), (1050, 340), (1100, 420)]]
-    return path(shape) + strokes(lines, 8)
+    # Mèches qui tombent de chaque côté d'une raie, pointes recourbées vers l'extérieur.
+    shape = [(600, 700), (540, 640), (505, 540), (500, 440), (522, 340), (575, 262), (660, 205), (770, 168), (890, 155),
+             (1010, 168), (1100, 210), (1160, 285), (1178, 380), (1170, 470), (1150, 528), (1130, 500), (1118, 450),
+             (1090, 400), (1040, 360), (975, 330), (912, 310), (880, 322), (840, 345), (790, 380), (748, 428), (718, 484),
+             (700, 545), (676, 548), (660, 520), (638, 505), (610, 500), (588, 520), (588, 600), (600, 650)]
+    out = fill(smooth(shape))
+    out += tip((690, 520), (722, 500), (708, 590), bend=-8)
+    out += tip((1128, 470), (1166, 470), (1150, 560), bend=10)
+    out += lobes([(540, 380), (600, 270), (720, 190), (880, 150), (1040, 172), (1140, 240)], 34, 46, 31, inset=0.55)
+    # Raie : fine coupe blanche effilée.
+    out += strand([(898, 175), (905, 245), (900, 312)], 16)
+    return out
 
 
-@hair('mullet')
+@hair('mullet', 'Mulet')
 def mullet():
-    top = lift(CROP, 30)
-    fringe = [(1120, 405), (1045, 380), (965, 385), (885, 378), (805, 392), (740, 405), (690, 440), (662, 500), (656, 540)]
-    back = [(705, 880), (668, 845), (630, 890), (590, 840), (548, 872), (520, 770), (500, 650)]
-    shape = smooth(back + top[2:-1] + [(1145, 395)] + fringe + [(640, 512), (612, 500), (592, 525), (612, 650), (668, 725), (700, 810)], closed=True)
-    lines = [[(720, 300), (820, 255), (930, 245)], [(560, 520), (565, 640), (590, 740)], [(980, 290), (1070, 320)]]
-    return path(shape) + strokes(lines, 8)
+    # Court devant, long et effilé dans la nuque.
+    front = [(1122, 404), (1080, 412), (1030, 400), (980, 410), (930, 398), (880, 408), (820, 398), (760, 410), (718, 428),
+             (684, 462), (662, 514), (654, 540), (640, 512), (612, 500), (594, 525), (604, 640), (640, 720), (672, 790)]
+    top = [(x, y - 32 * max(0.0, (470 - y) / 290)) for x, y in CAP]
+    back = [(700, 870), (660, 830), (610, 880), (566, 800), (520, 850), (505, 720), (498, 610)]
+    out = fill(smooth(back + top[2:-1] + [(1142, 412)] + front))
+    for (a, b, p, bend) in [((640, 800), (690, 800), (700, 905), 6), ((585, 790), (635, 800), (618, 915), -4),
+                            ((530, 760), (580, 780), (548, 890), -10)]:
+        out += tip(a, b, p, bend)
+    out += lobes([(545, 340), (620, 248), (740, 182), (880, 152), (1020, 165), (1120, 220), (1160, 300)], 26, 40, 41, inset=0.5)
+    return out
 
 
-@hair('curly-mullet')
+@hair('curly-mullet', 'Mulet bouclé')
 def curly_mullet():
-    top = lift(CROP, 55)
-    outline = [(700, 840)] + [(640, 860), (580, 820), (535, 730), (505, 630)] + top[3:-1] + [(1160, 390)]
-    fringe = [(1130, 410), (1060, 425), (990, 410), (920, 428), (850, 412), (780, 430), (715, 440), (675, 490), (660, 540)]
-    inner = [(640, 512), (612, 500), (592, 525), (605, 650), (660, 720), (690, 800)]
-    body = bumpy_shape(outline, fringe + inner, step=60, bulge=0.5)
-    curls = ''.join(
-        f'<path d="M{P(x - 13, y + 5)}Q{P(x, y - 15)} {P(x + 13, y + 5)}" fill="none" stroke="{WHITE}" stroke-width="7" stroke-linecap="round"/>'
-        for x, y in [(760, 290), (860, 260), (960, 262), (1050, 300), (580, 560), (560, 680), (620, 780), (830, 340), (930, 345)]
-    )
-    return path(body) + curls
+    top = [(x, y - 25 * max(0.0, (470 - y) / 290)) for x, y in CAP]
+    body = [(690, 820), (630, 840), (560, 790), (520, 690)] + top[3:-1] + [(1150, 400)] + FRONT[1:-4] + \
+           [(640, 512), (612, 500), (594, 525), (606, 640), (650, 720)]
+    out = fill(smooth(body))
+    out += lobes([(700, 860), (610, 870), (540, 800), (505, 690), (498, 560), (515, 430), (560, 320), (640, 235), (760, 172),
+                  (890, 148), (1020, 160), (1120, 215), (1170, 300), (1172, 390)], 32, 52, 51, inset=0.45)
+    out += lobes([(1130, 392), (1050, 380), (970, 370), (890, 372), (810, 384), (745, 404), (700, 440)], 22, 34, 52, inset=0.45)
+    return out
 
 
-@hair('korean-perm')
+@hair('korean-perm', 'Frange ondulée')
 def korean_perm():
-    top = lift(CROP, 60)
-    fringe = [(1150, 470), (1110, 450), (1075, 470), (1040, 440), (990, 465), (945, 432), (895, 462), (850, 430), (800, 455), (760, 425), (715, 455), (685, 500), (668, 545)]
-    shape = smooth(top[1:-1] + [(1170, 380), (1172, 450)] + fringe + [(645, 520), (612, 505), (588, 525), (575, 600)], closed=True)
-    waves = [[(760, 330), (800, 300), (850, 310), (890, 280)], [(930, 300), (980, 280), (1030, 300)], [(1080, 340), (1120, 380)], [(700, 360), (730, 330)]]
-    return path(shape) + strokes(waves, 8)
+    # Volume souple et frange en vagues qui couvre le front.
+    shape = cap_shape(48, [(1150, 470), (1112, 452), (1070, 470), (1025, 446), (975, 466), (925, 440), (875, 462),
+                           (825, 438), (778, 458), (735, 440), (700, 478), (676, 530), (660, 548), (640, 512),
+                           (612, 500), (585, 515), (575, 562)])
+    out = fill(smooth(shape))
+    out += lobes([(540, 360), (610, 250), (730, 170), (880, 132), (1030, 148), (1130, 210), (1180, 300)], 40, 56, 61, inset=0.55)
+    for x, y in [(1100, 452), (1000, 450), (900, 448), (800, 446), (720, 460)]:
+        out += circle(x, y, 26)
+    return out
 
 
-@hair('undercut')
+@hair('undercut', 'Undercut')
 def undercut():
-    # Dessus long plaqué vers l'arrière, côtés rasés (rien sur les tempes).
-    shape = smooth([(560, 470), (548, 400), (575, 300), (650, 220), (760, 160), (880, 140), (1000, 150), (1100, 190), (1160, 260),
-                    (1150, 330), (1100, 345), (1030, 330), (950, 330), (860, 340), (770, 365), (700, 410), (660, 460), (620, 480)], closed=True)
-    lines = [[(1080, 230), (960, 200), (840, 205), (720, 245), (630, 320)], [(1050, 290), (930, 270), (800, 290), (690, 350)]]
-    return path(shape) + strokes(lines, 9)
+    # Grande mèche plaquée en arrière, côtés rasés.
+    shape = [(560, 470), (544, 392), (566, 300), (630, 222), (730, 158), (850, 128), (975, 130), (1080, 160), (1150, 210),
+             (1188, 262), (1170, 300), (1130, 318), (1080, 334), (1020, 332), (950, 336), (870, 346), (790, 370),
+             (722, 408), (672, 452), (626, 478)]
+    out = fill(smooth(shape))
+    out += strand([(1110, 230), (990, 200), (860, 210), (740, 250)], 16)
+    return out
 
 
-@hair('flat-top')
+@hair('flat-top', 'Flat top')
 def flat_top():
-    shape = smooth([(600, 560), (548, 520), (530, 430), (540, 330), (560, 200), (700, 180), (850, 172), (1000, 172), (1120, 182),
-                    (1140, 260), (1140, 360), (1118, 410), (1060, 360), (960, 352), (860, 355), (770, 372), (705, 405), (668, 460),
-                    (655, 525), (640, 512), (612, 500), (588, 520)], closed=True, t=0.35)
-    lines = [[(620, 205), (1080, 200)]]
-    return path(shape) + strokes(lines, 8)
-
-
-@hair('twists')
-def twists():
-    top = lift(CROP, 30)
-    body = smooth(top[:-1] + [(1140, 400), (1100, 395)] + HAIRLINE[1:], closed=True)
-    out = path(body)
-    # Vanilles courtes : boudins serrés, arrondis, dressés sur le dessus.
-    crest = curve_pts(top[2:-1], n=30)
-    for i, (x, y) in enumerate(resample(crest, 38)):
-        a = math.atan2(y - 560, x - 850)
-        L = 34 + (i % 2) * 10
-        w = 21
-        ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
-        nx, ny = -math.sin(a) * w, math.cos(a) * w
-        tip = (ex + math.cos(a) * w, ey + math.sin(a) * w)
-        d = f'M{P(x + nx, y + ny)}L{P(ex + nx, ey + ny)}Q{P(tip[0] + nx, tip[1] + ny)} {P(*tip)}Q{P(tip[0] - nx, tip[1] - ny)} {P(ex - nx, ey - ny)}L{P(x - nx, y - ny)}Z'
-        out += path(d)
-        for k in (0.35, 0.75):
-            mx, my = x + math.cos(a) * L * k, y + math.sin(a) * L * k
-            out += f'<path d="M{P(mx + nx * 0.75, my + ny * 0.75)}L{P(mx - nx * 0.75 + math.cos(a) * 9, my - ny * 0.75 + math.sin(a) * 9)}" stroke="{WHITE}" stroke-width="5" stroke-linecap="round"/>'
+    shape = [(600, 560), (548, 520), (528, 430), (534, 320), (548, 222), (600, 186), (720, 176), (860, 170), (1000, 170),
+             (1110, 180), (1138, 230), (1142, 330), (1130, 405), (1100, 400), (1060, 362), (985, 350), (900, 350),
+             (815, 360), (745, 382), (695, 418), (664, 468), (654, 528), (640, 512), (612, 500), (588, 520)]
+    out = fill(smooth(shape, t=0.35))
     return out
 
 
-@hair('waves')
-def waves():
-    cap = scale(CROP, 0.97)
-    body = smooth(cap[:-1] + [(1128, 410)] + HAIRLINE[1:], closed=True)
-    out = path(body)
-    # Ondulations concentriques.
-    for k, r in enumerate([0.88, 0.76, 0.64, 0.52]):
-        ring = scale(CROP[2:-1], r, c=(840, 520))
-        pts = curve_pts(ring, n=16)
-        q = resample(pts, 34)
-        d = f'M{P(*q[0])}'
-        for i, (a, b) in enumerate(zip(q, q[1:])):
-            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            L = math.hypot(dx, dy) or 1
-            s = 9 if i % 2 else -9
-            d += f'Q{P(mx + dy / L * s, my - dx / L * s)} {P(*b)}'
-        out += f'<path d="{d}" fill="none" stroke="{WHITE}" stroke-width="7" stroke-linecap="round"/>'
-    return out
+# ————— Cheveux crépus, frisés et tressés —————
 
-
-@hair('cornrows')
-def cornrows():
-    cap = scale(CROP, 0.97)
-    body = smooth(cap[:-1] + [(1128, 410)] + HAIRLINE[1:], closed=True)
-    out = path(body) + f'<clipPath id="cut"><path d="{body}"/></clipPath><g clip-path="url(#cut)">'
-    # Nattes collées : traits blancs du front vers la nuque, avec de petites encoches.
-    starts = [(1080, 380), (1000, 360), (920, 356), (840, 362), (765, 380), (705, 415)]
-    for i, (sx, sy) in enumerate(starts):
-        line = [(sx, sy), (sx - 60 - i * 10, sy - 120 + i * 18), (sx - 200 - i * 22, sy - 120 + i * 40), (560 + i * 6, 430 + i * 22)]
-        out += f'<path d="{smooth(line, closed=False)}" fill="none" stroke="{WHITE}" stroke-width="6" stroke-linecap="round"/>'
-        for (x, y) in resample(curve_pts(line, n=12), 34)[1:-1]:
-            out += f'<path d="M{P(x - 8, y - 6)}L{P(x + 8, y + 6)}" stroke="{WHITE}" stroke-width="5" stroke-linecap="round"/>'
-    return out + '</g>'
-
-
-@hair('tight-curls')
+@hair('tight-curls', 'Boucles serrées')
 def tight_curls():
-    top = lift(CROP, 35)
-    out = path(bumpy_shape(top[1:-1] + [(1150, 395)], [(1100, 392)] + HAIRLINE[1:] + [top[0]], step=40, bulge=0.6))
-    for (x, y) in [(720, 300), (790, 270), (870, 250), (950, 250), (1030, 270), (1090, 320), (760, 340), (850, 320), (940, 315), (1020, 340), (650, 360), (600, 450)]:
-        out += f'<path d="M{P(x - 10, y + 4)}Q{P(x, y - 12)} {P(x + 10, y + 4)}" fill="none" stroke="{WHITE}" stroke-width="6" stroke-linecap="round"/>'
+    out = fill(smooth(cap_shape(18)))
+    out += lobes([(520, 470), (520, 370), (570, 285), (650, 222), (760, 180), (880, 162), (1000, 168), (1100, 210),
+                  (1155, 290), (1160, 380)], 20, 30, 71, spacing=0.8, inset=0.5)
+    out += lobes([(1122, 405), (1050, 376), (970, 360), (890, 360), (810, 370), (745, 392), (700, 428)], 16, 22, 72,
+                 spacing=0.8, inset=0.5)
     return out
 
 
-@hair('afro')
+@hair('twists', 'Vanilles')
+def twists():
+    # Courtes vanilles : boudins épais faits de grains qui se chevauchent, serrés les uns contre les autres.
+    out = fill(smooth(cap_shape(14)))
+    rnd = random.Random(81)
+    for ring, step, (lmin, lmax), r0 in (
+        ([(540, 480), (540, 380), (590, 290), (680, 225), (800, 188), (930, 178), (1050, 196), (1125, 250), (1158, 330), (1146, 400)], 38, (30, 44), 25),
+        ([(600, 420), (620, 330), (700, 262), (810, 226), (930, 218), (1040, 236), (1100, 290)], 42, (20, 30), 25),
+    ):
+        crest = catmull(ring, n=24, closed=False)
+        for (x, y) in resample(crest, step):
+            a = math.atan2(y - 560, x - 860)
+            L = rnd.uniform(lmin, lmax)
+            for k in range(3):
+                t = k / 2
+                r = r0 - 4 * t
+                cx, cy = x + math.cos(a) * L * t, y + math.sin(a) * L * t
+                out += ellipse(cx, cy, r * 1.1, r * 0.95, math.degrees(a) + (30 if k % 2 else -30))
+    return out
+
+
+@hair('waves', 'Waves')
+def waves():
+    shape = cap_shape(-4)
+    out = fill(smooth(shape))
+    # Ondulations : fines coupes blanches en vagues, comme un reflet.
+    for r in (0.86, 0.72, 0.58):
+        ring = [(860 + (x - 860) * r, 560 + (y - 560) * r) for x, y in CAP[2:-1]]
+        pts = catmull(ring, n=12, closed=False)
+        wav = []
+        for i, (x, y) in enumerate(pts):
+            a = math.atan2(y - 560, x - 860)
+            off = 9 * math.sin(i * 0.32)
+            wav.append((x + math.cos(a) * off, y + math.sin(a) * off))
+        out += strand(wav[2:-2], 10)
+    return out
+
+
+@hair('cornrows', 'Nattes collées')
+def cornrows():
+    # Nattes plaquées : calotte noire, rangs séparés par de fines raies de crâne qui filent vers la nuque.
+    out = fill(smooth(cap_shape(-2)))
+    parts = [
+        [(1066, 384), (1040, 300), (960, 238), (840, 214), (720, 236), (610, 300), (548, 400)],
+        [(985, 362), (960, 292), (880, 255), (770, 258), (660, 300), (585, 380), (560, 470)],
+        [(905, 358), (880, 305), (810, 285), (720, 300), (640, 350), (590, 430), (585, 520)],
+        [(825, 366), (800, 330), (740, 322), (672, 352), (624, 410), (608, 488)],
+    ]
+    for prt in parts:
+        out += strand(prt, 11)
+    # Petites nattes qui pendent à la nuque.
+    for (a, b, p) in [((548, 540), (580, 566), (560, 690)), ((588, 566), (620, 586), (612, 700)), ((516, 500), (546, 528), (512, 640))]:
+        out += tip(a, b, p, bend=-4)
+    return out
+
+
+@hair('afro', 'Afro')
 def afro():
-    cx, cy, R = 820, 330, 330
-    ring = [(cx + math.cos(a) * R * 1.05, cy + math.sin(a) * R * 0.92) for a in [math.radians(d) for d in range(150, 390, 15)]]
-    out = path(bumpy_shape(ring, [(1150, 470), (1112, 420)] + HAIRLINE[1:] + [(560, 620), (500, 560)], step=62, bulge=0.55))
-    for (x, y) in [(640, 200), (760, 120), (900, 100), (1030, 140), (1110, 230), (560, 330), (700, 280), (980, 230)]:
-        out += f'<path d="M{P(x - 12, y + 5)}Q{P(x, y - 14)} {P(x + 12, y + 5)}" fill="none" stroke="{WHITE}" stroke-width="7" stroke-linecap="round"/>'
+    cx, cy = 830, 360
+    base = [(cx + math.cos(a) * 320, cy + math.sin(a) * 270) for a in [math.radians(d) for d in range(150, 371, 12)]]
+    body = base + [(1150, 440), (1112, 418)] + FRONT[1:] + [(560, 640), (505, 580)]
+    out = fill(smooth(body))
+    out += lobes(base, 42, 66, 91, spacing=0.75, inset=0.6)
+    out += lobes([(1118, 408), (1040, 372), (960, 356), (880, 356), (800, 366), (735, 392), (690, 432)], 18, 26, 92, inset=0.5)
     return out
 
 
-@hair('afro-puff')
+@hair('afro-puff', 'Afro puff')
 def afro_puff():
-    cap = scale(CROP, 0.97)
-    body = smooth(cap[:-1] + [(1128, 410)] + HAIRLINE[1:], closed=True)
-    cx, cy, R = 860, 120, 120
-    ring = [(cx + math.cos(a) * R * 1.15, cy + math.sin(a) * R) for a in [math.radians(d) for d in range(0, 360, 20)]]
-    puff = bumpy(ring, step=52, bulge=0.55, closed=True)
-    out = path(smooth(ring, closed=True)) + path(puff) + path(body)
-    out += strokes([[(780, 250), (860, 205), (950, 210)], [(1000, 260), (1080, 320)], [(700, 300), (640, 360)]], 7)
-    for (x, y) in [(820, 80), (900, 70), (860, 140), (790, 140), (940, 130)]:
-        out += f'<path d="M{P(x - 11, y + 4)}Q{P(x, y - 13)} {P(x + 11, y + 4)}" fill="none" stroke="{WHITE}" stroke-width="6" stroke-linecap="round"/>'
+    out = fill(smooth(cap_shape(-4)))
+    puff = [(860 + math.cos(a) * 150, 128 + math.sin(a) * 118) for a in [math.radians(d) for d in range(0, 361, 15)]]
+    out += fill(smooth(puff[:-1]))
+    out += lobes(puff, 36, 56, 101, spacing=0.75, inset=0.5)
+    out += strand([(700, 300), (790, 240), (900, 222)], 12)
     return out
 
 
-@hair('box-braids')
-def box_braids():
-    cap = scale(CROP, 0.98)
-    body = smooth(cap[:-1] + [(1132, 410)] + HAIRLINE[1:], closed=True)
-    out = ''
-    # Tresses longues : derrière (à gauche) et sur l'épaule droite.
-    def braid(x0, y0, x1, y1, w=26):
-        dx, dy = x1 - x0, y1 - y0
-        L = math.hypot(dx, dy)
-        nx, ny = -dy / L * w / 2, dx / L * w / 2
-        d = f'M{P(x0 + nx, y0 + ny)}L{P(x1 + nx, y1 + ny)}Q{P(x1 + dx / L * 14, y1 + dy / L * 14)} {P(x1 - nx, y1 - ny)}L{P(x0 - nx, y0 - ny)}Z'
-        s = path(d)
-        for k in range(1, int(L // 30)):
-            t = k * 30 / L
-            px, py = x0 + dx * t, y0 + dy * t
-            s += f'<path d="M{P(px + nx * 0.9, py + ny * 0.9)}L{P(px - nx * 0.9 + dx / L * 10, py - ny * 0.9 + dy / L * 10)}" stroke="{WHITE}" stroke-width="5" stroke-linecap="round"/>'
-        return s
-    for i, x in enumerate(range(500, 650, 30)):
-        out += braid(x + 20, 430 + i * 10, x - 10 + i * 6, 1080)
-    for i, x in enumerate(range(1100, 1200, 30)):
-        out += braid(x, 400 + i * 12, x + 10 + i * 8, 1060)
-    out += path(body)
-    out += strokes([[(905, 350), (900, 190)]], 8)
-    for y in range(220, 350, 45):
-        out += strokes([[(905, y), (1040, y + 40)], [(895, y), (740, y + 60)]], 5)
-    return out
-
-
-@hair('top-bun')
+@hair('top-bun', 'Chignon haut')
 def top_bun():
-    cap = scale(CROP, 0.97)
-    body = smooth(cap[:-1] + [(1128, 410)] + HAIRLINE[1:], closed=True)
-    bun = smooth([(760, 150), (790, 70), (870, 40), (950, 70), (975, 150), (930, 195), (820, 195)], closed=True)
-    out = path(bun) + path(body)
-    out += strokes([[(800, 110), (870, 80), (930, 110)], [(780, 260), (880, 225), (990, 240)], [(700, 320), (650, 400)]], 7)
+    out = fill(smooth(cap_shape(-4)))
+    bun = [(760, 160), (776, 92), (840, 48), (920, 48), (978, 92), (990, 160), (940, 205), (820, 205)]
+    out += fill(smooth(bun))
+    out += strand([(800, 120), (870, 86), (948, 110)], 12)
+    out += strand([(720, 290), (820, 238), (940, 226)], 12)
+    # Mèches libres sur la nuque et devant l'oreille.
+    out += tip((560, 540), (592, 556), (566, 640), bend=-6)
+    out += tip((650, 486), (676, 478), (668, 590), bend=4)
+    return out
+
+
+@hair('box-braids', 'Box braids')
+def box_braids():
+    # Longues tresses : deux masses pleines (derrière la tête, et sur l'épaule droite) divisées en tresses
+    # par de fines lignes blanches, avec des pointes arrondies.
+    out = ''
+    back = [(560, 430), (530, 520), (512, 680), (500, 860), (496, 1040), (520, 1090), (690, 1090), (684, 940), (668, 760),
+            (650, 620), (630, 520), (600, 470)]
+    front = [(1112, 410), (1140, 470), (1150, 620), (1160, 800), (1170, 1010), (1196, 1050), (1226, 1040), (1222, 860),
+             (1210, 640), (1190, 480), (1160, 400)]
+    out += fill(smooth(back))
+    out += fill(smooth(front))
+    # Bouts des tresses.
+    for x in (512, 548, 584, 620, 656):
+        out += circle(x, 1092, 18)
+    for x in (1180, 1210):
+        out += circle(x, 1050, 16)
+    out += fill(smooth(cap_shape(-4)))
+    # Séparations entre tresses (et quelques croisements de mèches).
+    for x0, x1 in ((548, 532), (584, 568), (620, 604), (650, 640)):
+        out += strand([(x0 + 20, 560), (x0, 800), (x1, 1080)], 7)
+    out += strand([(1172, 470), (1182, 760), (1196, 1040)], 7)
+    rnd = random.Random(7)
+    for x in (530, 566, 602, 636, 1166, 1200):
+        y = 600 + rnd.uniform(0, 60)
+        while y < (1030 if x < 1000 else 990):
+            out += f'<path d="M{P(x - 10, y)}L{P(x + 10, y + 12)}" stroke="{WHITE}" stroke-width="4" stroke-linecap="round"/>'
+            y += 56
+    # Raie au milieu et départ des tresses.
+    out += strand([(905, 185), (910, 270), (905, 350)], 12)
+    out += strand([(905, 250), (1000, 270), (1080, 330)], 8)
+    out += strand([(895, 250), (790, 270), (700, 330)], 8)
     return out
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    for name in os.listdir(OUT):
+        if name.endswith('.svg'):
+            os.remove(os.path.join(OUT, name))
     for name, fn in HAIRS.items():
         with open(os.path.join(OUT, f'{name}.svg'), 'w') as fh:
             fh.write(svg(fn(), name))
