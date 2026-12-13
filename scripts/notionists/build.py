@@ -117,6 +117,9 @@ def hole(path, pos):
         down += 1
     return [pos[1] + up + 1, pos[1] + down]
 
+# Hijabs : jamais avec la casquette.
+HIJABS = {'62', '63'}
+
 CAP_EDGE = [(583, 470), (695, 468), (791, 450), (887, 408), (935, 398), (1015, 411), (1079, 443), (1143, 490), (1175, 498), (1207, 486), (1222, 468)]
 
 def edge_y(x):
@@ -167,7 +170,7 @@ def main(src, out):
                 continue
             n = key(f)
             item = {'id': str(n), 'svg': part(os.path.join(src, folder, f), f'{cat[0]}{n}_')}
-            if cat == 'hair' and cap_poke(os.path.join(src, folder, f), os.path.join(src, 'Accessories', '1.svg')) < 3000:
+            if cat == 'hair' and str(n) not in HIJABS and cap_poke(os.path.join(src, folder, f), os.path.join(src, 'Accessories', '1.svg')) < 3000:
                 # Coiffure assez courte pour la casquette : presque rien ne dépasse, la coupe ne se voit pas.
                 item['k'] = 1
             if cat in ('lips', 'beard', 'nose'):
