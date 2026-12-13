@@ -17,11 +17,13 @@ describe('avatars Notionists', () => {
   });
 
   it('reprend toutes les pièces du pack', () => {
-    expect(NOTIONISTS.hair.items.length).toBe(58);
+    expect(NOTIONISTS.hair.items.filter((i) => !i.id.startsWith('x-')).length).toBe(58);
+    // Coiffures ajoutées dans le même style (coupes actuelles, afro, tresses…).
+    expect(NOTIONISTS.hair.items.filter((i) => i.id.startsWith('x-')).length).toBe(16);
     expect(NOTIONISTS.body.items.length).toBe(55);
     expect(NOTIONISTS.eyes.items.length).toBe(31);
     // 58 coiffures du pack + crâne rasé, moins celles écartées.
-    expect(CATEGORIES.find((c) => c.id === 'hair')!.options).toHaveLength(59 - ODD_HAIRS.length);
+    expect(CATEGORIES.find((c) => c.id === 'hair')!.options).toHaveLength(59 - ODD_HAIRS.length + 16);
     expect(sanitize({ ...DEFAULT_AVATAR, hair: '31' }, 10).hair).toBe(DEFAULT_AVATAR.hair);
   });
 

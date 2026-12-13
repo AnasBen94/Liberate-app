@@ -49,7 +49,8 @@ export interface Category {
 export const NONE = '0';
 
 type Layer = 'hair' | 'eyes' | 'brows' | 'lips' | 'nose' | 'beard' | 'body' | 'accessories' | 'gesture';
-const ids = (layer: Layer) => NOTIONISTS[layer].items.map((i) => i.id);
+/** Pièces du pack (sans les coiffures ajoutées, préfixées « x- »). */
+const ids = (layer: Layer) => NOTIONISTS[layer].items.map((i) => i.id).filter((id) => !id.startsWith('x-'));
 
 /** Les derniers objets d'une liste se débloquent un par un, du niveau 2 au niveau 10. */
 function items(layer: Layer, label: string, free: number, opts: { none?: string; noneFirst?: boolean } = {}): Option<string>[] {
@@ -140,12 +141,24 @@ function withExpression(cfg: AvatarConfig): { cfg: AvatarConfig; custom?: Custom
  */
 export const ODD_HAIRS = ['26', '31', '32', '42'];
 
+/**
+ * Coiffures : d'abord celles dessinées pour Liberate dans le même style (coupes actuelles, afro, tresses…),
+ * libres et nommées ; puis celles du pack, dont les dernières se débloquent avec le niveau.
+ */
+function hairOptions(): Option<string>[] {
+  const extra = NOTIONISTS.hair.items.filter((i) => i.id.startsWith('x-')).map((i) => ({ value: i.id, label: i.label ?? i.id }));
+  const pack = items('hair', 'Coiffure', 44, { none: 'Crâne rasé' })
+    .filter((o) => !o.value.startsWith('x-') && !ODD_HAIRS.includes(o.value))
+    .map((o, i) => (o.value === NONE ? o : { ...o, label: `Coiffure ${i}` }));
+  return [pack[0], ...extra, ...pack.slice(1)];
+}
+
 const GESTURE_LABELS: Record<string, string> = {
   '1': 'Téléphone', '2': 'Main', '3': 'OK', '4': 'Doigt levé', '5': 'OK bras long', '7': 'Doigt bras long', '9': 'Coucou', '10': 'Coucou à deux mains', '11': 'Coucou et OK', '12': 'Coucou et doigt',
 };
 
 export const CATEGORIES: Category[] = [
-  { id: 'hair', label: 'Coiffure', kind: 'item', options: items('hair', 'Coiffure', 44, { none: 'Crâne rasé' }).filter((o) => !ODD_HAIRS.includes(o.value)).map((o, i) => (o.value === NONE ? o : { ...o, label: `Coiffure ${i}` })) },
+  { id: 'hair', label: 'Coiffure', kind: 'item', options: hairOptions() },
   { id: 'eyes', label: 'Yeux', kind: 'item', face: true, options: eyeOptions() },
   { id: 'brows', label: 'Sourcils', kind: 'item', face: true, options: items('brows', 'Sourcils', 13, { none: 'Aucun' }) },
   { id: 'expression', label: 'Expression', kind: 'item', face: true, options: [{ value: NONE, label: 'Normale' }, ...EXPRESSIONS.map((e) => ({ value: e.id, label: e.label, ...(e.level ? { level: e.level } : {}) }))] },
