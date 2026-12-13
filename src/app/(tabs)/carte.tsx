@@ -10,28 +10,31 @@ import { Chip, PlaceHeader } from '@/components/sand';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
-import { KIND_ORDER, PLACE_KINDS, distanceLabel, distanceM, type Bbox, type Place, type PlaceKind } from '@/lib/osm';
+import { KIND_ORDER, PLACE_KINDS, distanceLabel, distanceM, pitchName, type Bbox, type Place, type PlaceKind, type PitchSport } from '@/lib/osm';
 import { directionsUrl, fetchPlaces } from '@/lib/places';
 import { colors, fonts, space } from '@/theme';
 
 /** Fond de carte OpenFreeMap (données OpenStreetMap) : gratuit, sans clé, couvre le monde entier. */
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 /** En dessous de ce zoom, la zone est trop grande pour charger les lieux. */
-const MIN_ZOOM = 12.5;
+const MIN_ZOOM = 12;
 const MAX_PINS = 150;
 /** Point de départ si la position n'est pas disponible (Paris). */
 const FALLBACK: [number, number] = [2.3522, 48.8566];
 
 const ICON: Record<PlaceKind, GlyphName> = {
   food: 'food',
-  foot: 'goal',
-  basket: 'ball',
-  tennis: 'racket',
+  sport: 'ball',
   fitness: 'dumbbell',
   piscine: 'waves',
   parc: 'trees',
   culture: 'drama',
 };
+
+/** Icône du sport précis d'un terrain. */
+const SPORT_ICON: Record<PitchSport, GlyphName> = { foot: 'goal', basket: 'ball', tennis: 'racket', volley: 'ball', hand: 'ball', multi: 'goal' };
+/** « Terrain de foot », « Restaurant »… */
+const kindName = (p: Place) => (p.kind === 'sport' ? pitchName(p.sport) : PLACE_KINDS[p.kind].unnamed);
 
 type LngLat = [number, number];
 
@@ -88,7 +91,7 @@ export default function Carte() {
       const res = await fetchPlaces(bounds);
       const key = res.bbox.join(',');
       if (!loaded.current.has(key)) {
-        loaded.current.add(key);
+        if (res.places.length) loaded.current.add(key);
         // On garde les lieux déjà chargés autour pour que la carte ne clignote pas quand on la déplace.
         setPlaces((prev) => {
           const byId = new globalThis.Map(prev.map((p) => [p.id, p] as const));
@@ -150,10 +153,11 @@ export default function Carte() {
           {shown.map((p) => {
             const on = picked?.id === p.id;
             const look = PLACE_KINDS[p.kind];
+            const icon = p.kind === 'sport' && p.sport ? SPORT_ICON[p.sport] : ICON[p.kind];
             return (
               <Marker key={p.id} id={p.id} lngLat={[p.lng, p.lat]} anchor="center" onPress={() => { tap(); setPicked(p); }}>
-                <View style={[st.pin, { backgroundColor: look.color }, on && st.pinOn]} accessibilityLabel={`${p.name}, ${look.unnamed}`}>
-                  <Glyph name={ICON[p.kind]} size={on ? 18 : 14} color={colors.white} strokeWidth={2.4} />
+                <View style={[st.pin, { backgroundColor: look.color }, on && st.pinOn]} accessibilityLabel={`${p.name}, ${kindName(p)}`}>
+                  <Glyph name={icon} size={on ? 18 : 14} color={colors.white} strokeWidth={2.4} />
                 </View>
               </Marker>
             );
@@ -177,7 +181,7 @@ export default function Carte() {
         </ScrollView>
         <View style={st.status} pointerEvents="none">
           {zoomedOut ? <Txt v="caption" style={st.pill}>Zoome pour voir les lieux</Txt> : null}
-          {!zoomedOut && loading ? <Txt v="caption" style={st.pill}>Recherche des lieux…</Txt> : null}
+          {!zoomedOut && loading ? <Txt v="caption" style={st.pill}>Recherche des lieux… (la première fois peut prendre jusqu’à une minute)</Txt> : null}
           {!zoomedOut && !loading && failed ? <Txt v="caption" style={st.pill}>Lieux indisponibles pour l’instant</Txt> : null}
           {!zoomedOut && !loading && !failed && view && !shown.length ? <Txt v="caption" style={st.pill}>Aucun lieu de ce type ici</Txt> : null}
         </View>
@@ -205,12 +209,12 @@ export default function Carte() {
 function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; onClose: () => void }) {
   const look = PLACE_KINDS[place.kind];
   const dist = me ? distanceLabel(distanceM({ lng: me[0], lat: me[1] }, place)) : null;
-  const sub = [look.unnamed === place.name ? null : look.unnamed, place.detail, dist].filter(Boolean).join(' · ');
+  const sub = [kindName(place) === place.name ? null : kindName(place), place.detail, dist].filter(Boolean).join(' · ');
   return (
     <View style={st.card}>
       <View style={st.cardHead}>
         <View style={[st.cardIcon, { backgroundColor: look.color }]}>
-          <Glyph name={ICON[place.kind]} size={22} color={colors.white} />
+          <Glyph name={place.kind === 'sport' && place.sport ? SPORT_ICON[place.sport] : ICON[place.kind]} size={22} color={colors.white} />
         </View>
         <View style={{ flex: 1 }}>
           <Txt v="h3" numberOfLines={2}>{place.name}</Txt>
