@@ -75,6 +75,13 @@ function eyeOptions(): Option<string>[] {
   ];
 }
 
+/** Bouches du pack écartées : traits de côté, gribouillis et formes tordues qui rendent mal sur un visage. */
+export const ODD_LIPS = ['9', '10', '16', '17', '18', '19', '20'];
+const lipsOptions = (): Option<string>[] =>
+  ids('lips')
+    .filter((id) => !ODD_LIPS.includes(id))
+    .map((id, i) => ({ value: id, label: `Bouche ${i + 1}` }));
+
 const GESTURE_LABELS: Record<string, string> = {
   '1': 'Téléphone', '2': 'Main', '3': 'OK', '4': 'Doigt levé', '5': 'OK bras long', '7': 'Doigt bras long', '9': 'Coucou', '10': 'Coucou à deux mains', '11': 'Coucou et OK', '12': 'Coucou et doigt',
 };
@@ -83,7 +90,7 @@ export const CATEGORIES: Category[] = [
   { id: 'hair', label: 'Coiffure', kind: 'item', options: items('hair', 'Coiffure', 44, { none: 'Crâne rasé' }) },
   { id: 'eyes', label: 'Yeux', kind: 'item', face: true, options: eyeOptions() },
   { id: 'brows', label: 'Sourcils', kind: 'item', face: true, options: items('brows', 'Sourcils', 13, { none: 'Aucun' }) },
-  { id: 'lips', label: 'Bouche', kind: 'item', face: true, options: items('lips', 'Bouche', 30) },
+  { id: 'lips', label: 'Bouche', kind: 'item', face: true, options: lipsOptions() },
   { id: 'nose', label: 'Nez', kind: 'item', face: true, options: items('nose', 'Nez', 20) },
   { id: 'beard', label: 'Barbe', kind: 'item', face: true, options: items('beard', 'Barbe', 12, { none: 'Aucune' }) },
   { id: 'body', label: 'Tenue', kind: 'item', options: items('body', 'Tenue', 40) },

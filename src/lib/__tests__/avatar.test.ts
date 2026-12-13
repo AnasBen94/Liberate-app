@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CATEGORIES, DEFAULT_AVATAR, NONE, NOSE_GAP, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
+import { CATEGORIES, DEFAULT_AVATAR, NONE, NOSE_GAP, ODD_LIPS, topOver, avatarMarkup, beardFit, avatarSvg, isLegacyAvatar, isLocked, nextUnlock, randomAvatar, sanitize, unlocksAt } from '../avatar';
 import { NOTIONISTS } from '../notionists';
 
 describe('avatars Notionists', () => {
@@ -26,6 +26,13 @@ describe('avatars Notionists', () => {
     const all = Object.values(NOTIONISTS).flatMap((l) => l.items.map((i) => i.svg)).join('');
     const colors = new Set(all.match(/#[0-9A-Fa-f]{6}\b/g));
     expect([...colors].sort()).toEqual(['#000000', '#FFFFFF']);
+  });
+
+  it('écarte les bouches bizarres du pack', () => {
+    const lips = CATEGORIES.find((c) => c.id === 'lips')!.options.map((o) => o.value);
+    expect(lips).toHaveLength(30 - ODD_LIPS.length);
+    for (const id of ODD_LIPS) expect(lips).not.toContain(id);
+    expect(sanitize({ ...DEFAULT_AVATAR, lips: '17' }, 10).lips).toBe(DEFAULT_AVATAR.lips);
   });
 
   it('donne toujours le même avatar pour un même prénom', () => {
