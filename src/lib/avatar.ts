@@ -85,39 +85,28 @@ const lipsOptions = (): Option<string>[] => CLASSIC_LIPS.map((id, i) => ({ value
 
 // ————— Expressions —————
 
-type CustomEyes = 'happy' | 'wink' | 'hearts';
-type Extra = 'blush' | 'tear' | 'sweat';
+type CustomEyes = 'happy' | 'wink';
 
 export interface Expression {
   id: string;
   label: string;
   level?: number;
-  /** Yeux du pack (yeux nus) ou dessinés dans le même trait : rieurs, clin d'œil, cœurs. */
+  /** Yeux du pack ou dessinés dans le même trait : rieurs, clin d'œil. */
   eyes?: string;
   custom?: CustomEyes;
   brows?: string;
   lips?: string;
-  /** Bouche retournée (sourire → moue triste). */
-  flip?: boolean;
-  extras?: Extra[];
 }
 
 /**
- * Expressions inspirées des avatars-emoji, dessinées dans le trait Notionists : chaque expression combine des pièces
+ * Quelques expressions flatteuses, inspirées des avatars-emoji et dessinées dans le trait Notionists : chacune combine des pièces
  * du pack (yeux, sourcils, bouche) et, au besoin, quelques traits dessinés à la même épaisseur.
  */
 export const EXPRESSIONS: Expression[] = [
   { id: 'content', label: 'Content', brows: '1', lips: '22' },
   { id: 'rire', label: 'Rire', custom: 'happy', brows: '12', lips: '25' },
   { id: 'clin', label: 'Clin d’œil', custom: 'wink', brows: '1', lips: '14' },
-  { id: 'surpris', label: 'Surpris', eyes: '31', brows: '12', lips: '29' },
-  { id: 'pensif', label: 'Pensif', eyes: '27', brows: '10', lips: '4' },
-  { id: 'gene', label: 'Gêné', eyes: '29', brows: '6', lips: '22', extras: ['blush', 'sweat'] },
-  { id: 'triste', label: 'Triste', eyes: '31', brows: '13', lips: '22', flip: true, extras: ['tear'] },
-  { id: 'fache', label: 'Fâché', eyes: '31', brows: '2', lips: '22', flip: true },
-  { id: 'fatigue', label: 'Fatigué', eyes: '28', brows: '6', lips: '4' },
-  { id: 'amoureux', label: 'Amoureux', custom: 'hearts', brows: '1', lips: '3', extras: ['blush'], level: 3 },
-  { id: 'cool', label: 'Cool', eyes: '1', brows: NONE, lips: '14', level: 5 },
+  { id: 'cool', label: 'Cool', eyes: '1', brows: NONE, lips: '14', level: 3 },
 ];
 
 /** Centres des yeux du visage de référence, sur la toile du pack. */
@@ -125,47 +114,24 @@ const EYE_L: [number, number] = [843, 562];
 const EYE_R: [number, number] = [1041, 568];
 const STROKE = 'fill="none" stroke="#000000" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"';
 
-const heart = ([x, y]: [number, number], r: number) =>
-  `<path fill="#000000" d="M${x} ${y + r * 0.95}C${x - r * 1.5} ${y - r * 0.1} ${x - r * 0.95} ${y - r * 1.25} ${x} ${y - r * 0.45}C${x + r * 0.95} ${y - r * 1.25} ${x + r * 1.5} ${y - r * 0.1} ${x} ${y + r * 0.95}Z"/>`;
-
 function customEyes(kind: CustomEyes): string {
   const [lx, ly] = EYE_L;
   const [rx, ry] = EYE_R;
   if (kind === 'happy') return `<path ${STROKE} d="M${lx - 24} ${ly + 14}Q${lx} ${ly - 30} ${lx + 24} ${ly + 14}M${rx - 24} ${ry + 14}Q${rx} ${ry - 30} ${rx + 24} ${ry + 14}"/>`;
-  if (kind === 'wink') return `<ellipse fill="#000000" cx="${lx}" cy="${ly}" rx="19" ry="30"/><path ${STROKE} d="M${rx - 24} ${ry}Q${rx} ${ry + 20} ${rx + 24} ${ry}"/>`;
-  return heart(EYE_L, 40) + heart(EYE_R, 37);
-}
-
-function extrasOf(list: Extra[]): string {
-  let out = '';
-  for (const e of list) {
-    if (e === 'blush') {
-      // Joues : petites hachures, comme les ombres du pack.
-      const hatch = (x: number, y: number) => [0, 1, 2].map((i) => `M${x + i * 17} ${y + 18}L${x + i * 17 + 10} ${y}`).join('');
-      out += `<path ${STROKE.replace('13', '9')} d="${hatch(EYE_L[0] - 52, EYE_L[1] + 62)}${hatch(EYE_R[0] + 2, EYE_R[1] + 60)}"/>`;
-    } else if (e === 'tear') {
-      const [x, y] = [EYE_R[0] + 6, EYE_R[1] + 50];
-      out += `<path fill="#FFFFFF" stroke="#000000" stroke-width="10" stroke-linejoin="round" d="M${x} ${y}C${x - 14} ${y + 22} ${x - 16} ${y + 38} ${x} ${y + 40}C${x + 16} ${y + 38} ${x + 14} ${y + 22} ${x} ${y}Z"/>`;
-    } else {
-      // Goutte de gêne sur la tempe.
-      const [x, y] = [EYE_R[0] + 62, EYE_R[1] - 92];
-      out += `<path fill="#FFFFFF" stroke="#000000" stroke-width="10" stroke-linejoin="round" d="M${x} ${y}C${x - 15} ${y + 24} ${x - 17} ${y + 42} ${x} ${y + 44}C${x + 17} ${y + 42} ${x + 15} ${y + 24} ${x} ${y}Z"/>`;
-    }
-  }
-  return out;
+  return `<ellipse fill="#000000" cx="${lx}" cy="${ly}" rx="19" ry="30"/><path ${STROKE} d="M${rx - 24} ${ry}Q${rx} ${ry + 20} ${rx + 24} ${ry}"/>`;
 }
 
 /** Applique l'expression : yeux, sourcils et bouche remplacés (les lunettes de vue restent). */
-function withExpression(cfg: AvatarConfig): { cfg: AvatarConfig; custom?: CustomEyes; flip: boolean; extras: string } {
+function withExpression(cfg: AvatarConfig): { cfg: AvatarConfig; custom?: CustomEyes } {
   const e = EXPRESSIONS.find((x) => x.id === cfg.expression);
-  if (!e) return { cfg, flip: false, extras: '' };
+  if (!e) return { cfg };
   const bare = BARE_EYES.includes(cfg.eyes);
   const out = { ...cfg };
   if (e.brows) out.brows = e.brows;
   if (e.lips) out.lips = e.lips;
   // Avec des lunettes, on garde les lunettes (et les yeux dedans) ; sauf « Cool », qui met des lunettes de soleil.
   if (e.eyes && (bare || e.id === 'cool')) out.eyes = e.eyes;
-  return { cfg: out, custom: bare ? e.custom : undefined, flip: !!e.flip, extras: extrasOf(e.extras ?? []) };
+  return { cfg: out, custom: bare ? e.custom : undefined };
 }
 
 const GESTURE_LABELS: Record<string, string> = {
@@ -276,7 +242,7 @@ export function swatchColor(cat: CategoryId, value: number): string | undefined 
 }
 
 /** Cadrages sur la toile du pack (1744 x 1561) : buste pour l'avatar rond, visage pour les petites vignettes. */
-export const FRAMES = { bust: '200 30 1280 1280', face: '515 290 680 680' } as const;
+export const FRAMES = { bust: '140 -40 1380 1380', face: '515 290 680 680' } as const;
 
 const LAYERS: [Layer | 'base', CategoryId | null][] = [
   ['base', null],
@@ -439,10 +405,7 @@ export function avatarMarkup(input: AvatarConfig): string {
     const l = NOTIONISTS[layer];
     const id = key ? String(cfg[key]) : l.items[0].id;
     const part = l.items.find((i) => i.id === id);
-    if (!part) {
-      if (layer === 'brows') out += ex.extras;
-      continue;
-    }
+    if (!part) continue;
     const [x, y] = l.pos;
     if (layer === 'beard' && fit) {
       // La barbe est découpée en tranches horizontales (qui se chevauchent d'un pixel), chacune déformée.
@@ -460,11 +423,7 @@ export function avatarMarkup(input: AvatarConfig): string {
       continue;
     }
     const dy = layer === 'lips' && fit ? fit.mouthDy : 0;
-    // Bouche retournée autour de son centre (moue triste ou fâchée).
-    const c = layer === 'lips' && ex.flip ? part.b : undefined;
-    const flip = c ? ` rotate(180 ${(c[0] + c[2]) / 2 - x} ${(c[1] + c[3]) / 2 - y})` : '';
-    out += `<g transform="translate(${x} ${y + dy})${flip}">${part.svg}</g>`;
-    if (layer === 'brows') out += ex.extras;
+    out += `<g transform="translate(${x} ${y + dy})">${part.svg}</g>`;
   }
   return out;
 }
