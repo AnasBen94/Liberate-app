@@ -70,6 +70,25 @@ def bbox(path):
         alpha = Image.open(tmp.name).convert('RGBA').split()[3].point(lambda v: 255 if v > 30 else 0)
         return list(alpha.getbbox())
 
+def hole(path, pos):
+    """Trou de la barbe autour de la bouche d'origine (centre 942, 755 sur la toile) : [haut, bas] du vide,
+    mesuré sur une bande verticale au centre. Moustache seule : le trou commence sous elle ; menton seul : au-dessus."""
+    from PIL import Image
+    with tempfile.NamedTemporaryFile(suffix='.png') as tmp:
+        subprocess.run(['rsvg-convert', path, '-o', tmp.name], check=True)
+        alpha = Image.open(tmp.name).convert('RGBA').split()[3]
+    w, h = alpha.size
+    cx, cy = 942 - pos[0], 755 - pos[1]
+    def ink(y):
+        return 0 <= y < h and any(alpha.getpixel((x, y)) > 30 for x in range(max(0, cx - 25), min(w, cx + 25)))
+    up = cy
+    while up >= 0 and not ink(up):
+        up -= 1
+    down = cy
+    while down < h and not ink(down):
+        down += 1
+    return [pos[1] + up + 1, pos[1] + down]
+
 def key(name):
     m = re.match(r'(\d+)', name)
     return int(m.group(1)) if m else -1
@@ -86,18 +105,20 @@ def main(src, out):
                 continue
             n = key(f)
             item = {'id': str(n), 'svg': part(os.path.join(src, folder, f), f'{cat[0]}{n}_')}
-            if cat == 'lips':
-                # Centre visible de la bouche, sur la toile : la barbe et la moustache s'y alignent.
+            if cat in ('lips', 'beard', 'nose'):
+                # Boîte visible de la pièce sur la toile : la barbe s'adapte à la bouche, sous le nez.
                 b = bbox(os.path.join(src, folder, f))
-                item['c'] = [round(pos[0] + (b[0] + b[2]) / 2), round(pos[1] + (b[1] + b[3]) / 2)]
+                item['b'] = [pos[0] + b[0], pos[1] + b[1], pos[0] + b[2], pos[1] + b[3]]
+                if cat == 'beard':
+                    item['h'] = hole(os.path.join(src, folder, f), pos)
             items.append(item)
         data[cat] = {'pos': pos, 'items': items}
     with open(out, 'w') as fh:
         fh.write('// Fichier généré par scripts/notionists/build.py à partir du pack « Notionists » de Zoish\n')
         fh.write('// (https://heyzoish.gumroad.com/l/notionists, licence CC0 1.0). Ne pas modifier à la main.\n')
         fh.write('// Chaque pièce est du SVG (traits noirs, aplats blancs) posé à sa place sur la toile 1744 x 1561.\n\n')
-        fh.write('/** c : centre visible de la pièce sur la toile (bouches seulement). */\n')
-        fh.write('export interface NotionPart { id: string; svg: string; c?: [number, number] }\n')
+        fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas]. */\n')
+        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number] }\n')
         fh.write('export interface NotionLayer { pos: [number, number]; items: NotionPart[] }\n\n')
         fh.write('export const NOTIONISTS: Record<string, NotionLayer> = ')
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
