@@ -36,7 +36,7 @@ def clean(el, prefix):
     for k, v in el.attrib.items():
         k = k.split('}')[-1]
         if k == 'id':
-            if tag in ('mask', 'path', 'ellipse', 'circle', 'rect', 'polygon') and prefix:
+            if tag in ('mask', 'clipPath', 'path', 'ellipse', 'circle', 'rect', 'polygon') and prefix:
                 attrs['id'] = prefix + v
             continue
         if k in ('d', 'points', 'transform'):
@@ -183,13 +183,24 @@ def main(src, out):
                     item['h'] = hole(os.path.join(src, folder, f), pos)
                     item['n'] = top_under_nose(os.path.join(src, folder, f), pos)
             items.append(item)
+        if cat == 'hair':
+            # Coiffures ajoutées (dessinées pour Liberate dans le même style) : scripts/notionists/extra-hair.
+            here = os.path.dirname(os.path.abspath(__file__))
+            sys.path.insert(0, here)
+            from extra_hair import LABELS
+            for name, label in LABELS.items():
+                fpath = os.path.join(here, 'extra-hair', f'{name}.svg')
+                item = {'id': f'x-{name}', 'label': label, 'svg': part(fpath, f'x{name.replace("-", "")}_')}
+                if cap_poke(fpath, os.path.join(src, 'Accessories', '1.svg')) < 3000:
+                    item['k'] = 1
+                items.append(item)
         data[cat] = {'pos': pos, 'items': items}
     with open(out, 'w') as fh:
         fh.write('// Fichier généré par scripts/notionists/build.py à partir du pack « Notionists » de Zoish\n')
         fh.write('// (https://heyzoish.gumroad.com/l/notionists, licence CC0 1.0). Ne pas modifier à la main.\n')
         fh.write('// Chaque pièce est du SVG (traits noirs, aplats blancs) posé à sa place sur la toile 1744 x 1561.\n\n')
         fh.write('/** b : boîte visible [x1, y1, x2, y2] sur la toile (bouches, barbes, nez) ; h : trou de la barbe autour de la bouche [haut, bas] ; t : haut de la bouche à ses coins [xG, yG, xD, yD] ; n : haut de la barbe sous le nez ; k : coiffure compatible avec la casquette. */\n')
-        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number]; n?: number; k?: 1 }\n')
+        fh.write('export interface NotionPart { id: string; svg: string; b?: [number, number, number, number]; h?: [number, number]; t?: [number, number, number, number]; n?: number; k?: 1; label?: string }\n')
         fh.write('export interface NotionLayer { pos: [number, number]; items: NotionPart[] }\n\n')
         fh.write('export const NOTIONISTS: Record<string, NotionLayer> = ')
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
