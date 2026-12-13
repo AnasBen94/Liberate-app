@@ -28,7 +28,7 @@ describe('avatars Notionists', () => {
     expect([...colors].sort()).toEqual(['#000000', '#FFFFFF']);
   });
 
-  it('écarte les bouches bizarres du pack', () => {
+  it('ne garde que des bouches classiques', () => {
     const lips = CATEGORIES.find((c) => c.id === 'lips')!.options.map((o) => o.value);
     expect(lips).toHaveLength(30 - ODD_LIPS.length);
     for (const id of ODD_LIPS) expect(lips).not.toContain(id);
