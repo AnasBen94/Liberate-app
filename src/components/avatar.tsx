@@ -1,13 +1,29 @@
 import { useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { SvgXml } from 'react-native-svg';
 
-import { BG_COLORS, avatarShapes, randomAvatar, sanitize, type AvatarConfig } from '@/lib/avatar';
+import { BG_COLORS, FRAMES, avatarMarkup, isLegacyAvatar, randomAvatar, sanitize, type AvatarConfig } from '@/lib/avatar';
 import { useApp } from '@/store/app';
 
-/** Avatar rond : fond coloré, personnage en aplats de couleur (pièces du pack d'avatars). */
-export function AvatarView({ config, size, ring, style }: { config: AvatarConfig; size: number; ring?: { color: string; width: number }; style?: StyleProp<ViewStyle> }) {
-  const shapes = useMemo(() => avatarShapes(config), [config]);
+/** Avatar rond : fond pastel, personnage Notionists (traits noirs, aplats blancs). */
+export function AvatarView({
+  config,
+  size,
+  ring,
+  style,
+  frame = 'bust',
+}: {
+  config: AvatarConfig;
+  size: number;
+  ring?: { color: string; width: number };
+  style?: StyleProp<ViewStyle>;
+  /** « face » : cadré sur le visage (vignettes de l'éditeur pour les yeux, la bouche…). */
+  frame?: keyof typeof FRAMES;
+}) {
+  const xml = useMemo(
+    () => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${FRAMES[frame]}">${avatarMarkup(config)}</svg>`,
+    [config, frame],
+  );
   return (
     <View
       accessible={false}
@@ -17,11 +33,7 @@ export function AvatarView({ config, size, ring, style }: { config: AvatarConfig
         style,
       ]}
     >
-      <Svg width="100%" height="100%" viewBox="0 0 200 200">
-        {shapes.map((s, i) => (
-          <Path key={i} d={s.d} fill={s.fill} fillRule={s.fr} transform={s.tx || s.ty ? `translate(${s.tx ?? 0} ${s.ty ?? 0})` : undefined} />
-        ))}
-      </Svg>
+      <SvgXml xml={xml} width="100%" height="100%" />
     </View>
   );
 }
@@ -31,8 +43,9 @@ export function useMyAvatar(): { config: AvatarConfig; custom: boolean } {
   const avatar = useApp((s) => s.profile.avatar);
   const prenom = useApp((s) => s.profile.prenom);
   const level = useApp((s) => s.level);
-  const config = useMemo(() => (avatar ? sanitize(avatar, level) : randomAvatar(prenom || 'liberate', 1)), [avatar, prenom, level]);
-  return { config, custom: !!avatar };
+  const custom = !!avatar && !isLegacyAvatar(avatar);
+  const config = useMemo(() => (custom ? sanitize(avatar, level) : randomAvatar(prenom || 'liberate', 1)), [avatar, custom, prenom, level]);
+  return { config, custom };
 }
 
 /** Avatar d'un ami, toujours le même pour un même prénom. */

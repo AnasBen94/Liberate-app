@@ -18,7 +18,7 @@ import { bouncy } from '@/theme/motion';
 
 /**
  * Éditeur d'avatar, façon Duolingo : aperçu en grand, catégories en onglets,
- * vignettes qui montrent chaque choix sur ton propre avatar (coiffures, tenues et accessoires du pack). Certains objets se débloquent en montant de niveau.
+ * vignettes qui montrent chaque choix sur ton propre avatar (style Notionists). Certains objets se débloquent en montant de niveau.
  */
 export default function AvatarEditor() {
   const { width } = useWindowDimensions();
@@ -50,7 +50,7 @@ export default function AvatarEditor() {
   const save = () => {
     success();
     updateProfile({ ...profile, avatar: cfg });
-    track('avatar_saved', { hair: cfg.hair, top: cfg.top, glasses: cfg.glasses });
+    track('avatar_saved', { hair: cfg.hair, body: cfg.body, eyes: cfg.eyes });
     router.back();
   };
 
@@ -97,7 +97,7 @@ export default function AvatarEditor() {
           {category.options.map((o) => {
             const locked = isLocked(o, level);
             const on = cfg[cat] === o.value;
-            const sw = category.kind === 'color' ? swatchColor(cat, o.value as number, cfg) : undefined;
+            const sw = category.kind === 'color' ? swatchColor(cat, o.value as number) : undefined;
             return (
               <PressableScale
                 key={String(o.value)}
@@ -112,7 +112,7 @@ export default function AvatarEditor() {
                   <View style={[st.swatch, { width: tile - 14, height: tile - 14, backgroundColor: sw }, on && st.selected]} />
                 ) : (
                   <View style={[st.thumb, on && st.selected, locked && { opacity: 0.45 }]}>
-                    <AvatarView config={{ ...cfg, [cat]: o.value }} size={tile - 14} />
+                    <AvatarView config={{ ...cfg, [cat]: o.value }} size={tile - 14} frame={category.face ? 'face' : 'bust'} />
                   </View>
                 )}
                 {locked ? (
