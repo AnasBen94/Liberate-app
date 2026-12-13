@@ -14,6 +14,7 @@ import { success, tap } from '@/lib/device';
 import { CATEGORIES, IRL_XP, dayLabel, getEvents, priceLabel, whenLabel, type IrlEvent } from '@/lib/irl';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 /** « Karim », « Karim et Inès », « Karim, Yanis et Sofia ». */
 const names = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
@@ -40,7 +41,7 @@ export default function EventDetail() {
 
   const share = async () => {
     try {
-      await Share.share({ message: `${e.title} · ${dayLabel(e.day)} à ${whenLabel(e.start)} · ${e.venue}. On y va ?` });
+      await Share.share({ message: tr('{0} · {1} à {2} · {3}. On y va ?', e.title, dayLabel(e.day), whenLabel(e.start), e.venue) });
     } catch {
       // Partage indisponible (certains navigateurs) : rien à faire.
     }
@@ -51,7 +52,7 @@ export default function EventDetail() {
       <LinearGradient colors={[`${look.bg}66`, colors.bg]} style={st.tint} pointerEvents="none" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: space.xl, paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
         <View style={st.topBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.back()} style={st.square}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={st.square}>
             <Glyph name="back" size={22} />
           </Pressable>
           <HeartButton on={on} onPress={() => { tap(); toggleInterest(e.id); }} size={52} />
@@ -73,21 +74,21 @@ export default function EventDetail() {
             {f.length ? <Avatars names={f} size={40} /> : <View style={st.iconCircle}><Glyph name="users" size={20} /></View>}
             <View style={{ flex: 1 }}>
               <Txt v="label" style={{ fontSize: 16 }} numberOfLines={2}>
-                {f.length ? `${names(f)} ${f.length > 1 ? 'sont intéressés' : 'est intéressé·e'}` : "Personne de ta liste n'y va encore"}
+                {f.length ? `${names(f)} ${f.length > 1 ? tr('sont intéressés') : tr('est intéressé·e')}` : tr('Personne de ta liste n\'y va encore')}
               </Txt>
-              <Txt v="small">Invite des amis à venir avec toi</Txt>
+              <Txt v="small">{tr('Invite des amis à venir avec toi')}</Txt>
             </View>
             <Glyph name="next" size={20} color={colors.muted} />
           </PressableScale>
 
           {/* Lieu */}
-          <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`Voir le lieu ${e.venue}`} onPress={() => router.push({ pathname: '/lieu/[id]', params: { id: e.venueId } })} style={st.card}>
+          <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Voir le lieu {0}', e.venue)} onPress={() => router.push({ pathname: '/lieu/[id]', params: { id: e.venueId } })} style={st.card}>
             <MapTile size={56} bg="#F3ECE2" />
             <View style={{ flex: 1 }}>
               <Txt v="label" style={{ fontSize: 16 }} numberOfLines={1}>{e.venue}</Txt>
               <Txt v="small" numberOfLines={1}>{CATEGORIES[e.category].label} · {e.area}</Txt>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Itinéraire" onPress={() => openDirections(e.venue)} style={st.navBtn} hitSlop={6}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Itinéraire')} onPress={() => openDirections(e.venue)} style={st.navBtn} hitSlop={6}>
               <Glyph name="navigate" size={20} filled />
             </Pressable>
           </PressableScale>
@@ -96,18 +97,14 @@ export default function EventDetail() {
           <View style={[st.card, { backgroundColor: colors.brandSoft }]}>
             <View style={[st.iconCircle, { backgroundColor: colors.brand }]}><Glyph name="bolt" size={20} color={colors.white} /></View>
             <View style={{ flex: 1 }}>
-              <Txt v="label" style={{ fontSize: 16, fontFamily: fonts.semibold, color: '#4B1F8C' }}>Valide sur place</Txt>
-              <Txt v="small" style={{ color: '#5B3A86' }}>
-                « J’y suis » s’ouvre à {whenLabel(e.start - 30)} : +{IRL_XP} XP, un coffre, et ta série avance.
-              </Txt>
+              <Txt v="label" style={{ fontSize: 16, fontFamily: fonts.semibold, color: '#4B1F8C' }}>{tr('Valide sur place')}</Txt>
+              <Txt v="small" style={{ color: '#5B3A86' }}>{tr('« J’y suis » s’ouvre à  {0} : +{1}  XP, un coffre, et ta série avance.', whenLabel(e.start - 30), IRL_XP)}</Txt>
             </View>
           </View>
         </View>
 
-        <Txt v="h2" style={{ marginTop: space.xxl }}>Détails</Txt>
-        <Txt v="body" style={{ marginTop: 4, color: colors.muted }}>
-          {e.blurb} {e.venue}, {e.area} de chez toi. Une sortie simple pour décrocher de l’écran et voir du monde.
-        </Txt>
+        <Txt v="h2" style={{ marginTop: space.xxl }}>{tr('Détails')}</Txt>
+        <Txt v="body" style={{ marginTop: 4, color: colors.muted }}>{tr('{0} {1}, {2}  de chez toi. Une sortie simple pour décrocher de l’écran et voir du monde.', e.blurb, e.venue, e.area)}</Txt>
       </ScrollView>
 
       <View style={[st.foot, { paddingBottom: insets.bottom + 14 }]}>
@@ -122,9 +119,9 @@ export default function EventDetail() {
           style={[st.join, going && { backgroundColor: colors.brand }]}
         >
           <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 17 }}>{going ? 'Dans tes plans' : 'Je participe'}</Txt>
+          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 17 }}>{going ? tr('Dans tes plans') : tr('Je participe')}</Txt>
         </PressableScale>
-        <Pressable accessibilityRole="button" accessibilityLabel="Partager" onPress={share} style={st.shareBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Partager')} onPress={share} style={st.shareBtn}>
           <Glyph name="share" size={22} />
         </Pressable>
       </View>

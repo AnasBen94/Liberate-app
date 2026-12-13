@@ -19,14 +19,15 @@ import type {
   UserResult,
 } from '@/lib/social';
 import { colors, fonts } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const INVITE_ERRORS: Record<InviteError, string> = {
-  invalid: 'Ce code n’existe pas ou a expiré (un code dure 7 jours).',
-  self: 'C’est ton propre code : envoie-le à un ami.',
-  blocked: 'Impossible d’ajouter cette personne.',
-  age_unknown: 'Il manque une date de naissance sur l’un des deux comptes.',
-  age_mismatch: 'Pour la sécurité de chacun, un adulte et une personne de moins de 18 ans ne peuvent pas être amis sur Liberate.',
-  network: 'Pas de connexion. Réessaie dans un instant.',
+  invalid: tr('Ce code n’existe pas ou a expiré (un code dure 7 jours).'),
+  self: tr('C’est ton propre code : envoie-le à un ami.'),
+  blocked: tr('Impossible d’ajouter cette personne.'),
+  age_unknown: tr('Il manque une date de naissance sur l’un des deux comptes.'),
+  age_mismatch: tr('Pour la sécurité de chacun, un adulte et une personne de moins de 18 ans ne peuvent pas être amis sur Liberate.'),
+  network: tr('Pas de connexion. Réessaie dans un instant.'),
 };
 
 function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
@@ -34,12 +35,12 @@ function Sheet({ visible, onClose, title, children }: { visible: boolean; onClos
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
+        <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel={tr('Fermer')} />
         <View style={[st.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
           <View style={st.handle} />
           <View style={st.sheetHead}>
             <Text accessibilityRole="header" style={st.sheetTitle}>{title}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={onClose} style={st.close} hitSlop={6}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={onClose} style={st.close} hitSlop={6}>
               <Glyph name="close" size={20} color={colors.ink} />
             </Pressable>
           </View>
@@ -54,7 +55,7 @@ function Sheet({ visible, onClose, title, children }: { visible: boolean; onClos
 export function InviteSheet({ api, visible, onClose, onAdded }: { api: SocialApi; visible: boolean; onClose: () => void; onAdded: (f: Friend) => void }) {
   const [tab, setTab] = useState<'search' | 'code'>('search');
   return (
-    <Sheet visible={visible} onClose={onClose} title="Ajouter un ami">
+    <Sheet visible={visible} onClose={onClose} title={tr('Ajouter un ami')}>
       <View style={st.tabs} accessibilityRole="tablist">
         {(
           [
@@ -79,18 +80,18 @@ export function InviteSheet({ api, visible, onClose, onAdded }: { api: SocialApi
 }
 
 const PSEUDO_ERRORS: Record<PseudoError, string> = {
-  invalid: '3 à 20 caractères : lettres sans accent, chiffres, point ou tiret bas (pas au début ni à la fin).',
-  taken: 'Ce pseudo est déjà pris.',
-  network: 'Pas de connexion. Réessaie dans un instant.',
+  invalid: tr('3 à 20 caractères : lettres sans accent, chiffres, point ou tiret bas (pas au début ni à la fin).'),
+  taken: tr('Ce pseudo est déjà pris.'),
+  network: tr('Pas de connexion. Réessaie dans un instant.'),
 };
 
 const REQUEST_ERRORS: Record<RequestError, string> = {
-  self: 'C’est toi !',
-  not_found: 'Cette personne n’est plus disponible.',
-  age_unknown: 'Ajoute ta date de naissance dans ton profil pour envoyer des demandes.',
-  pseudo_required: 'Choisis d’abord ton pseudo.',
-  limit: 'Tu as déjà 20 demandes en attente. Attends les réponses ou annules-en quelques-unes.',
-  network: 'Pas de connexion. Réessaie dans un instant.',
+  self: tr('C’est toi !'),
+  not_found: tr('Cette personne n’est plus disponible.'),
+  age_unknown: tr('Ajoute ta date de naissance dans ton profil pour envoyer des demandes.'),
+  pseudo_required: tr('Choisis d’abord ton pseudo.'),
+  limit: tr('Tu as déjà 20 demandes en attente. Attends les réponses ou annules-en quelques-unes.'),
+  network: tr('Pas de connexion. Réessaie dans un instant.'),
 };
 
 const clean = (v: string) => v.trim().replace(/^@/, '').toLowerCase();
@@ -177,17 +178,17 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
     success();
     setStates((m) => ({ ...m, [u.id]: r.state }));
     if (r.state === 'friend') {
-      setMsg({ text: `@${u.pseudo} fait maintenant partie de tes amis.`, bad: false });
+      setMsg({ text: tr('@{0} fait maintenant partie de tes amis.', u.pseudo), bad: false });
       onAdded({ id: u.id, prenom: u.pseudo, pseudo: u.pseudo });
     }
   };
 
-  if (!profile) return <Text style={st.text}>Chargement…</Text>;
+  if (!profile) return <Text style={st.text}>{tr('Chargement…')}</Text>;
 
   if (!profile.pseudo) {
     return (
       <>
-        <Text style={st.text}>Choisis ton pseudo : c’est lui que tes amis cherchent, et lui qu’ils voient avec tes demandes.</Text>
+        <Text style={st.text}>{tr('Choisis ton pseudo : c’est lui que tes amis cherchent, et lui qu’ils voient avec tes demandes.')}</Text>
         <View style={st.codeRow}>
           <View style={{ flex: 1 }}>
           <Field icon={<Text style={st.at}>@</Text>}>
@@ -201,17 +202,17 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
               autoCapitalize="none"
               autoCorrect={false}
               maxLength={20}
-              accessibilityLabel="Ton pseudo"
+              accessibilityLabel={tr('Ton pseudo')}
               style={st.pseudoInput}
             />
             )}
           </Field>
           </View>
           <Pressable accessibilityRole="button" onPress={savePseudo} disabled={draft.length < 3 || busy} style={[st.addBtn, (draft.length < 3 || busy) && { opacity: 0.4 }]}>
-            <Text style={st.addText}>Valider</Text>
+            <Text style={st.addText}>{tr('Valider')}</Text>
           </Pressable>
         </View>
-        <Text style={st.demo}>3 à 20 caractères : lettres sans accent, chiffres, point, tiret bas. Évite ton nom de famille.</Text>
+        <Text style={st.demo}>{tr('3 à 20 caractères : lettres sans accent, chiffres, point, tiret bas. Évite ton nom de famille.')}</Text>
         {msg ? <Text style={[st.msg, { color: msg.bad ? colors.danger : colors.success }]} accessibilityLiveRegion="polite">{msg.text}</Text> : null}
       </>
     );
@@ -222,16 +223,16 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
     <>
       <View style={st.visRow}>
         <View style={{ flex: 1 }}>
-          <Text style={st.reasonText}>Me trouver par @{profile.pseudo}</Text>
+          <Text style={st.reasonText}>{tr('Me trouver par @{0}', profile.pseudo)}</Text>
           <Text style={st.demo}>
             {minor
-              ? 'Seuls les 15-17 ans qui connaissent ton pseudo exact te trouvent. Les adultes, jamais.'
-              : 'Les adultes qui cherchent ton pseudo peuvent t’envoyer une demande.'}
+              ? tr('Seuls les 15-17 ans qui connaissent ton pseudo exact te trouvent. Les adultes, jamais.')
+              : tr('Les adultes qui cherchent ton pseudo peuvent t’envoyer une demande.')}
           </Text>
         </View>
         <Switch
           on={visible}
-          label={`Me trouver par @${profile.pseudo}`}
+          label={tr('Me trouver par @{0}', profile.pseudo)}
           onPress={() => {
             const v = !visible;
             setProfile({ ...profile, discoverable: v });
@@ -245,11 +246,11 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
           {...focus}
           value={query}
           onChangeText={(v) => (setQuery(v.slice(0, 21)), setMsg(null))}
-          placeholder={minor ? 'Pseudo exact de ton ami' : 'Rechercher un pseudo'}
+          placeholder={minor ? tr('Pseudo exact de ton ami') : tr('Rechercher un pseudo')}
           placeholderTextColor="#8E8C88"
           autoCapitalize="none"
           autoCorrect={false}
-          accessibilityLabel="Rechercher un pseudo"
+          accessibilityLabel={tr('Rechercher un pseudo')}
           style={st.pseudoInput}
         />
         )}
@@ -257,22 +258,22 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
       {msg ? <Text style={[st.msg, { color: msg.bad ? colors.danger : colors.success }]} accessibilityLiveRegion="polite">{msg.text}</Text> : null}
       <ScrollView style={{ maxHeight: 300 }} keyboardShouldPersistTaps="handled">
         {q.length < 3 ? (
-          <Text style={st.demo}>Au moins 3 caractères. Tu ne trouveras que les personnes qui ont choisi d’être visibles.</Text>
+          <Text style={st.demo}>{tr('Au moins 3 caractères. Tu ne trouveras que les personnes qui ont choisi d’être visibles.')}</Text>
         ) : items == null ? (
-          <Text style={st.demo}>Recherche…</Text>
+          <Text style={st.demo}>{tr('Recherche…')}</Text>
         ) : items.length === 0 ? (
-          <Text style={st.text}>Personne avec ce pseudo. Vérifie l’orthographe, ou passe par un code.</Text>
+          <Text style={st.text}>{tr('Personne avec ce pseudo. Vérifie l’orthographe, ou passe par un code.')}</Text>
         ) : (
           items.map((u) => {
             const state = states[u.id] ?? u.state;
-            const label = state === 'none' ? 'Ajouter' : state === 'sent' ? 'Envoyée' : state === 'received' ? 'Accepter' : 'Ami';
+            const label = state === 'none' ? tr('Ajouter') : state === 'sent' ? tr('Envoyée') : state === 'received' ? tr('Accepter') : tr('Ami');
             return (
               <View key={u.id} style={st.resultRow}>
                 <AvatarView config={friendAvatar(u.pseudo)} size={40} />
                 <Text style={[st.reasonText, { flex: 1 }]} numberOfLines={1}>@{u.pseudo}</Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={state === 'sent' ? `Annuler la demande à @${u.pseudo}` : `${label} @${u.pseudo}`}
+                  accessibilityLabel={state === 'sent' ? tr('Annuler la demande à @{0}', u.pseudo) : `${label} @${u.pseudo}`}
                   disabled={state === 'friend'}
                   onPress={() => void act(u, state)}
                   style={[st.smallAction, state === 'sent' || state === 'friend' ? { backgroundColor: colors.field } : null]}
@@ -284,7 +285,7 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
           })
         )}
       </ScrollView>
-      {api.mode === 'demo' && !minor ? <Text style={st.demo}>Aperçu : essaie « sam » ou « sara ». Ces comptes sont fictifs.</Text> : null}
+      {api.mode === 'demo' && !minor ? <Text style={st.demo}>{tr('Aperçu : essaie « sam » ou « sara ». Ces comptes sont fictifs.')}</Text> : null}
     </>
   );
 }
@@ -316,26 +317,26 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
     }
     success();
     setEntry('');
-    setMsg({ text: `${r.friend.prenom || 'Ton ami'} fait maintenant partie de tes amis.`, bad: false });
+    setMsg({ text: tr('{0} fait maintenant partie de tes amis.', r.friend.prenom || tr('Ton ami')), bad: false });
     onAdded(r.friend);
   };
   return (
     <>
-      <Text style={st.text}>Envoie ton code à quelqu’un que tu connais, ou entre le sien : vous êtes amis tout de suite.</Text>
-      <Text style={st.label}>Ton code (7 jours)</Text>
+      <Text style={st.text}>{tr('Envoie ton code à quelqu’un que tu connais, ou entre le sien : vous êtes amis tout de suite.')}</Text>
+      <Text style={st.label}>{tr('Ton code (7 jours)')}</Text>
       <View style={st.codeRow}>
-        <Text style={st.code} selectable accessibilityLabel={code ? `Ton code : ${code.split('').join(' ')}` : 'Code en cours de création'}>
+        <Text style={st.code} selectable accessibilityLabel={code ? tr('Ton code : {0}', code.split('').join(' ')) : tr('Code en cours de création')}>
           {code ?? '········'}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Copier le code"
+          accessibilityLabel={tr('Copier le code')}
           disabled={!code}
           onPress={() => {
             if (!code) return;
             tap();
             void Clipboard.setStringAsync(code);
-            setMsg({ text: 'Code copié.', bad: false });
+            setMsg({ text: tr('Code copié.'), bad: false });
           }}
           style={st.iconBtn}
         >
@@ -343,7 +344,7 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Partager le code"
+          accessibilityLabel={tr('Partager le code')}
           disabled={!code}
           onPress={() => code && void Share.share({ message: `Rejoins-moi sur Liberate : mon code ami est ${code}` }).catch(() => {})}
           style={st.iconBtn}
@@ -351,7 +352,7 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
           <Glyph name="share" size={20} color={colors.ink} />
         </Pressable>
       </View>
-      <Text style={st.label}>Le code d’un ami</Text>
+      <Text style={st.label}>{tr('Le code d’un ami')}</Text>
       <View style={st.codeRow}>
         <TextInput
           value={entry}
@@ -361,11 +362,11 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={8}
-          accessibilityLabel="Code d’un ami"
+          accessibilityLabel={tr('Code d’un ami')}
           style={st.input}
         />
         <Pressable accessibilityRole="button" onPress={add} disabled={entry.length !== 8 || busy} style={[st.addBtn, (entry.length !== 8 || busy) && { opacity: 0.4 }]}>
-          <Text style={st.addText}>Ajouter</Text>
+          <Text style={st.addText}>{tr('Ajouter')}</Text>
         </Pressable>
       </View>
       {msg ? (
@@ -373,17 +374,17 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
           {msg.text}
         </Text>
       ) : null}
-      {api.mode === 'demo' ? <Text style={st.demo}>Aperçu : les amis sont fictifs et le code ne fonctionne qu’avec un compte.</Text> : null}
+      {api.mode === 'demo' ? <Text style={st.demo}>{tr('Aperçu : les amis sont fictifs et le code ne fonctionne qu’avec un compte.')}</Text> : null}
     </>
   );
 }
 
 const REASONS: { id: ReportReason; label: string }[] = [
-  { id: 'harcelement', label: 'Harcèlement ou insultes' },
-  { id: 'contenu_sexuel', label: 'Contenu sexuel' },
-  { id: 'violence', label: 'Violence ou menace' },
-  { id: 'spam', label: 'Spam ou arnaque' },
-  { id: 'autre', label: 'Autre chose' },
+  { id: 'harcelement', label: tr('Harcèlement ou insultes') },
+  { id: 'contenu_sexuel', label: tr('Contenu sexuel') },
+  { id: 'violence', label: tr('Violence ou menace') },
+  { id: 'spam', label: tr('Spam ou arnaque') },
+  { id: 'autre', label: tr('Autre chose') },
 ];
 
 /** Signaler un message, un moment ou une personne, et bloquer si besoin. */
@@ -402,9 +403,9 @@ export function ReportSheet({
   onClose: () => void;
   onBlocked: () => void;
 }) {
-  const name = friend.prenom || 'cette personne';
+  const name = friend.prenom || tr('cette personne');
   return (
-    <Sheet visible={visible} onClose={onClose} title={target?.messageId ? 'Signaler ce message' : target?.momentId ? 'Signaler ce moment' : `Signaler ou bloquer ${name}`}>
+    <Sheet visible={visible} onClose={onClose} title={target?.messageId ? tr('Signaler ce message') : target?.momentId ? tr('Signaler ce moment') : tr('Signaler ou bloquer {0}', name)}>
       {visible ? <ReportBody api={api} friend={friend} target={target} onBlocked={onBlocked} /> : null}
     </Sheet>
   );
@@ -413,14 +414,14 @@ export function ReportSheet({
 function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend: Friend; target: { messageId?: string; momentId?: string } | null; onBlocked: () => void }) {
   const [done, setDone] = useState<string | null>(null);
   const [confirmBlock, setConfirmBlock] = useState(false);
-  const name = friend.prenom || 'cette personne';
+  const name = friend.prenom || tr('cette personne');
   return (
     <>
       {done ? (
         <Text style={st.text} accessibilityLiveRegion="polite">{done}</Text>
       ) : (
         <>
-          <Text style={st.text}>Le signalement est anonyme pour {name}. L’équipe le lit et peut supprimer le contenu ou le compte.</Text>
+          <Text style={st.text}>{tr('Le signalement est anonyme pour {0}. L’équipe le lit et peut supprimer le contenu ou le compte.', name)}</Text>
           {REASONS.map((r) => (
             <Pressable
               key={r.id}
@@ -428,7 +429,7 @@ function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend
               onPress={async () => {
                 tap();
                 await api.report({ targetId: friend.id, messageId: target?.messageId, momentId: target?.momentId, reason: r.id }).catch(() => {});
-                setDone('Merci, c’est signalé. Tu peux aussi bloquer cette personne : elle ne pourra plus t’écrire.');
+                setDone(tr('Merci, c’est signalé. Tu peux aussi bloquer cette personne : elle ne pourra plus t’écrire.'));
               }}
               style={st.reason}
             >
@@ -440,10 +441,10 @@ function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend
       )}
       {confirmBlock ? (
         <View style={st.confirm}>
-          <Text style={st.text}>Bloquer {name} ? Vous ne serez plus amis et {name} ne pourra plus t’écrire ni voir tes moments.</Text>
+          <Text style={st.text}>{tr('Bloquer {0} ? Vous ne serez plus amis et {1} ne pourra plus t’écrire ni voir tes moments.', name, name)}</Text>
           <View style={st.codeRow}>
             <Pressable accessibilityRole="button" onPress={() => setConfirmBlock(false)} style={[st.addBtn, { backgroundColor: colors.field, flex: 1 }]}>
-              <Text style={[st.addText, { color: colors.ink }]}>Annuler</Text>
+              <Text style={[st.addText, { color: colors.ink }]}>{tr('Annuler')}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -454,14 +455,14 @@ function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend
               }}
               style={[st.addBtn, { backgroundColor: colors.danger, flex: 1 }]}
             >
-              <Text style={st.addText}>Bloquer</Text>
+              <Text style={st.addText}>{tr('Bloquer')}</Text>
             </Pressable>
           </View>
         </View>
       ) : (
         <Pressable accessibilityRole="button" onPress={() => setConfirmBlock(true)} style={st.blockRow}>
           <Glyph name="ban" size={18} color={colors.danger} />
-          <Text style={[st.reasonText, { color: colors.danger }]}>Bloquer {name}</Text>
+          <Text style={[st.reasonText, { color: colors.danger }]}>{tr('Bloquer {0}', name)}</Text>
         </Pressable>
       )}
     </>

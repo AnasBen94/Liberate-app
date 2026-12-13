@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { tr } from '@/i18n/tr';
+
 // Identité Liberate : Poppins, violet du logo, une couleur par domaine.
 
 // Style « pastel » : fond clair, cartes blanches ou pastel très arrondies, actions principales en pilule
@@ -48,10 +50,10 @@ export const domainPastel: Record<'corps' | 'esprit' | 'liens' | 'fun', string> 
 export type DomainId = 'corps' | 'esprit' | 'liens' | 'fun';
 
 export const domains: Record<DomainId, { label: string; color: string; hint: string }> = {
-  corps: { label: 'Corps', color: '#FF5A3C', hint: 'salle, calories, sommeil' },
-  esprit: { label: 'Esprit', color: '#3D7BFF', hint: 'apprentissage, moral' },
-  liens: { label: 'Liens', color: '#E83F8A', hint: 'famille, amis, couple' },
-  fun: { label: 'Fun', color: '#D99A00', hint: 'sorties, déconnexion' },
+  corps: { label: tr('Corps'), color: '#FF5A3C', hint: tr('salle, calories, sommeil') },
+  esprit: { label: tr('Esprit'), color: '#3D7BFF', hint: tr('apprentissage, moral') },
+  liens: { label: tr('Liens'), color: '#E83F8A', hint: tr('famille, amis, couple') },
+  fun: { label: tr('Fun'), color: '#D99A00', hint: tr('sorties, déconnexion') },
 };
 
 // Poppins n'a ni cyrillique, ni arabe, ni chinois. Sur téléphone, le système prend le relais tout seul ;

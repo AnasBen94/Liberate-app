@@ -27,6 +27,7 @@ import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
 import { colors, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 const FILTERS: (DomainId | 'tout')[] = ['tout', 'corps', 'esprit', 'liens', 'fun'];
 const DOMAIN_ICON: Record<DomainId, GlyphName> = { corps: 'dumbbell', esprit: 'book', liens: 'heart', fun: 'spark' };
@@ -104,7 +105,7 @@ export default function Today() {
   const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
   const need = xpNeeded(level);
   const kcalLeft = useCountUp(Math.max(0, plan ? plan.kcal - eaten : 0));
-  const dateShort = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const dateShort = new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 
   const onQuest = (id: string) => {
     const r = completeQuest(id);
@@ -118,20 +119,20 @@ export default function Today() {
       <ScrollView ref={scroll} contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         {/* En-tête : avatar, bonjour et date, coach */}
         <View style={st.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Profil" onPress={() => router.navigate('/(tabs)/profil')}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
             <AvatarView config={avatar.config} size={54} ring={{ color: colors.white, width: 2 }} />
             {streak > 0 ? (
-              <View style={st.streakDot} accessibilityLabel={`Série de ${streak} jours`}>
+              <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
                 <Glyph name="flame" size={11} color="#FF7A45" />
                 <Text style={st.streakText}>{streak}</Text>
               </View>
             ) : null}
           </Pressable>
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="h3" style={{ fontSize: 18 }} numberOfLines={1}>Salut, {profile.prenom || 'toi'}</Txt>
-            <Txt v="small" style={{ color: colors.ink }}>Aujourd&apos;hui {dateShort}</Txt>
+            <Txt v="h3" style={{ fontSize: 18 }} numberOfLines={1}>{tr('Salut, {0}', profile.prenom || tr('toi'))}</Txt>
+            <Txt v="small" style={{ color: colors.ink }}>{tr('Aujourd\'hui {0}', dateShort)}</Txt>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Demander au coach" onPress={() => { tap(); router.push('/coach'); }} style={st.coachBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => { tap(); router.push('/coach'); }} style={st.coachBtn}>
             <Glyph name="spark" size={22} />
           </Pressable>
         </View>
@@ -142,15 +143,15 @@ export default function Today() {
         <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
 
         {/* Défi du jour */}
-        <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`Défi du jour : ${doneCount} sur ${target} quêtes`} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
+        <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Défi du jour : {0} sur {1} quêtes', doneCount, target)} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
           <View style={st.challengeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={st.challengeHalo} />
             <StageArt level={level} size={140} />
           </View>
           <View style={{ maxWidth: '62%' }}>
-            <Text style={st.challengeTitle}>{won ? 'Défi\nréussi !' : 'Défi\ndu jour'}</Text>
+            <Text style={st.challengeTitle}>{won ? tr('Défi\nréussi !') : tr('Défi\ndu jour')}</Text>
             <Txt v="small" style={{ color: colors.ink, marginTop: 6 }}>
-              {won ? `${doneCount} quêtes validées. Ta série avance.` : `Valide ${target} quête${target > 1 ? 's' : ''} avant ce soir`}
+              {won ? tr('{0} quêtes validées. Ta série avance.', doneCount) : tr('Valide {0} quête{1} avant ce soir', target, target > 1 ? 's' : '')}
             </Txt>
             <View style={st.challengeRow}>
               <View style={st.segments}>
@@ -176,7 +177,7 @@ export default function Today() {
               <Pressable
                 key={d.day}
                 accessibilityRole="button"
-                accessibilityLabel={`${d.label} ${d.date}${active ? ', journée active' : ''}${outing ? ', une sortie prévue' : ''}`}
+                accessibilityLabel={`${d.label} ${d.date}${active ? tr(', journée active') : ''}${outing ? tr(', une sortie prévue') : ''}`}
                 accessibilityState={{ selected: on }}
                 onPress={() => outing && router.navigate('/(tabs)/sorties')}
                 style={[st.day, on && st.dayOn]}
@@ -191,7 +192,7 @@ export default function Today() {
 
         {/* Ton plan */}
         <View style={st.planHead}>
-          <Txt v="title" style={{ fontSize: 26, lineHeight: 32 }} accessibilityRole="header">Ton plan</Txt>
+          <Txt v="title" style={{ fontSize: 26, lineHeight: 32 }} accessibilityRole="header">{tr('Ton plan')}</Txt>
           <Txt v="small">{doneCount}/{quests.length} faites</Txt>
         </View>
         <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.xl }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
@@ -202,7 +203,7 @@ export default function Today() {
               <Chip
                 key={f}
                 on={f === filter}
-                label={f === 'tout' ? 'Tout' : domains[f].label}
+                label={f === 'tout' ? tr('Tout') : domains[f].label}
                 count={count}
                 icon={f === 'tout' ? undefined : DOMAIN_ICON[f]}
                 iconColor={f === 'tout' ? undefined : domains[f].color}
@@ -226,8 +227,8 @@ export default function Today() {
           </View>
         ) : (
           <Card style={{ marginTop: space.md }}>
-            <Txt v="h3">Rien dans ce domaine aujourd’hui</Txt>
-            <Txt v="small" style={{ marginTop: 4 }}>Ajoute un objectif dans Profil pour recevoir des quêtes ici.</Txt>
+            <Txt v="h3">{tr('Rien dans ce domaine aujourd’hui')}</Txt>
+            <Txt v="small" style={{ marginTop: 4 }}>{tr('Ajoute un objectif dans Profil pour recevoir des quêtes ici.')}</Txt>
           </Card>
         )}
 
@@ -235,9 +236,9 @@ export default function Today() {
         <PressableScale accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coach}>
           <View style={st.coachAv}><Glyph name="spark" size={16} color={colors.white} /></View>
           <View style={{ flex: 1 }}>
-            <Txt v="caption" style={{ fontFamily: fonts.semibold }}>Ton coach</Txt>
+            <Txt v="caption" style={{ fontFamily: fonts.semibold }}>{tr('Ton coach')}</Txt>
             <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
-            <Txt v="caption" style={{ color: colors.brand, marginTop: 6 }}>Demande au coach…</Txt>
+            <Txt v="caption" style={{ color: colors.brand, marginTop: 6 }}>{tr('Demande au coach…')}</Txt>
           </View>
         </PressableScale>
 
@@ -246,8 +247,8 @@ export default function Today() {
           <PressableScale accessibilityRole="button" onPress={() => router.push('/avatar')} style={st.avatarCard}>
             <AvatarView config={avatar.config} size={56} />
             <View style={{ flex: 1 }}>
-              <Txt v="h3">Crée ton avatar</Txt>
-              <Txt v="small" style={{ color: colors.ink }}>Coiffure, tenue, lunettes… Des objets se débloquent à chaque niveau.</Txt>
+              <Txt v="h3">{tr('Crée ton avatar')}</Txt>
+              <Txt v="small" style={{ color: colors.ink }}>{tr('Coiffure, tenue, lunettes… Des objets se débloquent à chaque niveau.')}</Txt>
             </View>
             <Glyph name="next" size={22} color={colors.ink} />
           </PressableScale>
@@ -259,7 +260,7 @@ export default function Today() {
             <Txt v="h2" style={{ lineHeight: 28 }}>{level}</Txt>
           </Ring>
           <View style={{ flex: 1 }}>
-            <Txt v="caption">Niveau {level}</Txt>
+            <Txt v="caption">{tr('Niveau {0}', level)}</Txt>
             <Txt v="h3">{stageName(level)}</Txt>
             <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{xp} / {need} XP</Txt>
             <View style={st.badges}>
@@ -277,7 +278,7 @@ export default function Today() {
           <Card style={st.card}>
             <View style={st.rowBetween}>
               <View style={{ flex: 1 }}>
-                <Txt v="caption">{gym.imported ? 'Séance du jour' : training.split.name} · {profile.salle.nom || 'Salle'}</Txt>
+                <Txt v="caption">{gym.imported ? tr('Séance du jour') : training.split.name} · {profile.salle.nom || tr('Salle')}</Txt>
                 <Txt v="h3">{gym.s.name}</Txt>
               </View>
               {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
@@ -291,12 +292,12 @@ export default function Today() {
             {gym.imported ? null : (
               <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programLink}>
                 <Glyph name="calendar" size={16} color={colors.brand} />
-                <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>Mon programme et mes splits</Txt>
+                <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
               </Pressable>
             )}
             <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
               <Glyph name="play" size={18} color={colors.white} />
-              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? 'Refaire la séance' : 'Commencer la séance'}</Txt>
+              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? tr('Refaire la séance') : tr('Commencer la séance')}</Txt>
             </PressableScale>
           </Card>
         ) : null}
@@ -305,11 +306,11 @@ export default function Today() {
         <Card style={st.card}>
           <View style={st.rowBetween}>
             <View>
-              <Txt v="caption">Calories · objectif {fmtNumber(plan.kcal)} kcal</Txt>
+              <Txt v="caption">{tr('Calories · objectif {0} kcal', fmtNumber(plan.kcal))}</Txt>
               <Txt v="display">{fmtNumber(Math.max(0, kcalLeft))}</Txt>
-              <Txt v="small">kcal restantes</Txt>
+              <Txt v="small">{tr('kcal restantes')}</Txt>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Ajouter un repas" onPress={() => router.push('/add-meal')} style={st.addMeal}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un repas')} onPress={() => router.push('/add-meal')} style={st.addMeal}>
               <Glyph name="plus" size={24} color={colors.white} />
             </Pressable>
           </View>
@@ -332,7 +333,7 @@ export default function Today() {
           {!premium && paywallEnabled ? (
             <Pressable onPress={() => router.push('/paywall')} style={st.premiumHint}>
               <Glyph name="lock" size={16} color={colors.brand} />
-              <Txt v="caption" style={{ color: colors.brand, flex: 1 }}>Scan photo et saisie vocale avec Premium</Txt>
+              <Txt v="caption" style={{ color: colors.brand, flex: 1 }}>{tr('Scan photo et saisie vocale avec Premium')}</Txt>
             </Pressable>
           ) : null}
         </Card>

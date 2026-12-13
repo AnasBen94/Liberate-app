@@ -18,10 +18,11 @@ import { ReportSheet } from '@/features/social/sheets';
 import { success, tap, warn } from '@/lib/device';
 import { fmtDuration, useSocial, type ChatMessage, type Friend } from '@/lib/social';
 import { colors, fonts, space } from '@/theme';
+import { tr, locale } from '@/i18n/tr';
 
 const MAX_VOICE_MS = 120000;
 
-const time = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const time = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 /** Discussion avec un ami : texte, photo prise sur le moment, note vocale (2 min max). */
 export default function Chat() {
@@ -53,7 +54,7 @@ export default function Chat() {
         if (f) setFriend(f);
         void api.markRead(id);
       })
-      .catch(() => alive && setError('Impossible de charger la discussion.'));
+      .catch(() => alive && setError(tr('Impossible de charger la discussion.')));
     const off = api.subscribe((m) => {
       if (m.from !== id) return;
       setItems((cur) => (cur && !cur.some((x) => x.id === m.id) ? [...cur, m] : cur));
@@ -76,7 +77,7 @@ export default function Chat() {
       success();
     } catch {
       warn();
-      setError('Message non envoyé. Vérifie ta connexion.');
+      setError(tr('Message non envoyé. Vérifie ta connexion.'));
     }
     setSending(false);
   };
@@ -98,7 +99,7 @@ export default function Chat() {
     tap();
     const perm = await requestRecordingPermissionsAsync().catch(() => null);
     if (!perm?.granted) {
-      setError('Autorise le micro dans les réglages du téléphone pour envoyer une note vocale.');
+      setError(tr('Autorise le micro dans les réglages du téléphone pour envoyer une note vocale.'));
       return;
     }
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true }).catch(() => {});
@@ -132,20 +133,20 @@ export default function Chat() {
     [],
   );
 
-  const title = friend.prenom || 'Ami';
+  const title = friend.prenom || tr('Ami');
   return (
     <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
       <View style={st.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/amis'))} style={[st.round, glassHost]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/amis'))} style={[st.round, glassHost]}>
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
         <AvatarView config={friendAvatar(friend.pseudo ?? title)} size={40} />
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={st.name}>{title}</Text>
-          {friend.demo ? <Text style={st.demo}>Ami fictif (aperçu)</Text> : null}
+          {friend.demo ? <Text style={st.demo}>{tr('Ami fictif (aperçu)')}</Text> : null}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Signaler ou bloquer ${title}`} onPress={() => setReport({})} style={st.round}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Signaler ou bloquer {0}', title)} onPress={() => setReport({})} style={st.round}>
           <Glyph name="flag" size={20} color={colors.ink} />
         </Pressable>
       </View>
@@ -160,26 +161,26 @@ export default function Chat() {
             keyExtractor={(m) => m.id}
             contentContainerStyle={st.list}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
-            ListEmptyComponent={<Text style={st.empty}>Dis bonjour à {title}. Texte, photo ou note vocale : tout reste entre vous.</Text>}
+            ListEmptyComponent={<Text style={st.empty}>{tr('Dis bonjour à {0}. Texte, photo ou note vocale : tout reste entre vous.', title)}</Text>}
             renderItem={({ item: m }) => {
               const mine = m.from === api?.me;
               return (
                 <Pressable
                   onLongPress={() => !mine && setReport({ messageId: m.id })}
-                  accessibilityHint={!mine ? 'Appui long pour signaler' : undefined}
+                  accessibilityHint={!mine ? tr('Appui long pour signaler') : undefined}
                   style={[st.row, mine ? st.rowMine : null]}
                 >
                   <View style={[st.bubble, mine ? st.mine : st.theirs, m.kind === 'photo' && { padding: 4 }]}>
-                    {m.momentId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>En réponse à un moment</Text> : null}
+                    {m.momentId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à un moment')}</Text> : null}
                     {m.kind === 'photo' && m.media != null ? (
-                      <MediaImage api={api} bucket="chat" media={m.media} style={st.photo} label={mine ? 'Photo envoyée' : `Photo de ${title}`} />
+                      <MediaImage api={api} bucket="chat" media={m.media} style={st.photo} label={mine ? tr('Photo envoyée') : tr('Photo de {0}', title)} />
                     ) : null}
                     {m.kind === 'voice' && m.media != null ? <VoiceBubble api={api} media={m.media} durationMs={m.durationMs} mine={mine} /> : null}
                     {m.body ? <Text style={[st.text, mine && { color: colors.white }, m.kind === 'photo' && { padding: 8 }]}>{m.body}</Text> : null}
                   </View>
                   <Text style={st.time}>
                     {time(m.createdAt)}
-                    {mine && m.readAt ? ' · Lu' : ''}
+                    {mine && m.readAt ? tr(' · Lu') : ''}
                   </Text>
                 </Pressable>
               );
@@ -191,8 +192,8 @@ export default function Chat() {
         {replyTo ? (
           <View style={st.replying}>
             <Glyph name="camera" size={16} color={colors.brand} />
-            <Text style={[st.text, { flex: 1 }]}>Tu réponds à son moment du jour</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Annuler la réponse" onPress={() => setReplyTo(null)} hitSlop={8}>
+            <Text style={[st.text, { flex: 1 }]}>{tr('Tu réponds à son moment du jour')}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Annuler la réponse')} onPress={() => setReplyTo(null)} hitSlop={8}>
               <Glyph name="close" size={18} color={colors.muted} />
             </Pressable>
           </View>
@@ -200,41 +201,41 @@ export default function Chat() {
 
         {recording ? (
           <View style={st.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Annuler la note vocale" onPress={() => void stopVoice(false)} style={st.tool}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Annuler la note vocale')} onPress={() => void stopVoice(false)} style={st.tool}>
               <Glyph name="close" size={22} color={colors.ink} />
             </Pressable>
-            <View style={st.recBar} accessibilityLabel={`Enregistrement en cours, ${fmtDuration(rec.durationMillis)} sur 2 minutes`}>
+            <View style={st.recBar} accessibilityLabel={tr('Enregistrement en cours, {0} sur 2 minutes', fmtDuration(rec.durationMillis))}>
               <View style={st.recDot} />
               <Text style={[st.recText, { fontVariant: ['tabular-nums'] }]} numberOfLines={1}>
                 {fmtDuration(rec.durationMillis)} / 2:00
               </Text>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Envoyer la note vocale" onPress={() => void stopVoice(true)} style={[st.send, { backgroundColor: colors.brand }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer la note vocale')} onPress={() => void stopVoice(true)} style={[st.send, { backgroundColor: colors.brand }]}>
               <Glyph name="send" size={20} color={colors.white} />
             </Pressable>
           </View>
         ) : (
           <View style={st.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Prendre une photo" onPress={sendPhoto} disabled={sending} style={st.tool}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Prendre une photo')} onPress={sendPhoto} disabled={sending} style={st.tool}>
               <Glyph name="camera" size={22} color={colors.ink} />
             </Pressable>
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder="Message"
+              placeholder={tr('Message')}
               placeholderTextColor="#8E8C88"
               multiline
               {...(Platform.OS === 'web' ? { numberOfLines: 1 } : null)}
               maxLength={2000}
-              accessibilityLabel={`Message à ${title}`}
+              accessibilityLabel={tr('Message à {0}', title)}
               style={st.input}
             />
             {text.trim() ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" onPress={sendText} disabled={sending} style={st.send}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer')} onPress={sendText} disabled={sending} style={st.send}>
                 <Glyph name="send" size={20} color={colors.white} />
               </Pressable>
             ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel="Enregistrer une note vocale" onPress={startVoice} disabled={sending} style={st.send}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Enregistrer une note vocale')} onPress={startVoice} disabled={sending} style={st.send}>
                 <Glyph name="mic" size={20} color={colors.white} />
               </Pressable>
             )}

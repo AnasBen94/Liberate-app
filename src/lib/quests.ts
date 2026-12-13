@@ -2,6 +2,7 @@ import { IRL_XP, type Plan as IrlPlan } from './irl';
 import { weekPlan, weekdayOf, type Program, type Timetable } from './organizer';
 import { fmtHours, fmtTime, STUDENT } from './profile';
 import type { GoalId, Plan, Profile, Quest } from './types';
+import { tr } from '@/i18n/tr';
 
 /**
  * Quêtes du jour. Version socle : règles déterministes à partir des objectifs et du plan.
@@ -23,101 +24,101 @@ const byGoal: Record<GoalId, (p: Profile, plan: Plan, docs: Docs) => Quest> = {
         return {
           id: 'gym',
           domain: 'corps',
-          title: today.session.name === 'Séance' ? 'Séance de salle' : today.session.name,
-          detail: `${p.salle.nom || 'Salle'} · ${fmtTime(today.session.at)}${first ? ` · on commence par ${first.name}` : ''}`,
+          title: today.session.name === 'Séance' ? tr('Séance de salle') : today.session.name,
+          detail: `${p.salle.nom || tr('Salle')} · ${fmtTime(today.session.at)}${first ? tr(' · on commence par {0}', first.name) : ''}`,
           xp: 40,
-          coachDone: 'Belle séance. Vise une bonne source de protéines au dîner ce soir.',
+          coachDone: tr('Belle séance. Vise une bonne source de protéines au dîner ce soir.'),
         };
       }
       return {
         id: 'gym',
         domain: 'corps',
         title: 'Récupération active : 20 min de marche',
-        detail: 'Pas de séance prévue aujourd’hui dans ton planning',
+        detail: tr('Pas de séance prévue aujourd’hui dans ton planning'),
         xp: 15,
-        coachDone: 'La récupération fait partie du programme. Demain, on repart.',
+        coachDone: tr('La récupération fait partie du programme. Demain, on repart.'),
       };
     }
     return {
       id: 'gym',
       domain: 'corps',
-      title: p.salle.niveau === 'Débutant' ? 'Séance découverte, 40 min' : 'Séance haut du corps',
-      detail: `${p.salle.nom || 'Salle'} · objectif ${plan.seances} séance${plan.seances > 1 ? 's' : ''} par semaine`,
+      title: p.salle.niveau === 'Débutant' ? tr('Séance découverte, 40 min') : tr('Séance haut du corps'),
+      detail: tr('{0} · objectif {1} séance{2} par semaine', p.salle.nom || tr('Salle'), plan.seances, plan.seances > 1 ? 's' : ''),
       xp: 40,
-      coachDone: 'Belle séance. Vise une bonne source de protéines au dîner ce soir.',
+      coachDone: tr('Belle séance. Vise une bonne source de protéines au dîner ce soir.'),
     };
   },
   nutri: () => ({
     id: 'meal',
     domain: 'corps',
-    title: 'Note ton prochain repas',
-    detail: 'Calories · une photo ou un ajout rapide',
+    title: tr('Note ton prochain repas'),
+    detail: tr('Calories · une photo ou un ajout rapide'),
     xp: 10,
-    coachDone: 'Noté. Plus tu notes, plus tes objectifs deviennent précis.',
+    coachDone: tr('Noté. Plus tu notes, plus tes objectifs deviennent précis.'),
   }),
   sommeil: (_p, plan) => ({
     id: 'sleep',
     domain: 'corps',
-    title: `Au lit avant ${fmtTime(plan.coucher)}`,
-    detail: `Sommeil · objectif ${fmtHours(plan.sommeilH)} par nuit`,
+    title: tr('Au lit avant {0}', fmtTime(plan.coucher)),
+    detail: tr('Sommeil · objectif {0} par nuit', fmtHours(plan.sommeilH)),
     xp: 20,
-    coachDone: 'Écrans coupés. Demain, on vise le même horaire.',
+    coachDone: tr('Écrans coupés. Demain, on vise le même horaire.'),
   }),
   apprendre: (p, plan) => ({
     id: 'learn',
     domain: 'esprit',
-    title: `${plan.apprendreMin} min de ${p.apprentissage.sujet || 'révisions'}`,
-    detail: `Apprentissage${p.activites.includes(STUDENT) && p.ecole ? ' · ' + p.ecole : ''}`,
+    title: tr('{0} min de {1}', plan.apprendreMin, p.apprentissage.sujet || tr('révisions')),
+    detail: tr('Apprentissage{0}', p.activites.includes(STUDENT) && p.ecole ? ' · ' + p.ecole : ''),
     xp: 25,
-    coachDone: "C'est fait. Demain, on passe à la suite.",
+    coachDone: tr('C\'est fait. Demain, on passe à la suite.'),
   }),
   moral: () => ({
     id: 'mood',
     domain: 'esprit',
-    title: 'Comment tu te sens ?',
-    detail: 'Moral · 30 secondes',
+    title: tr('Comment tu te sens ?'),
+    detail: tr('Moral · 30 secondes'),
     xp: 10,
-    coachDone: "Merci de l'avoir noté. Je garde un œil sur ta semaine.",
+    coachDone: tr('Merci de l\'avoir noté. Je garde un œil sur ta semaine.'),
   }),
   famille: (p) => ({
     id: 'family',
     domain: 'liens',
-    title: 'Appelle un proche de ta famille',
-    detail: `Famille · ton objectif : un appel tous les ${p.liens.familleJours} jours`,
+    title: tr('Appelle un proche de ta famille'),
+    detail: tr('Famille · ton objectif : un appel tous les {0} jours', p.liens.familleJours),
     xp: 30,
-    coachDone: 'Un lien entretenu. Je te le rappellerai au bon moment.',
+    coachDone: tr('Un lien entretenu. Je te le rappellerai au bon moment.'),
   }),
   amis: () => ({
     id: 'friend',
     domain: 'liens',
-    title: "Écris à un ami que tu n'as pas vu depuis longtemps",
-    detail: 'Amis · propose un moment ensemble',
+    title: tr('Écris à un ami que tu n\'as pas vu depuis longtemps'),
+    detail: tr('Amis · propose un moment ensemble'),
     xp: 15,
-    coachDone: 'Message envoyé. Fixe une date tant que vous êtes motivés.',
+    coachDone: tr('Message envoyé. Fixe une date tant que vous êtes motivés.'),
   }),
   couple: () => ({
     id: 'couple',
     domain: 'liens',
-    title: 'Propose une soirée à deux',
-    detail: 'Couple · un dîner sans téléphone cette semaine',
+    title: tr('Propose une soirée à deux'),
+    detail: tr('Couple · un dîner sans téléphone cette semaine'),
     xp: 25,
-    coachDone: 'Belle idée. Je te le rappelle le jour J.',
+    coachDone: tr('Belle idée. Je te le rappelle le jour J.'),
   }),
   sortir: () => ({
     id: 'outing',
     domain: 'fun',
-    title: 'Teste un endroit nouveau',
-    detail: 'Fun · un café ou un parc à moins de 15 min',
+    title: tr('Teste un endroit nouveau'),
+    detail: tr('Fun · un café ou un parc à moins de 15 min'),
     xp: 20,
-    coachDone: "Un lieu de plus dans ta vie. C'était comment ?",
+    coachDone: tr('Un lieu de plus dans ta vie. C\'était comment ?'),
   }),
   ecran: (p) => ({
     id: 'screen',
     domain: 'fun',
-    title: '1 h sans téléphone',
-    detail: `Déconnexion · objectif ${fmtHours(p.fun.ecranMaxH)} d'écran max par jour`,
+    title: tr('1 h sans téléphone'),
+    detail: tr('Déconnexion · objectif {0} d\'écran max par jour', fmtHours(p.fun.ecranMaxH)),
     xp: 20,
-    coachDone: "Une heure rien qu'à toi. Tu en as fait quoi ?",
+    coachDone: tr('Une heure rien qu\'à toi. Tu en as fait quoi ?'),
   }),
 };
 
@@ -128,9 +129,9 @@ export const irlQuest = (pl: IrlPlan): Quest => ({
   id: `irl-${pl.id}`,
   domain: 'fun',
   title: pl.title,
-  detail: `IRL · ${pl.venue} à ${fmtTime(pl.time)}${pl.friends.length ? ' avec ' + pl.friends.join(', ') : ''}`,
+  detail: tr('IRL · {0} à {1}{2}', pl.venue, fmtTime(pl.time), pl.friends.length ? ' avec ' + pl.friends.join(', ') : ''),
   xp: IRL_XP,
-  coachDone: "C'est ça, la vraie vie. Ce moment compte plus que n'importe quel écran.",
+  coachDone: tr('C\'est ça, la vraie vie. Ce moment compte plus que n\'importe quel écran.'),
 });
 
 export function questsFor(p: Profile, plan: Plan, todayPlans: IrlPlan[] = [], docs: Docs = {}): Quest[] {
@@ -143,11 +144,11 @@ export function questsFor(p: Profile, plan: Plan, todayPlans: IrlPlan[] = [], do
 }
 
 const START_MSG: Record<string, string> = {
-  student_worker: 'Je les ai calées entre tes cours et ton travail.',
-  student: 'Je les ai calées autour de tes cours.',
-  worker: 'Je les ai calées autour de tes horaires de travail.',
-  freelance: 'Je les ai calées entre tes rendez-vous.',
-  seeker: "Elles t'aident à garder un bon rythme.",
+  student_worker: tr('Je les ai calées entre tes cours et ton travail.'),
+  student: tr('Je les ai calées autour de tes cours.'),
+  worker: tr('Je les ai calées autour de tes horaires de travail.'),
+  freelance: tr('Je les ai calées entre tes rendez-vous.'),
+  seeker: tr('Elles t\'aident à garder un bon rythme.'),
 };
 
 export function welcomeCoach(p: Profile, count: number) {
@@ -156,5 +157,5 @@ export function welcomeCoach(p: Profile, count: number) {
   const wk = a.includes('Salarié·e');
   const fl = a.includes('Indépendant·e ou entrepreneur·e');
   const key = st && (wk || fl) ? 'student_worker' : st ? 'student' : wk ? 'worker' : fl ? 'freelance' : a.includes("En recherche d'emploi") ? 'seeker' : '';
-  return `Salut ${p.prenom} ! J'ai préparé ${count} quêtes pour aujourd'hui, en commençant par tes objectifs.${key ? ' ' + START_MSG[key] : ''} Valide la première quand c'est fait.`;
+  return tr('Salut {0} ! J\'ai préparé {1} quêtes pour aujourd\'hui, en commençant par tes objectifs.{2} Valide la première quand c\'est fait.', p.prenom, count, key ? ' ' + START_MSG[key] : '');
 }

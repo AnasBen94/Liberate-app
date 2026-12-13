@@ -1,4 +1,5 @@
 import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, TodayMoments } from './types';
+import { tr } from '@/i18n/tr';
 
 /**
  * Aperçu sans serveur : trois amis fictifs, clairement marqués « démo », pour voir les écrans.
@@ -16,22 +17,22 @@ const IMG = {
 };
 
 let friends: Friend[] = [
-  { id: 'demo-lea', prenom: 'Léa', pseudo: 'lea_run', demo: true },
-  { id: 'demo-yanis', prenom: 'Yanis', pseudo: 'yanis.b', demo: true },
-  { id: 'demo-ines', prenom: 'Inès', pseudo: 'ines_k', demo: true },
+  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', demo: true },
+  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', demo: true },
+  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', demo: true },
 ];
 
 /** Annuaire fictif pour essayer la recherche. Certains acceptent tout seuls après quelques secondes. */
 const DIRECTORY: { id: string; pseudo: string; prenom: string; accepts?: boolean }[] = [
-  { id: 'demo-sami', pseudo: 'sami.runs', prenom: 'Sami', accepts: true },
-  { id: 'demo-sara', pseudo: 'sara_yoga', prenom: 'Sara', accepts: true },
-  { id: 'demo-max', pseudo: 'max.fit', prenom: 'Max' },
-  { id: 'demo-nora', pseudo: 'nora_lit', prenom: 'Nora', accepts: true },
-  { id: 'demo-samy', pseudo: 'samy_92', prenom: 'Samy' },
-  { id: 'demo-jules', pseudo: 'jules.velo', prenom: 'Jules' },
+  { id: 'demo-sami', pseudo: 'sami.runs', prenom: tr('Sami'), accepts: true },
+  { id: 'demo-sara', pseudo: 'sara_yoga', prenom: tr('Sara'), accepts: true },
+  { id: 'demo-max', pseudo: 'max.fit', prenom: tr('Max') },
+  { id: 'demo-nora', pseudo: 'nora_lit', prenom: tr('Nora'), accepts: true },
+  { id: 'demo-samy', pseudo: 'samy_92', prenom: tr('Samy') },
+  { id: 'demo-jules', pseudo: 'jules.velo', prenom: tr('Jules') },
 ];
 const sent = new Set<string>();
-let incoming: FriendRequest[] = [{ id: 'demo-jules', pseudo: 'jules.velo', prenom: 'Jules', createdAt: Date.now() - 3 * 3600000 }];
+let incoming: FriendRequest[] = [{ id: 'demo-jules', pseudo: 'jules.velo', prenom: tr('Jules'), createdAt: Date.now() - 3 * 3600000 }];
 const profile: SocialProfile = { pseudo: null, discoverable: null, minor: false };
 const makeFriend = (id: string) => {
   const d = DIRECTORY.find((x) => x.id === id);
@@ -43,17 +44,17 @@ const makeFriend = (id: string) => {
 const ago = (min: number) => Date.now() - min * 60000;
 
 let messages: ChatMessage[] = [
-  { id: 'd1', from: 'demo-lea', to: ME, kind: 'text', body: 'Tu viens au footing de samedi ?', media: null, durationMs: null, momentId: null, createdAt: ago(190), readAt: ago(180) },
-  { id: 'd2', from: ME, to: 'demo-lea', kind: 'text', body: 'Carrément, 9 h au parc ?', media: null, durationMs: null, momentId: null, createdAt: ago(175), readAt: ago(170) },
+  { id: 'd1', from: 'demo-lea', to: ME, kind: 'text', body: tr('Tu viens au footing de samedi ?'), media: null, durationMs: null, momentId: null, createdAt: ago(190), readAt: ago(180) },
+  { id: 'd2', from: ME, to: 'demo-lea', kind: 'text', body: tr('Carrément, 9 h au parc ?'), media: null, durationMs: null, momentId: null, createdAt: ago(175), readAt: ago(170) },
   { id: 'd3', from: 'demo-lea', to: ME, kind: 'photo', body: null, media: IMG.repas, durationMs: null, momentId: null, createdAt: ago(60), readAt: null },
-  { id: 'd4', from: 'demo-lea', to: ME, kind: 'text', body: 'Mon repas de la quête du jour 😄', media: null, durationMs: null, momentId: null, createdAt: ago(59), readAt: null },
-  { id: 'd5', from: 'demo-yanis', to: ME, kind: 'text', body: 'Série de 12 jours, je lâche rien', media: null, durationMs: null, momentId: null, createdAt: ago(600), readAt: ago(590) },
+  { id: 'd4', from: 'demo-lea', to: ME, kind: 'text', body: tr('Mon repas de la quête du jour 😄'), media: null, durationMs: null, momentId: null, createdAt: ago(59), readAt: null },
+  { id: 'd5', from: 'demo-yanis', to: ME, kind: 'text', body: tr('Série de 12 jours, je lâche rien'), media: null, durationMs: null, momentId: null, createdAt: ago(600), readAt: ago(590) },
 ];
 
 let mine: Moment | null = null;
 const friendMoments = (day: string): Moment[] => [
-  { id: 'm-lea', userId: 'demo-lea', day, back: IMG.muscle, front: IMG.meditation, caption: 'Séance haut du corps ✅', createdAt: ago(35) },
-  { id: 'm-yanis', userId: 'demo-yanis', day, back: IMG.focus, front: IMG.eau, caption: 'Révisions, 25 minutes chrono', createdAt: ago(80) },
+  { id: 'm-lea', userId: 'demo-lea', day, back: IMG.muscle, front: IMG.meditation, caption: tr('Séance haut du corps ✅'), createdAt: ago(35) },
+  { id: 'm-yanis', userId: 'demo-yanis', day, back: IMG.focus, front: IMG.eau, caption: tr('Révisions, 25 minutes chrono'), createdAt: ago(80) },
 ];
 const listeners = new Set<(m: ChatMessage) => void>();
 let seq = 0;

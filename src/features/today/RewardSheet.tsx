@@ -11,6 +11,7 @@ import { nextMilestone } from '@/lib/streaks';
 import type { QuestOutcome } from '@/store/app';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius, space } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const tierColor = { Commun: '#B98A5A', Rare: colors.brand, Légendaire: '#D99A00' } as const;
 
@@ -25,18 +26,18 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
   const { chest, gained, leveledUp, level, quest, streak, streakUp } = outcome;
   const c = tierColor[chest.tier];
   const goal = nextMilestone(streak);
-  const reward = chest.badge ? `${BADGES[chest.badge].label} rejoint ta collection` : `Bonus de ${chest.bonusXp} XP`;
+  const reward = chest.badge ? tr('{0} rejoint ta collection', BADGES[chest.badge].label) : tr('Bonus de {0} XP', chest.bonusXp);
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel="Fermer">
+      <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel={tr('Fermer')}>
         <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
       </Pressable>
       <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg }]}>
         <View style={st.handle} />
         <View style={st.titleRow}>
           <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }} numberOfLines={1}>{quest.title}</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={onClose} style={st.close}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={onClose} style={st.close}>
             <Txt v="label">✕</Txt>
           </Pressable>
         </View>
@@ -46,10 +47,8 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
             <View style={st.flame}>
               <Glyph name="flame" size={56} color={colors.brand} />
             </View>
-            <Txt v="title" style={{ textAlign: 'center', marginTop: space.md }}>{streak} jour{streak > 1 ? 's' : ''} de série</Txt>
-            <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>
-              Bravo ! Plus que {goal - streak} jour{goal - streak > 1 ? 's' : ''} pour atteindre {goal} jours.
-            </Txt>
+            <Txt v="title" style={{ textAlign: 'center', marginTop: space.md }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
+            <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>{tr('Bravo ! Plus que  {0} jour{1} pour atteindre {2}  jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}</Txt>
             <View style={st.weekBox}>
               <WeekFlames active={(d) => (history[d] ?? 0) > 0} />
             </View>
@@ -76,14 +75,14 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
               <Rect x="52" y="52" width="16" height="18" rx="3" fill="#fff" opacity={0.92} />
             </Svg>
             <Txt v="title" style={{ marginTop: 2, textAlign: 'center' }}>
-              {chest.tier === 'Commun' ? 'Coffre ouvert' : chest.tier === 'Rare' ? 'Objet rare !' : 'Légendaire !'}
+              {chest.tier === 'Commun' ? tr('Coffre ouvert') : chest.tier === 'Rare' ? tr('Objet rare !') : tr('Légendaire !')}
             </Txt>
             <Txt v="body" style={{ color: colors.muted, marginTop: 4, textAlign: 'center' }}>{reward}.</Txt>
             <Txt v="h2" style={{ color: colors.brand, marginTop: 8 }}>+{gained} XP</Txt>
           </View>
         )}
-        {leveledUp ? <Txt v="label" style={{ color: colors.brand, marginTop: 8, textAlign: 'center' }}>Niveau {level} : {stageName(level)}</Txt> : null}
-        <Button label="Continuer" onPress={onClose} style={{ marginTop: space.xl }} />
+        {leveledUp ? <Txt v="label" style={{ color: colors.brand, marginTop: 8, textAlign: 'center' }}>{tr('Niveau {0} : {1}', level, stageName(level))}</Txt> : null}
+        <Button label={tr('Continuer')} onPress={onClose} style={{ marginTop: space.xl }} />
       </View>
     </Modal>
   );

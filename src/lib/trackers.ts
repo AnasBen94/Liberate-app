@@ -3,6 +3,7 @@ import type { DomainId } from '@/theme';
 import { localDay } from './progression';
 import { lastDays } from './streaks';
 import type { Plan, Profile } from './types';
+import { tr } from '@/i18n/tr';
 
 /**
  * Le journal suit ce qui compte pour la personne : un suivi par objectif choisi
@@ -62,20 +63,20 @@ export function trackersFor(p: Profile, plan: Plan, custom: CustomGoal[], target
   const has = (g: string) => p.goals.includes(g as never);
   const t: TrackerDef[] = [];
   if (has('nutri')) {
-    t.push({ id: 'calories', kind: 'calories', label: 'Calories', domain: 'corps', unit: 'kcal', target: plan.kcal, period: 'jour', mode: 'auPlus', questId: 'meal' });
-    t.push({ id: 'eau', kind: 'compteur', label: 'Eau', domain: 'corps', unit: 'verres', target: Math.max(4, Math.round(plan.eauMl / 250)), period: 'jour', mode: 'auMoins', steps: [1, 2] });
+    t.push({ id: 'calories', kind: 'calories', label: tr('Calories'), domain: 'corps', unit: 'kcal', target: plan.kcal, period: 'jour', mode: 'auPlus', questId: 'meal' });
+    t.push({ id: 'eau', kind: 'compteur', label: tr('Eau'), domain: 'corps', unit: 'verres', target: Math.max(4, Math.round(plan.eauMl / 250)), period: 'jour', mode: 'auMoins', steps: [1, 2] });
   }
   // Pas : seulement si la personne a relié Santé / Health Connect.
-  if (opts.steps) t.push({ id: 'pas', kind: 'compteur', label: 'Pas', domain: 'corps', unit: 'pas', target: 8000, period: 'jour', mode: 'auMoins', source: 'sante' });
-  if (has('sommeil')) t.push({ id: 'sommeil', kind: 'sommeil', label: 'Sommeil', domain: 'corps', unit: 'h', target: plan.sommeilH, period: 'jour', mode: 'auMoins', questId: 'sleep' });
-  if (has('salle')) t.push({ id: 'salle', kind: 'salle', label: 'Salle', domain: 'corps', unit: 'séances', target: plan.seances, period: 'semaine', mode: 'auMoins' });
-  if (has('apprendre')) t.push({ id: 'apprendre', kind: 'compteur', label: 'Apprentissage', domain: 'esprit', unit: 'min', target: plan.apprendreMin, period: 'jour', mode: 'auMoins', steps: [5, 15, 30], questId: 'learn' });
-  if (has('moral')) t.push({ id: 'humeur', kind: 'humeur', label: 'Humeur', domain: 'esprit', unit: '', target: 1, period: 'jour', mode: 'auMoins', questId: 'mood' });
-  if (has('famille')) t.push({ id: 'famille', kind: 'compteur', label: 'Famille', domain: 'liens', unit: 'moments', target: Math.max(1, p.liens.familleJours || 2), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'family' });
-  if (has('amis')) t.push({ id: 'amis', kind: 'compteur', label: 'Amis', domain: 'liens', unit: 'moments', target: Math.max(1, p.liens.amisParSemaine || 1), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'friend' });
-  if (has('couple')) t.push({ id: 'couple', kind: 'compteur', label: 'Couple', domain: 'liens', unit: 'moments', target: Math.max(1, p.liens.coupleParSemaine || 2), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'couple' });
-  if (has('sortir')) t.push({ id: 'sorties', kind: 'compteur', label: 'Sorties', domain: 'fun', unit: 'sorties', target: Math.max(1, p.fun.sortiesParSemaine || 1), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'outing' });
-  if (has('ecran')) t.push({ id: 'ecran', kind: 'compteur', label: 'Écran', domain: 'fun', unit: 'min', target: Math.round((p.fun.ecranMaxH || 2) * 60), period: 'jour', mode: 'auPlus', steps: [15, 30, 60], questId: 'screen' });
+  if (opts.steps) t.push({ id: 'pas', kind: 'compteur', label: tr('Pas'), domain: 'corps', unit: 'pas', target: 8000, period: 'jour', mode: 'auMoins', source: 'sante' });
+  if (has('sommeil')) t.push({ id: 'sommeil', kind: 'sommeil', label: tr('Sommeil'), domain: 'corps', unit: 'h', target: plan.sommeilH, period: 'jour', mode: 'auMoins', questId: 'sleep' });
+  if (has('salle')) t.push({ id: 'salle', kind: 'salle', label: tr('Salle'), domain: 'corps', unit: 'séances', target: plan.seances, period: 'semaine', mode: 'auMoins' });
+  if (has('apprendre')) t.push({ id: 'apprendre', kind: 'compteur', label: tr('Apprentissage'), domain: 'esprit', unit: 'min', target: plan.apprendreMin, period: 'jour', mode: 'auMoins', steps: [5, 15, 30], questId: 'learn' });
+  if (has('moral')) t.push({ id: 'humeur', kind: 'humeur', label: tr('Humeur'), domain: 'esprit', unit: '', target: 1, period: 'jour', mode: 'auMoins', questId: 'mood' });
+  if (has('famille')) t.push({ id: 'famille', kind: 'compteur', label: tr('Famille'), domain: 'liens', unit: 'moments', target: Math.max(1, p.liens.familleJours || 2), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'family' });
+  if (has('amis')) t.push({ id: 'amis', kind: 'compteur', label: tr('Amis'), domain: 'liens', unit: 'moments', target: Math.max(1, p.liens.amisParSemaine || 1), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'friend' });
+  if (has('couple')) t.push({ id: 'couple', kind: 'compteur', label: tr('Couple'), domain: 'liens', unit: 'moments', target: Math.max(1, p.liens.coupleParSemaine || 2), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'couple' });
+  if (has('sortir')) t.push({ id: 'sorties', kind: 'compteur', label: tr('Sorties'), domain: 'fun', unit: 'sorties', target: Math.max(1, p.fun.sortiesParSemaine || 1), period: 'semaine', mode: 'auMoins', steps: [1], questId: 'outing' });
+  if (has('ecran')) t.push({ id: 'ecran', kind: 'compteur', label: tr('Écran'), domain: 'fun', unit: 'min', target: Math.round((p.fun.ecranMaxH || 2) * 60), period: 'jour', mode: 'auPlus', steps: [15, 30, 60], questId: 'screen' });
   for (const g of custom) t.push({ ...g, kind: 'compteur', steps: stepsForUnit(g.unit, g.target), custom: true });
   // Objectif ajusté à la main par la personne : il remplace la valeur calculée.
   return t.map((d) => (targets[d.id] ? { ...d, target: targets[d.id] } : d));
@@ -111,9 +112,9 @@ export function reached(def: Pick<TrackerDef, 'mode' | 'target'>, value: number)
 }
 
 export const MOODS = [
-  { value: 1, label: 'Très bas', color: '#7A7A85' },
-  { value: 2, label: 'Bas', color: '#3D7BFF' },
-  { value: 3, label: 'Correct', color: '#A762F5' },
-  { value: 4, label: 'Bien', color: '#E83F8A' },
-  { value: 5, label: 'Super', color: '#F2B544' },
+  { value: 1, label: tr('Très bas'), color: '#7A7A85' },
+  { value: 2, label: tr('Bas'), color: '#3D7BFF' },
+  { value: 3, label: tr('Correct'), color: '#A762F5' },
+  { value: 4, label: tr('Bien'), color: '#E83F8A' },
+  { value: 5, label: tr('Super'), color: '#F2B544' },
 ] as const;

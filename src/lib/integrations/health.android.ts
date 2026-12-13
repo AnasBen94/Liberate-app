@@ -11,9 +11,10 @@ import type { SleepEntry } from '@/lib/trackers';
 
 import type { HealthAccess, HealthScopes } from './health';
 import { mainSleep, nightWindowStart } from './sleep';
+import { tr } from '@/i18n/tr';
 
 export type { HealthAccess, HealthScopes } from './health';
-export const HEALTH_NAME = 'Health Connect';
+export const HEALTH_NAME = tr('Health Connect');
 
 // Constantes Health Connect (voir SdkAvailabilityStatus et ExerciseType).
 const SDK_AVAILABLE = 3;

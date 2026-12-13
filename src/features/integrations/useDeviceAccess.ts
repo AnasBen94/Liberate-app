@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { calendarAccess, type CalendarAccess } from '@/lib/integrations/calendar';
 import { healthAccess, type HealthAccess } from '@/lib/integrations/health';
+import { tr } from '@/i18n/tr';
 
 /** État des accès Agenda et Santé, relu au retour dans l'appli (après un passage dans les réglages). */
 export function useDeviceAccess() {
@@ -34,13 +35,13 @@ export function useDeviceAccess() {
 export function accessHint(a: CalendarAccess | HealthAccess | null): string | null {
   switch (a) {
     case 'unavailable':
-      return 'Disponible dans l’appli iPhone et Android.';
+      return tr('Disponible dans l’appli iPhone et Android.');
     case 'devbuild':
-      return 'Expo Go n’y a pas accès : installe l’appli Liberate (build de développement).';
+      return tr('Expo Go n’y a pas accès : installe l’appli Liberate (build de développement).');
     case 'denied':
-      return 'Accès refusé. Tu peux l’ouvrir dans les réglages du téléphone.';
+      return tr('Accès refusé. Tu peux l’ouvrir dans les réglages du téléphone.');
     case 'needs-app':
-      return 'Installe ou mets à jour Health Connect depuis le Play Store.';
+      return tr('Installe ou mets à jour Health Connect depuis le Play Store.');
     default:
       return null;
   }

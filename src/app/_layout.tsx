@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useNotifications } from '@/features/notifications/useNotifications';
+import { applyLang, currentLang } from '@/i18n/tr';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -25,6 +26,13 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+
+  // Langue choisie avant cette version (gardée seulement dans le profil) : on la reporte une fois.
+  useEffect(() => {
+    if (!hydrated) return;
+    const lang = useApp.getState().lang;
+    if (lang && lang !== currentLang()) void applyLang(lang);
+  }, [hydrated]);
 
   if (!ready) return null;
 

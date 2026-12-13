@@ -11,12 +11,13 @@ import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 
 import { useTween } from '@/components/motion';
 import { colors } from '@/theme';
+import { tr } from '@/i18n/tr';
 
 const icon = require('../../assets/brand/icon-512.png');
 const wordmark = require('../../assets/brand/wordmark.png');
 
 export function AppIcon({ size = 44 }: { size?: number }) {
-  return <Image source={icon} style={{ width: size, height: size, borderRadius: size * 0.23 }} contentFit="cover" accessibilityLabel="Liberate" />;
+  return <Image source={icon} style={{ width: size, height: size, borderRadius: size * 0.23 }} contentFit="cover" accessibilityLabel={tr('Liberate')} />;
 }
 
 /** Le wordmark est noir sur transparent ; tintColor permet de le passer en blanc si besoin. */
@@ -27,7 +28,7 @@ export function Wordmark({ height = 40, color = colors.ink }: { height?: number;
       style={{ height, width: (height * 571) / 120 }}
       contentFit="contain"
       tintColor={color}
-      accessibilityLabel="Liberate"
+      accessibilityLabel={tr('Liberate')}
     />
   );
 }
