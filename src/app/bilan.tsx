@@ -36,6 +36,7 @@ export default function Bilan() {
   const frozenDays = useApp((s) => s.frozenDays);
   const freezes = useApp((s) => s.freezes);
   const streak = useApp((s) => s.streak);
+  const showStreaks = useApp((s) => s.settings.showStreaks);
   const profile = useApp((s) => s.profile);
   const plan = useApp((s) => s.plan);
   const answers = useApp((s) => s.reviewAnswers);
@@ -85,8 +86,8 @@ export default function Bilan() {
 
         <Animated.View entering={itemEnter(1)} style={st.row3}>
           <Stat icon="bolt" value={`${w.xp}`} label={tr('XP gagnés')} />
-          <Stat icon="flame" value={`${streak}`} label={tr('jours de série')} />
-          <Stat icon="snowflake" value={`${freezes}`} label={freezes > 1 ? tr('gels en réserve') : tr('gel en réserve')} />
+          {showStreaks ? <Stat icon="flame" value={`${streak}`} label={tr('jours de série')} /> : null}
+          {showStreaks ? <Stat icon="snowflake" value={`${freezes}`} label={freezes > 1 ? tr('gels en réserve') : tr('gel en réserve')} /> : null}
         </Animated.View>
 
         <Animated.View entering={itemEnter(2)} style={st.card}>

@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Glyph } from '@/components/brand';
-import { fmtDuration, type Media, type SocialApi } from '@/lib/social';
+import { fmtDuration, type Media, type MediaBucket, type SocialApi } from '@/lib/social';
 import { colors, fonts } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Résout une image ou un son stocké (lien signé) ou local. */
-export function useMediaUrl(api: SocialApi | null, bucket: 'chat' | 'moments', media: Media | null) {
+export function useMediaUrl(api: SocialApi | null, bucket: MediaBucket, media: Media | null) {
   const [url, setUrl] = useState<Media | null>(media != null && typeof media !== 'string' ? media : null);
   useEffect(() => {
     let alive = true;
@@ -36,7 +36,7 @@ export function MediaImage({
   label,
 }: {
   api: SocialApi | null;
-  bucket: 'chat' | 'moments';
+  bucket: MediaBucket;
   media: Media;
   style: StyleProp<ViewStyle>;
   label: string;

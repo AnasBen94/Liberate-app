@@ -36,6 +36,11 @@ Liberate est éditée par Anas Ben Abdallah, en France. Pour toute question sur 
 - **Les fonctions entre amis**, si elles sont activées : ton pseudo, ta liste d'amis, tes moments du jour, tes
   messages, notes vocales et photos sont enregistrés pour être montrés aux amis à qui tu les envoies. Tu peux
   signaler ou bloquer quelqu'un à tout moment. Pour les 15-17 ans, le profil n'est pas trouvable par défaut.
+- **Les stories** : visibles par tes amis seulement, pendant 24 heures, puis plus personne d'autre ne peut les
+  voir. Ton appli efface ensuite la photo du serveur à sa prochaine ouverture, et la story elle-même est effacée
+  au plus tard 7 jours après sa publication. Tu peux supprimer les tiennes à tout moment. Pour les
+  15-17 ans, les stories et les confirmations de lecture (« Lu ») sont désactivées par défaut, et chacun peut
+  masquer sa série dans les réglages.
 - **La carte** : si tu l'autorises, ta position sert à centrer la carte, seulement quand elle est ouverte. Pour
   afficher les lieux, seule la zone de carte visible (un rectangle d'environ quelques kilomètres) est envoyée
   directement depuis ton téléphone aux serveurs publics d'OpenStreetMap (Overpass), qui voient donc l'adresse IP

@@ -398,20 +398,20 @@ export function ReportSheet({
 }: {
   api: SocialApi;
   friend: Friend;
-  target: { messageId?: string; momentId?: string } | null;
+  target: { messageId?: string; momentId?: string; storyId?: string } | null;
   visible: boolean;
   onClose: () => void;
   onBlocked: () => void;
 }) {
   const name = friend.prenom || tr('cette personne');
   return (
-    <Sheet visible={visible} onClose={onClose} title={target?.messageId ? tr('Signaler ce message') : target?.momentId ? tr('Signaler ce moment') : tr('Signaler ou bloquer {0}', name)}>
+    <Sheet visible={visible} onClose={onClose} title={target?.messageId ? tr('Signaler ce message') : target?.momentId ? tr('Signaler ce moment') : target?.storyId ? tr('Signaler cette story') : tr('Signaler ou bloquer {0}', name)}>
       {visible ? <ReportBody api={api} friend={friend} target={target} onBlocked={onBlocked} /> : null}
     </Sheet>
   );
 }
 
-function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend: Friend; target: { messageId?: string; momentId?: string } | null; onBlocked: () => void }) {
+function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend: Friend; target: { messageId?: string; momentId?: string; storyId?: string } | null; onBlocked: () => void }) {
   const [done, setDone] = useState<string | null>(null);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const name = friend.prenom || tr('cette personne');
@@ -428,7 +428,7 @@ function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend
               accessibilityRole="button"
               onPress={async () => {
                 tap();
-                await api.report({ targetId: friend.id, messageId: target?.messageId, momentId: target?.momentId, reason: r.id }).catch(() => {});
+                await api.report({ targetId: friend.id, messageId: target?.messageId, momentId: target?.momentId, storyId: target?.storyId, reason: r.id }).catch(() => {});
                 setDone(tr('Merci, c’est signalé. Tu peux aussi bloquer cette personne : elle ne pourra plus t’écrire.'));
               }}
               style={st.reason}

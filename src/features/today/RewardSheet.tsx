@@ -1,5 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Line, Path, Rect } from 'react-native-svg';
 
@@ -7,9 +8,10 @@ import { BadgeGlyph, Glyph } from '@/components/brand';
 import { WeekFlames } from '@/components/streak';
 import { Button, Txt } from '@/components/ui';
 import { BADGES, stageName } from '@/lib/progression';
+import { socialEnabled } from '@/lib/social';
 import { nextMilestone } from '@/lib/streaks';
 import type { QuestOutcome } from '@/store/app';
-import { useApp } from '@/store/app';
+import { STORY_XP, isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, radius, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
@@ -22,6 +24,9 @@ const tierColor = { Commun: '#B98A5A', Rare: colors.brand, Légendaire: '#D99A00
 export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null; onClose: () => void }) {
   const insets = useSafeAreaInsets();
   const history = useApp((s) => s.history);
+  const showStreaks = useApp((s) => s.settings.showStreaks);
+  // Partager la quête en story : seulement si les stories sont activées et qu'on a des amis.
+  const canShare = useApp((s) => socialEnabled && socialPrefs(s.settings, isMinorProfile(s.profile)).stories && s.friendCount > 0);
   if (!outcome) return null;
   const { chest, gained, leveledUp, level, quest, streak, streakUp } = outcome;
   const c = tierColor[chest.tier];
@@ -42,7 +47,7 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
           </Pressable>
         </View>
 
-        {streakUp ? (
+        {streakUp && showStreaks ? (
           <>
             <View style={st.flame}>
               <Glyph name="flame" size={56} color={colors.brand} />
@@ -82,7 +87,18 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
           </View>
         )}
         {leveledUp ? <Txt v="label" style={{ color: colors.brand, marginTop: 8, textAlign: 'center' }}>{tr('Niveau {0} : {1}', level, stageName(level))}</Txt> : null}
-        <Button label={tr('Continuer')} onPress={onClose} style={{ marginTop: space.xl }} />
+        {canShare ? (
+          <Button
+            label={tr('Partager en story · +{0} XP', STORY_XP.quest)}
+            kind="secondary"
+            onPress={() => {
+              onClose();
+              router.push({ pathname: '/story-new', params: { quest: quest.id } });
+            }}
+            style={{ marginTop: space.xl }}
+          />
+        ) : null}
+        <Button label={tr('Continuer')} onPress={onClose} style={{ marginTop: canShare ? space.sm : space.xl }} />
       </View>
     </Modal>
   );
