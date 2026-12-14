@@ -25,7 +25,8 @@ export const prefsFrom = (s: Settings, minor = false): NotifPrefs => ({
   enabled: s.reminder,
   at: s.reminderAt,
   smartTime: s.smartTime,
-  saver: s.streakAlert,
+  // Pas d'alerte de série pour qui a masqué sa série.
+  saver: s.streakAlert && s.showStreaks !== false,
   weekly: s.weeklyReview,
   calm: s.calmMode,
   quietStart: s.quietStart,

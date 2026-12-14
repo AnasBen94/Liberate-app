@@ -10,12 +10,14 @@ import type {
   FriendState,
   InviteError,
   Media,
+  MediaBucket,
   Moment,
   OutgoingMessage,
   PseudoError,
   RequestError,
   SocialApi,
   SocialProfile,
+  Story,
   UserResult,
 } from './types';
 
@@ -32,6 +34,7 @@ const toMessage = (r: Row): ChatMessage => ({
   media: (r.media_path as string | null) ?? null,
   durationMs: (r.duration_ms as number | null) ?? null,
   momentId: (r.moment_id as string | null) ?? null,
+  storyId: (r.story_id as string | null) ?? null,
   createdAt: Date.parse(String(r.created_at)),
   readAt: r.read_at ? Date.parse(String(r.read_at)) : null,
 });
@@ -43,6 +46,17 @@ const toMoment = (r: Row): Moment => ({
   back: String(r.back_path),
   front: String(r.front_path),
   caption: (r.caption as string | null) ?? null,
+  createdAt: Date.parse(String(r.created_at)),
+});
+
+const toStory = (r: Row): Story => ({
+  id: String(r.id),
+  userId: String(r.user_id),
+  kind: r.kind === 'quest' ? 'quest' : 'free',
+  media: String(r.media_path),
+  caption: (r.caption as string | null) ?? null,
+  questTitle: (r.quest_title as string | null) ?? null,
+  xp: (r.xp as number | null) ?? null,
   createdAt: Date.parse(String(r.created_at)),
 });
 
@@ -59,7 +73,7 @@ function db() {
 }
 
 export function liveSocial(me: string): SocialApi {
-  const upload = async (bucket: 'chat' | 'moments', uri: string, mime: string) => {
+  const upload = async (bucket: MediaBucket, uri: string, mime: string) => {
     const path = `${me}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext(mime)}`;
     const { error } = await db().storage.from(bucket).upload(path, await readBytes(uri), { contentType: mime, upsert: false });
     if (error) throw error;
@@ -128,6 +142,7 @@ export function liveSocial(me: string): SocialApi {
           media_path: media,
           duration_ms: msg.durationMs ?? null,
           moment_id: msg.momentId ?? null,
+          story_id: msg.storyId ?? null,
         })
         .select()
         .single();
@@ -175,6 +190,50 @@ export function liveSocial(me: string): SocialApi {
       const { data, error } = await db().storage.from(bucket).createSignedUrl(media, 3600);
       if (error || !data) throw error ?? new Error('signed_url');
       return data.signedUrl;
+    },
+
+    async stories() {
+      // La base ne renvoie que mes stories et celles de mes amis encore en ligne (moins de 24 h).
+      const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      // Ménage : mes stories expirées sont effacées, photo comprise.
+      void (async () => {
+        const { data: old } = await db().from('stories').select('id, media_path').eq('user_id', me).lte('created_at', since).limit(50);
+        if (!old?.length) return;
+        await db().storage.from('stories').remove(old.map((r) => String(r.media_path)));
+        await db().from('stories').delete().in('id', old.map((r) => String(r.id)));
+      })().catch(() => undefined);
+      const { data, error } = await db().from('stories').select('*').gt('created_at', since).order('created_at', { ascending: true }).limit(300);
+      if (error) throw error;
+      return (data as Row[]).map(toStory);
+    },
+
+    async postStory(s) {
+      const media = await upload('stories', s.fileUri, 'image/jpeg');
+      const { data, error } = await db()
+        .from('stories')
+        .insert({
+          user_id: me,
+          kind: s.kind,
+          media_path: media,
+          caption: s.caption?.trim() || null,
+          quest_id: s.kind === 'quest' ? (s.questId ?? null) : null,
+          quest_title: s.kind === 'quest' ? (s.questTitle ?? null) : null,
+          xp: s.kind === 'quest' ? (s.xp ?? null) : null,
+        })
+        .select()
+        .single();
+      if (error) {
+        await db().storage.from('stories').remove([media]);
+        throw error;
+      }
+      return toStory(data as Row);
+    },
+
+    async deleteStory(id) {
+      const { data } = await db().from('stories').select('media_path').eq('id', id).eq('user_id', me).maybeSingle();
+      const { error } = await db().from('stories').delete().eq('id', id).eq('user_id', me);
+      if (error) throw error;
+      if (data?.media_path) await db().storage.from('stories').remove([String(data.media_path)]);
     },
 
     async block(friendId) {
@@ -240,7 +299,14 @@ export function liveSocial(me: string): SocialApi {
     async report(r) {
       const { error } = await db()
         .from('reports')
-        .insert({ reporter_id: me, target_id: r.targetId, message_id: r.messageId ?? null, moment_id: r.momentId ?? null, reason: r.reason });
+        .insert({
+        reporter_id: me,
+        target_id: r.targetId,
+        message_id: r.messageId ?? null,
+        moment_id: r.momentId ?? null,
+        story_id: r.storyId ?? null,
+        reason: r.reason,
+      });
       if (error) throw error;
     },
   };

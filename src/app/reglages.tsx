@@ -15,7 +15,8 @@ import { PRIVACY_URL } from '@/lib/legal';
 import { paywallEnabled } from '@/lib/purchases';
 import { signOut } from '@/lib/supabase';
 import { deleteAccountRemote } from '@/lib/sync';
-import { useApp } from '@/store/app';
+import { socialEnabled } from '@/lib/social';
+import { isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 import { tr, currentLang } from '@/i18n/tr';
 
@@ -27,6 +28,7 @@ export default function Reglages() {
   const updateSettings = useApp((s) => s.updateSettings);
   const p = useApp((s) => s.profile);
   const premium = useApp((s) => s.premium);
+  const social = socialPrefs(settings, isMinorProfile(p));
   const setHealthConsent = useApp((s) => s.setHealthConsent);
   const reset = useApp((s) => s.reset);
   const [armed, setArmed] = useState(false);
@@ -89,6 +91,35 @@ export default function Reglages() {
         <Appear index={1}>
           <Section title={tr('Expérience')}>
             <Row icon="spark" label={tr('Vibrations')} sub={tr('Petits retours tactiles quand tu valides ou touches un bouton.')} right={<Switch on={settings.haptics} onPress={() => updateSettings({ haptics: !settings.haptics })} label={tr('Vibrations')} />} last />
+          </Section>
+        </Appear>
+
+        <Appear index={1}>
+          <Section title={tr('Amis et séries')}>
+            <Row
+              icon="flame"
+              label={tr('Afficher ma série')}
+              sub={tr('Flamme, paliers et alerte du soir. Coupe-la si elle te met la pression : tes quêtes et ton XP restent.')}
+              right={<Switch on={settings.showStreaks} onPress={() => updateSettings({ showStreaks: !settings.showStreaks })} label={tr('Afficher ma série')} />}
+              last={!socialEnabled}
+            />
+            {socialEnabled ? (
+              <>
+                <Row
+                  icon="camera"
+                  label={tr('Stories')}
+                  sub={tr('Voir et publier des stories de 24 h avec tes amis.')}
+                  right={<Switch on={social.stories} onPress={() => updateSettings({ stories: !social.stories })} label={tr('Stories')} />}
+                />
+                <Row
+                  icon="check"
+                  label={tr('Confirmations de lecture')}
+                  sub={tr('« Lu » sous les messages. Si tu le coupes, tu ne vois plus non plus celui des autres.')}
+                  right={<Switch on={social.readReceipts} onPress={() => updateSettings({ readReceipts: !social.readReceipts })} label={tr('Confirmations de lecture')} />}
+                  last
+                />
+              </>
+            ) : null}
           </Section>
         </Appear>
 

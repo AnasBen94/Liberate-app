@@ -1,5 +1,6 @@
-import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, TodayMoments } from './types';
 import { tr } from '@/i18n/tr';
+
+import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, Story, TodayMoments } from './types';
 
 /**
  * Aperçu sans serveur : trois amis fictifs, clairement marqués « démo », pour voir les écrans.
@@ -56,6 +57,14 @@ const friendMoments = (day: string): Moment[] => [
   { id: 'm-lea', userId: 'demo-lea', day, back: IMG.muscle, front: IMG.meditation, caption: tr('Séance haut du corps ✅'), createdAt: ago(35) },
   { id: 'm-yanis', userId: 'demo-yanis', day, back: IMG.focus, front: IMG.eau, caption: tr('Révisions, 25 minutes chrono'), createdAt: ago(80) },
 ];
+// Stories fictives : deux stories de quête mises en avant, une libre.
+let stories: Story[] = [
+  { id: 's-lea-1', userId: 'demo-lea', kind: 'quest', media: IMG.muscle, caption: tr('Dos et biceps, nouveau record 💪'), questTitle: tr('Séance haut du corps'), xp: 15, createdAt: ago(40) },
+  { id: 's-lea-2', userId: 'demo-lea', kind: 'free', media: IMG.repas, caption: tr('Bowl maison après la salle'), questTitle: null, xp: null, createdAt: ago(25) },
+  { id: 's-ines-1', userId: 'demo-ines', kind: 'quest', media: IMG.meditation, caption: null, questTitle: tr('10 minutes de méditation'), xp: 15, createdAt: ago(95) },
+  { id: 's-yanis-1', userId: 'demo-yanis', kind: 'free', media: IMG.focus, caption: tr('Révisions avant le partiel'), questTitle: null, xp: null, createdAt: ago(150) },
+];
+
 const listeners = new Set<(m: ChatMessage) => void>();
 let seq = 0;
 
@@ -93,6 +102,7 @@ export function demoSocial(): SocialApi {
         media: msg.fileUri ?? null,
         durationMs: msg.durationMs ?? null,
         momentId: msg.momentId ?? null,
+        storyId: msg.storyId ?? null,
         createdAt: Date.now(),
         readAt: null,
       };
@@ -116,6 +126,24 @@ export function demoSocial(): SocialApi {
       return mine;
     },
     mediaUrl: async (_bucket, media) => media,
+    stories: async () => stories.filter((x) => x.userId === ME || friends.some((f) => f.id === x.userId)),
+    postStory: async (n) => {
+      const story: Story = {
+        id: `mine-story-${++seq}`,
+        userId: ME,
+        kind: n.kind,
+        media: n.fileUri,
+        caption: n.caption?.trim() || null,
+        questTitle: n.kind === 'quest' ? (n.questTitle ?? null) : null,
+        xp: n.kind === 'quest' ? (n.xp ?? null) : null,
+        createdAt: Date.now(),
+      };
+      stories = [...stories, story];
+      return story;
+    },
+    deleteStory: async (id) => {
+      stories = stories.filter((x) => !(x.id === id && x.userId === ME));
+    },
     block: async (id) => {
       friends = friends.filter((f) => f.id !== id);
       incoming = incoming.filter((r) => r.id !== id);

@@ -49,6 +49,7 @@ export default function QuestDetail() {
   const { quests, session } = useToday();
   const done = useApp((s) => s.done);
   const streak = useApp((s) => s.streak);
+  const showStreaks = useApp((s) => s.settings.showStreaks);
   const completeQuest = useApp((s) => s.completeQuest);
   const showReward = useReward((s) => s.show);
   const q = quests.find((x) => x.id === id);
@@ -129,7 +130,7 @@ export default function QuestDetail() {
             {[
               [tr('Gain'), `+${q.xp} XP`],
               [tr('Domaine'), d.label],
-              [tr('Série'), tr('{0} j', streak)],
+              ...(showStreaks ? [[tr('Série'), tr('{0} j', streak)]] : []),
             ].map(([k, v]) => (
               <View key={k} style={st.stat}>
                 <Txt v="caption">{k}</Txt>

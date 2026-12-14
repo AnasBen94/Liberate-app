@@ -62,7 +62,26 @@ export interface Settings {
   autoFocus: boolean;
   /** iPhone : la personne a réglé l'activation automatique de Concentration pour Liberate. */
   iosFocusSetup: boolean;
+  /** Afficher la série (flamme, paliers). Coupable à tout moment, pour tout le monde. */
+  showStreaks: boolean;
+  /** Stories entre amis. null = réglage par défaut : oui pour un adulte, non pour un 15-17 ans. */
+  stories: boolean | null;
+  /** « Lu » dans les discussions. null = réglage par défaut : oui pour un adulte, non pour un 15-17 ans. */
+  readReceipts: boolean | null;
 }
+
+/**
+ * Réglages sociaux une fois les valeurs par défaut appliquées. Pour les 15-17 ans, ce qui pousse à
+ * revenir (stories éphémères, « Lu ») est désactivé par défaut, comme le recommandent les lignes
+ * directrices européennes (DSA, article 28) ; ils peuvent l'activer eux-mêmes.
+ */
+export function socialPrefs(s: Settings, minor: boolean) {
+  return { stories: s.stories ?? !minor, readReceipts: s.readReceipts ?? !minor, showStreaks: s.showStreaks };
+}
+
+/** XP d'une story : une story de quête rapporte plus, et chaque gain est plafonné par jour. */
+export const STORY_XP = { quest: 15, free: 5 } as const;
+export const STORY_XP_PER_DAY = { quest: 3, free: 1 } as const;
 
 /** Liens avec le téléphone. Tout est coupé tant que la personne ne l'a pas choisi. */
 export interface Integrations {
@@ -154,6 +173,14 @@ interface AppState {
   reviewAnswers: Record<string, boolean>;
   /** Nombre d'amis (cache), pour ne proposer le moment photo qu'à ceux qui en ont. */
   friendCount: number;
+  seenStories: string[];
+  /** Dernière lecture de chaque discussion, gardée sur le téléphone (même quand « Lu » est coupé). */
+  chatReadAt: Record<string, number>;
+  markChatRead: (friendId: string) => void;
+  storyXp: { day: string; quest: number; free: number };
+  markStoriesSeen: (ids: string[]) => void;
+  /** XP pour une story publiée (0 au-delà du plafond du jour). */
+  rewardStory: (kind: 'quest' | 'free') => number;
   setFriendCount: (n: number) => void;
   tracks: Record<string, Record<string, number>>;
   sleepLog: Record<string, SleepEntry>;
@@ -254,7 +281,14 @@ const initial = () => ({
     photoMoment: null,
     autoFocus: true,
     iosFocusSetup: false,
+    showStreaks: true,
+    stories: null,
+    readReceipts: null,
   } as Settings,
+  // Stories déjà vues (les 300 dernières) et XP de stories gagnés aujourd'hui.
+  seenStories: [] as string[],
+  chatReadAt: {} as Record<string, number>,
+  storyXp: { day: localDay(), quest: 0, free: 0 },
   // Rappels : ce qui est programmé, ce qui a été envoyé et ouvert, pour mesurer et ne pas lasser.
   notif: { planned: [], lastSent: {}, ignored: {}, saverMutedUntil: null, opened: [] } as NotifMemory,
   // Moments où des quêtes ont été validées (pour l'heure intelligente et la mesure des rappels).
@@ -343,6 +377,35 @@ export const useApp = create<AppState>()(
       setPaywallResult: (premium, trialDays) => {
         const ends = trialDays > 0 ? new Date(Date.now() + trialDays * 86400000).toISOString() : null;
         set({ paywallSeen: true, premium: premium || get().premium, trialEndsAt: premium ? ends : get().trialEndsAt });
+      },
+
+      markChatRead: (friendId) => set({ chatReadAt: { ...get().chatReadAt, [friendId]: Date.now() } }),
+
+      markStoriesSeen: (ids) => {
+        const seen = get().seenStories;
+        const add = ids.filter((id) => !seen.includes(id));
+        if (add.length) set({ seenStories: [...seen, ...add].slice(-300) });
+      },
+
+      rewardStory: (kind) => {
+        const s = get();
+        const today = localDay();
+        const used = s.storyXp.day === today ? s.storyXp : { day: today, quest: 0, free: 0 };
+        if (used[kind] >= STORY_XP_PER_DAY[kind]) {
+          set({ storyXp: used });
+          return 0;
+        }
+        const gained = STORY_XP[kind];
+        const lv = addXp({ xp: s.xp, level: s.level }, gained);
+        set({
+          xp: lv.xp,
+          level: lv.level,
+          history: { ...s.history, [today]: (s.history[today] ?? 0) + gained },
+          storyXp: { ...used, [kind]: used[kind] + 1 },
+        });
+        track('story_posted', { kind, xp: gained });
+        if (lv.leveledUp) track('level_up', { level: lv.level });
+        return gained;
       },
 
       rollDay: () => {
