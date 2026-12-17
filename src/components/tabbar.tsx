@@ -12,10 +12,10 @@ import { colors, fonts } from '@/theme';
 import { Glyph, type GlyphName } from './brand';
 
 /**
- * Cinq onglets au plus, avec leur nom sous l'icône (guide iOS) : Aujourd'hui, Explorer (carte, et les sorties
- * depuis la carte), Amis, Journal, Progrès. Le profil s'ouvre depuis la photo de profil, en haut des écrans.
+ * Cinq onglets au plus, avec leur nom sous l'icône (guide iOS) : Aujourd'hui, Amis, Explorer (carte, et les
+ * sorties depuis la carte), Journal, Progrès. Le profil s'ouvre depuis la photo de profil, en haut des écrans.
  */
-const ORDER = ['index', 'carte', 'amis', 'journal', 'progres'].filter((n) => n !== 'amis' || socialEnabled);
+const ORDER = ['index', 'amis', 'carte', 'journal', 'progres'].filter((n) => n !== 'amis' || socialEnabled);
 const ICONS: Record<string, GlyphName> = { index: 'today', carte: 'map', amis: 'users', journal: 'journal', progres: 'progress' };
 
 /** Place à laisser en bas des écrans pour que rien ne passe sous la barre flottante. */

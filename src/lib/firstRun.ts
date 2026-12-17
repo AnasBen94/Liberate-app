@@ -47,6 +47,8 @@ export interface FirstRun {
   demoDone: boolean;
   firstActionDone: boolean;
   homeWelcomeSeen: boolean;
+  /** Visite guidée des onglets déjà vue (ou passée). */
+  guideSeen?: boolean;
   draft: FirstDraft;
 }
 
@@ -72,6 +74,7 @@ export const newFirstRun = (): FirstRun => ({
   demoDone: false,
   firstActionDone: false,
   homeWelcomeSeen: false,
+  guideSeen: false,
   draft: emptyDraft(),
 });
 
