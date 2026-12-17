@@ -1,4 +1,5 @@
 import { ageFrom } from './birthdate';
+import { applySurvey, type SurveyAnswers } from './survey';
 import type { Genre, GoalId, Profile } from './types';
 
 /**
@@ -10,6 +11,9 @@ export const FIRST_RUN_VERSION = 2;
 export type FirstStep =
   | 'welcome'
   | 'demo'
+  | 'health'
+  | 'social'
+  | 'focus'
   | 'goals'
   | 'name'
   | 'birth'
@@ -38,6 +42,8 @@ export interface FirstDraft {
   remindAt: number;
   /** Réponse à la proposition de rappels : oui, non, pas encore demandé. */
   remind: boolean | null;
+  /** Réponses du questionnaire (santé, social, focus). */
+  survey?: SurveyAnswers;
 }
 
 export interface FirstRun {
@@ -65,6 +71,7 @@ export const emptyDraft = (): FirstDraft => ({
   userId: null,
   remindAt: 19 * 60,
   remind: null,
+  survey: {},
 });
 
 export const newFirstRun = (): FirstRun => ({
@@ -84,7 +91,7 @@ export const finishedFirstRun = (): FirstRun => ({ ...newFirstRun(), step: 'done
 /** Le parcours, dans l'ordre. Les mesures ne sont demandées que pour l'objectif « mieux manger ».
  * Le choix du moment des rappels vient après l'aperçu : la valeur d'abord, la demande ensuite. */
 export function firstSteps(d: FirstDraft, opts: { accounts: boolean }): FirstStep[] {
-  const s: FirstStep[] = ['welcome', 'demo', 'goals', 'name', 'birth'];
+  const s: FirstStep[] = ['welcome', 'demo', 'health', 'social', 'focus', 'goals', 'name', 'birth'];
   if (d.goals.includes('nutri')) s.push('body');
   s.push('preview', 'moment');
   if (opts.accounts && !d.userId) s.push('account', 'code');
@@ -100,7 +107,7 @@ export function resumeStep(run: FirstRun, opts: { accounts: boolean }): FirstSte
 
 /** Profil complet à partir des réponses, sans toucher aux réglages par défaut non demandés. */
 export function profileFromDraft(d: FirstDraft, base: Profile, now = new Date()): Profile {
-  return {
+  return applySurvey({
     ...base,
     prenom: d.prenom.trim(),
     naissance: d.naissance,
@@ -110,5 +117,5 @@ export function profileFromDraft(d: FirstDraft, base: Profile, now = new Date())
     nutrition: { ...base.nutrition, tailleCm: d.tailleCm ?? base.nutrition.tailleCm, poidsKg: d.poidsKg ?? base.nutrition.poidsKg },
     email: d.email.trim() || base.email,
     consent: { cgu: d.cgu, sante: d.sante, date: now.toISOString() },
-  };
+  }, d.survey);
 }
