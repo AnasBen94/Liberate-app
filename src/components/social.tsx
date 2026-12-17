@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
-import { AvatarView, friendAvatar } from '@/components/avatar';
+import { ProfilePic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { Glass } from '@/components/glass';
 
@@ -9,12 +9,12 @@ import { colors } from '@/theme';
 import { bouncy } from '@/theme/motion';
 import { tr } from '@/i18n/tr';
 
-/** Pile d'avatars d'amis (chacun a son avatar, toujours le même pour un même prénom). */
+/** Pile de photos d'amis (initiale sur une couleur, toujours la même pour un même prénom). */
 export function Avatars({ names, size = 26, ring = colors.white }: { names: string[]; size?: number; ring?: string }) {
   return (
     <View style={{ flexDirection: 'row' }} accessibilityLabel={names.join(', ')}>
       {names.slice(0, 4).map((n, k) => (
-        <AvatarView key={n} config={friendAvatar(n)} size={size} ring={{ color: ring, width: 2 }} style={{ marginLeft: k ? -8 : 0 }} />
+        <ProfilePic key={n} name={n} size={size} ring={ring} style={{ marginLeft: k ? -8 : 0 }} />
       ))}
     </View>
   );

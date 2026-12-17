@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AvatarView, friendAvatar } from '@/components/avatar';
+import { FriendPic, ProfilePic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { MediaImage } from '@/features/social/media';
@@ -43,7 +43,7 @@ function MomentCard({ api, m, friend, onReport }: { api: SocialApi; m: Moment; f
   return (
     <View style={st.moment}>
       <View style={st.momentHead}>
-        <AvatarView config={friendAvatar(friend.pseudo ?? friend.prenom)} size={36} />
+        <FriendPic friend={friend} size={36} />
         <View style={{ flex: 1 }}>
           <Text style={st.name}>{friend.prenom}</Text>
           <Text style={st.meta}>{ago(m.createdAt)}</Text>
@@ -190,7 +190,7 @@ export default function Amis() {
                   return (
                     <View key={r.id} style={st.requestRow}>
                       <View style={st.row}>
-                        <AvatarView config={friendAvatar(r.pseudo ?? r.prenom)} size={44} />
+                        <ProfilePic name={r.prenom || r.pseudo} size={44} />
                         <View style={{ flex: 1 }}>
                           <Text style={st.name} numberOfLines={1}>{who}</Text>
                           <Text style={st.meta} numberOfLines={1}>{r.pseudo ? `@${r.pseudo} · ` : ''}{ago(r.createdAt)}</Text>
@@ -289,7 +289,7 @@ export default function Amis() {
                       onPress={() => router.push({ pathname: '/chat/[id]', params: { id: f.id, name: f.prenom } })}
                       style={[st.chatRow, i > 0 && st.chatSep]}
                     >
-                      <AvatarView config={friendAvatar(f.pseudo ?? f.prenom)} size={48} />
+                      <FriendPic friend={f} size={48} badge />
                       <View style={{ flex: 1 }}>
                         <View style={st.row}>
                           <Text style={[st.name, { flex: 1 }]} numberOfLines={1}>{f.prenom}</Text>

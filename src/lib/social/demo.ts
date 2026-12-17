@@ -18,9 +18,9 @@ const IMG = {
 };
 
 let friends: Friend[] = [
-  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', demo: true },
-  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', demo: true },
-  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', demo: true },
+  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, demo: true },
+  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, demo: true },
+  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', color: 1, level: 5, demo: true },
 ];
 
 /** Annuaire fictif pour essayer la recherche. Certains acceptent tout seuls après quelques secondes. */

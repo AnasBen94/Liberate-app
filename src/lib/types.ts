@@ -1,4 +1,3 @@
-import type { AvatarConfig } from './avatar';
 
 import type { DomainId } from '@/theme';
 
@@ -19,8 +18,14 @@ export type NutriBut = 'perdre' | 'garder' | 'muscle';
 
 export interface Profile {
   prenom: string;
-  /** Avatar personnalisé (absent : avatar tiré du prénom). */
-  avatar?: AvatarConfig;
+  /** Photo de profil sur le téléphone (absente : silhouette neutre sur la couleur choisie). */
+  photo?: string | null;
+  /** Même photo, vérifiée et enregistrée sur le serveur (visible par les amis seulement). */
+  photoPath?: string | null;
+  /** Couleur de profil (index dans PROFILE_COLORS). */
+  color?: number;
+  /** Titre choisi (TITLES). */
+  title?: string | null;
   source: string;
   /** Âge, toujours déduit de la date de naissance quand elle est connue. */
   age: number | null;

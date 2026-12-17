@@ -65,7 +65,7 @@ export default function RootLayout() {
           <Stack.Screen name="objectif" options={{ presentation: 'modal' }} />
           <Stack.Screen name="programme" />
           <Stack.Screen name="exercices" />
-          <Stack.Screen name="avatar" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="photo" options={{ presentation: 'modal' }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
