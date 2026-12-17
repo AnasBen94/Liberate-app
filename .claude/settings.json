@@ -1,5 +1,44 @@
 {
   "enabledPlugins": {
     "expo@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run test*)",
+      "Bash(npm test*)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx expo lint)",
+      "Bash(npx vitest run*)",
+      "Bash(node scripts/i18n/*)",
+      "Bash(bash scripts/agent/verify.sh)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(ls*)",
+      "WebFetch(domain:docs.expo.dev)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(gh *)",
+      "Bash(curl*)",
+      "Bash(wget*)",
+      "Bash(npx eas-cli*)",
+      "Bash(eas *)",
+      "Bash(supabase *)",
+      "Bash(npx supabase*)",
+      "Bash(env*)",
+      "Bash(printenv*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env*)",
+      "Edit(./.github/**)",
+      "Edit(./scripts/agent/**)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./eas.json)"
+    ]
   }
 }
