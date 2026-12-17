@@ -41,6 +41,7 @@ export default function Today() {
   const xp = useApp((s) => s.xp);
   const level = useApp((s) => s.level);
   const streak = useApp((s) => s.streak);
+  const showStreaks = useApp((s) => s.settings.showStreaks);
   const badges = useApp((s) => s.badges);
   const done = useApp((s) => s.done);
   const meals = useApp((s) => s.meals);
@@ -121,7 +122,7 @@ export default function Today() {
         <View style={st.header}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
             <AvatarView config={avatar.config} size={54} ring={{ color: colors.white, width: 2 }} />
-            {streak > 0 ? (
+            {showStreaks && streak > 0 ? (
               <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
                 <Glyph name="flame" size={11} color="#FF7A45" />
                 <Text style={st.streakText}>{streak}</Text>
@@ -137,7 +138,7 @@ export default function Today() {
           </Pressable>
         </View>
 
-        <FreezeNotice />
+        {showStreaks ? <FreezeNotice /> : null}
 
         {/* Premier passage : bienvenue et première quête à faire */}
         <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
