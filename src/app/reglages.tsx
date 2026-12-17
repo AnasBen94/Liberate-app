@@ -90,7 +90,8 @@ export default function Reglages() {
 
         <Appear index={1}>
           <Section title={tr('Expérience')}>
-            <Row icon="spark" label={tr('Vibrations')} sub={tr('Petits retours tactiles quand tu valides ou touches un bouton.')} right={<Switch on={settings.haptics} onPress={() => updateSettings({ haptics: !settings.haptics })} label={tr('Vibrations')} />} last />
+            <Row icon="spark" label={tr('Vibrations')} sub={tr('Petits retours tactiles quand tu valides ou touches un bouton.')} right={<Switch on={settings.haptics} onPress={() => updateSettings({ haptics: !settings.haptics })} label={tr('Vibrations')} />} />
+            <Row icon="compass" label={tr('Revoir la visite guidée')} sub={tr('À quoi sert chaque onglet, en 5 écrans.')} onPress={() => router.push('/guide')} last />
           </Section>
         </Appear>
 
