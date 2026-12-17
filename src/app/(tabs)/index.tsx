@@ -61,6 +61,13 @@ export default function Today() {
   const bentoY = useRef(0);
 
   useFocusEffect(useCallback(() => rollDay(), [rollDay]));
+  // Visite guidée des onglets : une seule fois, à la première arrivée sur l'accueil.
+  const guideSeen = useApp((s) => s.firstRun.guideSeen);
+  useEffect(() => {
+    if (guideSeen) return;
+    const t = setTimeout(() => router.push('/guide'), 600);
+    return () => clearTimeout(t);
+  }, [guideSeen]);
   useEffect(() => {
     getEvents().then(setEvents);
   }, []);

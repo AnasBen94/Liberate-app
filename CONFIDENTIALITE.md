@@ -20,6 +20,8 @@ Liberate est éditée par Anas Ben Abdallah, en France. Pour toute question sur 
   jamais envoyées à nos serveurs, ni partagées, ni utilisées pour de la publicité.
 - **Ton agenda**, si tu l'actives : Liberate lit tes rendez-vous sur le téléphone pour trouver des créneaux libres et
   ajoute tes séances et sorties dans un calendrier « Liberate » séparé. Rien n'est envoyé ailleurs.
+- **Tes réponses au questionnaire de départ** (rythme, vie sociale, temps d'écran) servent seulement à choisir
+  tes objectifs et tes cibles. Elles restent sur ton téléphone et ne sont pas envoyées à nos serveurs.
 - **Les rappels** sont programmés directement sur ton téléphone.
 
 ## Ce qui part sur nos serveurs, et seulement si tu l'utilises
