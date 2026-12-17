@@ -1,0 +1,181 @@
+# Harness de l'agent Liberate.
+# Déclencheurs (Anas uniquement) :
+#   - étiquette « agent » posée sur une issue
+#   - commentaire qui commence par /agent sur une issue ou une PR de l'agent
+# L'agent travaille sur une branche, le harness vérifie, puis ouvre ou met à jour une PR.
+# Il ne fusionne jamais.
+name: Agent
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: agent-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    if: >-
+      github.event.sender.login == 'AnasBen94' && (
+        (github.event_name == 'issues' && github.event.label.name == 'agent') ||
+        (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/agent'))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      N: ${{ github.event.issue.number }}
+      REPO: ${{ github.repository }}
+      IS_PR: ${{ github.event.issue.pull_request && 'true' || 'false' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Accusé de réception
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment "$N" -R "$REPO" --body "🤖 L'agent démarre. [Suivre le run]($RUN_URL)"
+
+      # Sandbox : le dépôt est cloné sans identifiants persistés,
+      # l'agent ne peut donc ni pousser ni appeler l'API GitHub.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            scripts/agent/package-lock.json
+
+      - name: Choisir la branche
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$IS_PR" = "true" ]; then
+            BRANCH="$(gh pr view "$N" -R "$REPO" --json headRefName -q .headRefName)"
+          else
+            BRANCH="agent/issue-$N"
+          fi
+          case "$BRANCH" in main|master) echo "Refus : branche $BRANCH"; exit 1;; esac
+          if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+          else
+            git checkout -b "$BRANCH" origin/main
+          fi
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+
+      - name: Installer
+        run: |
+          npm ci
+          npm --prefix scripts/agent ci
+
+      - name: Récupérer la session (fil de l'issue)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER: ${{ github.event.comment.body }}
+          TRIGGER_ID: ${{ github.event.comment.id || 'null' }}
+        run: |
+          gh api "repos/$REPO/issues/$N" > "$RUNNER_TEMP/issue.json"
+          gh api --paginate "repos/$REPO/issues/$N/comments" | jq -s 'add // []' > "$RUNNER_TEMP/comments.json"
+          jq -n --slurpfile i "$RUNNER_TEMP/issue.json" --slurpfile c "$RUNNER_TEMP/comments.json" \
+            --arg t "${TRIGGER#/agent}" --argjson tid "$TRIGGER_ID" \
+            '{issue: $i[0], comments: $c[0], trigger: $t, trigger_id: $tid}' > "$RUNNER_TEMP/context.json"
+
+      # Boucle de l'agent : seule étape qui voit la clé Anthropic, et aucun jeton GitHub.
+      - name: Agent
+        id: agent
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AGENT_MODEL: ${{ vars.AGENT_MODEL }}
+          AGENT_MAX_TURNS: ${{ vars.AGENT_MAX_TURNS || '80' }}
+          AGENT_MAX_BUDGET_USD: ${{ vars.AGENT_MAX_BUDGET_USD || '5' }}
+        run: node scripts/agent/run.mjs "$RUNNER_TEMP/context.json" "$RUNNER_TEMP/summary.md"
+
+      - name: Commit
+        id: commit
+        run: |
+          git config user.name "liberate-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -q -m "agent: #$N $(jq -r .issue.title "$RUNNER_TEMP/context.json" | head -c 60)"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Les vérifications sont refaites ici, hors de la boucle : l'agent ne peut pas les contourner.
+      - name: Garde-fous (secrets, zones protégées)
+        id: guard
+        if: steps.commit.outputs.changed == 'true'
+        run: bash scripts/agent/guard.sh origin/main 2>&1 | tee "$RUNNER_TEMP/guard.txt"
+
+      - name: Vérifications (typecheck, lint, tests, i18n)
+        id: verify
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        run: bash scripts/agent/verify.sh 2>&1 | tail -n 40 | tee "$RUNNER_TEMP/verify.txt"; exit "${PIPESTATUS[0]}"
+
+      - name: Pousser et ouvrir la PR
+        id: pr
+        if: steps.commit.outputs.changed == 'true' && steps.guard.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFY: ${{ steps.verify.outcome }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" push -u origin "$BRANCH"
+          url="$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json url -q '.[0].url')"
+          if [ -z "$url" ]; then
+            title="$(jq -r .issue.title "$RUNNER_TEMP/context.json")"
+            draft=""; [ "$VERIFY" = "success" ] || draft="--draft"
+            {
+              [ "$IS_PR" = "true" ] || echo "Closes #$N"
+              echo
+              cat "$RUNNER_TEMP/summary.md"
+              echo
+              echo "---"
+              echo "Vérifications : $([ "$VERIFY" = success ] && echo '✅ vertes' || echo '❌ en échec, voir le run')"
+              echo "_Ouverte par l'agent. Ne pas fusionner sans « fusionne » d'Anas._"
+            } > "$RUNNER_TEMP/pr.md"
+            url="$(gh pr create -R "$REPO" --base main --head "$BRANCH" $draft --title "$title" --body-file "$RUNNER_TEMP/pr.md")"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Compte rendu sur l'issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.commit.outputs.changed }}
+          GUARD: ${{ steps.guard.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          {
+            [ -s "$RUNNER_TEMP/summary.md" ] && cat "$RUNNER_TEMP/summary.md" || echo "⚠️ L'agent n'a pas rendu de rapport."
+            echo
+            if [ "$CHANGED" != "true" ]; then
+              echo "Aucun fichier modifié."
+            elif [ "$GUARD" != "success" ]; then
+              echo "🛑 **Changements bloqués par les garde-fous, rien n'a été poussé.**"
+              echo '```'; cat "$RUNNER_TEMP/guard.txt" 2>/dev/null; echo '```'
+            else
+              [ "$VERIFY" = "success" ] && echo "✅ Vérifications vertes." || {
+                echo "❌ Vérifications en échec (PR en brouillon) :"
+                echo '```'; tail -n 25 "$RUNNER_TEMP/verify.txt" 2>/dev/null; echo '```'
+              }
+              [ -n "$PR_URL" ] && echo "PR : $PR_URL"
+            fi
+            echo
+            echo "<sub>Répondre avec \`/agent …\` pour relancer avec une consigne. [Run]($RUN_URL)</sub>"
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$N" -R "$REPO" --body-file "$RUNNER_TEMP/comment.md"
