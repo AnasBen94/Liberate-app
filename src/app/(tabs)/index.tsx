@@ -17,6 +17,7 @@ import { useToday } from '@/features/today/useToday';
 import { useTraining } from '@/features/training/useTraining';
 import { FreezeNotice } from '@/features/streak/FreezeNotice';
 import { HomeWelcome } from '@/features/welcome/HomeWelcome';
+import { NextAction } from '@/features/today/NextAction';
 import { tap } from '@/lib/device';
 import { getEvents, type EventCategory, type IrlEvent } from '@/lib/irl';
 import { fmtNumber, fmtTime } from '@/lib/profile';
@@ -143,6 +144,9 @@ export default function Today() {
 
         {/* Premier passage : bienvenue et première quête à faire */}
         <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
+
+        {/* Une seule action mise en avant, juste sous l'en-tête. */}
+        <NextAction quests={quests} done={done} />
 
         {/* Défi du jour */}
         <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Défi du jour : {0} sur {1} quêtes', doneCount, target)} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
