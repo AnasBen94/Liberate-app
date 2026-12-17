@@ -27,6 +27,7 @@ export default function Progres() {
   const plan = useApp((s) => s.plan);
   const level = useApp((s) => s.level);
   const streak = useApp((s) => s.streak);
+  const showStreaks = useApp((s) => s.settings.showStreaks);
   const history = useApp((s) => s.history);
   const log = useApp((s) => s.log);
   const badges = useApp((s) => s.badges);
@@ -63,21 +64,29 @@ export default function Progres() {
           <View style={st.head}>
             <View style={st.headRow}>
               <View style={st.avatar}><Txt v="h2" style={{ color: colors.brand }}>{(profile.prenom || '?').charAt(0).toUpperCase()}</Txt></View>
-              <View style={st.streakPill} accessibilityLabel={tr('Série de {0} jours', streak)}>
-                <Glyph name="flame" size={18} color={colors.white} />
-                <Txt v="h3" style={{ color: colors.white }}>{streak}</Txt>
-              </View>
+              {showStreaks ? (
+                <View style={st.streakPill} accessibilityLabel={tr('Série de {0} jours', streak)}>
+                  <Glyph name="flame" size={18} color={colors.white} />
+                  <Txt v="h3" style={{ color: colors.white }}>{streak}</Txt>
+                </View>
+              ) : null}
             </View>
             <Txt v="body" style={{ color: 'rgba(255,255,255,0.85)', marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
-            <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>{tr('Garde ta série en vie, un jour à la fois.')}</Txt>
+            <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>{showStreaks ? tr('Garde ta série en vie, un jour à la fois.') : tr('Ta vraie vie, un jour à la fois.')}</Txt>
           </View>
 
           <View style={st.sheet}>
             <View style={st.handle} />
-            <Txt v="title" style={{ textAlign: 'center' }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
-            <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>
-              {streak === 0 ? tr('Valide une quête aujourd’hui pour lancer ta série.') : tr('Plus que {0} jour{1} pour atteindre {2} jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}
-            </Txt>
+            {showStreaks ? (
+              <>
+                <Txt v="title" style={{ textAlign: 'center' }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
+                <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>
+                  {streak === 0 ? tr('Valide une quête aujourd’hui pour lancer ta série.') : tr('Plus que {0} jour{1} pour atteindre {2} jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}
+                </Txt>
+              </>
+            ) : (
+              <Txt v="title" style={{ textAlign: 'center' }}>{tr('Niveau {0}', level)}</Txt>
+            )}
 
             <Pressable accessibilityRole="button" onPress={() => router.push('/bilan')} style={st.review}>
               <Glyph name="calendar" size={20} color={colors.brand} />
@@ -87,7 +96,7 @@ export default function Progres() {
 
             <Card style={{ marginTop: space.xl }}>
               <WeekFlames active={(d) => (history[d] ?? 0) > 0} />
-              <View style={st.stats}>
+              <View style={[st.stats, !showStreaks && { display: 'none' }]}>
                 <View style={{ flex: 1 }}>
                   <Txt v="h2">{goal} <Txt v="small">{tr('jours')}</Txt></Txt>
                   <Txt v="small" style={{ color: colors.ink }}>{tr('Prochain palier')}</Txt>
@@ -113,7 +122,7 @@ export default function Progres() {
               <Appear key={h.goal} index={i}>
               <Card style={st.habit}>
                 <View style={{ flex: 1 }}>
-                  <View style={st.habitTag}>
+                  <View style={[st.habitTag, !showStreaks && { display: 'none' }]}>
                     <Glyph name="flame" size={14} color={colors.brand} />
                     <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('{0} jour{1} de série', h.stats.streak, h.stats.streak > 1 ? 's' : '')}</Txt>
                   </View>

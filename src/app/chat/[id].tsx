@@ -17,6 +17,7 @@ import { MediaImage, VoiceBubble, takePhoto } from '@/features/social/media';
 import { ReportSheet } from '@/features/social/sheets';
 import { success, tap, warn } from '@/lib/device';
 import { fmtDuration, useSocial, type ChatMessage, type Friend } from '@/lib/social';
+import { isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
@@ -27,6 +28,9 @@ const time = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-
 /** Discussion avec un ami : texte, photo prise sur le moment, note vocale (2 min max). */
 export default function Chat() {
   const { id, name, moment } = useLocalSearchParams<{ id: string; name?: string; moment?: string }>();
+  // « Lu » : comme sur WhatsApp, qui le coupe ne voit plus celui des autres. Coupé par défaut chez les 15-17 ans.
+  const readReceipts = useApp((s) => socialPrefs(s.settings, isMinorProfile(s.profile)).readReceipts);
+  const markChatRead = useApp((s) => s.markChatRead);
   const api = useSocial();
   const [friend, setFriend] = useState<Friend>({ id, prenom: name ?? '' });
   const [items, setItems] = useState<ChatMessage[] | null>(null);
@@ -46,25 +50,30 @@ export default function Chat() {
   useEffect(() => {
     if (!api) return;
     let alive = true;
+    // Lu de mon côté dans tous les cas ; envoyé au serveur (et donc visible par l'autre) seulement si « Lu » est activé.
+    const read = () => {
+      markChatRead(id);
+      if (readReceipts) void api.markRead(id);
+    };
     Promise.all([api.conversation(id), api.friends()])
       .then(([msgs, friends]) => {
         if (!alive) return;
         setItems(msgs);
         const f = friends.find((x) => x.id === id);
         if (f) setFriend(f);
-        void api.markRead(id);
+        read();
       })
       .catch(() => alive && setError(tr('Impossible de charger la discussion.')));
     const off = api.subscribe((m) => {
       if (m.from !== id) return;
       setItems((cur) => (cur && !cur.some((x) => x.id === m.id) ? [...cur, m] : cur));
-      void api.markRead(id);
+      read();
     });
     return () => {
       alive = false;
       off();
     };
-  }, [api, id]);
+  }, [api, id, readReceipts, markChatRead]);
 
   const push = async (msg: Parameters<NonNullable<typeof api>['send']>[1]) => {
     if (!api || sending) return;
@@ -172,6 +181,7 @@ export default function Chat() {
                 >
                   <View style={[st.bubble, mine ? st.mine : st.theirs, m.kind === 'photo' && { padding: 4 }]}>
                     {m.momentId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à un moment')}</Text> : null}
+                    {m.storyId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à une story')}</Text> : null}
                     {m.kind === 'photo' && m.media != null ? (
                       <MediaImage api={api} bucket="chat" media={m.media} style={st.photo} label={mine ? tr('Photo envoyée') : tr('Photo de {0}', title)} />
                     ) : null}
@@ -180,7 +190,7 @@ export default function Chat() {
                   </View>
                   <Text style={st.time}>
                     {time(m.createdAt)}
-                    {mine && m.readAt ? tr(' · Lu') : ''}
+                    {mine && m.readAt && readReceipts ? tr(' · Lu') : ''}
                   </Text>
                 </Pressable>
               );

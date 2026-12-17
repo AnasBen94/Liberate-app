@@ -8,11 +8,14 @@ import { Glyph } from '@/components/brand';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { MediaImage } from '@/features/social/media';
 import { InviteSheet, ReportSheet } from '@/features/social/sheets';
+import { StoriesRow } from '@/features/social/StoriesRow';
 import { success, tap } from '@/lib/device';
 import { localDay } from '@/lib/progression';
 import {
+  groupStories,
   preview,
   useSocial,
+  type Story,
   type ChatMessage,
   type Friend,
   type FriendRequest,
@@ -20,7 +23,7 @@ import {
   type SocialApi,
   type TodayMoments,
 } from '@/lib/social';
-import { useApp } from '@/store/app';
+import { isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
@@ -89,12 +92,24 @@ export default function Amis() {
   const [report, setReport] = useState<{ friend: Friend; momentId?: string } | null>(null);
   const [requests, setRequests] = useState<FriendRequest[]>([]);
   const [pseudo, setPseudo] = useState<string | null>(null);
+  const [stories, setStories] = useState<Story[]>([]);
+  const seen = useApp((s) => s.seenStories);
+  const chatReadAt = useApp((s) => s.chatReadAt);
+  const storiesOn = useApp((s) => socialPrefs(s.settings, isMinorProfile(s.profile)).stories);
 
   const load = useCallback(async () => {
     if (!api) return;
     setLoading(true);
     try {
-      const [f, i, t, r, p] = await Promise.all([api.friends(), api.inbox(), api.today(localDay()), api.requests(), api.profile()]);
+      const [f, i, t, r, p, sto] = await Promise.all([
+        api.friends(),
+        api.inbox(),
+        api.today(localDay()),
+        api.requests(),
+        api.profile(),
+        storiesOn ? api.stories().catch(() => [] as Story[]) : Promise.resolve([] as Story[]),
+      ]);
+      setStories(sto);
       setFriends(f);
       setRequests(r);
       setPseudo(p.pseudo);
@@ -106,7 +121,7 @@ export default function Amis() {
       setFailed(true);
     }
     setLoading(false);
-  }, [api, setFriendCount]);
+  }, [api, setFriendCount, storiesOn]);
 
   useFocusEffect(
     useCallback(() => {
@@ -117,6 +132,7 @@ export default function Amis() {
   );
 
   const byId = new Map(friends.map((f) => [f.id, f]));
+  const storyGroups = api && storiesOn ? groupStories(stories, api.me, friends, seen) : null;
   const chats = [...friends].sort((a, b) => (inbox[b.id]?.createdAt ?? 0) - (inbox[a.id]?.createdAt ?? 0));
 
   return (
@@ -153,6 +169,7 @@ export default function Amis() {
                 <Text style={st.demoText}>{tr('Aperçu : Léa, Yanis et Inès sont des amis fictifs. Rien n’est envoyé.')}</Text>
               </View>
             ) : null}
+            {storyGroups ? <StoriesRow mine={storyGroups.mine} friends={storyGroups.friends} /> : null}
             {failed ? <Text style={[st.text, { color: colors.danger }]}>{tr('Impossible de charger. Tire vers le bas pour réessayer.')}</Text> : null}
 
             {/* Demandes d'amis reçues par recherche */}
@@ -263,7 +280,7 @@ export default function Amis() {
               <View style={st.list}>
                 {chats.map((f, i) => {
                   const last = inbox[f.id];
-                  const unread = !!last && last.from === f.id && !last.readAt;
+                  const unread = !!last && last.from === f.id && !last.readAt && last.createdAt > (chatReadAt[f.id] ?? 0);
                   return (
                     <Pressable
                       key={f.id}

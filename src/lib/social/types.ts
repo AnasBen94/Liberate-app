@@ -10,6 +10,8 @@ export interface Friend {
 
 export type MessageKind = 'text' | 'voice' | 'photo';
 
+export type MediaBucket = 'chat' | 'moments' | 'stories';
+
 /**
  * Une image ou un son : chemin dans le stockage ou adresse locale (texte), ou image intégrée à l'appli
  * (nombre sur téléphone, objet { uri } sur le web).
@@ -25,6 +27,8 @@ export interface ChatMessage {
   media: Media | null;
   durationMs: number | null;
   momentId: string | null;
+  /** Réponse à une story. */
+  storyId?: string | null;
   createdAt: number;
   readAt: number | null;
 }
@@ -37,6 +41,32 @@ export interface Moment {
   front: Media;
   caption: string | null;
   createdAt: number;
+}
+
+/**
+ * Story de 24 h, visible par ses amis seulement. « quest » : une quête validée (mise en avant, plus d'XP) ;
+ * « free » : une photo libre.
+ */
+export type StoryKind = 'quest' | 'free';
+
+export interface Story {
+  id: string;
+  userId: string;
+  kind: StoryKind;
+  media: Media;
+  caption: string | null;
+  questTitle: string | null;
+  xp: number | null;
+  createdAt: number;
+}
+
+export interface NewStory {
+  kind: StoryKind;
+  fileUri: string;
+  caption?: string;
+  questId?: string;
+  questTitle?: string;
+  xp?: number;
 }
 
 export interface TodayMoments {
@@ -58,6 +88,7 @@ export interface OutgoingMessage {
   mime?: string;
   durationMs?: number;
   momentId?: string;
+  storyId?: string;
 }
 
 /** Où on en est avec quelqu'un trouvé par recherche. */
@@ -102,7 +133,11 @@ export interface SocialApi {
   today(day: string): Promise<TodayMoments>;
   postMoment(day: string, backUri: string, frontUri: string, caption: string): Promise<Moment>;
   /** Adresse affichable (lien signé d'une heure, ou fichier local). */
-  mediaUrl(bucket: 'chat' | 'moments', media: Media): Promise<Media>;
+  mediaUrl(bucket: MediaBucket, media: Media): Promise<Media>;
+  /** Stories des dernières 24 h : les miennes et celles de mes amis. */
+  stories(): Promise<Story[]>;
+  postStory(s: NewStory): Promise<Story>;
+  deleteStory(id: string): Promise<void>;
   block(friendId: string): Promise<void>;
   profile(): Promise<SocialProfile>;
   setPseudo(pseudo: string): Promise<{ ok: true; pseudo: string } | { ok: false; error: PseudoError }>;
@@ -114,5 +149,5 @@ export interface SocialApi {
   /** Demandes reçues, en attente. */
   requests(): Promise<FriendRequest[]>;
   respond(userId: string, accept: boolean): Promise<boolean>;
-  report(r: { targetId: string; messageId?: string; momentId?: string; reason: ReportReason }): Promise<void>;
+  report(r: { targetId: string; messageId?: string; momentId?: string; storyId?: string; reason: ReportReason }): Promise<void>;
 }

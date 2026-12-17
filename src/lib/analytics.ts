@@ -36,6 +36,8 @@ export type EventName =
   | 'purchase_completed'
   | 'paywall_skipped'
   | 'quest_completed'
+  | 'story_posted'
+  | 'story_viewed'
   | 'meal_logged'
   | 'level_up'
   | 'account_deleted'
