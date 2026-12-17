@@ -7,10 +7,12 @@
  * les textes définis une fois pour toutes (listes, catégories…) sont ainsi déjà dans la bonne langue.
  * Changer de langue redémarre l'appli (voir `applyLang`).
  */
+import { ar } from './catalog/ar';
 import { en } from './catalog/en';
+import { es } from './catalog/es';
 import { isLang, pickLang, type Lang } from './index';
 
-const CATALOGS: Partial<Record<Lang, Record<string, string>>> = { en };
+const CATALOGS: Partial<Record<Lang, Record<string, string>>> = { en, es, ar };
 
 const FILE_NAME = 'liberate-lang.txt';
 

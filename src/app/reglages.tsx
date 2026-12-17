@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { Appear } from '@/components/motion';
+import { LanguageSheet } from '@/features/welcome/kit';
+import { DICTS } from '@/i18n';
 import { FOCUS_LABEL, FocusSheet, currentFocusStatus } from '@/features/focus/FocusMode';
 import { Row, Section, Switch } from '@/components/settings';
 import { Txt } from '@/components/ui';
@@ -33,6 +35,7 @@ export default function Reglages() {
   const reset = useApp((s) => s.reset);
   const [armed, setArmed] = useState(false);
   const [focusSheet, setFocusSheet] = useState(false);
+  const [langSheet, setLangSheet] = useState(false);
   // Recalcule l'état d'accès « Ne pas déranger » au retour des réglages du téléphone.
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -42,6 +45,12 @@ export default function Reglages() {
   void tick; // relu à chaque retour dans l'appli
   const focusState = currentFocusStatus(settings.iosFocusSetup);
   const [msg, setMsg] = useState<string | null>(null);
+
+  const leave = async () => {
+    await signOut();
+    reset();
+    router.replace('/intro');
+  };
 
   const del = async () => {
     if (!armed) {
@@ -70,6 +79,21 @@ export default function Reglages() {
         <View style={{ width: 48 }} />
       </View>
       <ScrollView contentContainerStyle={st.body}>
+        <Appear index={0}>
+          <Section title={tr('Compte')}>
+            <Row icon="profile" label={p.prenom || tr('Toi')} sub={p.email || tr('Compte sur cet appareil')} onPress={() => router.push('/edit-profile')} />
+            <Row icon="profile" label={tr('Changer de compte')} sub={tr('Te déconnecte pour te reconnecter avec un autre e-mail.')} onPress={leave} />
+            <Row icon="close" label={tr('Se déconnecter')} onPress={leave} last />
+          </Section>
+        </Appear>
+
+        <Appear index={0}>
+          <Section title={tr('Langue')}>
+            <Row icon="globe" label={tr('Langue de l\'appli')} sub={DICTS[currentLang()].langName} onPress={() => setLangSheet(true)} last />
+          </Section>
+        </Appear>
+        <LanguageSheet visible={langSheet} onClose={() => setLangSheet(false)} />
+
         <Appear index={0}>
           <Section title={tr('Connexions')}>
             <Row icon="link" label={tr('Agenda, Santé, Ne pas déranger')} sub={tr('Ce que Liberate peut faire avec ton téléphone.')} onPress={() => router.push('/connexions')} last />
@@ -140,12 +164,11 @@ export default function Reglages() {
         </Appear>
 
         <Appear index={4}>
-          <Section title={tr('Compte')}>
-            <Row icon="profile" label={tr('Modifier mes réponses')} onPress={() => router.push('/edit-profile')} />
+          <Section title={tr('Abonnement et profil')}>
+            <Row icon="profile" label={tr('Modifier mes réponses')} onPress={() => router.push('/edit-profile')} last={!paywallEnabled} />
             {paywallEnabled ? (
-              <Row icon="trophy" label={premium ? tr('Liberate Premium') : tr('Passer à Premium')} sub={premium ? tr('Abonnement actif') : tr('Scan photo, coach illimité, programmes complets')} onPress={() => router.push('/paywall')} />
+              <Row icon="trophy" label={premium ? tr('Liberate Premium') : tr('Passer à Premium')} sub={premium ? tr('Abonnement actif') : tr('Scan photo, coach illimité, programmes complets')} onPress={() => router.push('/paywall')} last />
             ) : null}
-            <Row icon="close" label={tr('Se déconnecter')} onPress={async () => { await signOut(); reset(); router.replace('/intro'); }} last />
           </Section>
         </Appear>
 
