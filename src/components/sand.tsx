@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { AvatarView, useMyAvatar } from '@/components/avatar';
+import { MyPic } from '@/components/profilePic';
 import { Glyph, type GlyphName } from '@/components/brand';
 import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
@@ -112,9 +112,8 @@ export function MapTile({ size = 52, bg = colors.surface }: { size?: number; bg?
   );
 }
 
-/** En-tête des onglets Sorties et Carte : « À proximité », puis l'avatar qui ouvre le profil. */
+/** En-tête des onglets Sorties et Carte : « À proximité », puis la photo de profil qui ouvre le profil. */
 export function PlaceHeader({ title = tr('À proximité'), subtitle = tr('Autour de toi') }: { title?: string; subtitle?: string }) {
-  const avatar = useMyAvatar();
   return (
     <View style={st.header}>
       <MapTile />
@@ -123,7 +122,7 @@ export function PlaceHeader({ title = tr('À proximité'), subtitle = tr('Autour
         <Txt v="small">{subtitle}</Txt>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
-        <AvatarView config={avatar.config} size={52} ring={{ color: colors.white, width: 2 }} />
+        <MyPic size={52} ring={colors.white} />
       </Pressable>
     </View>
   );

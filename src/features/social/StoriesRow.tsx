@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AvatarView, friendAvatar, useMyAvatar } from '@/components/avatar';
+import { FriendPic, MyPic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { tr } from '@/i18n/tr';
 import { tap } from '@/lib/device';
@@ -15,7 +15,6 @@ const SIZE = 64;
  * Cercle violet : pas encore vue ; petite coupe : il y a une quête validée.
  */
 export function StoriesRow({ mine, friends }: { mine: StoryGroup | null; friends: StoryGroup[] }) {
-  const me = useMyAvatar();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row} style={st.scroll}>
       <View style={st.item}>
@@ -29,7 +28,7 @@ export function StoriesRow({ mine, friends }: { mine: StoryGroup | null; friends
           }}
           style={[st.ring, mine ? st.ringSeen : st.ringNone]}
         >
-          <AvatarView config={me.config} size={SIZE - 8} />
+          <MyPic size={SIZE - 8} showLevel={false} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Publier une story')} onPress={() => (tap(), router.push('/story-new'))} style={st.plus} hitSlop={6}>
           <Glyph name="plus" size={14} color={colors.white} />
@@ -48,7 +47,7 @@ export function StoriesRow({ mine, friends }: { mine: StoryGroup | null; friends
             style={st.item}
           >
             <View style={[st.ring, g.unseen ? st.ringNew : st.ringSeen]}>
-              <AvatarView config={friendAvatar(g.friend?.pseudo ?? name)} size={SIZE - 8} />
+              <FriendPic friend={{ ...(g.friend ?? { prenom: name }), level: null }} size={SIZE - 8} />
             </View>
             {g.hasQuest ? (
               <View style={st.quest}>

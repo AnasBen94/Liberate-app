@@ -36,6 +36,10 @@ Liberate est éditée par Anas Ben Abdallah, en France. Pour toute question sur 
 - **Les fonctions entre amis**, si elles sont activées : ton pseudo, ta liste d'amis, tes moments du jour, tes
   messages, notes vocales et photos sont enregistrés pour être montrés aux amis à qui tu les envoies. Tu peux
   signaler ou bloquer quelqu'un à tout moment. Pour les 15-17 ans, le profil n'est pas trouvable par défaut.
+- **La photo de profil** (facultative) : gardée sur ton téléphone et, si tu as un compte, enregistrée pour être
+  montrée à tes amis acceptés seulement, jamais dans la recherche. Avant d'être affichée, elle est vérifiée
+  automatiquement (contenu choquant, coordonnées) par une IA, côté serveur ; une photo refusée est effacée tout de
+  suite. Tu peux la retirer à tout moment.
 - **Les stories** : visibles par tes amis seulement, pendant 24 heures, puis plus personne d'autre ne peut les
   voir. Ton appli efface ensuite la photo du serveur à sa prochaine ouverture, et la story elle-même est effacée
   au plus tard 7 jours après sa publication. Tu peux supprimer les tiennes à tout moment. Pour les

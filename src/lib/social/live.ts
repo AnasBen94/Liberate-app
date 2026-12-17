@@ -87,7 +87,16 @@ export function liveSocial(me: string): SocialApi {
     async friends() {
       const { data, error } = await db().rpc('my_friends');
       if (error) throw error;
-      return ((data ?? []) as Row[]).map((r): Friend => ({ id: String(r.id), prenom: String(r.prenom ?? ''), pseudo: (r.pseudo as string | null) ?? null }));
+      return ((data ?? []) as Row[]).map(
+        (r): Friend => ({
+          id: String(r.id),
+          prenom: String(r.prenom ?? ''),
+          pseudo: (r.pseudo as string | null) ?? null,
+          photo: (r.photo_path as string | null) ?? null,
+          color: typeof r.color === 'number' ? r.color : null,
+          level: typeof r.level === 'number' ? r.level : null,
+        }),
+      );
     },
 
     async createInvite() {

@@ -206,6 +206,8 @@ interface AppState {
   restoreAccount: (account: RemoteAccount, userId: string) => void;
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
   updateProfile: (p: Profile) => void;
+  /** Photo, couleur ou titre : sans recalculer le plan ni changer le message du coach. */
+  updateIdentity: (patch: Pick<Partial<Profile>, 'photo' | 'photoPath' | 'color' | 'title'>) => void;
   updatePlan: (patch: Partial<Plan>) => void;
   setPaywallResult: (premium: boolean, trialDays: number) => void;
   rollDay: () => void;
@@ -363,6 +365,13 @@ export const useApp = create<AppState>()(
         set({ profile, plan, coach: tr('C\'est noté, {0}. Tes quêtes et ton plan sont à jour.', profile.prenom) });
         const { userId } = get();
         if (userId) void pushProfile(userId, profile, plan);
+      },
+
+      updateIdentity: (patch) => {
+        const profile = { ...get().profile, ...patch };
+        set({ profile });
+        const { userId, plan } = get();
+        if (userId && plan && ('color' in patch || 'title' in patch)) void pushProfile(userId, profile, plan);
       },
 
       updatePlan: (patch) => {
