@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AvatarView, friendAvatar, useMyAvatar } from '@/components/avatar';
+import { FriendPic, MyPic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { MediaImage } from '@/features/social/media';
 import { ReportSheet } from '@/features/social/sheets';
@@ -38,7 +38,6 @@ export default function StoryViewer() {
   const api = useSocial();
   const seen = useApp((s) => s.seenStories);
   const markSeen = useApp((s) => s.markStoriesSeen);
-  const myAvatar = useMyAvatar();
   const [groups, setGroups] = useState<StoryGroup[] | null>(null);
   const [gi, setGi] = useState(0);
   const [si, setSi] = useState(0);
@@ -205,7 +204,7 @@ export default function StoryViewer() {
           ))}
         </View>
         <View style={st.head}>
-          <AvatarView config={mine ? myAvatar.config : friendAvatar(group.friend?.pseudo ?? name)} size={36} />
+          {mine ? <MyPic size={36} /> : <FriendPic friend={group.friend ?? { prenom: name }} size={36} />}
           <View style={{ flex: 1 }}>
             <Text style={st.name}>{name}</Text>
             <Text style={st.meta}>{ago(story.createdAt)}</Text>

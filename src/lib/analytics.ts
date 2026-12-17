@@ -7,7 +7,7 @@ export type EventName =
   | 'intro_page_viewed'
   | 'tracker_logged'
   | 'split_selected'
-  | 'avatar_saved'
+  | 'profile_photo'
   | 'integration_changed'
   | 'week_planned'
   | 'health_imported'

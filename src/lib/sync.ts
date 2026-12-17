@@ -35,9 +35,10 @@ export async function pushProfile(userId: string, p: Profile, plan: Plan) {
       fun: p.fun,
       moral: p.moral,
       notifications: p.notifications,
+      title: p.title ?? null,
     },
     tel: p.tel || null,
-    avatar: p.avatar ?? null,
+    color: p.color ?? 0,
     consent_cgu_at: p.consent.cgu ? p.consent.date : null,
     consent_sante_at: p.consent.sante ? p.consent.date : null,
   });
@@ -143,7 +144,9 @@ export async function pullAccount(userId: string): Promise<RemoteAccount | null>
     moral: { ...base.moral, ...(prefs.moral ?? {}) },
     notifications: prefs.notifications ?? null,
     tel: row.tel ?? '',
-    avatar: row.avatar ?? undefined,
+    color: typeof row.color === 'number' ? row.color : 0,
+    title: prefs.title ?? null,
+    photoPath: row.photo_path ?? null,
     consent: { cgu: !!row.consent_cgu_at, sante: !!row.consent_sante_at, date: row.consent_cgu_at ?? null },
   };
   if (profile.consent.sante) {

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { BadgeGlyph, Glyph } from '@/components/brand';
+import { MyPic } from '@/components/profilePic';
 import { DotGrid, WeekFlames } from '@/components/streak';
 import { Appear } from '@/components/motion';
 import { StageArt } from '@/components/stage';
@@ -63,7 +64,7 @@ export default function Progres() {
         <ScrollView contentContainerStyle={{ paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
           <View style={st.head}>
             <View style={st.headRow}>
-              <View style={st.avatar}><Txt v="h2" style={{ color: colors.brand }}>{(profile.prenom || '?').charAt(0).toUpperCase()}</Txt></View>
+              <MyPic size={60} ring="rgba(255,255,255,0.5)" badge />
               {showStreaks ? (
                 <View style={st.streakPill} accessibilityLabel={tr('Série de {0} jours', streak)}>
                   <Glyph name="flame" size={18} color={colors.white} />

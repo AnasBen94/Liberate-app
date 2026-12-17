@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AvatarView, useMyAvatar } from '@/components/avatar';
 import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
 import { ILLUS_FOR } from '@/components/illustrations';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { Chip } from '@/components/sand';
+import { MyPic } from '@/components/profilePic';
 import { Avatars } from '@/components/social';
 import { QuestTile } from '@/components/quest-tile';
 import { StageArt } from '@/components/stage';
@@ -65,7 +65,8 @@ export default function Today() {
   }, []);
 
   const { quests, session } = useToday();
-  const avatar = useMyAvatar();
+  // Photo proposée seulement quand on a des amis pour la voir.
+  const askPhoto = useApp((s) => !(s.profile.photo || s.profile.photoPath) && s.friendCount > 0);
   // Sans programme importé, la séance guidée suit le split choisi (ou conseillé).
   const training = useTraining();
   const gym = session
@@ -118,10 +119,10 @@ export default function Today() {
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
       <ScrollView ref={scroll} contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
-        {/* En-tête : avatar, bonjour et date, coach */}
+        {/* En-tête : photo de profil, bonjour et date, coach */}
         <View style={st.header}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
-            <AvatarView config={avatar.config} size={54} ring={{ color: colors.white, width: 2 }} />
+            <MyPic size={54} ring={colors.white} />
             {showStreaks && streak > 0 ? (
               <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
                 <Glyph name="flame" size={11} color="#FF7A45" />
@@ -243,13 +244,13 @@ export default function Today() {
           </View>
         </PressableScale>
 
-        {/* Tant que l'avatar est celui tiré du prénom, on propose de le personnaliser. */}
-        {avatar.custom ? null : (
-          <PressableScale accessibilityRole="button" onPress={() => router.push('/avatar')} style={st.avatarCard}>
-            <AvatarView config={avatar.config} size={56} />
+        {/* Sans photo et avec des amis, on propose d'en ajouter une (jamais obligatoire). */}
+        {!askPhoto ? null : (
+          <PressableScale accessibilityRole="button" onPress={() => router.push('/photo')} style={st.avatarCard}>
+            <MyPic size={56} />
             <View style={{ flex: 1 }}>
-              <Txt v="h3">{tr('Crée ton avatar')}</Txt>
-              <Txt v="small" style={{ color: colors.ink }}>{tr('Coiffure, tenue, lunettes… Des objets se débloquent à chaque niveau.')}</Txt>
+              <Txt v="h3">{tr('Ajoute ta photo de profil')}</Txt>
+              <Txt v="small" style={{ color: colors.ink }}>{tr('Tes amis te reconnaîtront tout de suite. C’est facultatif.')}</Txt>
             </View>
             <Glyph name="next" size={22} color={colors.ink} />
           </PressableScale>

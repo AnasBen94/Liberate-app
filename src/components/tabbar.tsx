@@ -11,7 +11,7 @@ import { colors } from '@/theme';
 
 import { Glyph, type GlyphName } from './brand';
 
-/** Onglets affichés, dans l'ordre. Le profil s'ouvre depuis l'avatar, en haut des écrans. */
+/** Onglets affichés, dans l'ordre. Le profil s'ouvre depuis la photo de profil, en haut des écrans. */
 const ORDER = ['index', 'sorties', 'carte', 'amis', 'journal', 'progres'].filter((n) => n !== 'amis' || socialEnabled);
 const ICONS: Record<string, GlyphName> = { index: 'today', sorties: 'compass', carte: 'map', amis: 'users', journal: 'journal', progres: 'progress' };
 /** Avec six onglets, les ronds rétrécissent pour tenir sur un petit écran. */
