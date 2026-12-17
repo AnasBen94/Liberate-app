@@ -31,7 +31,7 @@ Fondateur : Anas Ben Abdallah. Public visé au lancement : 18-25 ans en Île-de-
 
 - **Quêtes quotidiennes** dans 4 domaines : Corps (salle, calories, sommeil), Esprit (apprentissage, moral), Liens (famille, amis, couple), Fun (sorties, déconnexion). Elles donnent de l'XP, des coffres et des badges, et font avancer les niveaux.
 - **Série** avec gels de série et paliers. Un mineur reçoit 2 gels par semaine.
-- **Photo de profil** (l'avatar Notionists a été retiré, PR #17) : photo prise ou choisie, recadrée, compressée en 512 px, vérifiée par IA côté serveur (fonction `profile-photo`), visible des amis seulement. Sans photo : initiale sur une couleur. Le cadre autour montre l'étape (œuf, chenille, cocon, papillon, légendaire). Couleurs et titres se débloquent par niveau.
+- **Photo de profil** (l'avatar Notionists a été retiré, PR #18) : photo prise ou choisie, recadrée, compressée en 512 px, vérifiée par IA côté serveur (fonction `profile-photo`), visible des amis seulement. Sans photo : initiale sur une couleur. Le cadre autour montre l'étape (œuf, chenille, cocon, papillon, légendaire). Couleurs et titres se débloquent par niveau.
 - **Journal** : sommeil, pas, eau, calories, humeur, temps d'écran et suivis perso. Apple Santé et Health Connect sont optionnels.
 - **Plan perso** à l'inscription : calories, macros, coucher, séances par semaine.
 - **Salle** : splits (Full body, Upper/Lower, PPL, Arnold…), séances guidées avec charges et repos, plus de 100 exercices, et « Ne pas déranger » pendant les séances.
@@ -49,7 +49,7 @@ Fondateur : Anas Ben Abdallah. Public visé au lancement : 18-25 ans en Île-de-
 |---|---|---|
 | #12, #13, #14, #15 | fusionnées | carte, avatars Notionists, catégorie Sport, traduction anglaise |
 | **#16** `stories` | **ouverte** | stories de 24 h, série masquable, réglages 15-17 ans (détails §6) |
-| **#17** `profile-photo` | **ouverte** (sur #16) | photo de profil à la place des avatars |
+| **#18** `profile-photo` | **ouverte** (sur #16) | photo de profil à la place des avatars |
 | **#11** `supabase-hardening` | **ouverte** | fonctions réservées aux utilisateurs connectés. À fusionner seulement sur demande explicite d'Anas. |
 
 Règles de travail :
