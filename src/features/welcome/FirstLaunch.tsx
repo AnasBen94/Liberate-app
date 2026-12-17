@@ -33,7 +33,7 @@ import { enableReminders } from '../notifications/scheduler';
 import { DemoCard, DemoOutcome, WelcomeArt } from './art';
 import { DOMAIN_KEY, GOAL_CONTENT, questTitle, withName } from './content';
 import { SurveyStep } from './Survey';
-import { SURVEY_PARTS, isSurveyPart, suggestGoals, type SurveyPart } from '@/lib/survey';
+import { isSurveyPart, partFlow, suggestGoals, type SurveyPart } from '@/lib/survey';
 import { tr } from '@/i18n/tr';
 import { EASE_IN_OUT, EASE_OUT, Footer, LanguageChip, LanguageSheet, MOTION, PrimaryButton, StepTitle, TextButton, TopBar, itemEnter, screenEnter, selectEnter } from './kit';
 
@@ -85,7 +85,7 @@ export function FirstLaunch() {
       lastNav.current = now;
       Keyboard.dismiss();
       setDir(d);
-      if (isSurveyPart(to)) setSub(d === 1 ? 0 : SURVEY_PARTS.find((p) => p.id === to)!.questions.length - 1);
+      if (isSurveyPart(to)) setSub(d === 1 ? 0 : partFlow(to, useApp.getState().firstRun.draft.survey ?? {}).length);
       setStep(to);
       setFirstRun({ step: to });
     },
