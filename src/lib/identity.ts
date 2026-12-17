@@ -1,0 +1,133 @@
+/**
+ * Identité visuelle sans avatar : une photo de profil, ou une silhouette neutre sur une couleur, avec
+ * le symbole de progression (œuf → chenille → cocon → papillon → légende) en cadre autour.
+ * Les récompenses cosmétiques sont gratuites et suivent toujours une vraie action (une montée de niveau) :
+ * couleurs de profil et titres. Rien ne s'achète.
+ */
+import { tr } from '@/i18n/tr';
+
+/** Couleurs de profil : 4 dès le départ, les autres débloquées par niveau. */
+export const PROFILE_COLORS: { color: string; level: number }[] = [
+  { color: '#C9C2F2', level: 1 }, // lilas
+  { color: '#BFE3D0', level: 1 }, // menthe
+  { color: '#FFD3B6', level: 1 }, // pêche
+  { color: '#BFD7F5', level: 1 }, // ciel
+  { color: '#F6C1D3', level: 3 }, // rose
+  { color: '#FBE3A1', level: 3 }, // citron
+  { color: '#8FD3C8', level: 5 }, // lagon
+  { color: '#F4A88E', level: 5 }, // corail
+  { color: '#7E6CF2', level: 7 }, // violet vif
+  { color: '#2E8B57', level: 7 }, // forêt
+  { color: '#1F2433', level: 9 }, // nuit
+  { color: '#D99A00', level: 10 }, // or
+];
+
+export const colorAt = (i: number | null | undefined) => PROFILE_COLORS[i ?? 0]?.color ?? PROFILE_COLORS[0].color;
+export const colorUnlocked = (i: number, level: number) => (PROFILE_COLORS[i]?.level ?? 99) <= level;
+
+/** Couleur par défaut d'un ami : toujours la même pour un même nom, parmi les couleurs de départ. */
+export function colorFor(seed: string): number {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 4;
+}
+
+/** Première lettre affichable d'un prénom (sans espace ni ponctuation), en majuscule. */
+export function initial(name: string | null | undefined): string {
+  const m = (name ?? '').trim().match(/\p{L}|\p{N}/u);
+  return m ? m[0].toLocaleUpperCase() : '';
+}
+
+export type Stage = 'egg' | 'caterpillar' | 'cocoon' | 'butterfly' | 'legend';
+
+/** Symbole de progression du niveau (10 niveaux). */
+export function stageOf(level: number): Stage {
+  if (level <= 1) return 'egg';
+  if (level <= 4) return 'caterpillar';
+  if (level <= 6) return 'cocoon';
+  if (level <= 9) return 'butterfly';
+  return 'legend';
+}
+
+/** Couleur du cadre de niveau autour de la photo. */
+export const STAGE_RING: Record<Stage, string> = {
+  egg: '#D9D6E8',
+  caterpillar: '#8CC63F',
+  cocoon: '#C08A4E',
+  butterfly: '#7C39D6',
+  legend: '#D99A00',
+};
+
+export const stageLabel = (s: Stage) =>
+  ({ egg: tr('Œuf'), caterpillar: tr('Chenille'), cocoon: tr('Cocon'), butterfly: tr('Papillon'), legend: tr('Légendaire') })[s];
+
+/** Titres, un par niveau, neutres et gagnés en progressant. */
+export const TITLES: { id: string; level: number; label: () => string }[] = [
+  { id: 'depart', level: 1, label: () => tr('Nouveau départ') },
+  { id: 'curieux', level: 2, label: () => tr('Esprit curieux') },
+  { id: 'matin', level: 3, label: () => tr('Énergie du matin') },
+  { id: 'tranquille', level: 4, label: () => tr('Force tranquille') },
+  { id: 'equipe', level: 5, label: () => tr('Cœur d’équipe') },
+  { id: 'decouverte', level: 6, label: () => tr('Soif de découverte') },
+  { id: 'pilier', level: 7, label: () => tr('Pilier du quotidien') },
+  { id: 'vraie-vie', level: 8, label: () => tr('Vraie vie') },
+  { id: 'envol', level: 9, label: () => tr('Envol') },
+  { id: 'legende', level: 10, label: () => tr('Légende vivante') },
+];
+
+export const titleUnlocked = (id: string, level: number) => (TITLES.find((t) => t.id === id)?.level ?? 99) <= level;
+
+/** Titre affiché : celui choisi s'il est débloqué, sinon le dernier débloqué. */
+export function titleFor(id: string | null | undefined, level: number): string {
+  const chosen = TITLES.find((t) => t.id === id && t.level <= level);
+  const best = [...TITLES].reverse().find((t) => t.level <= level) ?? TITLES[0];
+  return (chosen ?? best).label();
+}
+
+/** Ce qu'une montée de niveau débloque, pour l'écran de niveau. */
+export function unlocksAt(level: number): { kind: 'stage' | 'color' | 'title'; label: string; color?: string }[] {
+  const out: { kind: 'stage' | 'color' | 'title'; label: string; color?: string }[] = [];
+  if (level > 1 && stageOf(level) !== stageOf(level - 1)) out.push({ kind: 'stage', label: tr('Cadre {0}', stageLabel(stageOf(level))) });
+  for (const c of PROFILE_COLORS) if (c.level === level && level > 1) out.push({ kind: 'color', label: tr('Nouvelle couleur'), color: c.color });
+  const t = TITLES.find((x) => x.level === level && level > 1);
+  if (t) out.push({ kind: 'title', label: tr('Titre « {0} »', t.label()) });
+  return out;
+}
+
+/** Accès à la caméra : ce que l'appli doit faire selon la réponse du téléphone. */
+export type PermissionOutcome = 'granted' | 'ask' | 'settings';
+export function permissionOutcome(p: { granted: boolean; canAskAgain: boolean }): PermissionOutcome {
+  if (p.granted) return 'granted';
+  return p.canAskAgain ? 'ask' : 'settings';
+}
+
+/** Raison d'un refus de la photo (modération, réseau…) en une phrase pour la personne. */
+export function photoErrorText(reason: string): string {
+  switch (reason) {
+    case 'nudity':
+    case 'violence':
+    case 'weapon':
+    case 'drugs':
+    case 'hate':
+    case 'text':
+    case 'contact':
+    case 'refused':
+      return tr('Cette photo ne peut pas être utilisée comme photo de profil. Choisis-en une autre.');
+    case 'quota':
+      return tr('Tu as changé de photo plusieurs fois aujourd’hui. Réessaie demain.');
+    case 'too_big':
+    case 'format':
+      return tr('Cette photo n’a pas pu être lue. Essaie avec une autre.');
+    case 'unavailable':
+      return tr('La vérification des photos est indisponible. Réessaie dans un moment.');
+    case 'settings':
+      return tr('L’appareil photo est bloqué pour Liberate. Autorise-le dans les réglages du téléphone.');
+    case 'denied':
+      return tr('Sans accès à l’appareil photo, choisis plutôt une photo dans ta galerie.');
+    default:
+      return tr('La photo n’a pas pu être envoyée. Vérifie ta connexion.');
+  }
+}
+
+/** Nom du fichier déposé pour vérification (le serveur n'accepte que ce format). */
+export const uploadName = (now = Date.now(), rnd = Math.random()) => `upload-${now}-${Math.floor(rnd * 1e6)}.jpg`;

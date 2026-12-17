@@ -22,7 +22,7 @@ import { PressableScale } from '@/components/motion';
 import { StageArt, stageKind } from '@/components/stage';
 import { Txt } from '@/components/ui';
 import { success } from '@/lib/device';
-import { unlocksAt } from '@/lib/avatar';
+import { unlocksAt } from '@/lib/identity';
 import { MAX_LEVEL, STAGES, stageName } from '@/lib/progression';
 import { colors, fonts } from '@/theme';
 import { bouncy } from '@/theme/motion';
@@ -112,10 +112,11 @@ export default function LevelUp() {
 
         {unlocked.length ? (
           <Animated.View entering={FadeInDown.delay(1300).duration(500).reduceMotion(ReduceMotion.System)} style={st.unlocks}>
-            <Txt v="label" style={st.unlockTitle}>{tr('Débloqué pour ton avatar')}</Txt>
+            <Txt v="label" style={st.unlockTitle}>{tr('Débloqué pour ton profil')}</Txt>
             <View style={st.unlockRow}>
               {unlocked.map((u) => (
-                <View key={u.category + u.label} style={st.unlockChip}>
+                <View key={u.kind + u.label + (u.color ?? '')} style={[st.unlockChip, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+                  {u.color ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: u.color, borderWidth: 1, borderColor: colors.white }} /> : null}
                   <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{u.label}</Txt>
                 </View>
               ))}
@@ -128,8 +129,8 @@ export default function LevelUp() {
             <Txt v="label" style={{ color: colors.dark, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Continuer')}</Txt>
           </PressableScale>
           {unlocked.length ? (
-            <PressableScale accessibilityRole="button" onPress={() => router.replace('/avatar')} style={st.secondary}>
-              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Essayer sur mon avatar')}</Txt>
+            <PressableScale accessibilityRole="button" onPress={() => router.replace('/photo')} style={st.secondary}>
+              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Choisir mon style')}</Txt>
             </PressableScale>
           ) : null}
         </Animated.View>

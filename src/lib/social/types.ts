@@ -4,6 +4,10 @@ export interface Friend {
   id: string;
   prenom: string;
   pseudo?: string | null;
+  /** Photo vérifiée (chemin dans le stockage), couleur de profil et niveau, pour sa photo et son cadre. */
+  photo?: string | null;
+  color?: number | null;
+  level?: number | null;
   /** Ami fictif de l'aperçu (mode démo, sans serveur). */
   demo?: boolean;
 }

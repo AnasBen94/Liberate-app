@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AvatarView, friendAvatar } from '@/components/avatar';
+import { FriendPic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { MediaImage, VoiceBubble, takePhoto } from '@/features/social/media';
@@ -150,7 +150,7 @@ export default function Chat() {
           <GlassBg />
           <Glyph name="back" size={22} />
         </Pressable>
-        <AvatarView config={friendAvatar(friend.pseudo ?? title)} size={40} />
+        <FriendPic friend={friend} size={40} />
         <View style={{ flex: 1 }}>
           <Text accessibilityRole="header" style={st.name}>{title}</Text>
           {friend.demo ? <Text style={st.demo}>{tr('Ami fictif (aperçu)')}</Text> : null}

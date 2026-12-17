@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AvatarView, friendAvatar } from '@/components/avatar';
+import { ProfilePic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { Switch } from '@/components/settings';
 import { success, tap, warn } from '@/lib/device';
@@ -269,7 +269,7 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
             const label = state === 'none' ? tr('Ajouter') : state === 'sent' ? tr('Envoyée') : state === 'received' ? tr('Accepter') : tr('Ami');
             return (
               <View key={u.id} style={st.resultRow}>
-                <AvatarView config={friendAvatar(u.pseudo)} size={40} />
+                <ProfilePic name={u.pseudo} size={40} />
                 <Text style={[st.reasonText, { flex: 1 }]} numberOfLines={1}>@{u.pseudo}</Text>
                 <Pressable
                   accessibilityRole="button"
