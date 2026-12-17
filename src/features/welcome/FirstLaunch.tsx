@@ -32,8 +32,10 @@ import { enableReminders } from '../notifications/scheduler';
 
 import { DemoCard, DemoOutcome, WelcomeArt } from './art';
 import { DOMAIN_KEY, GOAL_CONTENT, questTitle, withName } from './content';
-import { EASE_IN_OUT, EASE_OUT, Footer, LanguageChip, LanguageSheet, MOTION, PrimaryButton, StepTitle, TextButton, TopBar, itemEnter, screenEnter, selectEnter } from './kit';
+import { SurveyStep } from './Survey';
+import { SURVEY_PARTS, isSurveyPart, suggestGoals, type SurveyPart } from '@/lib/survey';
 import { tr } from '@/i18n/tr';
+import { EASE_IN_OUT, EASE_OUT, Footer, LanguageChip, LanguageSheet, MOTION, PrimaryButton, StepTitle, TextButton, TopBar, itemEnter, screenEnter, selectEnter } from './kit';
 
 /**
  * Premier lancement : révélation de la marque, accueil, démo, trois questions, aperçu de la journée,
@@ -58,6 +60,8 @@ export function FirstLaunch() {
   const [langOpen, setLangOpen] = useState(false);
   const [swipeLock, setSwipeLock] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // Mini-volet affiché dans une partie du questionnaire (une question par écran).
+  const [sub, setSub] = useState(0);
   const lastNav = useRef(0);
 
   useEffect(() => {
@@ -81,6 +85,7 @@ export function FirstLaunch() {
       lastNav.current = now;
       Keyboard.dismiss();
       setDir(d);
+      if (isSurveyPart(to)) setSub(d === 1 ? 0 : SURVEY_PARTS.find((p) => p.id === to)!.questions.length - 1);
       setStep(to);
       setFirstRun({ step: to });
     },
@@ -121,12 +126,13 @@ export function FirstLaunch() {
   );
 
   const back = useCallback(() => {
+    if (isSurveyPart(step) && sub > 0) return setSub(sub - 1);
     if (step === 'signin') return go('welcome', -1);
     if (step === 'signinCode') return go('signin', -1);
     const list = firstSteps(useApp.getState().firstRun.draft, { accounts: ACCOUNTS });
     const i = list.indexOf(step);
     if (i > 0) go(list[i - 1], -1);
-  }, [go, step]);
+  }, [go, step, sub]);
 
   // Bouton retour d'Android : étape précédente ; sur l'accueil, comportement normal du système.
   useEffect(() => {
@@ -153,7 +159,7 @@ export function FirstLaunch() {
   const skipIntro = () => {
     track('onboarding_started', { lang });
     track('onboarding_step_skipped', { step: 'demo' });
-    go('goals', 1);
+    go('health', 1);
   };
   const signIn = () => {
     track('onboarding_started', { lang, signin: true });
@@ -162,8 +168,41 @@ export function FirstLaunch() {
 
   const head = { onBack: back, progress: index <= 0 ? 0 : index / Math.max(1, steps.length - 1), total: steps.length - 1, index: Math.max(1, index) };
 
+  /** Fin du questionnaire : objectifs présélectionnés d'après les réponses, si rien n'est encore choisi. */
+  const leaveSurvey = (from: SurveyPart, skipped: boolean) => {
+    if (from === 'focus') {
+      const d = useApp.getState().firstRun.draft;
+      const goals = suggestGoals(d.survey ?? {});
+      if (!d.goals.length && goals.length) {
+        setDraft({ goals });
+        setNotice(tr('On a présélectionné tes objectifs d\'après tes réponses. Change-les si tu veux.'));
+      }
+    }
+    advance(from, skipped ? { skipped: true } : { props: { answered: Object.keys(useApp.getState().firstRun.draft.survey ?? {}).length } });
+  };
+
   let body: ReactNode;
   switch (step) {
+    case 'health':
+    case 'social':
+    case 'focus': {
+      const part = step;
+      body = (
+        <>
+          <Head {...head} onSkip={() => leaveSurvey(part, true)} />
+          <SurveyStep
+            key={part}
+            part={part}
+            sub={sub}
+            answers={draft.survey ?? {}}
+            onChange={(survey) => setDraft({ survey })}
+            onSub={setSub}
+            onDone={() => leaveSurvey(part, false)}
+          />
+        </>
+      );
+      break;
+    }
     case 'welcome':
       body = <Welcome onStart={start} onSkip={skipIntro} onSignIn={ACCOUNTS ? signIn : undefined} onLang={() => setLangOpen(true)} revealing={reveal} />;
       break;

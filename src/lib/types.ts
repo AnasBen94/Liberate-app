@@ -58,6 +58,8 @@ export interface Profile {
   healthConnect: 'oui' | 'plus-tard' | null;
   notifications: boolean | null;
   consent: { cgu: boolean; sante: boolean; date: string | null };
+  /** Réponses au questionnaire du premier lancement (santé, social, focus). */
+  survey?: Record<string, string[]>;
 }
 
 export interface Plan {

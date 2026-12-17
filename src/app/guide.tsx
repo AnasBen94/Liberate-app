@@ -40,7 +40,7 @@ const ALL_PAGES: Page[] = [
     tint: '#B3CCFF',
     title: tr('Une action à la fois'),
     text: tr('Chaque jour, l\'accueil te propose ta prochaine action, tout en haut.'),
-    points: [tr('« J\'y vais » lance la quête et son minuteur'), tr('« Une autre » si celle-ci ne te va pas'), tr('Le coach répond à tes questions, en haut à droite')],
+    points: [tr('« J\'y vais » lance la quête et son minuteur'), tr('« Une autre » si celle-ci ne te va pas'), tr('Tes autres quêtes du jour sont juste en dessous')],
   },
   {
     tab: 'index',
@@ -51,12 +51,28 @@ const ALL_PAGES: Page[] = [
     points: [tr('Tu gagnes des XP et ta série avance'), tr('Parfois, un coffre s\'ouvre avec une surprise'), tr('Défi du jour : 3 quêtes. Un gel peut sauver ta série')],
   },
   {
+    tab: 'index',
+    icon: 'spark',
+    tint: '#F1E9FC',
+    title: tr('Ton coach'),
+    text: tr('Le bouton violet en haut de l\'accueil ouvre ton coach.'),
+    points: [tr('Il connaît tes objectifs et ton plan'), tr('Demande-lui une idée de quête ou un conseil'), tr('Il te répond dans la langue de l\'appli')],
+  },
+  {
     tab: 'amis',
     icon: 'users',
     tint: '#F8B4EE',
     title: tr('Tes amis, dès le début'),
     text: tr('L\'onglet Amis est dans la barre du bas. Ajoute quelqu\'un avec son pseudo ou un code.'),
-    points: [tr('Partagez vos quêtes réussies'), tr('Des stories entre amis seulement, 24 h'), tr('Messages privés, et tu peux bloquer ou signaler')],
+    points: [tr('Vos discussions privées au même endroit'), tr('Tu acceptes qui tu veux comme ami'), tr('Tu peux bloquer ou signaler à tout moment')],
+  },
+  {
+    tab: 'amis',
+    icon: 'camera',
+    tint: '#FFD9CF',
+    title: tr('Stories entre amis'),
+    text: tr('Après une quête réussie, partage le moment avec tes amis.'),
+    points: [tr('Une story de quête rapporte des XP'), tr('Seuls tes amis la voient, pendant 24 h'), tr('Leurs réactions arrivent en message privé')],
   },
   {
     tab: 'carte',
@@ -67,18 +83,35 @@ const ALL_PAGES: Page[] = [
     points: [tr('Touche un lieu pour l\'itinéraire ou le partager'), tr('« Voir les sorties » pour les événements'), tr('Idéal pour trouver ta prochaine sortie')],
   },
   {
+    tab: 'journal',
+    icon: 'journal',
+    tint: '#B3CCFF',
+    title: tr('Ton journal'),
+    text: tr('Le Journal garde ton suivi, selon tes objectifs.'),
+    points: [tr('Choisis un suivi en haut : sommeil, eau, humeur…'), tr('Ajoute une valeur en quelques secondes'), tr('Ta semaine en un coup d\'œil')],
+  },
+  {
     tab: 'progres',
     icon: 'progress',
     tint: '#C3B3FF',
     title: tr('Regarde-toi progresser'),
-    text: tr('Le Journal garde ton suivi : sommeil, eau, humeur, séances. Progrès montre ton chemin.'),
+    text: tr('Progrès montre ton chemin, jour après jour.'),
     points: [tr('De l\'œuf au papillon, niveau après niveau'), tr('Des badges pour ce que tu as vraiment fait'), tr('Un bilan pour voir ta semaine')],
+  },
+  {
+    tab: 'index',
+    icon: 'settings',
+    tint: '#E6E3DE',
+    title: tr('Ton profil et tes réglages'),
+    text: tr('Touche ta photo en haut de l\'accueil pour ouvrir ton profil.'),
+    points: [tr('Change ta photo, ta couleur et ton titre'), tr('Choisis l\'heure de ton rappel du jour'), tr('Revois cette visite dans Réglages')],
   },
 ];
 const PAGES = ALL_PAGES.filter((p) => p.tab !== 'amis' || socialEnabled);
 
 /**
- * Visite guidée : 5 écrans courts qui montrent à quoi sert chaque onglet et où il se trouve.
+ * Visite guidée complète : un écran court par fonction (accueil, quêtes, coach, amis, stories, carte,
+ * journal, progrès, profil), avec l'onglet où la trouver.
  * S'ouvre une seule fois après l'inscription ; on peut la revoir depuis Réglages.
  */
 export default function Guide() {
