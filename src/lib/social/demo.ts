@@ -1,4 +1,5 @@
 import { tr } from '@/i18n/tr';
+import { DEFAULT_MEMOJI } from '@/lib/memoji';
 
 import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, Story, TodayMoments } from './types';
 
@@ -18,8 +19,8 @@ const IMG = {
 };
 
 let friends: Friend[] = [
-  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, demo: true },
-  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, demo: true },
+  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, picMode: 'avatar', memoji: { ...DEFAULT_MEMOJI, hair: 'long', hairColor: 2, skin: 1, eyes: 'lashes', mouth: 'grin', top: 7 }, demo: true },
+  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, picMode: 'avatar', memoji: { ...DEFAULT_MEMOJI, hair: 'curly', hairColor: 0, skin: 3, beard: 'stubble', top: 3 }, demo: true },
   { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', color: 1, level: 5, demo: true },
 ];
 

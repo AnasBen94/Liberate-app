@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
+import { MemojiView } from '@/components/memoji';
 import { photoUrl } from '@/features/profile/photo';
+import { effectiveMode, type Memoji, type PicMode } from '@/lib/memoji';
 import { STAGE_RING, colorAt, colorFor, initial, stageOf, type Stage } from '@/lib/identity';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
@@ -71,11 +73,15 @@ function Silhouette({ size }: { size: number }) {
 }
 
 /**
- * Photo de profil ronde. Sans photo : l'initiale (ou une silhouette) sur la couleur de profil.
+ * Photo de profil ronde : l'avatar, la photo ou l'initiale (ou une silhouette) sur la couleur de profil,
+ * selon le choix de la personne (`mode`). Sans choix : la photo s'il y en a une, sinon l'initiale.
  * Avec un niveau : un cadre à la couleur de l'étape et, si `badge`, le symbole de l'étape en bas à droite.
  */
 export function ProfilePic({
   uri,
+  hasPhoto,
+  mode,
+  memoji,
   name,
   color,
   level,
@@ -85,6 +91,10 @@ export function ProfilePic({
   style,
 }: {
   uri?: string | null;
+  /** Une photo existe (même si son adresse n'est pas encore chargée). Par défaut : `uri` présent. */
+  hasPhoto?: boolean;
+  mode?: PicMode | null;
+  memoji?: Memoji | null;
   name?: string | null;
   color?: number | null;
   level?: number;
@@ -98,6 +108,7 @@ export function ProfilePic({
   const frame = stage ? Math.max(2, Math.round(size * 0.05)) : 0;
   const inner = size - frame * 2 - (ring ? 4 : 0);
   const letter = initial(name);
+  const show = effectiveMode(mode, { photo: hasPhoto ?? !!uri, memoji: !!memoji });
   const bg = colorAt(color ?? (name ? colorFor(name) : 0));
   const badgeSize = Math.max(16, Math.round(size * 0.32));
   return (
@@ -111,8 +122,10 @@ export function ProfilePic({
         ]}
       >
         <View style={[st.inner, { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: bg }]}>
-          {uri ? (
-            <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />
+          {show === 'avatar' && memoji ? (
+            <MemojiView memoji={memoji} size={inner} />
+          ) : show === 'photo' ? (
+            uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} /> : null
           ) : letter ? (
             <Text style={[st.letter, { fontSize: inner * 0.42 }]}>{letter}</Text>
           ) : (
@@ -129,18 +142,21 @@ export function ProfilePic({
   );
 }
 
-/** Ma photo : celle du téléphone, sinon celle du serveur (nouveau téléphone), sinon l'initiale. */
+/** Mon image : mon avatar, ma photo (celle du téléphone, sinon celle du serveur) ou mon initiale, selon mon choix. */
 export function MyPic(props: { size: number; badge?: boolean; ring?: string; style?: StyleProp<ViewStyle>; showLevel?: boolean }) {
   const photo = useApp((s) => s.profile.photo);
   const photoPath = useApp((s) => s.profile.photoPath);
   const prenom = useApp((s) => s.profile.prenom);
   const color = useApp((s) => s.profile.color);
   const level = useApp((s) => s.level);
-  const remote = useRemotePhoto(photo ? null : photoPath);
-  return <ProfilePic {...props} uri={photo || remote} name={prenom} color={color ?? 0} level={props.showLevel === false ? undefined : level} />;
+  const picMode = useApp((s) => s.profile.picMode);
+  const memoji = useApp((s) => s.profile.memoji);
+  const wantsPhoto = effectiveMode(picMode, { photo: !!(photo || photoPath), memoji: !!memoji }) === 'photo';
+  const remote = useRemotePhoto(photo || !wantsPhoto ? null : photoPath);
+  return <ProfilePic {...props} uri={photo || remote} hasPhoto={!!(photo || photoPath)} mode={picMode} memoji={memoji} name={prenom} color={color ?? 0} level={props.showLevel === false ? undefined : level} />;
 }
 
-/** Photo d'un ami : vérifiée et visible seulement entre amis. Sinon, son initiale sur sa couleur. */
+/** Image d'un ami : son avatar, sa photo (vérifiée, visible seulement entre amis) ou son initiale, selon son choix. */
 export function FriendPic({
   friend,
   size,
@@ -148,17 +164,21 @@ export function FriendPic({
   ring,
   style,
 }: {
-  friend: { prenom?: string | null; pseudo?: string | null; photo?: string | null; color?: number | null; level?: number | null };
+  friend: { prenom?: string | null; pseudo?: string | null; photo?: string | null; color?: number | null; level?: number | null; picMode?: PicMode | null; memoji?: Memoji | null };
   size: number;
   badge?: boolean;
   ring?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  const uri = useRemotePhoto(friend.photo);
+  const wantsPhoto = effectiveMode(friend.picMode, { photo: !!friend.photo, memoji: !!friend.memoji }) === 'photo';
+  const uri = useRemotePhoto(wantsPhoto ? friend.photo : null);
   const name = friend.prenom || friend.pseudo || '';
   return (
     <ProfilePic
       uri={uri}
+      hasPhoto={!!friend.photo}
+      mode={friend.picMode}
+      memoji={friend.memoji}
       name={name}
       color={friend.color ?? colorFor(friend.pseudo ?? name)}
       level={friend.level ?? undefined}
