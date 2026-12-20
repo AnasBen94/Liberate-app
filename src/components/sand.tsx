@@ -112,7 +112,7 @@ export function MapTile({ size = 52, bg = colors.surface }: { size?: number; bg?
   );
 }
 
-/** En-tête des onglets Sorties et Carte : « À proximité », puis la photo de profil qui ouvre le profil. */
+/** En-tête des onglets Sorties et Carte : « À proximité », puis la photo de profil qui ouvre « Mon espace ». */
 export function PlaceHeader({ title = tr('À proximité'), subtitle = tr('Autour de toi') }: { title?: string; subtitle?: string }) {
   return (
     <View style={st.header}>
@@ -121,7 +121,7 @@ export function PlaceHeader({ title = tr('À proximité'), subtitle = tr('Autour
         <Txt v="h3" style={{ fontSize: 20, lineHeight: 26 }} accessibilityRole="header">{title}</Txt>
         <Txt v="small">{subtitle}</Txt>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Mon espace : profil, personnalisation et paramètres')} onPress={() => router.push('/moi')}>
         <MyPic size={52} ring={colors.white} />
       </Pressable>
     </View>
