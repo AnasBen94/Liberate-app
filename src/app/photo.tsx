@@ -10,12 +10,13 @@ import { deleteLocalPhoto, openPhoneSettings, pickProfilePhoto, removeProfilePho
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { success, tap, warn } from '@/lib/device';
+import { effectiveMode, type PicMode } from '@/lib/memoji';
 import { PROFILE_COLORS, TITLES, colorUnlocked, photoErrorText, stageLabel, stageOf, titleFor } from '@/lib/identity';
 import { isMinorProfile, useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
 /**
- * Photo et style : photo de profil (ou initiale sur une couleur), couleur et titre. Les couleurs et
+ * Photo et style : ce qui s'affiche (avatar façon Memoji, photo ou initiale sur une couleur), couleur et titre. Les couleurs et
  * titres se débloquent en montant de niveau ; rien ne s'achète.
  */
 export default function PhotoScreen() {
@@ -27,6 +28,19 @@ export default function PhotoScreen() {
   const [busy, setBusy] = useState<null | 'check' | 'remove'>(null);
   const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
   const hasPhoto = !!(profile.photo || profile.photoPath);
+  // Le choix affiché : celui enregistré, sinon ce que voient les amis aujourd'hui.
+  const mode: PicMode = profile.picMode ?? effectiveMode(null, { photo: hasPhoto, memoji: !!profile.memoji });
+
+  const chooseMode = (m: PicMode) => {
+    tap();
+    setError(null);
+    if (m === 'avatar' && !profile.memoji) {
+      router.push('/avatar');
+      return;
+    }
+    updateIdentity({ picMode: m });
+    track('pic_mode', { mode: m });
+  };
 
   const choose = async (from: 'camera' | 'library') => {
     tap();
@@ -50,7 +64,7 @@ export default function PhotoScreen() {
       return;
     }
     deleteLocalPhoto(profile.photo);
-    updateIdentity({ photo: picked.uri, photoPath: res.path });
+    updateIdentity({ photo: picked.uri, photoPath: res.path, picMode: 'photo' });
     success();
     track('profile_photo', { result: 'ok' });
   };
@@ -90,6 +104,36 @@ export default function PhotoScreen() {
           <Txt v="small">{tr('Cadre {0} · niveau {1}', stageLabel(stage), level)}</Txt>
         </View>
 
+        <View style={st.modes} accessibilityRole="radiogroup" accessibilityLabel={tr('Ce que voient tes amis')}>
+          {([
+            ['avatar', tr('Avatar')],
+            ['photo', tr('Photo')],
+            ['initial', tr('Initiale')],
+          ] as const).map(([m, label]) => {
+            const on = mode === m;
+            return (
+              <Pressable key={m} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => chooseMode(m)} style={[st.mode, on && st.modeOn]}>
+                <Text style={[st.modeText, on && { color: colors.white }]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {mode === 'avatar' ? (
+          <View style={{ gap: 10 }}>
+            <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar'))} style={st.primary}>
+              <Glyph name="pencil" size={20} color={colors.white} />
+              <Text style={st.primaryText}>{profile.memoji ? tr('Modifier mon avatar') : tr('Créer mon avatar')}</Text>
+            </Pressable>
+            <Txt v="small" style={{ color: colors.muted }}>{tr('Un visage dessiné, à ton image ou pas. Seul le dessin est partagé avec tes amis.')}</Txt>
+          </View>
+        ) : null}
+
+        {mode === 'initial' ? (
+          <Txt v="small" style={{ color: colors.muted }}>{tr('Ton initiale sur ta couleur, avec ton cadre de niveau. Simple et discret.')}</Txt>
+        ) : null}
+
+        {mode === 'photo' ? (
         <View style={{ gap: 10 }}>
           <Pressable accessibilityRole="button" disabled={!!busy} onPress={() => void choose('camera')} style={[st.primary, busy && { opacity: 0.5 }]}>
             <Glyph name="camera" size={20} color={colors.white} />
@@ -126,10 +170,11 @@ export default function PhotoScreen() {
               : tr('Ta photo n’est visible que par tes amis. Elle est vérifiée automatiquement avant d’être affichée.')}
           </Txt>
         </View>
+        ) : null}
 
         <View style={{ gap: 10 }}>
           <Txt v="h3">{tr('Couleur')}</Txt>
-          <Txt v="small" style={{ color: colors.muted }}>{tr('Le fond de ton initiale quand tu n’as pas de photo.')}</Txt>
+          <Txt v="small" style={{ color: colors.muted }}>{tr('Le fond de ton avatar ou de ton initiale.')}</Txt>
           <View style={st.colors}>
             {PROFILE_COLORS.map((c, i) => {
               const open = colorUnlocked(i, level);
@@ -196,6 +241,10 @@ const st = StyleSheet.create({
   swatchOn: { borderWidth: 3, borderColor: colors.ink },
   lock: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  modes: { flexDirection: 'row', backgroundColor: colors.field, borderRadius: 999, padding: 4, gap: 4 },
+  mode: { flex: 1, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  modeOn: { backgroundColor: colors.dark },
+  modeText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   chip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
   chipOn: { backgroundColor: colors.dark, borderColor: colors.dark },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },

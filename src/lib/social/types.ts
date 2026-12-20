@@ -1,3 +1,5 @@
+import type { Memoji, PicMode } from '@/lib/memoji';
+
 /** Amis, discussions et moment photo du jour. */
 
 export interface Friend {
@@ -8,6 +10,9 @@ export interface Friend {
   photo?: string | null;
   color?: number | null;
   level?: number | null;
+  /** Ce qu'il a choisi d'afficher (avatar, photo, initiale) et son avatar. */
+  picMode?: PicMode | null;
+  memoji?: Memoji | null;
   /** Ami fictif de l'aperçu (mode démo, sans serveur). */
   demo?: boolean;
 }
