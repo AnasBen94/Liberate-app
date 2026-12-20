@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { buildPlan } from './plan';
+import { readLook, storedLook } from './memoji';
 import { emptyProfile } from './profile';
 import type { Plan, Profile } from './types';
 
@@ -39,6 +40,7 @@ export async function pushProfile(userId: string, p: Profile, plan: Plan) {
     },
     tel: p.tel || null,
     color: p.color ?? 0,
+    avatar: storedLook(p.picMode ?? (p.photo || p.photoPath ? 'photo' : 'initial'), p.memoji),
     consent_cgu_at: p.consent.cgu ? p.consent.date : null,
     consent_sante_at: p.consent.sante ? p.consent.date : null,
   });
@@ -124,6 +126,7 @@ export async function pullAccount(userId: string): Promise<RemoteAccount | null>
   const row = pr.data as Record<string, any>;
   const prefs = (row.prefs ?? {}) as Record<string, any>;
   const base = emptyProfile();
+  const look = readLook(row.avatar);
   const profile: Profile = {
     ...base,
     prenom: row.prenom ?? '',
@@ -147,6 +150,8 @@ export async function pullAccount(userId: string): Promise<RemoteAccount | null>
     color: typeof row.color === 'number' ? row.color : 0,
     title: prefs.title ?? null,
     photoPath: row.photo_path ?? null,
+    picMode: look.mode,
+    memoji: look.memoji,
     consent: { cgu: !!row.consent_cgu_at, sante: !!row.consent_sante_at, date: row.consent_cgu_at ?? null },
   };
   if (profile.consent.sante) {

@@ -8,6 +8,8 @@ export type EventName =
   | 'tracker_logged'
   | 'split_selected'
   | 'profile_photo'
+  | 'pic_mode'
+  | 'avatar_saved'
   | 'integration_changed'
   | 'week_planned'
   | 'health_imported'

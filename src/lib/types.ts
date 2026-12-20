@@ -1,4 +1,5 @@
 
+import type { Memoji, PicMode } from './memoji';
 import type { DomainId } from '@/theme';
 
 export type GoalId =
@@ -22,6 +23,10 @@ export interface Profile {
   photo?: string | null;
   /** Même photo, vérifiée et enregistrée sur le serveur (visible par les amis seulement). */
   photoPath?: string | null;
+  /** Ce qui s'affiche : avatar, photo ou initiale. Absent : la photo s'il y en a une, sinon l'initiale. */
+  picMode?: PicMode | null;
+  /** Avatar dessiné façon Memoji (visible par les amis). */
+  memoji?: Memoji | null;
   /** Couleur de profil (index dans PROFILE_COLORS). */
   color?: number;
   /** Titre choisi (TITLES). */

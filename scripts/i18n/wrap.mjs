@@ -11,7 +11,7 @@ const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
 const WRITE = process.argv.includes('--write');
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
-const SKIP_FILES = [/__tests__/, /src\/theme\//, /supabase\.ts$/, /src\/i18n\//, /src\/lib\/osm\.ts$/, /\.web\.tsx?$/, /\.d\.ts$/];
+const SKIP_FILES = [/__tests__/, /src\/theme\//, /supabase\.ts$/, /src\/i18n\//, /src\/lib\/osm\.ts$/, /src\/lib\/memoji\.ts$/, /\.web\.tsx?$/, /\.d\.ts$/];
 function listFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
