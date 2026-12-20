@@ -66,6 +66,7 @@ export default function RootLayout() {
           <Stack.Screen name="programme" />
           <Stack.Screen name="exercices" />
           <Stack.Screen name="photo" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="moi" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: false }} />
           <Stack.Screen name="guide" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         </Stack>
       </SafeAreaProvider>

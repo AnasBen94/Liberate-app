@@ -129,7 +129,14 @@ export default function Today() {
       <ScrollView ref={scroll} contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
         {/* En-tête : photo de profil, bonjour et date, coach */}
         <View style={st.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
+          {/* Photo et prénom : un seul bouton qui ouvre « Mon espace » (profil, personnalisation, paramètres). */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Mon espace : profil, personnalisation et paramètres')}
+            onPress={() => { tap(); router.push('/moi'); }}
+            style={st.me}
+          >
+            <View>
             <MyPic size={54} ring={colors.white} />
             {showStreaks && streak > 0 ? (
               <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
@@ -137,11 +144,15 @@ export default function Today() {
                 <Text style={st.streakText}>{streak}</Text>
               </View>
             ) : null}
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={st.nameRow}>
+                <Txt v="h3" style={{ fontSize: 18, flexShrink: 1 }} numberOfLines={1}>{tr('Salut, {0}', profile.prenom || tr('toi'))}</Txt>
+                <Glyph name="next" size={18} color={colors.muted} />
+              </View>
+              <Txt v="small" style={{ color: colors.ink }}>{tr('Aujourd\'hui {0}', dateShort)}</Txt>
+            </View>
           </Pressable>
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="h3" style={{ fontSize: 18 }} numberOfLines={1}>{tr('Salut, {0}', profile.prenom || tr('toi'))}</Txt>
-            <Txt v="small" style={{ color: colors.ink }}>{tr('Aujourd\'hui {0}', dateShort)}</Txt>
-          </View>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => { tap(); router.push('/coach'); }} style={st.coachBtn}>
             <Glyph name="spark" size={22} />
           </Pressable>
@@ -356,6 +367,8 @@ export default function Today() {
 }
 
 const st = StyleSheet.create({
+  me: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: TAB_BAR_SPACE },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
