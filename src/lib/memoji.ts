@@ -182,11 +182,13 @@ export function effectiveMode(mode: PicMode | null | undefined, has: { photo: bo
 export const hairColorUnlocked = (i: number, level: number) => (HAIR_COLORS[i]?.level ?? 99) <= level;
 
 // ——— Dessin ———
+// Style « volume » : formes pleines, dégradés doux, ombres et reflets faits de dégradés transparents
+// (pas de filtre, pour un rendu identique sur iPhone, Android et web).
 
 export type Shape =
-  | { k: 'path'; d: string; fill: string; op?: number; stroke?: string; sw?: number }
-  | { k: 'circle'; cx: number; cy: number; r: number; fill: string; op?: number; stroke?: string; sw?: number }
-  | { k: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill: string; op?: number; stroke?: string; sw?: number };
+  | { k: 'path'; d: string; fill: string; op?: number; fop?: number; stroke?: string; sw?: number; tf?: string }
+  | { k: 'circle'; cx: number; cy: number; r: number; fill: string; op?: number; fop?: number; stroke?: string; sw?: number; tf?: string }
+  | { k: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill: string; op?: number; fop?: number; stroke?: string; sw?: number; tf?: string };
 
 export type Stop = [offset: number, color: string, opacity?: number];
 export type Gradient =
@@ -210,97 +212,29 @@ export function shade(hex: string, amt: number): string {
   const p = Math.abs(amt);
   return `#${toHex(r + (t - r) * p)}${toHex(g + (t - g) * p)}${toHex(b + (t - b) * p)}`;
 }
-const luminance = (hex: string) => {
-  const [r, g, b] = hexToRgb(hex);
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-};
+/** Mélange deux couleurs (t = 0 : a, t = 1 : b). */
+export function mix(a: string, b: string, t: number): string {
+  const x = hexToRgb(a);
+  const y = hexToRgb(b);
+  return `#${toHex(x[0] + (y[0] - x[0]) * t)}${toHex(x[1] + (y[1] - x[1]) * t)}${toHex(x[2] + (y[2] - x[2]) * t)}`;
+}
 
-const P = (d: string, fill: string, op?: number): Shape => ({ k: 'path', d, fill, op });
-const S = (d: string, stroke: string, sw: number, op?: number): Shape => ({ k: 'path', d, fill: 'none', stroke, sw, op });
-const C = (cx: number, cy: number, r: number, fill: string, op?: number): Shape => ({ k: 'circle', cx, cy, r, fill, op });
-const E = (cx: number, cy: number, rx: number, ry: number, fill: string, op?: number): Shape => ({ k: 'ellipse', cx, cy, rx, ry, fill, op });
+/** Symétrie gauche-droite d'un tracé absolu (M, L, C, Q, Z). */
+export function mirror(d: string): string {
+  return d.replace(/([MLCQ])([^MLCQZ]*)/g, (_, cmd: string, args: string) => {
+    const n = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    return cmd + n.map((v, i) => (i % 2 === 0 ? +(100 - v).toFixed(2) : v)).join(' ') + ' ';
+  });
+}
 
-const HEAD = 'M50 17 C66 17 75 28 75 44 C75 59 66 73 50 74 C34 73 25 59 25 44 C25 28 34 17 50 17 Z';
-const EYE_L = 40.5;
-const EYE_R = 59.5;
+const HEAD = 'M50 15 C67 15 77.5 27 77.5 43 C77.5 52 75.5 60 70.5 66.5 C65.5 72.5 58 76.5 50 76.5 C42 76.5 34.5 72.5 29.5 66.5 C24.5 60 22.5 52 22.5 43 C22.5 27 33 15 50 15 Z';
+const EAR = 'M25 40.5 C20.2 38.8 17.8 43.6 18.4 48.6 C19 54 22.2 57 26 55.8 Z';
+const EAR_IN = 'M24.4 43.6 C21.8 43.4 21 47.4 21.6 50.2 C22.2 52.8 23.6 53.6 24.8 53';
+const LONG_STRAND = 'M23.5 40 C19.5 52 19 66 21.5 78 C23 84 26 88 29.5 90.5 C27.5 82 27 72 28 62 C28.6 54 29.5 47 30.5 41 Z';
+const BOB_SIDE = 'M22.6 38 C20.2 48 20 58 21.4 67.5 L27.5 68.5 C26.5 60 26.4 50 27.5 40 Z';
+const EYE_L = 39.5;
+const EYE_R = 60.5;
 const EYE_Y = 46;
-
-/** Boucles posées en arc (cheveux bouclés, afro). */
-function curls(cx: number, cy: number, rad: number, from: number, to: number, n: number, r: number): string {
-  let d = '';
-  for (let i = 0; i < n; i++) {
-    const a = ((from + ((to - from) * i) / (n - 1)) * Math.PI) / 180;
-    const x = cx + Math.cos(a) * rad;
-    const y = cy + Math.sin(a) * rad;
-    d += `M${(x - r).toFixed(2)} ${y.toFixed(2)} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z `;
-  }
-  return d;
-}
-
-/** Cheveux : ce qui passe derrière la tête, et ce qui est posé devant (frange, mèches). */
-function hairParts(h: Hair): { back: string[]; front: string[] } {
-  switch (h) {
-    case 'bald':
-      return { back: [], front: [] };
-    case 'buzz':
-      return { back: [], front: ['M26 40 C25 24 36 15.5 50 15.5 C64 15.5 75 24 74 40 C71 31 63 26.5 50 26.5 C37 26.5 29 31 26 40 Z'] };
-    case 'short':
-      return {
-        back: [],
-        front: ['M24.5 42 C22 22 34 11 50 11 C66 11 78 22 75.5 42 C74 34 71 29 66 26 C58 30 43 30.5 35 26.5 C30 29 26.5 34 24.5 42 Z'],
-      };
-    case 'quiff':
-      return {
-        back: [],
-        front: ['M24.5 42 C21 25 29 11 44 8 C56 5.5 69 8 74 17 C78.5 25 77 34 75.5 42 C73 33 68 28 61 26.5 C64 21 59 18 53 20 C45 23 35 24 29 31 C26.5 34.5 25.2 38 24.5 42 Z'],
-      };
-    case 'curly':
-      return {
-        back: [curls(50, 38, 25, 165, 375, 11, 6.2)],
-        front: ['M25 41 C24 24 35 13 50 13 C65 13 76 24 75 41 C72 33 66 28 58 27 C52 30 47 30 42 27 C34 28 28 33 25 41 Z', curls(50, 34, 21, 195, 345, 8, 5.6)],
-      };
-    case 'afro':
-      return {
-        back: ['M50 3 C73 3 87 17 87 37 C87 52 82 61 74 66 C66 70 34 70 26 66 C18 61 13 52 13 37 C13 17 27 3 50 3 Z'],
-        front: ['M25.5 42 C24 26 34 17 50 17 C66 17 76 26 74.5 42 C72 33 63 27 50 27 C37 27 28 33 25.5 42 Z', curls(50, 30, 22, 200, 340, 7, 5)],
-      };
-    case 'long':
-      return {
-        back: ['M21 46 C19 20 33 9 50 9 C67 9 81 20 79 46 L81 84 C74 89 65 88 61 81 L39 81 C35 88 26 89 19 84 Z'],
-        front: [
-          'M24 44 C21.5 22 35 10 52 10 C69 10 80 24 76 45 C72.5 35 66 27 55 24.5 C46 30 34 30.5 27.5 36 C25.8 38.5 24.7 41 24 44 Z',
-          'M24.2 38 C21 52 22 64 26 74 L30 74 C27 62 27.5 50 29.5 40 Z',
-          'M75.8 38 C79 52 78 64 74 74 L70 74 C73 62 72.5 50 70.5 40 Z',
-        ],
-      };
-    case 'bob':
-      return {
-        back: ['M20.5 45 C19.5 20 34 9 50 9 C66 9 80.5 20 79.5 45 L80 66 C77 71 71 71 68.5 66 L31.5 66 C29 71 23 71 20 66 Z'],
-        front: ['M23.5 48 C21.5 22 34 10.5 50 10.5 C66 10.5 78.5 22 76.5 48 C75.5 41 74.5 35.5 72.5 32 C64 34.5 36 34.5 27.5 32 C25.5 35.5 24.5 41 23.5 48 Z'],
-      };
-    case 'bun':
-      return {
-        back: ['M50 -1 C56 -1 60 3.5 60 9 C60 14.5 56 18 50 18 C44 18 40 14.5 40 9 C40 3.5 44 -1 50 -1 Z'],
-        front: ['M25 41 C24 23 36 13 50 13 C64 13 76 23 75 41 C72 31 63 24.5 50 24.5 C37 24.5 28 31 25 41 Z'],
-      };
-    case 'braids': {
-      let left = '';
-      let right = '';
-      for (let i = 0; i < 6; i++) {
-        const y = 52 + i * 6.4;
-        left += `M${23 - 4.2} ${y} a4.2 3.6 0 1 0 8.4 0 a4.2 3.6 0 1 0 -8.4 0 Z `;
-        right += `M${77 - 4.2} ${y} a4.2 3.6 0 1 0 8.4 0 a4.2 3.6 0 1 0 -8.4 0 Z `;
-      }
-      return {
-        back: ['M22 46 C20 21 34 10 50 10 C66 10 80 21 78 46 L78 52 L22 52 Z', left, right],
-        front: [
-          'M24.5 42 C22.5 23 35 12 50 12 C65 12 77.5 23 75.5 42 C73 33 67 28 59 26 C54 29 46 29 41 26 C33 28 27 33 24.5 42 Z',
-          'M41 26.2 L43.5 13 M50 28 L50 12.3 M59 26.2 L56.5 13',
-        ],
-      };
-    }
-  }
-}
 
 /** Le dessin complet d'un avatar, prêt à afficher. `uid` rend les dégradés uniques sur une même page. */
 export function memojiArt(m: Memoji, uid = `mj${hashString(JSON.stringify(m)).toString(36)}`): Art {
@@ -308,187 +242,327 @@ export function memojiArt(m: Memoji, uid = `mj${hashString(JSON.stringify(m)).to
   const hair = HAIR_COLORS[m.hairColor]?.color ?? HAIR_COLORS[1].color;
   const top = TOP_COLORS[m.top] ?? TOP_COLORS[0];
   const iris = EYE_COLORS[m.eyeColor] ?? EYE_COLORS[0];
-  const dark = shade(skin, -0.62);
-  const lip = shade(skin, luminance(skin) > 0.6 ? -0.32 : -0.42);
+  const lash = '#1D1517';
+  const lip = mix(skin, '#C4475A', 0.4);
+  const lipDark = shade(lip, -0.28);
   const id = (s: string) => `${uid}-${s}`;
   const url = (s: string) => `url(#${id(s)})`;
   const hijab = m.headwear === 'hijab';
 
   const defs: Gradient[] = [
-    { id: id('skin'), type: 'radial', cx: 0.42, cy: 0.36, r: 0.7, stops: [[0, shade(skin, 0.18)], [0.55, skin], [1, shade(skin, -0.14)]] },
-    { id: id('neck'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, shade(skin, -0.22)], [0.6, shade(skin, -0.08)]] },
-    { id: id('hair'), type: 'linear', x1: 0.2, y1: 0, x2: 0.8, y2: 1, stops: [[0, shade(hair, 0.2)], [0.5, hair], [1, shade(hair, -0.22)]] },
-    { id: id('top'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, shade(top, 0.14)], [1, shade(top, -0.16)]] },
-    { id: id('iris'), type: 'radial', cx: 0.5, cy: 0.62, r: 0.6, stops: [[0, shade(iris, 0.38)], [0.7, iris], [1, shade(iris, -0.35)]] },
-    { id: id('blush'), type: 'radial', cx: 0.5, cy: 0.5, r: 0.5, stops: [[0, '#FF7C8A', 0.42], [1, '#FF7C8A', 0]] },
-    { id: id('cloth'), type: 'radial', cx: 0.45, cy: 0.3, r: 0.75, stops: [[0, shade(top, 0.18)], [0.6, top], [1, shade(top, -0.2)]] },
+    { id: id('skin'), type: 'radial', cx: 0.46, cy: 0.4, r: 0.62, stops: [[0, shade(skin, 0.16)], [0.6, skin], [1, shade(skin, -0.17)]] },
+    { id: id('ear'), type: 'radial', cx: 0.6, cy: 0.45, r: 0.7, stops: [[0, skin], [1, shade(skin, -0.2)]] },
+    { id: id('neck'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, shade(skin, -0.28)], [0.55, shade(skin, -0.1)], [1, shade(skin, -0.04)]] },
+    { id: id('nose'), type: 'radial', cx: 0.45, cy: 0.35, r: 0.65, stops: [[0, shade(skin, 0.2)], [0.7, skin], [1, shade(skin, -0.08)]] },
+    { id: id('hair'), type: 'linear', x1: 0.15, y1: 0, x2: 0.75, y2: 1, stops: [[0, shade(hair, 0.3)], [0.45, hair], [1, shade(hair, -0.32)]] },
+    { id: id('curl'), type: 'radial', cx: 0.38, cy: 0.32, r: 0.7, stops: [[0, shade(hair, 0.38)], [0.55, hair], [1, shade(hair, -0.38)]] },
+    { id: id('brow'), type: 'linear', x1: 0, y1: 0, x2: 1, y2: 0, stops: [[0, shade(hair, -0.2)], [1, shade(hair, -0.05)]] },
+    { id: id('top'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, shade(top, 0.14)], [1, shade(top, -0.18)]] },
+    { id: id('cloth'), type: 'radial', cx: 0.42, cy: 0.3, r: 0.8, stops: [[0, shade(top, 0.22)], [0.55, top], [1, shade(top, -0.25)]] },
+    { id: id('knit'), type: 'radial', cx: 0.38, cy: 0.32, r: 0.7, stops: [[0, shade(top, 0.3)], [0.6, top], [1, shade(top, -0.3)]] },
+    { id: id('sclera'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#C9CED8'], [0.38, '#FFFFFF'], [1, '#F1F2F6']] },
+    { id: id('iris'), type: 'radial', cx: 0.5, cy: 0.66, r: 0.62, stops: [[0, shade(iris, 0.5)], [0.55, iris], [1, shade(iris, -0.5)]] },
+    { id: id('lip'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, shade(lip, -0.06)], [0.6, shade(lip, 0.1)], [1, shade(lip, -0.12)]] },
+    { id: id('teeth'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#FFFFFF'], [1, '#E4E2E8']] },
+    { id: id('sun'), type: 'linear', x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, '#2C2B33', 0.95], [1, '#6E6C7A', 0.82]] },
   ];
 
-  const out: Shape[] = [];
-  const hp = hairParts(m.hair);
-  const hasHair = !hijab && m.headwear !== 'beanie';
+  let glows = 0;
+  /** Ombre ou lumière douce : une ellipse qui s'efface vers ses bords. */
+  const glow = (cx: number, cy: number, rx: number, ry: number, color: string, alpha: number, tf?: string): Shape => {
+    const gid = id(`g${glows++}`);
+    defs.push({ id: gid, type: 'radial', cx: 0.5, cy: 0.5, r: 0.5, stops: [[0, color, alpha], [1, color, 0]] });
+    return { k: 'ellipse', cx, cy, rx, ry, fill: `url(#${gid})`, tf };
+  };
+  const P = (d: string, fill: string, op?: number, tf?: string): Shape => ({ k: 'path', d, fill, op, tf });
+  const S = (d: string, stroke: string, sw: number, op?: number, tf?: string): Shape => ({ k: 'path', d, fill: 'none', stroke, sw, op, tf });
+  const C = (cx: number, cy: number, r: number, fill: string, op?: number): Shape => ({ k: 'circle', cx, cy, r, fill, op });
+  const E = (cx: number, cy: number, rx: number, ry: number, fill: string, op?: number, tf?: string): Shape => ({ k: 'ellipse', cx, cy, rx, ry, fill, op, tf });
+  const both = (d: string) => [d, mirror(d)];
+  const groove = (d: string, op = 0.5) => S(d, shade(hair, -0.5), 1, op);
+  const shine = (d: string, op = 0.45) => S(d, shade(hair, 0.55), 1.3, op);
+  const curl = (x: number, y: number, r: number): Shape => ({ k: 'circle', cx: x, cy: y, r, fill: url('curl') });
+  const arc = (cx: number, cy: number, rad: number, from: number, to: number, n: number, r: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = ((from + ((to - from) * i) / Math.max(1, n - 1)) * Math.PI) / 180;
+      return curl(+(cx + Math.cos(a) * rad).toFixed(2), +(cy + Math.sin(a) * rad).toFixed(2), r);
+    });
 
-  // Haut (épaules) et col.
-  out.push(P('M10 101 C10 87 24 79.5 37 77.5 L63 77.5 C76 79.5 90 87 90 101 Z', url('top')));
-  if (!hijab) out.push(S('M40 78 C43 83.5 57 83.5 60 78', shade(top, -0.3), 1.4, 0.6));
+  const back: Shape[] = [];
+  const front: Shape[] = [];
+  let fringe = true;
+  const capOn = m.headwear === 'cap' || m.headwear === 'beanie';
+  const longish = m.hair === 'long' || m.hair === 'bob' || m.hair === 'braids';
 
-  // Derrière la tête : voile, ou cheveux longs.
+  // ——— Cheveux ———
+  switch (m.hair) {
+    case 'bald':
+      fringe = false;
+      break;
+    case 'buzz':
+      front.push(P('M24.5 42 C23.5 25 35 14.5 50 14.5 C65 14.5 76.5 25 75.5 42 C73.5 33 68 28.6 61 27.4 C55 28.8 45 28.8 39 27.4 C32 28.6 26.5 33 24.5 42 Z', url('hair'), 0.92));
+      front.push(shine('M36 19 C42 16.4 50 15.8 58 17', 0.3));
+      break;
+    case 'short':
+      front.push(P('M22 46 C19.5 30 24 17 35 11.5 C44 7 58 7 67 12 C76.5 17.5 80.5 30 78 46 C76.8 39 75 34 72 30.5 C68 31.5 63 31 59 28.5 C54 31 46 31.5 40 29.2 C35 31.8 30 33 27.2 33.4 C24.8 37 23 41 22 46 Z', url('hair')));
+      front.push(groove('M28 26 C34 18 44 13.5 56 13.5'), groove('M36 27.5 C42 20 52 17 63 18.5'), groove('M47 28.6 C53 22.5 62 21 70 24.5'), groove('M60 12.5 C67 14.5 73 19 76 26'));
+      front.push(shine('M33 17.5 C39 12.5 47 10.8 55 11.2'));
+      break;
+    case 'quiff':
+      front.push(P('M22 46 C19.5 31 23 19 31 13.5 C37 6 50 2.5 62 5 C72 7.5 79 15 79 26 C79.5 33 79 40 78 46 C76.8 39 75 34 72 30.5 C67 31 61 29.5 57 26.5 C52 28.8 44 30 38 29.6 C33 31.5 29 33 27.2 33.6 C24.8 37 23 41 22 46 Z', url('hair')));
+      front.push(groove('M34 24 C38 13 50 7.5 63 8.5'), groove('M44 26 C48 17 58 12.5 70 14.5'), groove('M55 26.4 C60 20 68 18 75 21'), groove('M27 34 C27 26 30 20 34 16'));
+      front.push(shine('M36 15 C42 8.5 52 6 60 6.8'));
+      break;
+    case 'curly':
+      front.push(P('M23 46 C21 28 32 13 50 13 C68 13 79 28 77 46 C75 38 70 32 63 30 C56 32 44 32 37 30 C30 32 25 38 23 46 Z', url('hair')));
+      front.push(...arc(50, 35, 26, 165, 375, 14, 6.6), ...arc(50, 37, 18.5, 205, 335, 7, 5.4));
+      front.push(curl(22.4, 44, 5.2), curl(21.6, 51, 4.6), curl(77.6, 44, 5.2), curl(78.4, 51, 4.6));
+      break;
+    case 'afro':
+      back.push(E(50, 33, 36, 31, url('hair')), ...arc(50, 34, 31, 140, 400, 18, 8.4));
+      front.push(P('M24 44 C23 26 35 16 50 16 C65 16 77 26 76 44 C73.5 34 64 28 50 28 C36 28 26.5 34 24 44 Z', url('hair')));
+      front.push(...arc(50, 38, 19.5, 210, 330, 7, 5));
+      break;
+    case 'long':
+      back.push(P('M19 48 C16 24 30 8.5 50 8.5 C70 8.5 84 24 81 48 C80.5 62 83 74 86 88 C80 92 72 92 66 87 L34 87 C28 92 20 92 14 88 C17 74 19.5 62 19 48 Z', url('hair')));
+      back.push(glow(50, 80, 16, 9, '#000000', 0.45));
+      front.push(P('M23 50 C20 30 27 14 40 10 C53 6 68 9 75 18 C80 25 80.5 36 78.5 48 C77 40 75 34 71.5 30 C62 33 50 31 42.5 24.5 C38 32 31 37 26.5 40.5 C24.5 43.5 23.6 46.5 23 50 Z', url('hair')));
+      for (const d of both(LONG_STRAND)) front.push(P(d, url('hair')));
+      front.push(groove('M42 12 C52 10 64 12 72 19'), groove('M40 24 C47 19 58 17 70 21'), groove('M30 30 C34 22 38 16 44 12.5'));
+      for (const d of both('M24.6 50 C23.4 60 23.6 72 26.4 84')) front.push(groove(d, 0.4));
+      front.push(shine('M45 11 C53 9.4 61 10.2 67 13'), shine('M22.4 56 C22 64 22.6 70 24 76', 0.3));
+      break;
+    case 'bob':
+      back.push(P('M19.5 46 C18 22 32 9 50 9 C68 9 82 22 80.5 46 L81.5 66 C79 71 73 72 69 69 L31 69 C27 72 21 71 18.5 66 Z', url('hair')));
+      front.push(P('M22.5 50 C20 28 31 11 50 11 C69 11 80 28 77.5 50 C76.6 43 75.8 37.5 74.5 34 C66 36.4 34 36.4 25.5 34 C24.2 37.5 23.4 43 22.5 50 Z', url('hair')));
+      for (const d of both(BOB_SIDE)) front.push(P(d, url('hair')));
+      for (const d of ['M34 34.6 L33 22', 'M42 35.3 L41.6 18', 'M50 35.5 L50.6 16.5', 'M58 35.3 L59 18', 'M66 34.6 L67.5 22']) front.push(groove(d, 0.4));
+      front.push(shine('M33 17 C40 13 50 12 58 13'));
+      break;
+    case 'bun':
+      back.push({ k: 'circle', cx: 50, cy: 8.5, r: 9.5, fill: url('curl') });
+      back.push(S('M44 8.5 C44 3.5 53 2.5 55.5 7 C57.5 11 53 13.5 49.5 12', shade(hair, -0.45), 1, 0.5));
+      front.push(P('M23.5 44 C22 26 34 13 50 13 C66 13 78 26 76.5 44 C74.5 34 68 27 59 25.5 C54 27 46 27 41 25.5 C32 27 25.5 34 23.5 44 Z', url('hair')));
+      front.push(groove('M30 34 C34 24 42 18 50 16.5'), groove('M70 34 C66 24 58 18 50 16.5'), groove('M41 26 C44 21 47 18 50 16.6'), groove('M59 26 C56 21 53 18 50 16.6'));
+      front.push(shine('M36 22 C40 17.5 45 15.4 49 15'));
+      break;
+    case 'braids': {
+      front.push(P('M23 46 C21 27 33 13 50 13 C67 13 79 27 77 46 C75 37 69 30.5 61 28.5 C57 30 53 30 50 28 C47 30 43 30 39 28.5 C31 30.5 25 37 23 46 Z', url('hair')));
+      front.push(S('M50 28 L50 13.6', shade(hair, -0.55), 1.1, 0.7));
+      front.push(groove('M48 15 C40 17 32 24 27 36'), groove('M52 15 C60 17 68 24 73 36'), groove('M47 20 C41 23 35 29 31 37'), groove('M53 20 C59 23 65 29 69 37'));
+      for (const x of [21, 79]) {
+        for (let i = 0; i < 9; i++) {
+          const y = 45 + i * 5.4;
+          const off = (i % 2 === 0 ? -0.7 : 0.7) * (x < 50 ? 1 : -1);
+          front.push({ k: 'ellipse', cx: x + off, cy: y, rx: 4.3 - i * 0.12, ry: 3.4, fill: url('curl') });
+        }
+      }
+      front.push(shine('M36 19 C41 16 46 14.6 49 14.4'));
+      break;
+    }
+  }
+
+  // ——— Derrière la tête ———
   if (hijab) {
-    out.push(P('M17 52 C15 21 31 7.5 50 7.5 C69 7.5 85 21 83 52 C83 66 79 78 72 86 L28 86 C21 78 17 66 17 52 Z', url('cloth')));
-  } else {
-    for (const d of hp.back) if (m.headwear !== 'beanie' || m.hair === 'long' || m.hair === 'braids' || m.hair === 'bob') out.push(P(d, url('hair')));
+    back.length = 0;
+    back.push(P('M16 52 C13 22 30 6.5 50 6.5 C70 6.5 87 22 84 52 C83 68 80 80 74 88 L26 88 C20 80 17 68 16 52 Z', url('cloth')));
+  } else if (capOn && !longish) {
+    back.length = 0;
   }
+  const out: Shape[] = [...back];
 
-  // Cou, oreilles, visage.
+  // ——— Haut, cou, oreilles ———
+  out.push(P('M8 101 C8 89 20 82 34 80.5 C38 84.5 62 84.5 66 80.5 C80 82 92 89 92 101 Z', url('top')));
+  out.push(glow(22, 92, 12, 9, '#FFFFFF', 0.18), glow(78, 92, 12, 9, '#000000', 0.12));
   if (!hijab) {
-    out.push(P('M41 64 L41 80 C45 83.5 55 83.5 59 80 L59 64 Z', url('neck')));
-    out.push(E(25.5, 47, 4.2, 6.2, shade(skin, -0.06)), E(74.5, 47, 4.2, 6.2, shade(skin, -0.06)));
-    out.push(E(25.8, 47, 2, 3.4, shade(skin, -0.2), 0.5), E(74.2, 47, 2, 3.4, shade(skin, -0.2), 0.5));
+    out.push(S('M35.8 80.8 C40.5 86.2 59.5 86.2 64.2 80.8', shade(top, -0.18), 2.4));
+    out.push(P('M41.5 63 L41.5 80 C44 85 56 85 58.5 80 L58.5 63 Z', url('neck')));
+    out.push(glow(50, 72, 11, 6, shade(skin, -0.6), 0.45));
+    for (const d of both(EAR)) out.push(P(d, url('ear')));
+    for (const d of both(EAR_IN)) out.push(S(d, shade(skin, -0.3), 1.1, 0.55));
   }
-  // Ombre douce du menton sur le cou.
-  if (!hijab) out.push(E(50, 73.5, 9.5, 4.2, shade(skin, -0.3), 0.45));
+
+  // ——— Visage ———
   out.push(P(HEAD, url('skin')));
-
-  // Joues, taches de rousseur.
-  out.push(E(34, 57, 6, 4, url('blush')), E(66, 57, 6, 4, url('blush')));
+  out.push(glow(25, 52, 6, 14, shade(skin, -0.5), 0.22), glow(75, 52, 6, 14, shade(skin, -0.5), 0.22));
+  out.push(glow(50, 72, 12, 4.5, shade(skin, -0.45), 0.22));
+  out.push(glow(46, 27, 13, 7, '#FFFFFF', 0.22));
+  if (!hijab && fringe && !capOn) out.push(glow(50, 30, 24, 6.5, shade(skin, -0.55), 0.3));
+  if (hijab) out.push(glow(50, 23, 22, 7, shade(skin, -0.55), 0.35), glow(24.5, 46, 5, 13, shade(skin, -0.6), 0.32), glow(75.5, 46, 5, 13, shade(skin, -0.6), 0.32));
+  out.push(glow(EYE_L, 40.5, 8, 4, shade(skin, -0.45), 0.14), glow(EYE_R, 40.5, 8, 4, shade(skin, -0.45), 0.14));
+  out.push(glow(33.5, 58, 7, 4.6, '#FF6F7E', 0.32), glow(66.5, 58, 7, 4.6, '#FF6F7E', 0.32));
+  out.push(glow(35, 55, 5, 3, '#FFFFFF', 0.16), glow(65, 55, 5, 3, '#FFFFFF', 0.16));
   if (m.freckles) {
-    const f = shade(skin, -0.38);
-    for (const [x, y] of [[32, 54], [35, 55.5], [33.5, 57.5], [37, 53.8], [68, 54], [65, 55.5], [66.5, 57.5], [63, 53.8]] as const) out.push(C(x, y, 0.65, f, 0.7));
+    const f = shade(skin, -0.32);
+    for (const [x, y] of [[31.5, 54], [34.5, 55.6], [33, 57.6], [36.8, 53.6], [37.6, 56.6], [44.6, 51.4], [55.4, 51.4]] as const) {
+      out.push(C(x, y, 0.62, f, 0.6), C(100 - x, y, 0.62, f, 0.6));
+    }
   }
 
-  // Barbe (sous la bouche).
+  // ——— Barbe ———
   if (m.beard === 'stubble') {
-    out.push(P('M27 50 C28 63 36 73 50 74 C64 73 72 63 73 50 C70 58 66 62 60 63 C56 66 44 66 40 63 C34 62 30 58 27 50 Z', hair, 0.28));
+    out.push(P('M25.5 50 C26.5 64 35 75.5 50 76.4 C65 75.5 73.5 64 74.5 50 C72 58 67.5 62 61 63.2 C57 67 43 67 39 63.2 C32.5 62 28 58 25.5 50 Z', hair, 0.2));
+    out.push(P('M41 61.6 C44 59 47.4 59.2 50 60.2 C52.6 59.2 56 59 59 61.6 C55 60.8 45 60.8 41 61.6 Z', hair, 0.25));
   } else if (m.beard === 'full') {
-    out.push(P('M25.5 47 C25.5 64 35 76.5 50 77 C65 76.5 74.5 64 74.5 47 C72 56 67.5 60.5 61.5 61.5 C57 66.5 43 66.5 38.5 61.5 C32.5 60.5 28 56 25.5 47 Z', url('hair')));
+    out.push(P('M23.2 46 C23 62 32 76.5 50 78.5 C68 76.5 77 62 76.8 46 C74.8 55 70 60.5 63 62 C59 67.5 41 67.5 37 62 C30 60.5 25.2 55 23.2 46 Z', url('hair')));
+    for (const d of both('M27 54 C29 63 33 69 40 73.5')) out.push(groove(d, 0.45));
+    out.push(groove('M45 70 C47 75 53 75 55 70', 0.45), shine('M31 63 C34 68 38 71.5 42 73.4', 0.3));
   } else if (m.beard === 'goatee') {
-    out.push(P('M43.5 67 C44.5 73.5 55.5 73.5 56.5 67 C54 69.2 46 69.2 43.5 67 Z', url('hair')));
+    out.push(P('M44 67.6 C45 75.4 55 75.4 56 67.6 C53.5 70 46.5 70 44 67.6 Z', url('hair')));
   }
 
-  // Nez : une ombre douce et un reflet.
-  out.push(P('M47 56.5 C48.2 58.6 51.8 58.6 53 56.5 C52.4 58.9 47.6 58.9 47 56.5 Z', shade(skin, -0.3), 0.55));
-  out.push(E(50, 54.2, 2.6, 2.2, shade(skin, -0.12), 0.35), E(49.3, 52.8, 1, 1.4, '#FFFFFF', 0.25));
+  // ——— Nez ———
+  out.push(glow(50, 58.4, 5.6, 2.4, shade(skin, -0.55), 0.35));
+  out.push(E(50, 55.2, 4.4, 3.7, url('nose')));
+  out.push(E(47.7, 57.4, 0.95, 0.6, shade(skin, -0.5), 0.5), E(52.3, 57.4, 0.95, 0.6, shade(skin, -0.5), 0.5));
+  out.push(E(49, 53.6, 1.4, 1.1, '#FFFFFF', 0.45));
 
-  // Bouche.
-  const mouthOpen = (d: string, teeth: string, tongue: Shape) => {
-    out.push(P(d, '#5B1E24'), P(teeth, '#FFFFFF'), tongue);
+  // ——— Bouche ———
+  const lips = (tf?: string, thin = false) => {
+    if (thin) {
+      out.push(P('M43 63 C46 62 48 62.2 50 62.8 C52 62.2 54 62 57 63 C54 63.7 46 63.7 43 63 Z', lipDark, undefined, tf));
+      out.push(P('M43.6 63.2 C47 64.1 53 64.1 56.4 63.2 C55 66 52.6 66.7 50 66.7 C47.4 66.7 45 66 43.6 63.2 Z', url('lip'), undefined, tf));
+      out.push(E(50, 65, 2.6, 0.7, '#FFFFFF', 0.3, tf));
+      return;
+    }
+    out.push(P('M41.4 61.8 C44.5 60.4 47.5 60.6 50 61.8 C52.5 60.6 55.5 60.4 58.6 61.8 C55 63.6 45 63.6 41.4 61.8 Z', lipDark, undefined, tf));
+    out.push(P('M42.2 62.6 C46 64.3 54 64.3 57.8 62.6 C56.2 66.8 53.2 67.9 50 67.9 C46.8 67.9 43.8 66.8 42.2 62.6 Z', url('lip'), undefined, tf));
+    out.push(S('M40.8 61.4 C45 63.8 55 63.8 59.2 61.4', shade(lipDark, -0.35), 0.9, undefined, tf));
+    out.push(E(50, 65.4, 3.2, 0.9, '#FFFFFF', 0.35, tf));
+  };
+  const open = (bottom: number, wide: number) => {
+    const l = 50 - wide;
+    const r = 50 + wide;
+    out.push(P(`M${l} 61.4 C${l + 4} 62.6 ${r - 4} 62.6 ${r} 61.4 C${r - 1} ${bottom - 2.6} ${r - 4.5} ${bottom} 50 ${bottom} C${l + 4.5} ${bottom} ${l + 1} ${bottom - 2.6} ${l} 61.4 Z`, '#4A1820'));
+    out.push(glow(50, bottom - 2, wide * 0.55, 2.2, '#E7707C', 0.95));
+    out.push(P(`M${l + 1.4} 62.1 C${l + 5} 63.3 ${r - 5} 63.3 ${r - 1.4} 62.1 L${r - 2} 64.9 C${r - 6} 65.9 ${l + 6} 65.9 ${l + 2} 64.9 Z`, url('teeth')));
+    out.push(P(`M${l - 0.6} 61.2 C${l + 3} 59.3 47.6 59.6 50 60.7 C52.4 59.6 ${r - 3} 59.3 ${r + 0.6} 61.2 C${r - 4} 62.3 ${l + 4} 62.3 ${l - 0.6} 61.2 Z`, lipDark));
+    out.push(S(`M${l + 1} ${bottom - 5.4} C${l + 3.6} ${bottom - 0.8} 46.4 ${bottom + 0.7} 50 ${bottom + 0.7} C53.6 ${bottom + 0.7} ${r - 3.6} ${bottom - 0.8} ${r - 1} ${bottom - 5.4}`, lip, 1.7));
   };
   switch (m.mouth) {
     case 'smile':
-      out.push(S('M43 62.2 Q50 68 57 62.2', lip, 1.9));
-      out.push(S('M42.2 61.6 Q42.6 62.6 43.4 62.6', lip, 1.2, 0.7), S('M57.8 61.6 Q57.4 62.6 56.6 62.6', lip, 1.2, 0.7));
+      lips();
       break;
     case 'grin':
-      mouthOpen('M42 61.2 Q50 62 58 61.2 Q57 70.5 50 70.5 Q43 70.5 42 61.2 Z', 'M43.4 61.7 Q50 62.4 56.6 61.7 L56.1 64 Q50 64.9 43.9 64 Z', E(50, 68.6, 3.8, 1.7, '#E8737A'));
+      open(70.5, 9);
       break;
     case 'laugh':
-      mouthOpen('M40 60 Q50 61.2 60 60 Q59 73 50 73 Q41 73 40 60 Z', 'M41.6 60.6 Q50 61.7 58.4 60.6 L57.8 63.4 Q50 64.4 42.2 63.4 Z', E(50, 70.4, 5.2, 2.4, '#E8737A'));
+      open(73.5, 10.5);
       break;
     case 'smirk':
-      out.push(S('M44 64 Q51 66.2 57.5 60.8', lip, 1.9));
+      lips('rotate(-7 50 63)');
       break;
     case 'calm':
-      out.push(S('M45 63.4 Q50 65 55 63.4', lip, 1.9));
+      lips(undefined, true);
       break;
     case 'o':
-      out.push(E(50, 64.2, 2.8, 3.3, '#5B1E24'), E(50, 65.6, 1.8, 1.4, '#E8737A'));
+      out.push(E(50, 64.6, 3.6, 4.1, url('lip')), E(50, 64.8, 2.1, 2.6, '#4A1820'));
       break;
   }
 
-  // Moustache (au-dessus de la bouche).
+  // ——— Moustache ———
   if (m.beard === 'mustache' || m.beard === 'goatee' || m.beard === 'full') {
-    out.push(P('M41.5 61.6 C44 57.6 47.8 58.4 50 59.6 C52.2 58.4 56 57.6 58.5 61.6 C55.5 61.2 52.6 61.4 50 61 C47.4 61.4 44.5 61.2 41.5 61.6 Z', url('hair')));
+    out.push(P('M40.6 61.8 C42.8 57.4 47 57.2 50 59.2 C53 57.2 57.2 57.4 59.4 61.8 C56.6 60.6 53.4 60.6 50 61.2 C46.6 60.6 43.4 60.6 40.6 61.8 Z', url('hair')));
+    out.push(groove('M44 59.6 L43.4 61', 0.4), groove('M56 59.6 L56.6 61', 0.4));
   }
 
-  // Yeux.
-  const openEye = (x: number, lashes: boolean) => {
-    out.push(E(x, EYE_Y, 6, 6.6, '#FFFFFF'));
-    out.push(P(`M${x - 6} ${EYE_Y} C${x - 6} ${EYE_Y + 4.6} ${x + 6} ${EYE_Y + 4.6} ${x + 6} ${EYE_Y} C${x + 5} ${EYE_Y + 6.4} ${x - 5} ${EYE_Y + 6.4} ${x - 6} ${EYE_Y} Z`, '#D9DDE6', 0.6));
-    out.push(C(x, EYE_Y + 0.6, 4.3, url('iris')));
-    out.push(C(x, EYE_Y + 0.8, 2.1, '#141218'));
-    out.push(C(x + 1.6, EYE_Y - 1.2, 1.25, '#FFFFFF'), C(x - 1.4, EYE_Y + 2.4, 0.55, '#FFFFFF', 0.8));
-    out.push(S(`M${x - 6.4} ${EYE_Y - 0.6} C${x - 5} ${EYE_Y - 7.6} ${x + 5} ${EYE_Y - 7.6} ${x + 6.4} ${EYE_Y - 0.6}`, dark, lashes ? 1.7 : 1.1));
-    if (lashes) {
-      const s = x < 50 ? -1 : 1;
-      out.push(S(`M${x + s * 5.2} ${EYE_Y - 4} l${s * 2} -1.6 M${x + s * 6.2} ${EYE_Y - 2} l${s * 2.2} -0.8`, dark, 1.2));
-    }
+  // ——— Yeux ———
+  const eye = (x: number, lashes: boolean) => {
+    const s = x < 50 ? -1 : 1;
+    out.push(E(x, EYE_Y, 6.3, 6.7, url('sclera')));
+    out.push(C(x, EYE_Y + 0.7, 4.7, url('iris')));
+    out.push(C(x, EYE_Y + 0.9, 2.2, '#0E0D12'));
+    out.push(glow(x, EYE_Y - 4.2, 6.6, 3.2, '#2A2030', 0.32));
+    out.push(C(x + 1.8, EYE_Y - 1.4, 1.55, '#FFFFFF'), C(x - 1.5, EYE_Y + 2.6, 0.6, '#FFFFFF', 0.75));
+    out.push(S(`M${x - s * 6.4} ${EYE_Y + 0.4} C${x - s * 5} ${EYE_Y - 6.2} ${x + s * 5} ${EYE_Y - 6.4} ${x + s * 6.8} ${EYE_Y - 0.6}`, lash, lashes ? 2.3 : 1.7));
+    out.push(S(`M${x + s * 6.4} ${EYE_Y - 1.2} L${x + s * (lashes ? 8.8 : 7.6)} ${EYE_Y - (lashes ? 3.4 : 2.2)}`, lash, lashes ? 1.6 : 1.2));
+    out.push(S(`M${x - 5.4} ${EYE_Y - 6.2} C${x - 3} ${EYE_Y - 8.6} ${x + 3} ${EYE_Y - 8.6} ${x + 5.6} ${EYE_Y - 6.4}`, shade(skin, -0.3), 0.9, 0.45));
+    out.push(S(`M${x - 4.4} ${EYE_Y + 5.8} Q${x} ${EYE_Y + 7.4} ${x + 4.4} ${EYE_Y + 5.8}`, shade(skin, -0.2), 0.8, 0.45));
   };
-  const closedEye = (x: number) => out.push(S(`M${x - 5} ${EYE_Y + 1} Q${x} ${EYE_Y - 4.5} ${x + 5} ${EYE_Y + 1}`, dark, 1.9));
-  const sleepyEye = (x: number) => {
-    openEye(x, false);
-    out.push(P(`M${x - 6.6} ${EYE_Y} C${x - 6} ${EYE_Y - 8.4} ${x + 6} ${EYE_Y - 8.4} ${x + 6.6} ${EYE_Y} C${x + 3} ${EYE_Y - 1.2} ${x - 3} ${EYE_Y - 1.2} ${x - 6.6} ${EYE_Y} Z`, shade(skin, -0.05)));
-    out.push(S(`M${x - 6.4} ${EYE_Y - 0.2} C${x - 3} ${EYE_Y - 1.3} ${x + 3} ${EYE_Y - 1.3} ${x + 6.4} ${EYE_Y - 0.2}`, dark, 1.2));
+  const closed = (x: number) => {
+    out.push(S(`M${x - 5.6} ${EYE_Y + 1.4} Q${x} ${EYE_Y - 4.6} ${x + 5.6} ${EYE_Y + 1.4}`, lash, 2.1));
+    const s = x < 50 ? -1 : 1;
+    out.push(S(`M${x + s * 5.2} ${EYE_Y + 0.4} L${x + s * 7} ${EYE_Y - 0.8}`, lash, 1.2));
+  };
+  const sleepy = (x: number) => {
+    eye(x, false);
+    out.push(P(`M${x - 6.9} ${EYE_Y + 0.4} C${x - 6.3} ${EYE_Y - 8.8} ${x + 6.3} ${EYE_Y - 8.8} ${x + 6.9} ${EYE_Y + 0.4} C${x + 3} ${EYE_Y - 0.6} ${x - 3} ${EYE_Y - 0.6} ${x - 6.9} ${EYE_Y + 0.4} Z`, shade(skin, -0.04)));
+    out.push(S(`M${x - 6.6} ${EYE_Y + 0.2} C${x - 3} ${EYE_Y - 0.9} ${x + 3} ${EYE_Y - 0.9} ${x + 6.6} ${EYE_Y + 0.2}`, lash, 1.6));
   };
   if (m.eyes === 'happy') {
-    closedEye(EYE_L);
-    closedEye(EYE_R);
+    closed(EYE_L);
+    closed(EYE_R);
   } else if (m.eyes === 'wink') {
-    openEye(EYE_L, false);
-    closedEye(EYE_R);
+    eye(EYE_L, false);
+    closed(EYE_R);
   } else if (m.eyes === 'sleepy') {
-    sleepyEye(EYE_L);
-    sleepyEye(EYE_R);
+    sleepy(EYE_L);
+    sleepy(EYE_R);
   } else {
-    openEye(EYE_L, m.eyes === 'lashes');
-    openEye(EYE_R, m.eyes === 'lashes');
+    eye(EYE_L, m.eyes === 'lashes');
+    eye(EYE_R, m.eyes === 'lashes');
   }
 
-  // Sourcils, de la couleur des cheveux (un peu plus foncés).
-  const brow = m.hair === 'bald' && m.beard === 'none' ? shade(skin, -0.45) : shade(hair, -0.1);
-  const browPath = (x: number, s: 1 | -1) => {
-    const inner = x + s * 5.5;
-    const outer = x - s * 6.5;
-    switch (m.brows) {
-      case 'straight':
-        return S(`M${outer} 36.4 L${inner} 35.8`, brow, 2.2);
-      case 'raised':
-        return S(`M${outer} 36 Q${x} 30.2 ${inner} 34`, brow, 2);
-      case 'thick':
-        return P(`M${outer} 37 Q${x} 31.4 ${inner} 34.6 L${inner} 37 Q${x} 34.4 ${outer} 38.6 Z`, brow);
-      default:
-        return S(`M${outer} 37 Q${x} 32.4 ${inner} 35.4`, brow, 2);
+  // ——— Sourcils ———
+  const browFill = m.hair === 'bald' && m.beard === 'none' ? shade(skin, -0.5) : url('brow');
+  const [yi, yp, yo, ti] =
+    m.brows === 'straight' ? [36.4, 35, 36, 2.4] : m.brows === 'raised' ? [35.8, 31.4, 34.6, 2.2] : m.brows === 'thick' ? [36.8, 33.2, 36, 3.8] : [36.8, 33.4, 35.8, 2.6];
+  for (const x of [EYE_L, EYE_R]) {
+    const s = x < 50 ? -1 : 1;
+    const xi = x - s * 5.4;
+    const xo = x + s * 6.8;
+    const d = `M${xi} ${yi - ti / 2} Q${x} ${yp - 1} ${xo} ${yo} Q${x} ${yp + ti * 0.65} ${xi} ${yi + ti / 2} Z`;
+    out.push(P(d, browFill));
+  }
+
+  // ——— Cheveux devant ———
+  if (!hijab) {
+    if (capOn) {
+      // Sous un bonnet ou une casquette : seules les longueurs dépassent.
+      if (m.hair === 'long') for (const d of both(LONG_STRAND)) out.push(P(d, url('hair')));
+      if (m.hair === 'bob') for (const d of both(BOB_SIDE)) out.push(P(d, url('hair')));
+      if (m.hair === 'braids') out.push(...front.filter((s) => s.k === 'ellipse'));
+      if (m.hair === 'curly' || m.hair === 'afro') out.push(curl(22.6, 42, 5), curl(77.4, 42, 5), curl(21.8, 49, 4.4), curl(78.2, 49, 4.4));
+    } else {
+      out.push(...front);
     }
-  };
-  out.push(browPath(EYE_L, 1), browPath(EYE_R, -1));
-
-  // Cheveux devant, avec un reflet.
-  if (hasHair) {
-    hp.front.forEach((d, i) => {
-      if (m.hair === 'braids' && i === 1) out.push(S(d, shade(hair, -0.4), 0.9, 0.6));
-      else out.push(P(d, url('hair')));
-    });
-    if (hp.front.length && m.hair !== 'buzz') out.push(P('M36 20 C41 15.5 50 14.6 56 16 C50 16.4 42 18.2 37.5 21.6 Z', '#FFFFFF', 0.22));
-  } else if (m.headwear === 'beanie' && (m.hair === 'long' || m.hair === 'bob' || m.hair === 'braids')) {
-    out.push(P('M24.2 38 C21 52 22 64 26 74 L30 74 C27 62 27.5 50 29.5 40 Z', url('hair')), P('M75.8 38 C79 52 78 64 74 74 L70 74 C73 62 72.5 50 70.5 40 Z', url('hair')));
   }
 
-  // Lunettes.
+  // ——— Lunettes ———
   if (m.glasses !== 'none') {
-    const frame = m.glasses === 'sun' ? '#17171C' : '#2A2730';
-    const lens = (x: number): Shape =>
-      m.glasses === 'square'
-        ? { k: 'path', d: `M${x - 8} ${EYE_Y - 6} h16 a2.5 2.5 0 0 1 2.5 2.5 v7 a4 4 0 0 1 -4 4 h-13 a4 4 0 0 1 -4 -4 v-7 a2.5 2.5 0 0 1 2.5 -2.5 Z`, fill: '#FFFFFF', op: 0.12, stroke: frame, sw: 1.8 }
-        : { k: 'circle', cx: x, cy: EYE_Y + 0.5, r: 8.6, fill: m.glasses === 'sun' ? '#17171C' : '#FFFFFF', op: m.glasses === 'sun' ? 0.88 : 0.12, stroke: frame, sw: 1.8 };
-    out.push(lens(EYE_L), lens(EYE_R));
-    out.push(S(`M${EYE_L + 8.4} ${EYE_Y - 1} Q50 ${EYE_Y - 3.4} ${EYE_R - 8.4} ${EYE_Y - 1}`, frame, 1.8));
-    out.push(S(`M${EYE_L - 8.6} ${EYE_Y - 1.4} L26 ${EYE_Y - 2.4} M${EYE_R + 8.6} ${EYE_Y - 1.4} L74 ${EYE_Y - 2.4}`, frame, 1.6));
-    if (m.glasses === 'sun') out.push(S(`M${EYE_L - 4} ${EYE_Y - 3} l3 -2 M${EYE_R - 4} ${EYE_Y - 3} l3 -2`, '#FFFFFF', 1.2, 0.45));
+    const frame = '#29262E';
+    for (const x of [EYE_L, EYE_R]) {
+      const lens = m.glasses === 'sun' ? url('sun') : '#FFFFFF';
+      const fop = m.glasses === 'sun' ? undefined : 0.14;
+      if (m.glasses === 'square') {
+        out.push({ k: 'path', d: `M${x - 8.6} ${EYE_Y - 6} L${x + 8.6} ${EYE_Y - 6} C${x + 10} ${EYE_Y - 6} ${x + 10} ${EYE_Y - 5} ${x + 10} ${EYE_Y - 3.6} L${x + 9.6} ${EYE_Y + 3.8} C${x + 9.4} ${EYE_Y + 6.6} ${x + 7.4} ${EYE_Y + 7.4} ${x + 5} ${EYE_Y + 7.4} L${x - 5} ${EYE_Y + 7.4} C${x - 7.4} ${EYE_Y + 7.4} ${x - 9.4} ${EYE_Y + 6.6} ${x - 9.6} ${EYE_Y + 3.8} L${x - 10} ${EYE_Y - 3.6} C${x - 10} ${EYE_Y - 5} ${x - 10} ${EYE_Y - 6} ${x - 8.6} ${EYE_Y - 6} Z`, fill: lens, fop, stroke: frame, sw: 2.2 });
+      } else {
+        out.push({ k: 'circle', cx: x, cy: EYE_Y + 0.6, r: 8.8, fill: lens, fop, stroke: frame, sw: 2.2 });
+      }
+      out.push(S(`M${x - 4.6} ${EYE_Y - 4} L${x - 1.6} ${EYE_Y - 6.2}`, '#FFFFFF', 1.4, 0.55), S(`M${x - 5.2} ${EYE_Y - 1} L${x - 2} ${EYE_Y - 3.6}`, '#FFFFFF', 0.9, 0.4));
+    }
+    out.push(S(`M${EYE_L + 8.6} ${EYE_Y - 1.4} Q50 ${EYE_Y - 4.2} ${EYE_R - 8.6} ${EYE_Y - 1.4}`, frame, 2));
+    out.push(S(`M${EYE_L - 9} ${EYE_Y - 2} L23.2 ${EYE_Y - 3.4} M${EYE_R + 9} ${EYE_Y - 2} L76.8 ${EYE_Y - 3.4}`, frame, 1.8));
   }
 
-  // Couvre-chef.
-  if (m.headwear === 'hijab') {
-    out.push(P('M25 46 C23.5 25 35.5 15.5 50 15.5 C64.5 15.5 76.5 25 75 46 C73 31 63 23 50 23 C37 23 27 31 25 46 Z', url('cloth')));
-    out.push(P('M27 64 C33 76 41 80.5 50 80.5 C59 80.5 67 76 73 64 C76 70 80 76 86 90 C76 99 24 99 14 90 C20 76 24 70 27 64 Z', url('cloth')));
-    out.push(S('M33 74 C40 80 60 80 67 74', shade(top, -0.3), 1.1, 0.5));
+  // ——— Couvre-chef ———
+  if (hijab) {
+    out.push(P('M23.5 50 C22 26 34 14.5 50 14.5 C66 14.5 78 26 76.5 50 C75.5 34 65 22.5 50 22.5 C35 22.5 24.5 34 23.5 50 Z', url('cloth')));
+    out.push(P('M25.5 60 C30 75 40 81.5 50 81.5 C60 81.5 70 75 74.5 60 C78 69 82 78 88 92 C78 101 22 101 12 92 C18 78 22 69 25.5 60 Z', url('cloth')));
+    out.push(S('M29.5 76 C38 84.5 62 84.5 70.5 76', shade(top, -0.3), 1.2, 0.5), S('M21 86 C32 92.5 44 93.6 52 93', shade(top, -0.3), 1.2, 0.4), S('M30 14 C24 22 21 34 20.6 46', shade(top, 0.35), 1.4, 0.4));
   } else if (m.headwear === 'cap') {
-    out.push(P('M24.5 35 C24 19 36 10 50 10 C64 10 76 19 75.5 35 Z', url('top')));
-    out.push(P('M22.5 34.5 Q50 28.5 77.5 34.5 Q79 40 50 39 Q21 40 22.5 34.5 Z', shade(top, -0.22)));
-    out.push(C(50, 10.6, 1.8, shade(top, -0.25)), S('M50 11 L50 34', shade(top, -0.25), 0.9, 0.5));
+    out.push(P('M22.5 33 C21.5 17 34 7.5 50 7.5 C66 7.5 78.5 17 77.5 33 Z', url('cloth')));
+    out.push(S('M50 8 L50 32 M36 10.5 C33 17 32 25 32.5 32 M64 10.5 C67 17 68 25 67.5 32', shade(top, -0.3), 0.9, 0.5));
+    out.push(C(50, 8.2, 1.9, shade(top, -0.2)));
+    out.push(glow(50, 37.5, 25, 4, '#000000', 0.3));
+    out.push(P('M20.5 32 C34 27.5 66 27.5 79.5 32 C81 36.6 74 38.6 50 38.6 C26 38.6 19 36.6 20.5 32 Z', shade(top, -0.16)));
+    out.push(S('M22 32.4 C35 28.6 65 28.6 78 32.4', shade(top, 0.3), 1, 0.5));
   } else if (m.headwear === 'beanie') {
-    out.push(P('M23.5 37 C22.5 18 35 7 50 7 C65 7 77.5 18 76.5 37 Z', url('top')));
-    out.push(P('M22.5 31.5 Q50 27.5 77.5 31.5 L77.5 39 Q50 35 22.5 39 Z', shade(top, -0.18)));
-    out.push(S('M32 30 L32 36.4 M41 29 L41 35.4 M50 28.8 L50 35.2 M59 29 L59 35.4 M68 30 L68 36.4', shade(top, -0.34), 0.9, 0.6));
-    out.push(C(50, 6, 5, shade(top, 0.1)));
+    out.push(P('M22 37 C20.5 17 34 5 50 5 C66 5 79.5 17 78 37 Z', url('cloth')));
+    out.push(C(50, 4.5, 6, url('knit')));
+    out.push(glow(50, 37.5, 25, 3.6, '#000000', 0.28));
+    out.push(P('M21 29 C36 25.5 64 25.5 79 29 L79.4 37.4 C64 34 36 34 20.6 37.4 Z', shade(top, -0.14)));
+    for (let x = 25; x <= 75; x += 3.6) out.push(S(`M${x.toFixed(1)} ${(28.6 - Math.sin(((x - 25) / 50) * Math.PI) * 2.4).toFixed(2)} L${x.toFixed(1)} ${(36.8 - Math.sin(((x - 25) / 50) * Math.PI) * 2.8).toFixed(2)}`, shade(top, -0.32), 0.8, 0.55));
   }
 
   return { defs, shapes: out };
@@ -509,7 +583,7 @@ export function memojiSvg(m: Memoji, size = 100, bg?: string): string {
     )
     .join('');
   const attrs = (s: Shape) =>
-    `fill="${s.fill}"${s.op === undefined ? '' : ` opacity="${s.op}"`}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.sw ?? 1}" stroke-linecap="round" stroke-linejoin="round"` : ''}`;
+    `fill="${s.fill}"${s.op === undefined ? '' : ` opacity="${s.op}"`}${s.fop === undefined ? '' : ` fill-opacity="${s.fop}"`}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.sw ?? 1}" stroke-linecap="round" stroke-linejoin="round"` : ''}${s.tf ? ` transform="${s.tf}"` : ''}`;
   const body = shapes
     .map((s) =>
       s.k === 'path'

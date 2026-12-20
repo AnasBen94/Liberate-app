@@ -14,6 +14,7 @@ import {
   lookOf,
   memojiArt,
   memojiSvg,
+  mirror,
   normalizeMemoji,
   randomMemoji,
   readLook,
@@ -104,7 +105,18 @@ describe('memoji : dessin', () => {
   it('le voile cache les cheveux et les oreilles', () => {
     const hijab = memojiArt({ ...DEFAULT_MEMOJI, headwear: 'hijab', hair: 'long' }, 'h');
     expect(hijab.shapes.some((s) => s.fill === 'url(#h-hair)')).toBe(false);
-    expect(hijab.shapes.some((s) => s.k === 'ellipse' && s.cx === 25.5)).toBe(false);
+    expect(hijab.shapes.some((s) => s.fill === 'url(#h-ear)' || s.fill === 'url(#h-neck)')).toBe(false);
+  });
+
+  it('mirror fait la symétrie gauche-droite d’un tracé', () => {
+    expect(mirror('M20 30 C25 35 30 40 35 45 L10 5 Z').trim()).toBe('M80 30 C75 35 70 40 65 45 L90 5 Z');
+  });
+
+  it('les lunettes de vue restent nettes : seul le verre est transparent', () => {
+    const art = memojiArt({ ...DEFAULT_MEMOJI, glasses: 'round' }, 'g');
+    const lenses = art.shapes.filter((s) => s.k === 'circle' && s.stroke);
+    expect(lenses).toHaveLength(2);
+    for (const l of lenses) expect(l.op).toBeUndefined();
   });
 
   it('shade éclaircit et assombrit', () => {

@@ -7,6 +7,8 @@ function ShapeEl({ s }: { s: Shape }) {
   const common = {
     fill: s.fill,
     opacity: s.op,
+    fillOpacity: s.fop,
+    transform: s.tf,
     stroke: s.stroke,
     strokeWidth: s.sw,
     strokeLinecap: s.stroke ? ('round' as const) : undefined,
