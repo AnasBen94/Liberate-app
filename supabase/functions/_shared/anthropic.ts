@@ -22,7 +22,7 @@ export async function requireUser(req: Request) {
 }
 
 /** Compte les usages du jour et refuse au-delà de la limite (protection des coûts). */
-export async function consumeQuota(userId: string, kind: 'import' | 'chat' | 'photo', limit: number) {
+export async function consumeQuota(userId: string, kind: 'import' | 'chat' | 'photo' | 'scan', limit: number) {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data, error } = await admin.rpc('ai_consume', { p_user: userId, p_kind: kind, p_limit: limit });
   if (error) throw new Error(error.message);

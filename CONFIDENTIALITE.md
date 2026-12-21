@@ -44,6 +44,9 @@ Liberate est éditée par Anas Ben Abdallah, en France. Pour toute question sur 
   suite. Tu peux la retirer à tout moment.
 - **L'avatar** (facultatif) : l'image créée dans l'atelier est traitée comme la photo (vérifiée, puis montrée à tes
   amis acceptés seulement), mais rangée à part : changer de photo ou d'avatar n'efface pas l'autre.
+  Si tu demandes « un avatar qui me ressemble », ton selfie est transmis à Anthropic (États-Unis) pour repérer ce
+  qui se voit (teinte de peau, coiffure, barbe, lunettes…) et régler le dessin. Il ne sert ni à te reconnaître ni à
+  t'identifier. Liberate ne le garde pas : il est effacé de ton téléphone et n'est pas enregistré sur nos serveurs.
 - **Les stories** : visibles par tes amis seulement, pendant 24 heures, puis plus personne d'autre ne peut les
   voir. Ton appli efface ensuite la photo du serveur à sa prochaine ouverture, et la story elle-même est effacée
   au plus tard 7 jours après sa publication. Tu peux supprimer les tiennes à tout moment. Pour les
