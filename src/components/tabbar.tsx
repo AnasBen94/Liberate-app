@@ -9,6 +9,8 @@ import { socialEnabled } from '@/lib/social';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
+import { NativeTabBar } from '../../modules/liberate-tabbar';
+
 import { Glyph, type GlyphName } from './brand';
 
 /**
@@ -17,6 +19,8 @@ import { Glyph, type GlyphName } from './brand';
  */
 const ORDER = ['index', 'amis', 'carte', 'journal', 'progres'].filter((n) => n !== 'amis' || socialEnabled);
 const ICONS: Record<string, GlyphName> = { index: 'today', carte: 'map', amis: 'users', journal: 'journal', progres: 'progress' };
+/** Les mêmes icônes en SF Symbols, pour la barre native d'iOS. */
+const SYMBOLS: Record<string, string> = { index: 'sun.max', carte: 'map', amis: 'person.2', journal: 'book.closed', progres: 'chart.bar' };
 
 /** Place à laisser en bas des écrans pour que rien ne passe sous la barre flottante. */
 export const TAB_BAR_SPACE = 120;
@@ -26,11 +30,41 @@ const BAR_ENTER = FadeInDown.delay(450)
   .easing(Easing.bezier(0.16, 1, 0.3, 1))
   .reduceMotion(ReduceMotion.System);
 
-/** Barre d'onglets noire en pilule, posée au-dessus du contenu. L'onglet actif a une pastille violette. */
+/**
+ * Barre d'onglets flottante en pilule.
+ * - Sur iPhone : la barre native en SwiftUI (module liberate-tabbar), avec le Liquid Glass d'iOS 26, comme les grandes
+ *   applis. Elle n'envoie que l'onglet touché : la navigation reste celle d'Expo Router.
+ * - Ailleurs (Android, web, Expo Go) : la barre noire dessinée ici, avec une pastille violette sur l'onglet actif.
+ */
 export function BottomTabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   // Première arrivée sur l'accueil : la barre monte doucement après le contenu (une seule fois).
   const [firstArrival] = useState(() => !useApp.getState().firstRun.homeWelcomeSeen);
+  const routes = ORDER.map((name) => state.routes.find((r) => r.name === name)).filter((r) => r !== undefined);
+
+  if (NativeTabBar) {
+    const selected = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
+    return (
+      <View pointerEvents="box-none" style={[st.wrap, { bottom: Math.max(insets.bottom, 12) + 2 }]}>
+        <Animated.View entering={firstArrival ? BAR_ENTER : undefined} style={st.native}>
+          <NativeTabBar
+            items={routes.map((r) => ({ key: r.key, label: descriptors[r.key].options.title ?? r.name, symbol: SYMBOLS[r.name] ?? 'circle' }))}
+            selectedIndex={Math.max(0, selected)}
+            tint={colors.brand}
+            ink={colors.ink}
+            onSelect={(e) => {
+              const route = routes[e.nativeEvent.index];
+              if (!route || route.key === state.routes[state.index]?.key) return;
+              tap();
+              navigateToTab(route.key);
+            }}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+      </View>
+    );
+  }
+
   return (
     <View pointerEvents="box-none" style={[st.wrap, { bottom: Math.max(insets.bottom, 12) + 6 }]}>
       <Animated.View
@@ -73,6 +107,7 @@ export function BottomTabBar({ state, descriptors, navigateToTab }: BottomTabBar
 
 const st = StyleSheet.create({
   wrap: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
+  native: { alignSelf: 'stretch', height: 70 },
   bar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bar, borderRadius: 999, padding: 6, maxWidth: 460, alignContent: 'center' },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 58, gap: 3 },
   pill: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
