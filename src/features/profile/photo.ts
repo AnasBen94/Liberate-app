@@ -38,7 +38,19 @@ async function prepare(uri: string): Promise<string> {
   if (Platform.OS === 'web') return out.uri;
   const dest = new File(Paths.document, `profile-${Date.now()}.jpg`);
   new File(out.uri).copy(dest);
+  // Les copies de travail (appareil photo, recadrage) ne restent pas dans le cache.
+  for (const temp of [uri, out.uri]) deleteTemp(temp);
   return dest.uri;
+}
+
+function deleteTemp(uri: string) {
+  if (!uri.startsWith(Paths.cache.uri)) return;
+  try {
+    const f = new File(uri);
+    if (f.exists) f.delete();
+  } catch {
+    // le système videra le cache
+  }
 }
 
 /** Prend ou choisit une photo, recadrée en carré. */

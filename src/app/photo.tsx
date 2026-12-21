@@ -122,9 +122,13 @@ export default function PhotoScreen() {
 
         {mode === 'avatar' ? (
           <View style={{ gap: 10 }}>
-            <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar'))} style={st.primary}>
-              <Glyph name="pencil" size={20} color={colors.white} />
-              <Text style={st.primaryText}>{hasAvatar ? tr('Modifier mon avatar') : tr('Créer mon avatar')}</Text>
+            <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar?scan=1'))} style={st.primary}>
+              <Glyph name="scan" size={20} color={colors.white} />
+              <Text style={st.primaryText}>{tr('Un avatar qui me ressemble')}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar'))} style={st.secondary}>
+              <Glyph name="pencil" size={20} color={colors.ink} />
+              <Text style={st.secondaryText}>{hasAvatar ? tr('Modifier mon avatar') : tr('Créer mon avatar')}</Text>
             </Pressable>
             <Txt v="small" style={{ color: colors.muted }}>{tr('Un visage dessiné dans l’atelier, à ton image ou pas. Seul le dessin est partagé avec tes amis.')}</Txt>
           </View>
