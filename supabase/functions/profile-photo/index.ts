@@ -1,5 +1,6 @@
-// Photo de profil : vérifie la photo envoyée (modération automatique) avant de l'afficher aux amis,
-// ou la retire. La photo est d'abord déposée par l'appli dans avatars/<id>/upload-*.jpg.
+// Photo de profil ou image d'avatar : vérifie l'image envoyée (modération automatique) avant de l'afficher
+// aux amis, ou la retire. `kind: 'avatar'` range l'image dans avatar_path au lieu de photo_path.
+// L'image est d'abord déposée par l'appli dans avatars/<id>/upload-*.jpg.
 // Déploiement : supabase functions deploy profile-photo
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -29,7 +30,7 @@ Deno.serve(async (req) => {
   const user = await requireUser(req);
   if (!user) return json({ error: 'auth' }, 401);
 
-  let body: { action?: unknown; path?: unknown };
+  let body: { action?: unknown; path?: unknown; kind?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -38,11 +39,12 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const bucket = admin.storage.from('avatars');
-  const { data: profile } = await admin.from('profiles').select('photo_path').eq('id', user.id).maybeSingle();
-  const old = (profile?.photo_path as string | null) ?? null;
+  const column = body.kind === 'avatar' ? 'avatar_path' : 'photo_path';
+  const { data: profile } = await admin.from('profiles').select(column).eq('id', user.id).maybeSingle();
+  const old = ((profile as Record<string, unknown> | null)?.[column] as string | null) ?? null;
 
   if (body.action === 'remove') {
-    await admin.from('profiles').update({ photo_path: null }).eq('id', user.id);
+    await admin.from('profiles').update({ [column]: null }).eq('id', user.id);
     if (old) await bucket.remove([old]);
     return json({ ok: true });
   }
@@ -90,7 +92,7 @@ Deno.serve(async (req) => {
   }
   if (verdict.ok !== true) return refuse(typeof verdict.reason === 'string' ? verdict.reason.slice(0, 20) : 'refused');
 
-  const { error: upError } = await admin.from('profiles').update({ photo_path: path }).eq('id', user.id);
+  const { error: upError } = await admin.from('profiles').update({ [column]: path }).eq('id', user.id);
   if (upError) return refuse('server', 500);
   if (old && old !== path) await bucket.remove([old]);
   return json({ ok: true, path });

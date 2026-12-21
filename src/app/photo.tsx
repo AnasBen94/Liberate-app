@@ -28,13 +28,14 @@ export default function PhotoScreen() {
   const [busy, setBusy] = useState<null | 'check' | 'remove'>(null);
   const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
   const hasPhoto = !!(profile.photo || profile.photoPath);
+  const hasAvatar = !!(profile.memoji || profile.avatarImage || profile.avatarPath);
   // Le choix affiché : celui enregistré, sinon ce que voient les amis aujourd'hui.
-  const mode: PicMode = profile.picMode ?? effectiveMode(null, { photo: hasPhoto, memoji: !!profile.memoji });
+  const mode: PicMode = profile.picMode ?? effectiveMode(null, { photo: hasPhoto, memoji: hasAvatar });
 
   const chooseMode = (m: PicMode) => {
     tap();
     setError(null);
-    if (m === 'avatar' && !profile.memoji) {
+    if (m === 'avatar' && !hasAvatar) {
       router.push('/avatar');
       return;
     }
@@ -123,9 +124,9 @@ export default function PhotoScreen() {
           <View style={{ gap: 10 }}>
             <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar'))} style={st.primary}>
               <Glyph name="pencil" size={20} color={colors.white} />
-              <Text style={st.primaryText}>{profile.memoji ? tr('Modifier mon avatar') : tr('Créer mon avatar')}</Text>
+              <Text style={st.primaryText}>{hasAvatar ? tr('Modifier mon avatar') : tr('Créer mon avatar')}</Text>
             </Pressable>
-            <Txt v="small" style={{ color: colors.muted }}>{tr('Un visage dessiné, à ton image ou pas. Seul le dessin est partagé avec tes amis.')}</Txt>
+            <Txt v="small" style={{ color: colors.muted }}>{tr('Un visage dessiné dans l’atelier, à ton image ou pas. Seul le dessin est partagé avec tes amis.')}</Txt>
           </View>
         ) : null}
 

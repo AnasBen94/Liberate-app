@@ -35,9 +35,9 @@ describe('memoji : lecture sûre', () => {
   });
 
   it('lit seulement le format v2 de profiles.avatar (l’ancien avatar est ignoré)', () => {
-    expect(readLook({ hair: 'x', skin: 2 })).toEqual({ mode: null, memoji: null });
-    expect(readLook(storedLook('avatar', DEFAULT_MEMOJI))).toEqual({ mode: 'avatar', memoji: DEFAULT_MEMOJI });
-    expect(readLook({ v: 2, mode: 'hack', memoji: null })).toEqual({ mode: null, memoji: null });
+    expect(readLook({ hair: 'x', skin: 2 })).toEqual({ mode: null, memoji: null, atelier: null });
+    expect(readLook(storedLook('avatar', DEFAULT_MEMOJI))).toEqual({ mode: 'avatar', memoji: DEFAULT_MEMOJI, atelier: null });
+    expect(readLook({ v: 2, mode: 'hack', memoji: null })).toEqual({ mode: null, memoji: null, atelier: null });
     expect(lookOf(storedLook('initial', null))).toEqual({ picMode: 'initial', memoji: null });
   });
 });
@@ -111,5 +111,19 @@ describe('memoji : dessin', () => {
     expect(shade('#808080', 1)).toBe('#ffffff');
     expect(shade('#808080', -1)).toBe('#000000');
     expect(shade('#808080', 0)).toBe('#808080');
+  });
+});
+
+describe('réglages de l’Atelier dans profiles.avatar', () => {
+  it('les garde quand ils sont petits, et les relit', async () => {
+    const { storedLook, readLook, lookOf, ATELIER_MAX } = await import('../memoji');
+    const settings = JSON.stringify({ version: 6, options: [1, 2, 3], offsets: {} });
+    const look = storedLook('avatar', null, settings);
+    expect(look.atelier).toBe(settings);
+    expect(readLook(look).atelier).toBe(settings);
+    expect(storedLook('avatar', null, 'x'.repeat(ATELIER_MAX + 1)).atelier).toBeUndefined();
+    expect(storedLook('photo', null)).toEqual({ v: 2, mode: 'photo', memoji: null });
+    // Les amis ne reçoivent que le mode et l'ancien dessin.
+    expect(lookOf(look)).toEqual({ picMode: 'avatar', memoji: null });
   });
 });

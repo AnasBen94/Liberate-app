@@ -1669,5 +1669,10 @@
  "Visible par tes amis à la place de ta photo.": "Your friends see it instead of your photo.",
  "Voile": "Hijab",
  "Éclat de rire": "Laughing",
- "Épais": "Thick"
+ "Épais": "Thick",
+ "L’atelier n’a pas pu s’ouvrir. Réessaie.": "The workshop couldn't open. Try again.",
+ "Impossible d’enregistrer l’avatar. Réessaie.": "Couldn't save the avatar. Try again.",
+ "Vérification de ton avatar…": "Checking your avatar…",
+ "Préparation de l’atelier…": "Getting the workshop ready…",
+ "Un visage dessiné dans l’atelier, à ton image ou pas. Seul le dessin est partagé avec tes amis.": "A face drawn in the workshop, like you or not. Only the drawing is shared with your friends."
 }

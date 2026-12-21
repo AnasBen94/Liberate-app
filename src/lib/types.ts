@@ -25,8 +25,12 @@ export interface Profile {
   photoPath?: string | null;
   /** Ce qui s'affiche : avatar, photo ou initiale. Absent : la photo s'il y en a une, sinon l'initiale. */
   picMode?: PicMode | null;
-  /** Avatar dessiné façon Memoji (visible par les amis). */
+  /** Avatar dessiné façon Memoji (visible par les amis). Ancien éditeur, gardé pour qui l'a déjà. */
   memoji?: Memoji | null;
+  /** Avatar de l'Atelier : image sur le téléphone, même image vérifiée sur le serveur, et réglages pour la retoucher. */
+  avatarImage?: string | null;
+  avatarPath?: string | null;
+  atelier?: string | null;
   /** Couleur de profil (index dans PROFILE_COLORS). */
   color?: number;
   /** Titre choisi (TITLES). */
