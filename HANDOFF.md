@@ -1,6 +1,13 @@
 # Liberate — Handoff
 
-_État au 17 décembre 2026. Ce document résume le projet pour la personne (ou l'agent) qui reprend._
+_État au 20 décembre 2026. Ce document résume le projet pour la personne (ou l'agent, par exemple Claude Code) qui reprend._
+
+## 0. Reprendre dans Claude Code
+
+1. Ouvrir un terminal dans `C:\Users\anasb\Documents\Liberate-app`, faire `git pull`, puis lancer `claude`.
+2. Première demande conseillée : « Lis HANDOFF.md et AGENTS.md, puis dis-moi où on en est. »
+3. Maquette de référence de tous les écrans, existants et à venir : https://claude.ai/artifact/XrTXYHarD7zbC7MxBAbCXy (Claude Design, privée au compte d'Anas).
+4. Prochaine tâche proposée : la **pause avant TikTok** (§9, idée A), puis la validation automatique avec la météo, puis les défis d'équipe et du mois.
 
 ## 1. Le produit en une phrase
 
@@ -41,15 +48,21 @@ Fondateur : Anas Ben Abdallah. Public visé au lancement : 18-25 ans en Île-de-
 - **Social** : pseudo, ajout par recherche ou code, moment du jour façon BeReal, discussions avec texte, photos et notes vocales, signalement et blocage. Adultes et 15-17 ans sont séparés. Un mineur n'est pas trouvable par défaut.
 - **Rappels** : 3 par jour au maximum, avec des heures calmes.
 - **Premium** (paywall caché dans les builds store pour l'instant) : coach illimité, scan des repas, programmes complets.
+- **Accueil** (PR #19) : la carte « Ta prochaine action » en haut (J'y vais, Une autre). La barre a 5 onglets avec leur nom : Aujourd'hui, Amis, Explorer, Journal, Progrès. Sorties s'ouvre depuis Explorer.
+- **Premier lancement** (PR #20) :
+  - questionnaire en 3 parties (Santé, Social, Focus) faites de mini-volets (Santé : sommeil, alimentation, activité, hydratation, énergie et moral ; Social : amis, famille, couple, sorties ; Focus : temps d'écran, distractions, concentration), une question par écran ;
+  - les réponses présélectionnent les objectifs et règlent les cibles du plan (`src/lib/survey.ts`, `src/features/welcome/Survey.tsx`). Elles restent sur le téléphone ;
+  - puis une visite guidée en 9 écrans (`src/app/guide.tsx`), qu'on peut revoir dans Réglages.
+- **Amis visibles dès le début** (PR #20) : `EXPO_PUBLIC_SOCIAL=1` dans les profils preview et production de `eas.json`.
 - **Langues** : français et anglais complets. Les 8 autres (es, ar, it, de, pt, zh, ru, nl) retombent sur l'anglais.
 
 ## 4. Pull requests
 
 | PR | Statut | Contenu |
 |---|---|---|
-| #12, #13, #14, #15 | fusionnées | carte, avatars Notionists, catégorie Sport, traduction anglaise |
-| **#16** `stories` | **ouverte** | stories de 24 h, série masquable, réglages 15-17 ans (détails §6) |
-| **#18** `profile-photo` | **ouverte** (sur #16) | photo de profil à la place des avatars |
+| #12 à #16, #18, #19, #20 | fusionnées | carte, catégorie Sport, traduction anglaise, stories, photo de profil, prochaine action et 5 onglets, questionnaire, visite guidée, amis visibles |
+| **#22** `mon-espace` | **ouverte** | la photo et le prénom de l'accueil ouvrent « Mon espace » (`src/app/moi.tsx`) : profil, Photo et style, Objectifs, Rappels, Connexions, Réglages, visite guidée |
+| #17 | ouverte, **pas d'Anas** | harnais d'agent : ne pas y toucher |
 | **#11** `supabase-hardening` | **ouverte** | fonctions réservées aux utilisateurs connectés. À fusionner seulement sur demande explicite d'Anas. |
 
 Règles de travail :
@@ -104,13 +117,17 @@ Les stories utilisent aussi `pg_cron` : la tâche `purge-old-stories`, lancée t
 
 Sur le PC Windows d'Anas (`C:\Users\anasb\Documents\Liberate-app`), dans PowerShell. Utiliser `npm.cmd` et `npx.cmd`, car l'exécution des scripts `.ps1` est bloquée.
 
+Le plus simple : double-cliquer sur `lancer-build-ios.cmd` à la racine du dossier. Il fait `git checkout main`, `git pull`, `npm.cmd ci`, puis le build iOS avec envoi sur TestFlight. Anas tape lui-même son mot de passe Apple et le code.
+
+À la main :
+
 ```powershell
-cd C:\Users\anasb\Documents\Liberate-app; git pull; npm.cmd ci
+cd C:\Users\anasb\Documents\Liberate-app; git checkout main; git pull; npm.cmd ci
 $env:EXPO_APPLE_ID="anas.benabdallah01@gmail.com"; npx.cmd eas-cli@latest build --platform ios --profile production --auto-submit
 ```
 
 - Variables EAS de production : `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_ANON_KEY` (le JWT anon legacy).
-- `EXPO_PUBLIC_SOCIAL` n'est **pas** défini, donc **le social est masqué dans les builds store** en attendant un avis juridique.
+- `EXPO_PUBLIC_SOCIAL=1` est défini dans `eas.json` (preview et production) depuis la PR #20, à la demande d'Anas : **le social est visible dans les builds store**. Un avis juridique (DSA, 15-17 ans) reste conseillé avant le lancement public.
 - Pour donner l'appli à des testeurs : TestFlight, en interne (jusqu'à 100 personnes, sans vérification Apple) ou en externe avec un lien public (vérification Apple au premier build).
 
 Vérifications avant chaque PR :
@@ -122,7 +139,7 @@ Limites de l'environnement cloud : pas d'accès à supabase.co, expo.dev, Figma 
 
 ## 8. Reste à faire (technique)
 
-1. Fusionner la PR #16, puis faire un build iOS.
+1. Fusionner la PR #22 quand Anas le dit, puis faire un build iOS. Rien n'a encore été testé sur un vrai téléphone depuis la PR #19.
 2. **Emails de connexion** : brancher un SMTP personnalisé (Resend), un modèle de code à usage unique avec `{{ .Token }}` et un domaine d'envoi. Une proposition attend l'accord d'Anas : utiliser **bridge-agency.eu**. C'est indispensable pour le coach, qui demande un compte connecté.
 3. Fusionner la PR #11 quand Anas le demande.
 4. Mettre un e-mail de contact dans `CONFIDENTIALITE.md`.
@@ -144,6 +161,17 @@ Par ordre de priorité :
    - le bouton « Ma playlist » vers Spotify ou Apple Music ;
    - un autocollant « En écoute » en lien dans les stories (jamais de musique sous licence intégrée).
 7. **Croissance** : bouton de partage TikTok (série, niveau, récap) avec un code d'invitation, et des micro-influenceurs payés pour 2 à 4 posts par mois.
+
+**Idées validées par Anas le 20/12** (maquettées, pas encore codées, dans cet ordre) :
+- **A. Pause avant TikTok** : une automatisation des Raccourcis iPhone ouvre Liberate quand on lance une appli choisie. On voit 5 s de respiration et une quête de 5 min, avec « Ouvrir quand même ».
+- **B. Validation automatique** : les pas et le lieu, lus dans Apple Santé avec accord, valident les quêtes marche et parc. **Météo** : s'il pleut, des quêtes à l'intérieur. **Bénévolat** près de chez soi.
+- **C. Défis d'équipe** (3 à 5 amis, un objectif commun dans la semaine) et **défis du mois** (« Janvier sans scroll au lit », avec un badge).
+- **D. Collection de papillons** (une espèce par type de quête) et **récap de l'année** façon Spotify Wrapped.
+- **E. Respiration guidée** (1, 3 ou 5 min, avec une voix) et programmes de 7 jours.
+- **F. Récompenses partenaires** : des avantages locaux gagnés avec de vraies quêtes, jamais en payant.
+- **G. Mode sombre**, **appli Apple Watch**, **rappels selon l'agenda**, **offre écoles et entreprises** (défis d'équipe et tableau pour l'organisateur).
+- Aussi évoqués : un tableau de rétention J1, J7, J30, des invitations par lien, le vrai temps d'écran (Screen Time API), le bilan du soir avec son historique, un widget sur l'écran d'accueil, le choix de la langue dans Mon espace.
+- **Refusés par Anas** : « téléphone hors de la chambre » et « téléphone posé face contre la table ».
 
 ## 10. Règles produit à respecter
 
