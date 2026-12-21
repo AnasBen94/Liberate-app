@@ -1407,7 +1407,7 @@
  "Écran, sucre, cigarettes…": "Screens, sugar, cigarettes…",
  "Écrans coupés. Demain, on vise le même horaire.": "Screens off. Tomorrow, we aim for the same time.",
  "Écris au coach…": "Write to the coach…",
- "Écris à un ami que tu n'as pas vu depuis longtemps": "Message a friend you haven’t seen in a long time",
+ "Écris à un ami perdu de vue": "Message an old friend",
  "Élastique": "Resistance band",
  "Élastique aux genoux, petits pas sur le côté.": "Band around your knees, small steps to the side.",
  "Élastique dans le dos pour plus de résistance en haut.": "Band behind your back for more resistance at the top.",
@@ -1692,5 +1692,7 @@
  "Prends un selfie de face, bien éclairé. On te propose jusqu’à 3 avatars, et tu peux tout retoucher.": "Take a well-lit selfie, facing the camera. We'll suggest up to 3 avatars, and you can change everything.",
  "Ta photo est envoyée à Claude, l’IA d’Anthropic (États-Unis), seulement pour régler l’avatar. Liberate ne la garde pas et tes amis ne la voient pas.": "Your photo is sent to Claude, the AI from Anthropic (United States), only to set up the avatar. Liberate doesn't keep it and your friends don't see it.",
  "D’accord, prendre un selfie": "OK, take a selfie",
- "Créer à la main": "Create by hand"
+ "Créer à la main": "Create by hand",
+ "{0} sur {1} faites": "{0} of {1} done",
+ "Récupération active : 20 min de marche": "Active recovery: 20-minute walk"
 }

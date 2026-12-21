@@ -1,0 +1,34 @@
+// @ts-ignore : test lancé par Node (vitest), les types Node ne sont pas installés dans l'appli
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+import { MOOD_FACES, questArt } from '../questArt';
+
+const QUESTS = ['gym', 'meal', 'sleep', 'learn', 'mood', 'family', 'friend', 'couple', 'outing', 'screen'];
+
+describe('dessin de chaque quête', () => {
+  it('toutes les quêtes ont un dessin, et le fichier existe', () => {
+    for (const id of QUESTS) {
+      for (const day of ['2026-12-21', '2026-12-22', '2026-12-23']) {
+        const a = questArt(id, day);
+        expect(a, id).toBeDefined();
+        expect(existsSync(new URL(`../../../assets/quetes/${a}.webp`, import.meta.url)), `${a}`).toBe(true);
+      }
+    }
+    for (const f of MOOD_FACES) expect(existsSync(new URL(`../../../assets/quetes/${f.id}.webp`, import.meta.url))).toBe(true);
+  });
+
+  it('change d’un jour à l’autre quand il y a le choix, même au passage du mois', () => {
+    expect(questArt('friend', '2026-12-31')).not.toBe(questArt('friend', '2027-01-01'));
+    expect(questArt('friend', '2026-12-21')).toBe(questArt('friend', '2026-12-21'));
+    expect(new Set(['2026-12-21', '2026-12-22', '2026-12-23'].map((d) => questArt('outing', d))).size).toBe(3);
+  });
+
+  it('pas de cocktails pour les mineurs', () => {
+    for (let d = 1; d <= 9; d++) expect(questArt('couple', `2026-12-0${d}`, true)).toBe('cafe');
+  });
+
+  it('rien pour une sortie entre amis : elle a son affiche', () => {
+    expect(questArt('irl-abc', '2026-12-21')).toBeUndefined();
+  });
+});
