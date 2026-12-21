@@ -16,7 +16,7 @@ const STATIC = {
 
 export type IllusId = keyof typeof STATIC;
 
-/** Fond pastel associé à chaque dessin (cartes de quêtes, en-têtes). */
+/** Fond pastel associé à chaque dessin (en-têtes, suivis du journal). */
 export const ILLUS_BG: Record<IllusId, [string, string]> = {
   eau: ['#D9E9FF', '#F4F9FF'],
   repas: ['#FFE5D2', '#FFF8F1'],
@@ -24,21 +24,6 @@ export const ILLUS_BG: Record<IllusId, [string, string]> = {
   muscle: ['#FFDCCF', '#FFF5F0'],
   meditation: ['#D8F1E6', '#F3FBF7'],
   focus: ['#DCE5FF', '#F4F7FF'],
-};
-
-/** Quel dessin pour quelle quête ou quel suivi du journal. */
-export const ILLUS_FOR: Record<string, IllusId> = {
-  gym: 'muscle',
-  salle: 'muscle',
-  meal: 'repas',
-  calories: 'repas',
-  sleep: 'sommeil',
-  sommeil: 'sommeil',
-  eau: 'eau',
-  mood: 'meditation',
-  humeur: 'meditation',
-  learn: 'focus',
-  apprendre: 'focus',
 };
 
 /** Hauteur d'affichage qui donne à chaque dessin à peu près la même présence visuelle. */
@@ -87,8 +72,8 @@ function Flex({ children, style, playing }: { children: ReactNode; style?: Style
 }
 
 /** Fond pastel en dégradé pour un dessin, avec un halo blanc derrière le personnage. */
-export function IllusBackdrop({ id, style, children }: { id: IllusId; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
-  const [a, b] = ILLUS_BG[id];
+export function IllusBackdrop({ id, tint, style, children }: { id?: IllusId; tint?: [string, string]; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+  const [a, b] = tint ?? ILLUS_BG[id ?? 'focus'];
   return (
     <View style={[{ overflow: 'hidden' }, style]}>
       <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={StyleSheet.absoluteFill} />

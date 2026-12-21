@@ -7,8 +7,9 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
 import { Glass } from '@/components/glass';
-import { ILLUS_FOR, ILLUS_SCALE, IllusBackdrop, Illustration, type IllusId } from '@/components/illustrations';
+import { IllusBackdrop } from '@/components/illustrations';
 import { PressableScale } from '@/components/motion';
+import { QuestArt, useQuestArt } from '@/components/quest-art';
 import { Scene } from '@/components/scene';
 import { SwipeToConfirm } from '@/components/swipe';
 import { Txt } from '@/components/ui';
@@ -17,11 +18,13 @@ import { FocusPill, FocusSheet, useFocusMode } from '@/features/focus/FocusMode'
 import { useToday } from '@/features/today/useToday';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
+import { MOOD_FACES } from '@/lib/questArt';
+import { MOODS } from '@/lib/trackers';
 import { fmtClock, useTimer } from '@/lib/useTimer';
 import type { Quest } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, domains, fonts, space } from '@/theme';
+import { colors, domainPastel, domains, fonts, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Durée de concentration proposée par défaut, selon la quête (en minutes). */
@@ -53,6 +56,9 @@ export default function QuestDetail() {
   const completeQuest = useApp((s) => s.completeQuest);
   const showReward = useReward((s) => s.show);
   const q = quests.find((x) => x.id === id);
+  const ill = useQuestArt(id ?? '');
+  const mood = useApp((s) => s.tracks.humeur?.[s.day] ?? 0);
+  const setTrack = useApp((s) => s.setTrack);
   const base = id?.startsWith('irl-') ? 'irl' : (id ?? '');
   const [burst, setBurst] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
@@ -79,7 +85,6 @@ export default function QuestDetail() {
 
   const d = domains[q.domain];
   const isDone = done.includes(q.id);
-  const ill = ILLUS_FOR[q.id];
 
   const confirm = () => {
     const r = completeQuest(q.id);
@@ -96,7 +101,7 @@ export default function QuestDetail() {
   return (
     <View style={st.safe}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
-        <Hero ill={ill} q={q} topInset={insets.top}>
+        <Hero illustrated={!!ill} q={q}>
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()}>
               <Glass radius={24} interactive style={st.round}>
@@ -109,7 +114,29 @@ export default function QuestDetail() {
           </View>
           {ill ? (
             <View style={st.heroIllus}>
-              <Illustration id={ill} height={186 * ILLUS_SCALE[ill]} playing={!isDone} />
+              {q.id === 'mood' ? (
+                <View style={st.faces}>
+                  {MOOD_FACES.map((f) => {
+                    const label = MOODS.find((m) => m.value === f.value)!.label;
+                    const on = mood === f.value;
+                    return (
+                      <PressableScale
+                        key={f.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={label}
+                        accessibilityState={{ selected: on }}
+                        onPress={() => (tap(), setTrack('humeur', f.value))}
+                        style={[st.face, on && st.faceOn]}
+                      >
+                        <QuestArt id={f.id} height={72} />
+                        <Txt v="label" style={{ fontFamily: fonts.semibold }}>{label}</Txt>
+                      </PressableScale>
+                    );
+                  })}
+                </View>
+              ) : (
+                <QuestArt id={ill} height={200} />
+              )}
             </View>
           ) : (
             <View style={{ flex: 1 }} />
@@ -139,6 +166,8 @@ export default function QuestDetail() {
             ))}
           </View>
 
+          {/* L'humeur se note en touchant un visage : pas de minuteur. */}
+          {base === 'mood' ? null : (
           <Animated.View entering={FadeInDown.delay(150).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <Txt v="h3">{tr('Mode focus')}</Txt>
@@ -174,6 +203,7 @@ export default function QuestDetail() {
               </Pressable>
             </View>
           </Animated.View>
+          )}
 
           {base === 'gym' ? (
             <Animated.View entering={FadeInDown.delay(220).duration(450).reduceMotion(ReduceMotion.System)}>
@@ -209,9 +239,9 @@ export default function QuestDetail() {
   );
 }
 
-/** En-tête : dessin au trait sur fond pastel pour les quêtes illustrées, illustration vectorielle sinon. */
-function Hero({ ill, q, children }: { ill?: IllusId; q: Quest; topInset: number; children: React.ReactNode }) {
-  if (ill) return <IllusBackdrop id={ill} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
+/** En-tête : dessin de la quête sur le pastel de son domaine pour les quêtes illustrées, illustration vectorielle sinon. */
+function Hero({ illustrated, q, children }: { illustrated: boolean; q: Quest; children: React.ReactNode }) {
+  if (illustrated) return <IllusBackdrop tint={[domainPastel[q.domain], colors.bg]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
   return (
     <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
       {children}
@@ -221,6 +251,9 @@ function Hero({ ill, q, children }: { ill?: IllusId; q: Quest; topInset: number;
 
 const st = StyleSheet.create({
   heroIllus: { alignItems: 'center', justifyContent: 'flex-end', paddingTop: 8, paddingBottom: 4 },
+  faces: { flexDirection: 'row', alignSelf: 'stretch', gap: 8, paddingHorizontal: space.lg, paddingVertical: 24 },
+  face: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 24, borderWidth: 2, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.55)' },
+  faceOn: { backgroundColor: colors.white, borderColor: colors.brand },
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

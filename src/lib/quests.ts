@@ -33,7 +33,7 @@ const byGoal: Record<GoalId, (p: Profile, plan: Plan, docs: Docs) => Quest> = {
       return {
         id: 'gym',
         domain: 'corps',
-        title: 'Récupération active : 20 min de marche',
+        title: tr('Récupération active : 20 min de marche'),
         detail: tr('Pas de séance prévue aujourd’hui dans ton planning'),
         xp: 15,
         coachDone: tr('La récupération fait partie du programme. Demain, on repart.'),
@@ -91,7 +91,7 @@ const byGoal: Record<GoalId, (p: Profile, plan: Plan, docs: Docs) => Quest> = {
   amis: () => ({
     id: 'friend',
     domain: 'liens',
-    title: tr('Écris à un ami que tu n\'as pas vu depuis longtemps'),
+    title: tr('Écris à un ami perdu de vue'),
     detail: tr('Amis · propose un moment ensemble'),
     xp: 15,
     coachDone: tr('Message envoyé. Fixe une date tant que vous êtes motivés.'),
