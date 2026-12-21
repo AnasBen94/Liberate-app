@@ -82,6 +82,8 @@ export function ProfilePic({
   hasPhoto,
   mode,
   memoji,
+  avatarUri,
+  hasAvatarImage,
   name,
   color,
   level,
@@ -95,6 +97,10 @@ export function ProfilePic({
   hasPhoto?: boolean;
   mode?: PicMode | null;
   memoji?: Memoji | null;
+  /** Image de l'avatar de l'Atelier (prioritaire sur l'ancien dessin). */
+  avatarUri?: string | null;
+  /** Une image d'avatar existe (même si son adresse n'est pas encore chargée). Par défaut : `avatarUri` présent. */
+  hasAvatarImage?: boolean;
   name?: string | null;
   color?: number | null;
   level?: number;
@@ -108,7 +114,8 @@ export function ProfilePic({
   const frame = stage ? Math.max(2, Math.round(size * 0.05)) : 0;
   const inner = size - frame * 2 - (ring ? 4 : 0);
   const letter = initial(name);
-  const show = effectiveMode(mode, { photo: hasPhoto ?? !!uri, memoji: !!memoji });
+  const avatarImage = hasAvatarImage ?? !!avatarUri;
+  const show = effectiveMode(mode, { photo: hasPhoto ?? !!uri, memoji: !!memoji || avatarImage });
   const bg = colorAt(color ?? (name ? colorFor(name) : 0));
   const badgeSize = Math.max(16, Math.round(size * 0.32));
   return (
@@ -122,7 +129,9 @@ export function ProfilePic({
         ]}
       >
         <View style={[st.inner, { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: bg }]}>
-          {show === 'avatar' && memoji ? (
+          {show === 'avatar' && avatarImage ? (
+            avatarUri ? <Image source={{ uri: avatarUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} /> : null
+          ) : show === 'avatar' && memoji ? (
             <MemojiView memoji={memoji} size={inner} />
           ) : show === 'photo' ? (
             uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} /> : null
@@ -151,9 +160,26 @@ export function MyPic(props: { size: number; badge?: boolean; ring?: string; sty
   const level = useApp((s) => s.level);
   const picMode = useApp((s) => s.profile.picMode);
   const memoji = useApp((s) => s.profile.memoji);
-  const wantsPhoto = effectiveMode(picMode, { photo: !!(photo || photoPath), memoji: !!memoji }) === 'photo';
-  const remote = useRemotePhoto(photo || !wantsPhoto ? null : photoPath);
-  return <ProfilePic {...props} uri={photo || remote} hasPhoto={!!(photo || photoPath)} mode={picMode} memoji={memoji} name={prenom} color={color ?? 0} level={props.showLevel === false ? undefined : level} />;
+  const avatarImage = useApp((s) => s.profile.avatarImage);
+  const avatarPath = useApp((s) => s.profile.avatarPath);
+  const hasAvatarImage = !!(avatarImage || avatarPath);
+  const show = effectiveMode(picMode, { photo: !!(photo || photoPath), memoji: !!memoji || hasAvatarImage });
+  const remote = useRemotePhoto(photo || show !== 'photo' ? null : photoPath);
+  const remoteAvatar = useRemotePhoto(avatarImage || show !== 'avatar' ? null : avatarPath);
+  return (
+    <ProfilePic
+      {...props}
+      uri={photo || remote}
+      hasPhoto={!!(photo || photoPath)}
+      mode={picMode}
+      memoji={memoji}
+      avatarUri={avatarImage || remoteAvatar}
+      hasAvatarImage={hasAvatarImage}
+      name={prenom}
+      color={color ?? 0}
+      level={props.showLevel === false ? undefined : level}
+    />
+  );
 }
 
 /** Image d'un ami : son avatar, sa photo (vérifiée, visible seulement entre amis) ou son initiale, selon son choix. */
@@ -164,14 +190,15 @@ export function FriendPic({
   ring,
   style,
 }: {
-  friend: { prenom?: string | null; pseudo?: string | null; photo?: string | null; color?: number | null; level?: number | null; picMode?: PicMode | null; memoji?: Memoji | null };
+  friend: { prenom?: string | null; pseudo?: string | null; photo?: string | null; color?: number | null; level?: number | null; picMode?: PicMode | null; memoji?: Memoji | null; avatarPath?: string | null };
   size: number;
   badge?: boolean;
   ring?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  const wantsPhoto = effectiveMode(friend.picMode, { photo: !!friend.photo, memoji: !!friend.memoji }) === 'photo';
-  const uri = useRemotePhoto(wantsPhoto ? friend.photo : null);
+  const show = effectiveMode(friend.picMode, { photo: !!friend.photo, memoji: !!friend.memoji || !!friend.avatarPath });
+  const uri = useRemotePhoto(show === 'photo' ? friend.photo : null);
+  const avatarUri = useRemotePhoto(show === 'avatar' ? friend.avatarPath : null);
   const name = friend.prenom || friend.pseudo || '';
   return (
     <ProfilePic
@@ -179,6 +206,8 @@ export function FriendPic({
       hasPhoto={!!friend.photo}
       mode={friend.picMode}
       memoji={friend.memoji}
+      avatarUri={avatarUri}
+      hasAvatarImage={!!friend.avatarPath}
       name={name}
       color={friend.color ?? colorFor(friend.pseudo ?? name)}
       level={friend.level ?? undefined}

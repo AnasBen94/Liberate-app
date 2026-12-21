@@ -76,14 +76,15 @@ export type UploadResult = { ok: true; path: string | null } | { ok: false; reas
  * Envoie la photo au serveur pour vérification. Sans compte (aperçu), elle reste sur le téléphone :
  * `path: null`. Une photo refusée n'est jamais affichée aux autres.
  */
-export async function uploadProfilePhoto(uri: string, userId: string | null): Promise<UploadResult> {
+/** `kind: 'avatar'` : l'image de l'avatar de l'Atelier, rangée à part de la photo. */
+export async function uploadProfilePhoto(uri: string, userId: string | null, kind: 'photo' | 'avatar' = 'photo'): Promise<UploadResult> {
   if (!supabase || !userId) return { ok: true, path: null };
   const path = `${userId}/${uploadName()}`;
   try {
     const bytes = Platform.OS === 'web' ? await (await fetch(uri)).arrayBuffer() : await new File(uri).arrayBuffer();
     const up = await supabase.storage.from('avatars').upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
     if (up.error) return { ok: false, reason: 'network' };
-    const { data, error } = await supabase.functions.invoke('profile-photo', { body: { action: 'set', path } });
+    const { data, error } = await supabase.functions.invoke('profile-photo', { body: { action: 'set', path, kind } });
     if (error) {
       // Erreur HTTP : la raison est dans le corps de la réponse quand il y en a une.
       const ctx = (error as { context?: Response }).context;

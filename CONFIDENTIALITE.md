@@ -42,6 +42,8 @@ Liberate est éditée par Anas Ben Abdallah, en France. Pour toute question sur 
   montrée à tes amis acceptés seulement, jamais dans la recherche. Avant d'être affichée, elle est vérifiée
   automatiquement (contenu choquant, coordonnées) par une IA, côté serveur ; une photo refusée est effacée tout de
   suite. Tu peux la retirer à tout moment.
+- **L'avatar** (facultatif) : l'image créée dans l'atelier est traitée comme la photo (vérifiée, puis montrée à tes
+  amis acceptés seulement), mais rangée à part : changer de photo ou d'avatar n'efface pas l'autre.
 - **Les stories** : visibles par tes amis seulement, pendant 24 heures, puis plus personne d'autre ne peut les
   voir. Ton appli efface ensuite la photo du serveur à sa prochaine ouverture, et la story elle-même est effacée
   au plus tard 7 jours après sa publication. Tu peux supprimer les tiennes à tout moment. Pour les

@@ -40,7 +40,7 @@ export async function pushProfile(userId: string, p: Profile, plan: Plan) {
     },
     tel: p.tel || null,
     color: p.color ?? 0,
-    avatar: storedLook(p.picMode ?? (p.photo || p.photoPath ? 'photo' : 'initial'), p.memoji),
+    avatar: storedLook(p.picMode ?? (p.photo || p.photoPath ? 'photo' : 'initial'), p.memoji, p.atelier),
     consent_cgu_at: p.consent.cgu ? p.consent.date : null,
     consent_sante_at: p.consent.sante ? p.consent.date : null,
   });
@@ -152,6 +152,8 @@ export async function pullAccount(userId: string): Promise<RemoteAccount | null>
     photoPath: row.photo_path ?? null,
     picMode: look.mode,
     memoji: look.memoji,
+    avatarPath: row.avatar_path ?? null,
+    atelier: look.atelier,
     consent: { cgu: !!row.consent_cgu_at, sante: !!row.consent_sante_at, date: row.consent_cgu_at ?? null },
   };
   if (profile.consent.sante) {
