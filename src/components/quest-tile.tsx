@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Glyph } from '@/components/brand';
-import { ILLUS_FOR, ILLUS_SCALE, Illustration } from '@/components/illustrations';
 import { PressableScale } from '@/components/motion';
 import { Poster } from '@/components/outings';
+import { MoodRow, QuestArt, useQuestArt } from '@/components/quest-art';
 import { success, tap } from '@/lib/device';
 import type { EventCategory } from '@/lib/irl';
 import type { Quest } from '@/lib/types';
@@ -35,7 +35,7 @@ export function QuestTile({
   tag?: string;
   showDetail?: boolean;
 }) {
-  const ill = ILLUS_FOR[q.id];
+  const art = useQuestArt(q.id);
   const irl = q.id.startsWith('irl-');
   const preview = !onDone;
   const body = (
@@ -43,11 +43,11 @@ export function QuestTile({
       <View style={st.tag}>
         <Text style={st.tagText}>{tag ?? domains[q.domain].label}</Text>
       </View>
-      <Text style={[st.title, done && { textDecorationLine: 'line-through' }]} numberOfLines={3}>{title ?? q.title}</Text>
-      {showDetail ? <Text style={st.detail} numberOfLines={tall ? 3 : 2}>{q.detail}</Text> : null}
-      {tall && (ill || irl) ? (
-        <View style={st.art} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : <Illustration id={ill!} height={86 * ILLUS_SCALE[ill!]} playing={false} />}
+      <Text style={[st.title, done && { textDecorationLine: 'line-through' }]} numberOfLines={6}>{title ?? q.title}</Text>
+      {showDetail ? <Text style={st.detail} numberOfLines={4}>{q.detail}</Text> : null}
+      {tall && (art || irl) ? (
+        <View style={[st.art, irl && { alignItems: 'flex-end' }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : q.id === 'mood' ? <MoodRow size={42} /> : <QuestArt id={art!} height={104} />}
         </View>
       ) : null}
     </>
@@ -105,7 +105,7 @@ const st = StyleSheet.create({
   tagText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.ink },
   title: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 24, color: colors.ink, marginTop: 12, letterSpacing: -0.2 },
   detail: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: 'rgba(30,31,34,0.72)', marginTop: 6 },
-  art: { flex: 1, minHeight: 70, alignItems: 'flex-end', justifyContent: 'flex-end', marginTop: 8 },
+  art: { flex: 1, minHeight: 70, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   xpPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   xpText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.brand },

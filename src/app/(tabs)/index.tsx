@@ -4,7 +4,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
-import { ILLUS_FOR } from '@/components/illustrations';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { Chip } from '@/components/sand';
 import { MyPic } from '@/components/profilePic';
@@ -89,13 +88,13 @@ export default function Today() {
 
   // Deux colonnes façon « bento » : chaque carte va dans la colonne la moins haute.
   const columns = useMemo(() => {
-    const cols: { q: Quest; tall: boolean }[][] = [[], []];
+    const cols: Quest[][] = [[], []];
     const h = [0, 0];
-    shown.forEach((q, i) => {
-      const tall = i === 0 || !!ILLUS_FOR[q.id] || q.id.startsWith('irl-');
+    shown.forEach((q) => {
       const c = h[0] <= h[1] ? 0 : 1;
-      cols[c].push({ q, tall });
-      h[c] += tall ? 260 : 180;
+      cols[c].push(q);
+      // Hauteur estimée : les trois visages prennent moins de place qu'un dessin.
+      h[c] += q.id === 'mood' ? 210 : 270;
     });
     return cols;
   }, [shown]);
@@ -206,7 +205,7 @@ export default function Today() {
         {/* Ton plan */}
         <View style={st.planHead}>
           <Txt v="title" style={{ fontSize: 26, lineHeight: 32 }} accessibilityRole="header">{tr('Ton plan')}</Txt>
-          <Txt v="small">{doneCount}/{quests.length} faites</Txt>
+          <Txt v="small">{tr('{0} sur {1} faites', doneCount, quests.length)}</Txt>
         </View>
         <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.xl }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
           {FILTERS.map((f) => {
@@ -230,9 +229,9 @@ export default function Today() {
           <View style={st.bento} onLayout={(e) => (bentoY.current = e.nativeEvent.layout.y)}>
             {columns.map((col, c) => (
               <View key={c} style={st.col}>
-                {col.map(({ q, tall }, i) => (
+                {col.map((q, i) => (
                   <Appear key={q.id} index={i * 2 + c}>
-                    <QuestTile q={q} tall={tall} done={done.includes(q.id)} category={irlCategory(q.id)} onDone={() => onQuest(q.id)} />
+                    <QuestTile q={q} tall done={done.includes(q.id)} category={irlCategory(q.id)} onDone={() => onQuest(q.id)} />
                   </Appear>
                 ))}
               </View>
