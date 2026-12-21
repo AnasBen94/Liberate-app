@@ -97,6 +97,7 @@ export function liveSocial(me: string): SocialApi {
           color: typeof r.color === 'number' ? r.color : null,
           level: typeof r.level === 'number' ? r.level : null,
           ...lookOf(r.avatar),
+          avatarPath: (r.avatar_path as string | null) ?? null,
         }),
       );
     },

@@ -148,22 +148,31 @@ export interface StoredLook {
   v: 2;
   mode: PicMode;
   memoji: Memoji | null;
+  /** Réglages de l'Atelier (JSON), pour retoucher son avatar sur un autre téléphone. */
+  atelier?: string;
 }
 
-export function storedLook(mode: PicMode, memoji: Memoji | null | undefined): StoredLook {
-  return { v: 2, mode, memoji: memoji ?? null };
+/** Les réglages de l'Atelier restent petits (40 choix et quelques décalages) : au-delà, on les ignore. */
+export const ATELIER_MAX = 1200;
+
+export function storedLook(mode: PicMode, memoji: Memoji | null | undefined, atelier?: string | null): StoredLook {
+  const look: StoredLook = { v: 2, mode, memoji: memoji ?? null };
+  if (atelier && atelier.length <= ATELIER_MAX) look.atelier = atelier;
+  return look;
 }
 
 /** Lit `profiles.avatar`. Les anciens avatars (v1) et tout le reste sont ignorés. */
-export function readLook(x: unknown): { mode: PicMode | null; memoji: Memoji | null } {
-  if (!x || typeof x !== 'object') return { mode: null, memoji: null };
+export function readLook(x: unknown): { mode: PicMode | null; memoji: Memoji | null; atelier: string | null } {
+  if (!x || typeof x !== 'object') return { mode: null, memoji: null, atelier: null };
   const o = x as Record<string, unknown>;
-  if (o.v !== 2) return { mode: null, memoji: null };
-  return { mode: PIC_MODES.includes(o.mode as PicMode) ? (o.mode as PicMode) : null, memoji: normalizeMemoji(o.memoji) };
+  if (o.v !== 2) return { mode: null, memoji: null, atelier: null };
+  const atelier = typeof o.atelier === 'string' && o.atelier.length <= ATELIER_MAX ? o.atelier : null;
+  return { mode: PIC_MODES.includes(o.mode as PicMode) ? (o.mode as PicMode) : null, memoji: normalizeMemoji(o.memoji), atelier };
 }
 
 /** Les champs d'un ami lus depuis `profiles.avatar`. */
 export function lookOf(x: unknown): { picMode: PicMode | null; memoji: Memoji | null } {
+  // Les réglages de l'Atelier ne servent qu'à la personne elle-même : on ne les garde pas pour ses amis.
   const l = readLook(x);
   return { picMode: l.mode, memoji: l.memoji };
 }
