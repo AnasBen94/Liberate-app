@@ -10,6 +10,7 @@ export type EventName =
   | 'profile_photo'
   | 'pic_mode'
   | 'avatar_saved'
+  | 'avatar_scan'
   | 'integration_changed'
   | 'week_planned'
   | 'health_imported'

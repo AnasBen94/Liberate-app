@@ -131,3 +131,23 @@ export function photoErrorText(reason: string): string {
 
 /** Nom du fichier déposé pour vérification (le serveur n'accepte que ce format). */
 export const uploadName = (now = Date.now(), rnd = Math.random()) => `upload-${now}-${Math.floor(rnd * 1e6)}.jpg`;
+
+/** Pourquoi le scan du visage n'a rien donné. */
+export function scanErrorText(reason: string): string {
+  switch (reason) {
+    case 'no_face':
+      return tr('On ne voit pas bien ton visage. Mets-toi face à la lumière et réessaie.');
+    case 'many_faces':
+      return tr('Il y a plusieurs visages sur la photo. Prends-en une où il n’y a que toi.');
+    case 'refused':
+      return tr('Cette photo ne peut pas servir à créer un avatar. Choisis-en une autre.');
+    case 'quota':
+      return tr('Tu as déjà fait 5 scans aujourd’hui. Réessaie demain, ou règle ton avatar à la main.');
+    case 'auth':
+      return tr('Le scan a besoin d’un compte. Tu peux créer ton avatar à la main sans compte.');
+    case 'unavailable':
+      return tr('Le scan est indisponible. Réessaie dans un moment, ou règle ton avatar à la main.');
+    default:
+      return photoErrorText(reason);
+  }
+}

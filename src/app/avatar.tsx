@@ -1,19 +1,20 @@
 import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import atelierPage from '@/assets/avatar/atelier.html';
 import { Glyph } from '@/components/brand';
 import { Txt } from '@/components/ui';
-import { deleteLocalPhoto, uploadProfilePhoto } from '@/features/profile/photo';
+import { canScan, scanFace } from '@/features/profile/avatarScan';
+import { deleteLocalPhoto, openPhoneSettings, uploadProfilePhoto } from '@/features/profile/photo';
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { success, tap, warn } from '@/lib/device';
-import { colorAt, photoErrorText } from '@/lib/identity';
+import { colorAt, photoErrorText, scanErrorText } from '@/lib/identity';
 import { ATELIER_MAX } from '@/lib/memoji';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
@@ -25,6 +26,9 @@ type Msg = { type: 'ready' } | { type: 'avatar'; jpeg: string; settings: string 
  * embarqué dans l'appli et utilisable hors ligne. « Utiliser cet avatar » renvoie une image de 512 px sur la
  * couleur de profil et les réglages (pour retoucher plus tard). L'image est vérifiée par le serveur comme une
  * photo avant d'être montrée aux amis ; elle a son propre emplacement, la photo n'est pas effacée.
+ *
+ * « Un avatar qui me ressemble » (`/avatar?scan=1`) : un selfie donne une à trois propositions de réglages, chargées
+ * dans l'atelier. On peut ensuite tout retoucher. Le selfie n'est gardé ni sur le téléphone ni sur le serveur.
  */
 export default function AvatarAtelier() {
   const atelier = useApp((s) => s.profile.atelier);
@@ -37,6 +41,14 @@ export default function AvatarAtelier() {
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { scan: scanParam } = useLocalSearchParams<{ scan?: string }>();
+  const [intro, setIntro] = useState(scanParam === '1');
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [proposals, setProposals] = useState<string[]>([]);
+  const [scarf, setScarf] = useState(false);
+  const [pick, setPick] = useState(0);
+  const account = canScan(userId);
 
   // La page (environ 9 Mo d'images) est copiée une fois dans le cache de l'appli, puis ouverte de là.
   useEffect(() => {
@@ -53,6 +65,30 @@ export default function AvatarAtelier() {
     };
   }, []);
 
+  const load = (settings: string) => web.current?.injectJavaScript(`window.liberateLoad(${JSON.stringify(settings)});true;`);
+
+  const scan = async (from: 'camera' | 'library') => {
+    tap();
+    setScanError(null);
+    const res = await scanFace(from, () => setScanning(true));
+    setScanning(false);
+    if (!res.ok) {
+      if (res.reason === 'canceled') return;
+      warn();
+      setScanError(res.reason);
+      track('avatar_scan', { result: res.reason });
+      return;
+    }
+    setProposals(res.proposals);
+    setScarf(res.scarf);
+    setPick(0);
+    setIntro(false);
+    // Si l'atelier n'est pas encore prêt, la proposition est chargée à son ouverture (message « ready »).
+    if (ready) load(res.proposals[0]);
+    success();
+    track('avatar_scan', { result: 'ok', n: res.proposals.length });
+  };
+
   const onMessage = async (e: WebViewMessageEvent) => {
     let m: Msg;
     try {
@@ -64,8 +100,8 @@ export default function AvatarAtelier() {
       setReady(true);
       // Reprend l'avatar déjà créé, sur la couleur de profil.
       const bg = JSON.stringify(colorAt(color));
-      const load = atelier ? `window.liberateLoad(${JSON.stringify(atelier)});` : '';
-      web.current?.injectJavaScript(`window.liberateBg=${bg};${load}true;`);
+      const start = proposals[pick] ?? atelier;
+      web.current?.injectJavaScript(`window.liberateBg=${bg};${start ? `window.liberateLoad(${JSON.stringify(start)});` : ''}true;`);
       return;
     }
     if (m.type === 'error') {
@@ -116,6 +152,37 @@ export default function AvatarAtelier() {
           {error}
         </Txt>
       ) : null}
+      {proposals.length ? (
+        <View style={st.found}>
+          <Txt v="small" style={{ textAlign: 'center' }}>
+            {scarf ? tr('L’atelier n’a pas encore de voile : on a mis un bonnet en attendant.') : tr('Voilà ce qui te ressemble. Choisis, puis retouche ce que tu veux.')}
+          </Txt>
+          <View style={st.foundRow}>
+            {proposals.length > 1
+              ? proposals.map((p, i) => (
+                  <Pressable
+                    key={p}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr('Proposition {0}', i + 1)}
+                    accessibilityState={{ selected: i === pick }}
+                    onPress={() => (tap(), setPick(i), load(p))}
+                    style={[st.num, i === pick && st.numOn]}
+                  >
+                    <Text style={[st.numText, i === pick && { color: colors.white }]}>{i + 1}</Text>
+                  </Pressable>
+                ))
+              : null}
+            <Pressable accessibilityRole="button" onPress={() => (tap(), setScanError(null), setIntro(true))} style={st.again}>
+              <Text style={st.againText}>{tr('Refaire le selfie')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => (tap(), setScanError(null), setIntro(true))} style={st.scan}>
+          <Glyph name="scan" size={20} color={colors.brand} />
+          <Text style={st.scanText}>{tr('Un avatar qui me ressemble')}</Text>
+        </Pressable>
+      )}
       <View style={{ flex: 1 }}>
         {page ? (
           <WebView
@@ -142,6 +209,62 @@ export default function AvatarAtelier() {
           </View>
         ) : null}
       </View>
+      {intro ? (
+        <SafeAreaView style={st.intro} edges={['top', 'bottom']}>
+          <View style={st.head}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} disabled={scanning} onPress={() => (tap(), setIntro(false))} style={st.icon} hitSlop={8}>
+              <Glyph name="close" size={22} color={colors.ink} />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={st.introBody}>
+            <View style={st.halo}>
+              {scanning ? <ActivityIndicator size="large" color={colors.brand} /> : <Glyph name="scan" size={64} color={colors.brand} strokeWidth={1.6} />}
+            </View>
+            <Txt v="title" style={{ textAlign: 'center' }} accessibilityRole="header">
+              {scanning ? tr('On dessine ton avatar…') : tr('Un avatar qui te ressemble')}
+            </Txt>
+            <Txt v="body" style={{ textAlign: 'center', color: colors.muted }}>
+              {scanning
+                ? tr('Quelques secondes, le temps de choisir la coiffure, les yeux et le reste.')
+                : tr('Prends un selfie de face, bien éclairé. On te propose jusqu’à 3 avatars, et tu peux tout retoucher.')}
+            </Txt>
+            {scanError ? (
+              <View style={st.scanError} accessibilityLiveRegion="polite">
+                <Txt v="small" style={{ color: colors.danger, textAlign: 'center' }}>{scanErrorText(scanError)}</Txt>
+                {scanError === 'settings' ? (
+                  <Pressable accessibilityRole="button" onPress={() => void openPhoneSettings()} style={st.again}>
+                    <Text style={st.againText}>{tr('Ouvrir les réglages')}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+          </ScrollView>
+          {scanning ? null : (
+            <View style={st.introFoot}>
+              <Txt v="small" style={{ textAlign: 'center' }}>
+                {account
+                  ? tr('Ta photo est envoyée à Claude, l’IA d’Anthropic (États-Unis), seulement pour régler l’avatar. Liberate ne la garde pas et tes amis ne la voient pas.')
+                  : scanErrorText('auth')}
+              </Txt>
+              {account ? (
+                <>
+                  <Pressable accessibilityRole="button" onPress={() => void scan('camera')} style={st.primary}>
+                    <Glyph name="camera" size={20} color={colors.white} />
+                    <Text style={[st.scanText, { color: colors.white }]}>{tr('D’accord, prendre un selfie')}</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => void scan('library')} style={st.secondary}>
+                    <Glyph name="image" size={20} color={colors.ink} />
+                    <Text style={st.scanText}>{tr('Choisir dans la galerie')}</Text>
+                  </Pressable>
+                </>
+              ) : null}
+              <Pressable accessibilityRole="button" onPress={() => (tap(), setIntro(false))} style={st.again}>
+                <Text style={st.againText}>{tr('Créer à la main')}</Text>
+              </Pressable>
+            </View>
+          )}
+        </SafeAreaView>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -152,6 +275,22 @@ const st = StyleSheet.create({
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: 20, color: colors.ink },
   error: { color: colors.ink, textAlign: 'center', paddingHorizontal: space.lg, paddingBottom: space.sm },
+  scan: { minHeight: 48, marginHorizontal: space.lg, marginBottom: space.sm, borderRadius: 999, backgroundColor: colors.brandSoft, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  scanText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  found: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: 6 },
+  foundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  num: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  numOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  numText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  again: { minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  againText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },
+  intro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg },
+  introBody: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: space.xl },
+  halo: { width: 168, height: 168, borderRadius: 84, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  scanError: { backgroundColor: colors.white, borderRadius: 16, padding: 12, gap: 4, alignSelf: 'stretch', alignItems: 'center' },
+  introFoot: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: 10 },
+  primary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.dark, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   web: { flex: 1, backgroundColor: colors.bg },
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'rgba(244,243,240,0.85)' },
 });
