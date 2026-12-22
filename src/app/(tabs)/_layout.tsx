@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
 import { BottomTabBar } from '@/components/tabbar';
+import { DuoSync } from '@/features/duo/sync';
 import { RewardHost } from '@/features/today/RewardHost';
 import { socialEnabled } from '@/lib/social';
 import { colors } from '@/theme';
@@ -24,6 +25,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="progres" options={{ title: tr('Progrès') }} />
         <Tabs.Screen name="profil" options={{ title: tr('Profil') }} />
       </Tabs>
+      <DuoSync />
       <RewardHost />
     </View>
   );

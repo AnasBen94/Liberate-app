@@ -23,11 +23,12 @@ import {
   whenLabel,
   type EventCategory,
   type IrlEvent,
+  NO_PHONE_IDEAS,
 } from '@/lib/irl';
 import { localDay } from '@/lib/progression';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, pastel, radius, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 const PREVIEW = 3;
@@ -52,11 +53,12 @@ export default function Sorties() {
   const searching = query.trim().length > 0;
   const filt = (l: IrlEvent[]) => (cat ? l.filter((e) => e.category === cat) : l);
   // Le compilateur React mémorise déjà ces calculs.
-  const planned = irlPlans.map((pl) => pl.eventId).filter((id): id is string => !!id);
-  const reco = filt(recommend(events, interested, planned, today));
+  const going = irlPlans.map((pl) => pl.eventId).filter((id): id is string => !!id);
+  const reco = filt(recommend(events, interested, going, today));
   const friends = filt(popularWithFriends(events, today));
   const results = filt(searchEvents(events.filter((e) => e.day >= today), query));
 
+  const meet = irlPlans.find((pl) => pl.noPhone && !pl.checkedIn && pl.day >= today) ?? null;
   const checkIn = (planId: string) => {
     const r = completeQuest(`irl-${planId}`);
     if (r) {
@@ -104,6 +106,25 @@ export default function Sorties() {
           ))}
         </View>
 
+        {/* Le rendez-vous de la semaine : une idée simple, sans téléphone. */}
+        {!searching && !cat ? (
+          <View style={st.noPhone}>
+            <Txt v="h3" style={{ color: colors.onPastel }}>{meet ? tr('Ton rendez-vous sans téléphone est prévu') : tr('Un rendez-vous sans téléphone par semaine')}</Txt>
+            <Txt v="small" style={{ color: colors.onPastelMuted, marginTop: 4 }}>
+              {meet ? tr('« {0} » · {1} à {2}. Rangez vos téléphones en arrivant.', meet.title, dayLabel(meet.day), whenLabel(meet.time)) : tr('Choisis une idée, un jour, et envoie l’invitation. Les téléphones restent dans les poches.')}
+            </Txt>
+            {meet ? null : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -20, marginTop: 14 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+                {NO_PHONE_IDEAS.map((i) => (
+                  <Pressable key={i.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/new-plan', params: { idea: i.id } })} style={st.idea}>
+                    <Txt v="label" style={{ color: colors.onPastel, fontFamily: fonts.semibold }}>{i.title}</Txt>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        ) : null}
+
         {/* Tes plans : le check-in « J'y suis » s'ouvre 30 min avant. */}
         {irlPlans.length > 0 && !searching ? (
           <>
@@ -116,12 +137,12 @@ export default function Sorties() {
                 return (
                   <View key={pl.id} style={st.planCard}>
                     <View style={st.planDate}>
-                      <Txt v="caption" style={{ color: 'rgba(255,255,255,0.75)' }}>{dayLabel(pl.day)}</Txt>
+                      <Txt v="caption" style={{ color: colors.white }}>{dayLabel(pl.day)}</Txt>
                       <Txt v="h3" style={{ color: colors.white }}>{whenLabel(pl.time)}</Txt>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Txt v="label" style={{ fontFamily: fonts.semibold }} numberOfLines={1}>{pl.title}</Txt>
-                      <Txt v="small" numberOfLines={1}>{pl.venue}</Txt>
+                      <Txt v="small" numberOfLines={1}>{pl.noPhone ? tr('{0} · sans téléphone', pl.venue) : pl.venue}</Txt>
                       {pl.friends.length ? <View style={{ marginTop: 6 }}><Avatars names={pl.friends} size={22} /></View> : null}
                     </View>
                     {open ? (
@@ -188,6 +209,8 @@ const st = StyleSheet.create({
   search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 18, minHeight: 52 },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 16, color: colors.ink, paddingVertical: 10 },
   cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: space.lg },
+  noPhone: { backgroundColor: pastel.lavender, borderRadius: 28, padding: 20, marginTop: space.xl, overflow: 'hidden' },
+  idea: { minHeight: 46, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.72)', paddingHorizontal: 16, justifyContent: 'center' },
   sectionGap: { marginTop: space.xxl },
   list: { gap: 12, marginTop: space.md },
   planCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 28, padding: 10 },

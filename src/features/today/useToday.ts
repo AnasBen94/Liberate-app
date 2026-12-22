@@ -12,10 +12,11 @@ export function useToday() {
   const program = useApp((s) => s.program);
   const timetable = useApp((s) => s.timetable);
   const day = useApp((s) => s.day);
+  const duos = useApp((s) => s.duos);
 
   const quests = useMemo(
-    () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day), { program, timetable }) : []),
-    [profile, plan, irlPlans, day, program, timetable],
+    () => (plan ? questsFor(profile, plan, irlPlans.filter((pl) => pl.day === day), { program, timetable, duos }) : []),
+    [profile, plan, irlPlans, day, program, timetable, duos],
   );
   const session = useMemo(() => {
     if (!plan || (!program && !timetable)) return null;

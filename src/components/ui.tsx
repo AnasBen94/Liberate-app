@@ -125,7 +125,7 @@ export function Choice({
         {color !== colors.brand ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
         <Text style={[s.choiceText, selected && { color: colors.white }]}>{label}</Text>
       </View>
-      {hint ? <Text style={[s.choiceHint, selected && { color: 'rgba(255,255,255,0.7)' }]}>{hint}</Text> : null}
+      {hint ? <Text style={[s.choiceHint, selected && { color: colors.white }]}>{hint}</Text> : null}
     </PressableScale>
   );
 }

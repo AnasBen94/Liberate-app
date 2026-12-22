@@ -17,6 +17,13 @@ const FOR: Record<string, QuestArtId[]> = {
   gym: ['salle', 'sac'],
   sleep: ['lune'],
   mood: ['heureux'],
+  // Quêtes à deux : une activité, un dessin.
+  'duo-marche': ['decouvrir'],
+  'duo-bouger': ['sac'],
+  'duo-lire': ['cible'],
+  'duo-appel': ['appel'],
+  'duo-dehors': ['carte'],
+  'duo-sans-tel': ['relax'],
 };
 
 /** Les trois visages, et la note du journal qui correspond (voir MOODS dans trackers.ts). */

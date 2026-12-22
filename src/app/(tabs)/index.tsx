@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
 import { CoachButton, CoachLogo } from '@/components/coach';
+import { tap } from '@/lib/device';
+import { socialEnabled } from '@/lib/social';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { Chip } from '@/components/sand';
 import { MyPic } from '@/components/profilePic';
@@ -13,11 +15,13 @@ import { QuestTile } from '@/components/quest-tile';
 import { StageArt } from '@/components/stage';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { Card, ProgressBar, Txt } from '@/components/ui';
+import { DuoCard } from '@/features/duo/DuoCard';
 import { useToday } from '@/features/today/useToday';
 import { useTraining } from '@/features/training/useTraining';
 import { FreezeNotice } from '@/features/streak/FreezeNotice';
 import { HomeWelcome } from '@/features/welcome/HomeWelcome';
 import { NextAction } from '@/features/today/NextAction';
+import { isDuoQuest } from '@/lib/duo';
 import { getEvents, type EventCategory, type IrlEvent } from '@/lib/irl';
 import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, localDay, stageName, xpNeeded } from '@/lib/progression';
@@ -31,8 +35,8 @@ import { tr, locale } from '@/i18n/tr';
 
 const FILTERS: (DomainId | 'tout')[] = ['tout', 'corps', 'esprit', 'liens', 'fun'];
 const DOMAIN_ICON: Record<DomainId, GlyphName> = { corps: 'dumbbell', esprit: 'book', liens: 'heart', fun: 'spark' };
-/** Défi du jour : valider ce nombre de quêtes (ou toutes, s'il y en a moins). */
-const CHALLENGE = 3;
+/** Quêtes montrées d'abord : trop de choix décourage. Le reste est à un toucher. */
+const FIRST = 4;
 
 export default function Today() {
   const profile = useApp((s) => s.profile);
@@ -52,6 +56,7 @@ export default function Today() {
   const rollDay = useApp((s) => s.rollDay);
   const showReward = useReward((s) => s.show);
   const [filter, setFilter] = useState<DomainId | 'tout'>('tout');
+  const [all, setAll] = useState(false);
   const [events, setEvents] = useState<IrlEvent[]>([]);
   const scroll = useRef<ScrollViewInstance>(null);
   const refreshFreezes = useApp((s) => s.refreshFreezes);
@@ -71,7 +76,9 @@ export default function Today() {
     getEvents().then(setEvents);
   }, []);
 
-  const { quests, session } = useToday();
+  const { quests: every, session } = useToday();
+  // Les quêtes à deux ont leur propre carte, juste au-dessus.
+  const quests = useMemo(() => every.filter((q) => !isDuoQuest(q.id)), [every]);
   // Photo proposée seulement quand on a des amis pour la voir.
   const askPhoto = useApp((s) => !(s.profile.photo || s.profile.photoPath) && s.friendCount > 0);
   // Sans programme importé, la séance guidée suit le split choisi (ou conseillé).
@@ -86,18 +93,20 @@ export default function Today() {
     return [...list.filter((q) => !done.includes(q.id)), ...list.filter((q) => done.includes(q.id))];
   }, [quests, filter, done]);
 
+  const visible = useMemo(() => (all || filter !== 'tout' ? shown : shown.slice(0, FIRST)), [all, filter, shown]);
+
   // Deux colonnes façon « bento » : chaque carte va dans la colonne la moins haute.
   const columns = useMemo(() => {
     const cols: Quest[][] = [[], []];
     const h = [0, 0];
-    shown.forEach((q) => {
+    visible.forEach((q) => {
       const c = h[0] <= h[1] ? 0 : 1;
       cols[c].push(q);
       // Hauteur estimée : les trois visages prennent moins de place qu'un dessin.
       h[c] += q.id === 'mood' ? 210 : 270;
     });
     return cols;
-  }, [shown]);
+  }, [visible]);
 
   const irlCategory = (questId: string): EventCategory => {
     const pl = irlPlans.find((x) => `irl-${x.id}` === questId);
@@ -107,8 +116,9 @@ export default function Today() {
   const today = localDay();
   const week = currentWeek();
   const doneCount = quests.filter((q) => done.includes(q.id)).length;
-  const target = Math.min(CHALLENGE, quests.length);
-  const won = target > 0 && doneCount >= target;
+  const doneAll = done.length;
+  // Une seule petite quête fait la journée ; les autres sont du bonus.
+  const won = doneAll > 0;
   const friends = Array.from(new Set(irlPlans.filter((pl) => pl.day >= today).flatMap((pl) => pl.friends)));
   const eaten = meals.reduce((a, m) => a + m.kcal, 0);
   const macros = meals.reduce((a, m) => ({ p: a.p + m.proteinesG, g: a.g + m.glucidesG, l: a.l + m.lipidesG }), { p: 0, g: 0, l: 0 });
@@ -133,7 +143,7 @@ export default function Today() {
               <MyPic size={54} ring={colors.surface} />
               {showStreaks && streak > 0 ? (
                 <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
-                  <Glyph name="flame" size={11} color={colors.accent} />
+                  <Glyph name="flame" size={11} color={colors.white} />
                   <Text style={st.streakText}>{streak}</Text>
                 </View>
               ) : null}
@@ -154,8 +164,11 @@ export default function Today() {
           {/* Une seule action mise en avant, juste sous l'en-tête. */}
           <NextAction quests={quests} done={done} />
 
+          {/* Une quête par jour avec un ami */}
+          {socialEnabled ? <View style={{ marginTop: space.lg }}><DuoCard /></View> : null}
+
           {/* Défi du jour */}
-          <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Défi du jour : {0} sur {1} quêtes', doneCount, target)} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
+          <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={won ? tr('Défi du jour réussi') : tr('Défi du jour : une petite quête suffit')} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
             <View style={st.challengeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <View style={st.challengeHalo} />
               <StageArt level={level} size={140} />
@@ -163,14 +176,9 @@ export default function Today() {
             <View style={{ maxWidth: '62%' }}>
               <Text style={st.challengeTitle}>{won ? tr('Défi\nréussi !') : tr('Défi\ndu jour')}</Text>
               <Txt v="small" style={{ color: colors.onPastel, marginTop: 6 }}>
-                {won ? tr('{0} quêtes validées. Ta série avance.', doneCount) : tr('Valide {0} quête{1} avant ce soir', target, target > 1 ? 's' : '')}
+                {won ? tr('C’est gagné pour aujourd’hui. Le reste, c’est du bonus.') : tr('Une seule petite quête suffit.')}
               </Txt>
               <View style={st.challengeRow}>
-                <View style={st.segments}>
-                  {Array.from({ length: target }, (_, k) => (
-                    <View key={k} style={[st.segment, k < doneCount && { backgroundColor: colors.onPastel }]} />
-                  ))}
-                </View>
                 {friends.length ? <Avatars names={friends.slice(0, 3)} size={30} /> : null}
                 {friends.length > 3 ? (
                   <View style={st.more}><Text style={st.moreText}>+{friends.length - 3}</Text></View>
@@ -243,6 +251,12 @@ export default function Today() {
               <Txt v="small" style={{ marginTop: 4 }}>{tr('Ajoute un objectif dans Profil pour recevoir des quêtes ici.')}</Txt>
             </Card>
           )}
+
+          {visible.length < shown.length ? (
+            <PressableScale accessibilityRole="button" onPress={() => (tap(), setAll(true))} style={st.seeAll}>
+              <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Voir les {0} autres', shown.length - visible.length)}</Txt>
+            </PressableScale>
+          ) : null}
 
           {/* Coach */}
           <PressableScale accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coach}>
@@ -360,6 +374,7 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: TAB_BAR_SPACE },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  seeAll: { minHeight: 52, borderRadius: 999, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginTop: space.md },
   coachRoom: { width: 56, height: 56 },
   coachBtn: { top: space.md, right: space.xl },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg },
@@ -369,8 +384,6 @@ const st = StyleSheet.create({
   challengeHalo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.35)' },
   challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.onPastel, letterSpacing: -0.5 },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
-  segments: { flexDirection: 'row', gap: 4 },
-  segment: { width: 22, height: 8, borderRadius: 4, backgroundColor: 'rgba(33,23,74,0.18)' },
   more: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginLeft: -14, borderWidth: 2, borderColor: colors.white },
   moreText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white },
   week: { flexDirection: 'row', gap: 6, marginTop: space.xl },

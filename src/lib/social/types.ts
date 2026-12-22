@@ -1,3 +1,4 @@
+import type { Duo, DuoQuestId, DuoWord } from '@/lib/duo';
 import type { Memoji, PicMode } from '@/lib/memoji';
 
 /** Amis, discussions et moment photo du jour. */
@@ -128,6 +129,8 @@ export interface SocialProfile {
 export type PseudoError = 'invalid' | 'taken' | 'network';
 export type RequestError = 'self' | 'not_found' | 'age_unknown' | 'pseudo_required' | 'limit' | 'network';
 
+export type DuoError = 'not_friend' | 'exists' | 'limit' | 'invalid' | 'network';
+
 export interface SocialApi {
   mode: 'demo' | 'live';
   me: string;
@@ -160,5 +163,12 @@ export interface SocialApi {
   /** Demandes reçues, en attente. */
   requests(): Promise<FriendRequest[]>;
   respond(userId: string, accept: boolean): Promise<boolean>;
+  /** Mes quêtes à deux, propositions comprises. `day` : aujourd'hui, à l'heure du téléphone. */
+  duos(day: string): Promise<Duo[]>;
+  proposeDuo(friendId: string, quest: DuoQuestId): Promise<{ ok: true } | { ok: false; error: DuoError }>;
+  answerDuo(id: string, accept: boolean): Promise<boolean>;
+  /** J'ai fait la mienne, avec un mot pour l'autre si je veux. Peut être renvoyé sans risque. */
+  checkDuo(id: string, day: string, word: DuoWord | null): Promise<boolean>;
+  leaveDuo(id: string): Promise<void>;
   report(r: { targetId: string; messageId?: string; momentId?: string; storyId?: string; reason: ReportReason }): Promise<void>;
 }

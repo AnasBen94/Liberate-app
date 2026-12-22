@@ -6,7 +6,7 @@ import { currentWeek } from '@/lib/streaks';
 import { colors, fonts, isDark } from '@/theme';
 
 // En sombre, plus la case est claire et vive, plus la journée a été remplie.
-const DOT = isDark ? ['#40356B', '#5B3FA3', '#8E54EA', '#C39BFF'] : ['#E8E3F5', '#CFB8F5', '#A762F5', '#7C39D6'];
+const DOT = isDark ? ['#40356B', '#6A4DB8', '#9A66F0', '#C39BFF'] : ['#E8E3F5', '#D3BEF8', '#B48CF3', '#8C54EB'];
 
 /** La semaine du lundi au dimanche : une flamme pour chaque jour actif. */
 export function WeekFlames({ active }: { active: (day: string) => boolean }) {

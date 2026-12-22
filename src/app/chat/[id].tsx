@@ -180,8 +180,8 @@ export default function Chat() {
                   style={[st.row, mine ? st.rowMine : null]}
                 >
                   <View style={[st.bubble, mine ? st.mine : st.theirs, m.kind === 'photo' && { padding: 4 }]}>
-                    {m.momentId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à un moment')}</Text> : null}
-                    {m.storyId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à une story')}</Text> : null}
+                    {m.momentId ? <Text style={[st.ref, mine && { color: colors.white }]}>{tr('En réponse à un moment')}</Text> : null}
+                    {m.storyId ? <Text style={[st.ref, mine && { color: colors.white }]}>{tr('En réponse à une story')}</Text> : null}
                     {m.kind === 'photo' && m.media != null ? (
                       <MediaImage api={api} bucket="chat" media={m.media} style={st.photo} label={mine ? tr('Photo envoyée') : tr('Photo de {0}', title)} />
                     ) : null}

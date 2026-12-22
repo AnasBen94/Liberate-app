@@ -82,7 +82,7 @@ export default function LevelUp() {
   const unlocked = unlocksAt(level);
 
   return (
-    <LinearGradient colors={['#2A0F52', '#4B1D8F', colors.brand]} style={{ flex: 1 }}>
+    <LinearGradient colors={['#6A3BC4', '#7A48DA', colors.brand]} style={{ flex: 1 }}>
       <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
         <Animated.View entering={FadeIn.duration(400)} style={st.center}>
           <Animated.View style={[st.rays, rays]} pointerEvents="none">
@@ -145,11 +145,11 @@ const st = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   rays: { position: 'absolute' },
   text: { paddingHorizontal: 28, paddingBottom: 28, alignItems: 'center' },
-  kicker: { color: 'rgba(255,255,255,0.7)', letterSpacing: 2, fontFamily: fonts.semibold, textAlign: 'center' },
+  kicker: { color: colors.white, letterSpacing: 2, fontFamily: fonts.semibold, textAlign: 'center' },
   level: { color: colors.white, textAlign: 'center', fontSize: 44, lineHeight: 52, marginTop: 4 },
-  sub: { color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 8 },
+  sub: { color: colors.white, textAlign: 'center', marginTop: 8 },
   unlocks: { alignItems: 'center', paddingHorizontal: 24, paddingBottom: 18 },
-  unlockTitle: { color: 'rgba(255,255,255,0.75)', fontFamily: fonts.semibold, marginBottom: 8 },
+  unlockTitle: { color: colors.white, fontFamily: fonts.semibold, marginBottom: 8 },
   unlockRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
   unlockChip: { backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
   secondary: { borderRadius: 999, minHeight: 48, alignItems: 'center', justifyContent: 'center' },

@@ -10,7 +10,8 @@ import { Appear } from '@/components/motion';
 import { StageArt } from '@/components/stage';
 import { Card, Txt } from '@/components/ui';
 import { GOALS } from '@/lib/profile';
-import { BADGES, STAGES, type BadgeId } from '@/lib/progression';
+import { DETOX_DAYS, detoxDay, detoxOver, detoxSaved, fmtLife, lifeMinutes } from '@/lib/life';
+import { BADGES, STAGES, localDay, type BadgeId } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { habitStats, lastDays, level as dotLevel, nextMilestone } from '@/lib/streaks';
 import { useApp } from '@/store/app';
@@ -31,6 +32,14 @@ export default function Progres() {
   const showStreaks = useApp((s) => s.settings.showStreaks);
   const history = useApp((s) => s.history);
   const log = useApp((s) => s.log);
+  const detox = useApp((s) => s.detox);
+  const today = localDay();
+  const life = lifeMinutes(log, today, 7);
+  const detoxLine = !detox
+    ? tr('Moins d’écran, avec un avant / après')
+    : detox.after != null
+      ? detoxSaved(detox) > 0 ? tr('{0} récupérées par semaine', fmtLife(detoxSaved(detox) * 7)) : tr('Terminé')
+      : detoxOver(detox, today) ? tr('C’est fini : découvre ton avant / après') : tr('Jour {0} sur {1}', detoxDay(detox, today), DETOX_DAYS);
   const badges = useApp((s) => s.badges);
 
   const goal = nextMilestone(streak);
@@ -53,7 +62,7 @@ export default function Progres() {
       <Svg style={StyleSheet.absoluteFill} width="100%" height={420}>
         <Defs>
           <LinearGradient id="progHead" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#5B22B8" />
+            <Stop offset="0" stopColor="#7A42DE" />
             <Stop offset="0.55" stopColor={colors.brand} />
             <Stop offset="1" stopColor="#C26BF0" />
           </LinearGradient>
@@ -72,12 +81,20 @@ export default function Progres() {
                 </View>
               ) : null}
             </View>
-            <Txt v="body" style={{ color: 'rgba(255,255,255,0.85)', marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
+            <Txt v="body" style={{ color: colors.white, marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
             <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>{showStreaks ? tr('Garde ta série en vie, un jour à la fois.') : tr('Ta vraie vie, un jour à la fois.')}</Txt>
           </View>
 
           <View style={st.sheet}>
             <View style={st.handle} />
+            {/* Le chiffre qui compte : le temps rendu à la vraie vie, pas celui passé ici. */}
+            {life > 0 ? (
+              <View style={st.life}>
+                <Txt v="caption" style={{ color: colors.accentInk }}>{tr('Rendu à la vraie vie, ces 7 derniers jours')}</Txt>
+                <Txt v="display" style={{ color: colors.accentInk }}>≈ {fmtLife(life)}</Txt>
+                <Txt v="caption" style={{ color: colors.accentInk }}>{tr('Estimation à partir de tes quêtes')}</Txt>
+              </View>
+            ) : null}
             {showStreaks ? (
               <>
                 <Txt v="title" style={{ textAlign: 'center' }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
@@ -92,6 +109,14 @@ export default function Progres() {
             <Pressable accessibilityRole="button" onPress={() => router.push('/bilan')} style={st.review}>
               <Glyph name="calendar" size={20} color={colors.accent} />
               <Txt v="h3" style={{ flex: 1 }}>{tr('Bilan de la semaine')}</Txt>
+              <Glyph name="next" size={18} color={colors.muted} />
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/defi')} style={[st.review, { marginTop: 10 }]}>
+              <Glyph name="phone" size={20} color={colors.accent} />
+              <View style={{ flex: 1 }}>
+                <Txt v="h3">{tr('Défi 14 jours')}</Txt>
+                <Txt v="small">{detoxLine}</Txt>
+              </View>
               <Glyph name="next" size={18} color={colors.muted} />
             </Pressable>
 
@@ -196,6 +221,7 @@ const byGoalQuest: Record<string, string> = {
 };
 
 const st = StyleSheet.create({
+  life: { backgroundColor: colors.brandSoft, borderRadius: 24, padding: space.lg, marginBottom: space.xl },
   review: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.xl, minHeight: 56, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.brandSoft },
   stageHero: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, marginBottom: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   root: { flex: 1, backgroundColor: colors.bg },

@@ -62,7 +62,7 @@ export default function Profil() {
         {paywallEnabled ? (
           <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
             <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? tr('Liberate Premium') : tr('Passer à Premium')}</Txt>
-            <Txt v="small" style={{ color: premium ? colors.muted : 'rgba(255,255,255,0.85)' }}>
+            <Txt v="small" style={{ color: premium ? colors.muted : colors.white }}>
               {premium
                 ? trialEndsAt
                   ? tr('Essai gratuit jusqu\'au {0}', new Date(trialEndsAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }))

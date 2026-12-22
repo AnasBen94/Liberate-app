@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +8,11 @@ import Svg, { G, Line, Path, Rect } from 'react-native-svg';
 import { BadgeGlyph, Glyph } from '@/components/brand';
 import { WeekFlames } from '@/components/streak';
 import { Button, Txt } from '@/components/ui';
+import { DuoReward } from '@/features/duo/DuoReward';
+import { DUO_QUESTS, isDuoQuest, type DuoQuestId } from '@/lib/duo';
+import { souvenir } from '@/lib/life';
 import { BADGES, stageName } from '@/lib/progression';
+import { questsFor } from '@/lib/quests';
 import { socialEnabled } from '@/lib/social';
 import { nextMilestone } from '@/lib/streaks';
 import type { QuestOutcome } from '@/store/app';
@@ -27,6 +32,8 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
   const showStreaks = useApp((s) => s.settings.showStreaks);
   // Partager la quête en story : seulement si les stories sont activées et qu'on a des amis.
   const canShare = useApp((s) => socialEnabled && socialPrefs(s.settings, isMinorProfile(s.profile)).stories && s.friendCount > 0);
+  const surprise = useSouvenir(outcome?.quest.id ?? null);
+  const { height } = useWindowDimensions();
   if (!outcome) return null;
   const { chest, gained, leveledUp, level, quest, streak, streakUp } = outcome;
   const c = tierColor[chest.tier];
@@ -38,7 +45,7 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
       <Pressable style={st.backdrop} onPress={onClose} accessibilityLabel={tr('Fermer')}>
         <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
       </Pressable>
-      <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg }]}>
+      <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg, maxHeight: height * 0.92 }]}>
         <View style={st.handle} />
         <View style={st.titleRow}>
           <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }} numberOfLines={1}>{quest.title}</Txt>
@@ -47,13 +54,14 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
           </Pressable>
         </View>
 
+        <ScrollView style={{ flexGrow: 0 }} showsVerticalScrollIndicator={false}>
         {streakUp && showStreaks ? (
           <>
             <View style={st.flame}>
               <Glyph name="flame" size={56} color={colors.accent} />
             </View>
             <Txt v="title" style={{ textAlign: 'center', marginTop: space.md }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
-            <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>{tr('Bravo ! Plus que  {0} jour{1} pour atteindre {2}  jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}</Txt>
+            <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>{tr('Bravo ! Plus que {0} jour{1} pour atteindre {2} jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}</Txt>
             <View style={st.weekBox}>
               <WeekFlames active={(d) => (history[d] ?? 0) > 0} />
             </View>
@@ -87,6 +95,14 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
           </View>
         )}
         {leveledUp ? <Txt v="label" style={{ color: colors.accent, marginTop: 8, textAlign: 'center' }}>{tr('Niveau {0} : {1}', level, stageName(level))}</Txt> : null}
+        {surprise ? (
+          <View style={st.souvenir}>
+            <Txt v="caption" style={{ color: colors.accentInk }}>{tr('Un souvenir dans ton coffre')}</Txt>
+            <Txt v="label" style={{ color: colors.accentInk, fontFamily: fonts.semibold }}>{surprise}</Txt>
+          </View>
+        ) : null}
+        {isDuoQuest(quest.id) ? <DuoReward duoId={quest.id.slice(4)} /> : null}
+        </ScrollView>
         {canShare ? (
           <Button
             label={tr('Partager en story · +{0} XP', STORY_XP.quest)}
@@ -104,6 +120,22 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
   );
 }
 
+/** Un vrai moment de la personne, tiré de son journal (gardé sur le téléphone). Rien si l'histoire est encore courte. */
+function useSouvenir(questId: string | null) {
+  const log = useApp((s) => s.log);
+  const day = useApp((s) => s.day);
+  const profile = useApp((s) => s.profile);
+  const plan = useApp((s) => s.plan);
+  const duos = useApp((s) => s.duos);
+  return useMemo(() => {
+    if (!questId) return null;
+    const titles = new Map((plan ? questsFor({ ...profile, goals: [] }, plan) : []).concat(plan ? questsFor(profile, plan) : []).map((q) => [q.id, q.title]));
+    const titleOf = (id: string) => (id.startsWith('duo-') ? (DUO_QUESTS[id.slice(4) as DuoQuestId]?.title ?? null) : id === 'irl' ? tr('Une sortie entre amis') : (titles.get(id) ?? null));
+    const duo = duos.find((d) => questId === `duo-${d.id}`);
+    return souvenir(log, day, questId.startsWith('irl-') ? 'irl' : duo ? `duo-${duo.quest}` : questId, titleOf);
+  }, [questId, log, day, profile, plan, duos]);
+}
+
 const st = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.3)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.xl, paddingTop: 10 },
@@ -113,5 +145,6 @@ const st = StyleSheet.create({
   flame: { alignSelf: 'center', width: 112, height: 112, borderRadius: 56, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   weekBox: { marginTop: space.lg, backgroundColor: colors.bg, borderRadius: radius.lg, padding: space.lg },
   chestLine: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.md, paddingHorizontal: 4 },
+  souvenir: { backgroundColor: colors.brandSoft, borderRadius: radius.lg, padding: space.lg, gap: 2, marginTop: space.lg },
   badge: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
 });

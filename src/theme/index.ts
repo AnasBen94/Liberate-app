@@ -15,7 +15,7 @@ const light = {
   /** Cartes, boutons ronds, champs posés sur le fond. */
   surface: '#FFFFFF',
   /** Fond des actions principales et des choix sélectionnés : le texte dessus est `white`. */
-  dark: '#7C39D6',
+  dark: '#8C54EB',
   darkSoft: 'rgba(33,23,74,0.74)',
   /** Texte et icônes. */
   ink: '#21174A',
@@ -23,18 +23,19 @@ const light = {
   line: '#D3CCEB',
   card: '#FFFFFF',
   /** Violet de la marque, en aplat (texte `white` dessus). Pour un texte ou une icône : `accent`. */
-  brand: '#7C39D6',
+  brand: '#8C54EB',
+  /** Un cran plus foncé que `brand` : un texte fin doit rester lisible sur le lavande. */
   accent: '#7C39D6',
   /** Texte violet posé sur `brandSoft`. */
-  accentInk: '#55259C',
-  brandLight: '#A762F5',
+  accentInk: '#6A2FC2',
+  brandLight: '#B07AF7',
   brandSoft: '#F1E9FC',
   ringTrack: '#D3CCEB',
   danger: '#B82A1C',
   dangerFill: '#D93A2B',
   dangerSoft: '#FDECEC',
   success: '#6B2FC4',
-  successFill: '#8B45E6',
+  successFill: '#8C54EB',
   white: '#FFFFFF',
   field: '#EDEAF9',
   /** Panneau teinté, un cran plus marqué que `field`. */
@@ -50,23 +51,23 @@ const light = {
 const night: typeof light = {
   bg: '#1D153A',
   surface: '#2B2150',
-  dark: '#7C39D6',
+  dark: '#8C54EB',
   darkSoft: 'rgba(243,240,255,0.76)',
   ink: '#F4F1FF',
   muted: '#B4ADD0',
   line: '#40356B',
   card: '#2B2150',
-  brand: '#7C39D6',
+  brand: '#8C54EB',
   accent: '#C39BFF',
   accentInk: '#DCC6FF',
-  brandLight: '#A762F5',
+  brandLight: '#B07AF7',
   brandSoft: '#3D2A72',
   ringTrack: '#40356B',
   danger: '#FF9486',
   dangerFill: '#D93A2B',
   dangerSoft: '#4A2138',
   success: '#D3B4FF',
-  successFill: '#8B45E6',
+  successFill: '#8C54EB',
   white: '#FFFFFF',
   field: '#382C62',
   panel: '#35295F',
@@ -98,7 +99,7 @@ export const domainPastel: Record<'corps' | 'esprit' | 'liens' | 'fun', string> 
 };
 
 /** Haut des en-têtes de quête : pastel en clair, version profonde du même ton en sombre (texte `ink` dessus). */
-export const domainHero: typeof domainPastel = isDark ? { corps: '#5E2F86', esprit: '#443496', liens: '#7C3874', fun: '#6B4A8C' } : domainPastel;
+export const domainHero: typeof domainPastel = isDark ? { corps: '#6F3D9C', esprit: '#5545B0', liens: '#8C4481', fun: '#7A56A0' } : domainPastel;
 
 export type DomainId = 'corps' | 'esprit' | 'liens' | 'fun';
 

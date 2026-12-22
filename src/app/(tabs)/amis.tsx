@@ -8,6 +8,8 @@ import { Glyph } from '@/components/brand';
 import { TAB_BAR_SPACE } from '@/components/tabbar';
 import { MediaImage } from '@/features/social/media';
 import { InviteSheet, ReportSheet } from '@/features/social/sheets';
+import { DuoCard } from '@/features/duo/DuoCard';
+import { syncDuos } from '@/features/duo/sync';
 import { StoriesRow } from '@/features/social/StoriesRow';
 import { success, tap } from '@/lib/device';
 import { localDay } from '@/lib/progression';
@@ -82,7 +84,7 @@ function MomentCard({ api, m, friend, onReport }: { api: SocialApi; m: Moment; f
  */
 export default function Amis() {
   const api = useSocial();
-  const setFriendCount = useApp((s) => s.setFriendCount);
+  const setCachedFriends = useApp((s) => s.setFriends);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [inbox, setInbox] = useState<Record<string, ChatMessage>>({});
   const [today, setToday] = useState<TodayMoments | null>(null);
@@ -116,12 +118,13 @@ export default function Amis() {
       setInbox(i);
       setToday(t);
       setFailed(false);
-      setFriendCount(f.filter((x) => !x.demo).length);
+      setCachedFriends(f);
+      void syncDuos(api);
     } catch {
       setFailed(true);
     }
     setLoading(false);
-  }, [api, setFriendCount, storiesOn]);
+  }, [api, setCachedFriends, storiesOn]);
 
   useFocusEffect(
     useCallback(() => {
@@ -219,6 +222,8 @@ export default function Amis() {
               </View>
             ) : null}
 
+            <DuoCard />
+
             {/* Moment du jour */}
             {today && !today.mine ? (
               <View style={[st.card, { backgroundColor: colors.dark }]}>
@@ -226,15 +231,15 @@ export default function Amis() {
                   <Glyph name="camera" size={22} color={colors.white} />
                   <Text style={[st.cardTitle, { color: colors.white }]}>{tr('Ton moment du jour')}</Text>
                 </View>
-                <Text style={[st.text, { color: 'rgba(255,255,255,0.85)' }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
+                <Text style={[st.text, { color: colors.white }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
                 {today.postedCount > 0 ? (
                   <View style={st.locked} accessibilityLabel={tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}>
                     {Array.from({ length: Math.min(3, today.postedCount) }, (_, i) => (
                       <View key={i} style={[st.blurTile, { transform: [{ rotate: `${(i - 1) * 6}deg` }] }]}>
-                        <Glyph name="lock" size={18} color="rgba(255,255,255,0.7)" />
+                        <Glyph name="lock" size={18} color={colors.white} />
                       </View>
                     ))}
-                    <Text style={[st.meta, { color: 'rgba(255,255,255,0.8)', flex: 1 }]}>{tr('{0} ami{1}  déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
+                    <Text style={[st.meta, { color: colors.white, flex: 1 }]}>{tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
                   </View>
                 ) : null}
                 <Pressable accessibilityRole="button" onPress={() => router.push('/moment')} style={[st.primary, { backgroundColor: colors.white }]}>
