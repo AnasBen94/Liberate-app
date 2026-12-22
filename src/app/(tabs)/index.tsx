@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BadgeGlyph, CoachLogo, Glyph, Ring, type GlyphName } from '@/components/brand';
-import { GlassBg, glassHost } from '@/components/glass';
+import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
+import { CoachButton, CoachLogo } from '@/components/coach';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { Chip } from '@/components/sand';
 import { MyPic } from '@/components/profilePic';
@@ -18,7 +18,6 @@ import { useTraining } from '@/features/training/useTraining';
 import { FreezeNotice } from '@/features/streak/FreezeNotice';
 import { HomeWelcome } from '@/features/welcome/HomeWelcome';
 import { NextAction } from '@/features/today/NextAction';
-import { tap } from '@/lib/device';
 import { getEvents, type EventCategory, type IrlEvent } from '@/lib/irl';
 import { fmtNumber, fmtTime } from '@/lib/profile';
 import { BADGES, localDay, stageName, xpNeeded } from '@/lib/progression';
@@ -126,232 +125,233 @@ export default function Today() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <ScrollView ref={scroll} contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
-        {/* En-tête : photo de profil, bonjour et date, coach */}
-        <View style={st.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
-            <MyPic size={54} ring={colors.surface} />
-            {showStreaks && streak > 0 ? (
-              <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
-                <Glyph name="flame" size={11} color="#FF7A45" />
-                <Text style={st.streakText}>{streak}</Text>
-              </View>
-            ) : null}
-          </Pressable>
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="h3" style={{ fontSize: 18 }} numberOfLines={1}>{tr('Salut, {0}', profile.prenom || tr('toi'))}</Txt>
-            <Txt v="small" style={{ color: colors.ink }}>{tr('Aujourd\'hui {0}', dateShort)}</Txt>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => { tap(); router.push('/coach'); }} style={[st.coachBtn, glassHost]}>
-            <GlassBg radius={27} />
-            <CoachLogo size={38} />
-          </Pressable>
-        </View>
-
-        {showStreaks ? <FreezeNotice /> : null}
-
-        {/* Premier passage : bienvenue et première quête à faire */}
-        <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
-
-        {/* Une seule action mise en avant, juste sous l'en-tête. */}
-        <NextAction quests={quests} done={done} />
-
-        {/* Défi du jour */}
-        <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Défi du jour : {0} sur {1} quêtes', doneCount, target)} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
-          <View style={st.challengeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={st.challengeHalo} />
-            <StageArt level={level} size={140} />
-          </View>
-          <View style={{ maxWidth: '62%' }}>
-            <Text style={st.challengeTitle}>{won ? tr('Défi\nréussi !') : tr('Défi\ndu jour')}</Text>
-            <Txt v="small" style={{ color: colors.onPastel, marginTop: 6 }}>
-              {won ? tr('{0} quêtes validées. Ta série avance.', doneCount) : tr('Valide {0} quête{1} avant ce soir', target, target > 1 ? 's' : '')}
-            </Txt>
-            <View style={st.challengeRow}>
-              <View style={st.segments}>
-                {Array.from({ length: target }, (_, k) => (
-                  <View key={k} style={[st.segment, k < doneCount && { backgroundColor: colors.onPastel }]} />
-                ))}
-              </View>
-              {friends.length ? <Avatars names={friends.slice(0, 3)} size={30} /> : null}
-              {friends.length > 3 ? (
-                <View style={st.more}><Text style={st.moreText}>+{friends.length - 3}</Text></View>
+      <View style={{ flex: 1 }}>
+        <ScrollView ref={scroll} contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
+          {/* En-tête : photo de profil, bonjour et date, coach */}
+          <View style={st.header}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
+              <MyPic size={54} ring={colors.surface} />
+              {showStreaks && streak > 0 ? (
+                <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
+                  <Glyph name="flame" size={11} color="#FF7A45" />
+                  <Text style={st.streakText}>{streak}</Text>
+                </View>
               ) : null}
+            </Pressable>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Txt v="h3" style={{ fontSize: 18 }} numberOfLines={1}>{tr('Salut, {0}', profile.prenom || tr('toi'))}</Txt>
+              <Txt v="small" style={{ color: colors.ink }}>{tr('Aujourd\'hui {0}', dateShort)}</Txt>
             </View>
+            {/* La place du bouton du coach, posé plus bas par-dessus le défilement. */}
+            <View style={st.coachRoom} />
           </View>
-        </PressableScale>
 
-        {/* Semaine */}
-        <View style={st.week}>
-          {week.map((d) => {
-            const active = (history[d.day] ?? 0) > 0;
-            const outing = irlPlans.some((pl) => pl.day === d.day);
-            const on = d.isToday;
-            return (
-              <Pressable
-                key={d.day}
-                accessibilityRole="button"
-                accessibilityLabel={`${d.label} ${d.date}${active ? tr(', journée active') : ''}${outing ? tr(', une sortie prévue') : ''}`}
-                accessibilityState={{ selected: on }}
-                onPress={() => outing && router.navigate('/(tabs)/sorties')}
-                style={[st.day, on && st.dayOn]}
-              >
-                <View style={[st.dayDot, { backgroundColor: outing ? '#FF7A45' : active ? (on ? colors.white : colors.ink) : 'transparent' }]} />
-                <Text style={[st.dayLabel, on && { color: colors.white }]}>{d.label}</Text>
-                <Text style={[st.dayNum, on && { color: colors.white }]}>{d.date}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          {showStreaks ? <FreezeNotice /> : null}
 
-        {/* Ton plan */}
-        <View style={st.planHead}>
-          <Txt v="title" style={{ fontSize: 26, lineHeight: 32 }} accessibilityRole="header">{tr('Ton plan')}</Txt>
-          <Txt v="small">{tr('{0} sur {1} faites', doneCount, quests.length)}</Txt>
-        </View>
-        <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.xl }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
-          {FILTERS.map((f) => {
-            const count = f === 'tout' ? quests.length : quests.filter((q) => q.domain === f).length;
-            if (f !== 'tout' && !count) return null;
-            return (
-              <Chip
-                key={f}
-                on={f === filter}
-                label={f === 'tout' ? tr('Tout') : domains[f].label}
-                count={count}
-                icon={f === 'tout' ? undefined : DOMAIN_ICON[f]}
-                iconColor={f === 'tout' ? undefined : domains[f].color}
-                onPress={() => setFilter(f)}
-              />
-            );
-          })}
-        </ScrollView>
+          {/* Premier passage : bienvenue et première quête à faire */}
+          <HomeWelcome first={quests.find((q) => !done.includes(q.id))} onGo={() => scroll.current?.scrollTo({ y: Math.max(0, bentoY.current - 16), animated: true })} />
 
-        {shown.length ? (
-          <View style={st.bento} onLayout={(e) => (bentoY.current = e.nativeEvent.layout.y)}>
-            {columns.map((col, c) => (
-              <View key={c} style={st.col}>
-                {col.map((q, i) => (
-                  <Appear key={q.id} index={i * 2 + c}>
-                    <QuestTile q={q} tall done={done.includes(q.id)} category={irlCategory(q.id)} onDone={() => onQuest(q.id)} />
-                  </Appear>
-                ))}
+          {/* Une seule action mise en avant, juste sous l'en-tête. */}
+          <NextAction quests={quests} done={done} />
+
+          {/* Défi du jour */}
+          <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Défi du jour : {0} sur {1} quêtes', doneCount, target)} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
+            <View style={st.challengeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View style={st.challengeHalo} />
+              <StageArt level={level} size={140} />
+            </View>
+            <View style={{ maxWidth: '62%' }}>
+              <Text style={st.challengeTitle}>{won ? tr('Défi\nréussi !') : tr('Défi\ndu jour')}</Text>
+              <Txt v="small" style={{ color: colors.onPastel, marginTop: 6 }}>
+                {won ? tr('{0} quêtes validées. Ta série avance.', doneCount) : tr('Valide {0} quête{1} avant ce soir', target, target > 1 ? 's' : '')}
+              </Txt>
+              <View style={st.challengeRow}>
+                <View style={st.segments}>
+                  {Array.from({ length: target }, (_, k) => (
+                    <View key={k} style={[st.segment, k < doneCount && { backgroundColor: colors.onPastel }]} />
+                  ))}
+                </View>
+                {friends.length ? <Avatars names={friends.slice(0, 3)} size={30} /> : null}
+                {friends.length > 3 ? (
+                  <View style={st.more}><Text style={st.moreText}>+{friends.length - 3}</Text></View>
+                ) : null}
               </View>
-            ))}
-          </View>
-        ) : (
-          <Card style={{ marginTop: space.md }}>
-            <Txt v="h3">{tr('Rien dans ce domaine aujourd’hui')}</Txt>
-            <Txt v="small" style={{ marginTop: 4 }}>{tr('Ajoute un objectif dans Profil pour recevoir des quêtes ici.')}</Txt>
-          </Card>
-        )}
-
-        {/* Coach */}
-        <PressableScale accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coach}>
-          <CoachLogo size={38} />
-          <View style={{ flex: 1 }}>
-            <Txt v="caption" style={{ fontFamily: fonts.semibold }}>{tr('Ton coach')}</Txt>
-            <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
-            <Txt v="caption" style={{ color: colors.accent, marginTop: 6 }}>{tr('Demande au coach…')}</Txt>
-          </View>
-        </PressableScale>
-
-        {/* Sans photo et avec des amis, on propose d'en ajouter une (jamais obligatoire). */}
-        {!askPhoto ? null : (
-          <PressableScale accessibilityRole="button" onPress={() => router.push('/photo')} style={st.avatarCard}>
-            <MyPic size={56} />
-            <View style={{ flex: 1 }}>
-              <Txt v="h3" style={{ color: colors.onPastel }}>{tr('Ajoute ta photo de profil')}</Txt>
-              <Txt v="small" style={{ color: colors.onPastel }}>{tr('Tes amis te reconnaîtront tout de suite. C’est facultatif.')}</Txt>
             </View>
-            <Glyph name="next" size={22} color={colors.onPastel} />
           </PressableScale>
-        )}
 
-        {/* Niveau */}
-        <Card style={[st.card, st.level]}>
-          <Ring value={xp / need} size={84} stroke={8}>
-            <Txt v="h2" style={{ lineHeight: 28 }}>{level}</Txt>
-          </Ring>
-          <View style={{ flex: 1 }}>
-            <Txt v="caption">{tr('Niveau {0}', level)}</Txt>
-            <Txt v="h3">{stageName(level)}</Txt>
-            <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{xp} / {need} XP</Txt>
-            <View style={st.badges}>
-              {badges.map((b) => (
-                <View key={b} style={[st.badge, { backgroundColor: BADGES[b].color }]} accessibilityLabel={BADGES[b].label}>
-                  <BadgeGlyph id={b} size={13} />
+          {/* Semaine */}
+          <View style={st.week}>
+            {week.map((d) => {
+              const active = (history[d.day] ?? 0) > 0;
+              const outing = irlPlans.some((pl) => pl.day === d.day);
+              const on = d.isToday;
+              return (
+                <Pressable
+                  key={d.day}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${d.label} ${d.date}${active ? tr(', journée active') : ''}${outing ? tr(', une sortie prévue') : ''}`}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => outing && router.navigate('/(tabs)/sorties')}
+                  style={[st.day, on && st.dayOn]}
+                >
+                  <View style={[st.dayDot, { backgroundColor: outing ? '#FF7A45' : active ? (on ? colors.white : colors.ink) : 'transparent' }]} />
+                  <Text style={[st.dayLabel, on && { color: colors.white }]}>{d.label}</Text>
+                  <Text style={[st.dayNum, on && { color: colors.white }]}>{d.date}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Ton plan */}
+          <View style={st.planHead}>
+            <Txt v="title" style={{ fontSize: 26, lineHeight: 32 }} accessibilityRole="header">{tr('Ton plan')}</Txt>
+            <Txt v="small">{tr('{0} sur {1} faites', doneCount, quests.length)}</Txt>
+          </View>
+          <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.xl }} showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
+            {FILTERS.map((f) => {
+              const count = f === 'tout' ? quests.length : quests.filter((q) => q.domain === f).length;
+              if (f !== 'tout' && !count) return null;
+              return (
+                <Chip
+                  key={f}
+                  on={f === filter}
+                  label={f === 'tout' ? tr('Tout') : domains[f].label}
+                  count={count}
+                  icon={f === 'tout' ? undefined : DOMAIN_ICON[f]}
+                  iconColor={f === 'tout' ? undefined : domains[f].color}
+                  onPress={() => setFilter(f)}
+                />
+              );
+            })}
+          </ScrollView>
+
+          {shown.length ? (
+            <View style={st.bento} onLayout={(e) => (bentoY.current = e.nativeEvent.layout.y)}>
+              {columns.map((col, c) => (
+                <View key={c} style={st.col}>
+                  {col.map((q, i) => (
+                    <Appear key={q.id} index={i * 2 + c}>
+                      <QuestTile q={q} tall done={done.includes(q.id)} category={irlCategory(q.id)} onDone={() => onQuest(q.id)} />
+                    </Appear>
+                  ))}
                 </View>
               ))}
             </View>
-          </View>
-        </Card>
+          ) : (
+            <Card style={{ marginTop: space.md }}>
+              <Txt v="h3">{tr('Rien dans ce domaine aujourd’hui')}</Txt>
+              <Txt v="small" style={{ marginTop: 4 }}>{tr('Ajoute un objectif dans Profil pour recevoir des quêtes ici.')}</Txt>
+            </Card>
+          )}
 
-        {/* Séance du jour */}
-        {gym && gym.s.exercises.length > 0 ? (
+          {/* Coach */}
+          <PressableScale accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coach}>
+            <CoachLogo size={38} />
+            <View style={{ flex: 1 }}>
+              <Txt v="caption" style={{ fontFamily: fonts.semibold }}>{tr('Ton coach')}</Txt>
+              <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
+              <Txt v="caption" style={{ color: colors.accent, marginTop: 6 }}>{tr('Demande au coach…')}</Txt>
+            </View>
+          </PressableScale>
+
+          {/* Sans photo et avec des amis, on propose d'en ajouter une (jamais obligatoire). */}
+          {!askPhoto ? null : (
+            <PressableScale accessibilityRole="button" onPress={() => router.push('/photo')} style={st.avatarCard}>
+              <MyPic size={56} />
+              <View style={{ flex: 1 }}>
+                <Txt v="h3" style={{ color: colors.onPastel }}>{tr('Ajoute ta photo de profil')}</Txt>
+                <Txt v="small" style={{ color: colors.onPastel }}>{tr('Tes amis te reconnaîtront tout de suite. C’est facultatif.')}</Txt>
+              </View>
+              <Glyph name="next" size={22} color={colors.onPastel} />
+            </PressableScale>
+          )}
+
+          {/* Niveau */}
+          <Card style={[st.card, st.level]}>
+            <Ring value={xp / need} size={84} stroke={8}>
+              <Txt v="h2" style={{ lineHeight: 28 }}>{level}</Txt>
+            </Ring>
+            <View style={{ flex: 1 }}>
+              <Txt v="caption">{tr('Niveau {0}', level)}</Txt>
+              <Txt v="h3">{stageName(level)}</Txt>
+              <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{xp} / {need} XP</Txt>
+              <View style={st.badges}>
+                {badges.map((b) => (
+                  <View key={b} style={[st.badge, { backgroundColor: BADGES[b].color }]} accessibilityLabel={BADGES[b].label}>
+                    <BadgeGlyph id={b} size={13} />
+                  </View>
+                ))}
+              </View>
+            </View>
+          </Card>
+
+          {/* Séance du jour */}
+          {gym && gym.s.exercises.length > 0 ? (
+            <Card style={st.card}>
+              <View style={st.rowBetween}>
+                <View style={{ flex: 1 }}>
+                  <Txt v="caption">{gym.imported ? tr('Séance du jour') : training.split.name} · {profile.salle.nom || tr('Salle')}</Txt>
+                  <Txt v="h3">{gym.s.name}</Txt>
+                </View>
+                {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
+              </View>
+              {gym.s.exercises.slice(0, 6).map((e) => (
+                <View key={e.name} style={st.exRow}>
+                  <Txt v="body" style={{ flex: 1, fontSize: 15 }}>{e.name}</Txt>
+                  <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ? `${e.sets} × ${e.reps ?? '?'}` : e.reps ?? ''}</Txt>
+                </View>
+              ))}
+              {gym.imported ? null : (
+                <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programLink}>
+                  <Glyph name="calendar" size={16} color={colors.accent} />
+                  <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
+                </Pressable>
+              )}
+              <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
+                <Glyph name="play" size={18} color={colors.white} />
+                <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? tr('Refaire la séance') : tr('Commencer la séance')}</Txt>
+              </PressableScale>
+            </Card>
+          ) : null}
+
+          {/* Calories */}
           <Card style={st.card}>
             <View style={st.rowBetween}>
-              <View style={{ flex: 1 }}>
-                <Txt v="caption">{gym.imported ? tr('Séance du jour') : training.split.name} · {profile.salle.nom || tr('Salle')}</Txt>
-                <Txt v="h3">{gym.s.name}</Txt>
+              <View>
+                <Txt v="caption">{tr('Calories · objectif {0} kcal', fmtNumber(plan.kcal))}</Txt>
+                <Txt v="display">{fmtNumber(Math.max(0, kcalLeft))}</Txt>
+                <Txt v="small">{tr('kcal restantes')}</Txt>
               </View>
-              {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
-            </View>
-            {gym.s.exercises.slice(0, 6).map((e) => (
-              <View key={e.name} style={st.exRow}>
-                <Txt v="body" style={{ flex: 1, fontSize: 15 }}>{e.name}</Txt>
-                <Txt v="label" style={{ fontFamily: fonts.semibold }}>{e.sets ? `${e.sets} × ${e.reps ?? '?'}` : e.reps ?? ''}</Txt>
-              </View>
-            ))}
-            {gym.imported ? null : (
-              <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programLink}>
-                <Glyph name="calendar" size={16} color={colors.accent} />
-                <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un repas')} onPress={() => router.push('/add-meal')} style={st.addMeal}>
+                <Glyph name="plus" size={24} color={colors.white} />
               </Pressable>
-            )}
-            <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
-              <Glyph name="play" size={18} color={colors.white} />
-              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? tr('Refaire la séance') : tr('Commencer la séance')}</Txt>
-            </PressableScale>
-          </Card>
-        ) : null}
-
-        {/* Calories */}
-        <Card style={st.card}>
-          <View style={st.rowBetween}>
-            <View>
-              <Txt v="caption">{tr('Calories · objectif {0} kcal', fmtNumber(plan.kcal))}</Txt>
-              <Txt v="display">{fmtNumber(Math.max(0, kcalLeft))}</Txt>
-              <Txt v="small">{tr('kcal restantes')}</Txt>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un repas')} onPress={() => router.push('/add-meal')} style={st.addMeal}>
-              <Glyph name="plus" size={24} color={colors.white} />
-            </Pressable>
-          </View>
-          <View style={{ marginTop: space.md }}>
-            <ProgressBar value={eaten / plan.kcal} color={domains.corps.color} />
-          </View>
-          <View style={st.macros}>
-            {[
-              ['Protéines', macros.p, plan.proteinesG, domains.corps.color],
-              ['Glucides', macros.g, plan.glucidesG, domains.esprit.color],
-              ['Lipides', macros.l, plan.lipidesG, domains.fun.color],
-            ].map(([l, v, t, c]) => (
-              <View key={l as string} style={{ flex: 1 }}>
-                <Txt v="caption">{l as string}</Txt>
-                <Txt v="label" style={{ fontFamily: fonts.semibold }}>{Math.round(v as number)} / {t as number} g</Txt>
-                <View style={{ marginTop: 4 }}><ProgressBar value={(v as number) / (t as number)} color={c as string} height={5} /></View>
-              </View>
-            ))}
-          </View>
-          {!premium && paywallEnabled ? (
-            <Pressable onPress={() => router.push('/paywall')} style={st.premiumHint}>
-              <Glyph name="lock" size={16} color={colors.accent} />
-              <Txt v="caption" style={{ color: colors.accent, flex: 1 }}>{tr('Scan photo et saisie vocale avec Premium')}</Txt>
-            </Pressable>
-          ) : null}
-        </Card>
-      </ScrollView>
+            <View style={{ marginTop: space.md }}>
+              <ProgressBar value={eaten / plan.kcal} color={domains.corps.color} />
+            </View>
+            <View style={st.macros}>
+              {[
+                ['Protéines', macros.p, plan.proteinesG, domains.corps.color],
+                ['Glucides', macros.g, plan.glucidesG, domains.esprit.color],
+                ['Lipides', macros.l, plan.lipidesG, domains.fun.color],
+              ].map(([l, v, t, c]) => (
+                <View key={l as string} style={{ flex: 1 }}>
+                  <Txt v="caption">{l as string}</Txt>
+                  <Txt v="label" style={{ fontFamily: fonts.semibold }}>{Math.round(v as number)} / {t as number} g</Txt>
+                  <View style={{ marginTop: 4 }}><ProgressBar value={(v as number) / (t as number)} color={c as string} height={5} /></View>
+                </View>
+              ))}
+            </View>
+            {!premium && paywallEnabled ? (
+              <Pressable onPress={() => router.push('/paywall')} style={st.premiumHint}>
+                <Glyph name="lock" size={16} color={colors.accent} />
+                <Txt v="caption" style={{ color: colors.accent, flex: 1 }}>{tr('Scan photo et saisie vocale avec Premium')}</Txt>
+              </Pressable>
+            ) : null}
+          </Card>
+        </ScrollView>
+        <CoachButton style={st.coachBtn} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -360,7 +360,8 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: TAB_BAR_SPACE },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  coachBtn: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  coachRoom: { width: 56, height: 56 },
+  coachBtn: { top: space.md, right: space.xl },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg },
   streakText: { color: colors.white, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold },
   challenge: { marginTop: space.xl, backgroundColor: pastel.lavender, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },

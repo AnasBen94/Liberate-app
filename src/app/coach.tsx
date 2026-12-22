@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CoachLogo, Glyph } from '@/components/brand';
+import { Glyph } from '@/components/brand';
+import { CoachLogo } from '@/components/coach';
 import { Button, Txt } from '@/components/ui';
 import { FREE_CHAT_PER_DAY, aiIsLive, askCoach, readAsBase64, readDocument, type ChatMsg, type CoachContext, type PickedFile } from '@/lib/ai';
 import { track } from '@/lib/analytics';
