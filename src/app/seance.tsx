@@ -361,7 +361,7 @@ const st = StyleSheet.create({
   cue: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: space.md, backgroundColor: colors.brandSoft, borderRadius: 14, padding: 12 },
   focusRow: { alignItems: 'center', marginTop: space.md },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   altRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   exIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },

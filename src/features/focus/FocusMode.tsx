@@ -126,7 +126,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
 const st = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7 },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   icon: { alignSelf: 'center', width: 64, height: 64, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
   center: { textAlign: 'center' },

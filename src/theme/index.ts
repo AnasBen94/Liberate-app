@@ -6,22 +6,22 @@ import { isDark } from './mode';
 
 // Identité Liberate : Poppins, violet du logo, une couleur par domaine.
 
-// Style « pastel » : fond lavande (indigo en sombre), cartes blanches ou pastel très arrondies, actions
-// principales en pilule violet clair à texte foncé, barre d'onglets en verre. Partout des violets, lilas et roses accordés aux deux fonds : pas d'orange, de
+// Style « pastel » : fond blanc (indigo en sombre), cartes lavande très claires ou pastel, très arrondies, actions
+// principales en pilule violet clair à texte foncé, barre d'onglets en verre. Partout des violets, lilas et roses accordés entre eux : pas d'orange, de
 // bleu, de vert ni de noir. Le rouge est réservé aux erreurs et aux suppressions.
 const light = {
   /** Fond de tous les écrans. */
-  bg: '#E5E2F7',
+  bg: '#FFFFFF',
   /** Cartes, boutons ronds, champs posés sur le fond. */
-  surface: '#FFFFFF',
+  surface: '#F6F3FF',
   /** Fond des actions principales et des choix sélectionnés : un violet clair, avec du texte `onBrand` dessus (jamais blanc). */
   dark: '#A98DFA',
   darkSoft: 'rgba(33,23,74,0.74)',
   /** Texte et icônes. */
   ink: '#21174A',
   muted: '#5D5480',
-  line: '#D3CCEB',
-  card: '#FFFFFF',
+  line: '#DDD4F5',
+  card: '#F6F3FF',
   /** Violet de la marque, en aplat (texte `onBrand` dessus). Pour un texte, une icône ou un contour : `accent`. */
   brand: '#A98DFA',
   /** Un cran plus foncé que `brand` : un texte fin doit rester lisible sur le lavande. */
@@ -29,19 +29,22 @@ const light = {
   /** Texte violet posé sur `brandSoft`. */
   accentInk: '#6A2FC2',
   brandLight: '#C8B2FF',
-  brandSoft: '#F1E9FC',
-  ringTrack: '#D3CCEB',
+  brandSoft: '#E9DFFD',
+  ringTrack: '#E0D8F7',
   danger: '#B82A1C',
   dangerFill: '#D93A2B',
   dangerSoft: '#FDECEC',
   success: '#6B2FC4',
   successFill: '#A98DFA',
   white: '#FFFFFF',
-  field: '#EDEAF9',
+  field: '#EBE4FC',
+  /** Fenêtre qui monte du bas, et encadré posé dedans. */
+  sheet: '#FFFFFF',
+  inset: '#F6F3FF',
   /** Panneau teinté, un cran plus marqué que `field`. */
-  panel: '#F1ECFB',
+  panel: '#F0EBFD',
   /** Poignées, interrupteurs éteints, ronds à cocher. */
-  handle: '#CFCBDF',
+  handle: '#CFC8E6',
   placeholder: '#67637A',
   /** Texte et icônes posés sur `brand` ou `dark`, dans les deux thèmes. */
   onBrand: '#21174A',
@@ -72,6 +75,8 @@ const night: typeof light = {
   successFill: '#A98DFA',
   white: '#FFFFFF',
   field: '#382C62',
+  sheet: '#2B2150',
+  inset: '#1D153A',
   panel: '#35295F',
   handle: '#5B4F87',
   placeholder: '#A19ABF',

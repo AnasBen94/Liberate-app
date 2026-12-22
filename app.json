@@ -36,7 +36,7 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "backgroundColor": "#E5E2F7"
+      "backgroundColor": "#FFFFFF"
     },
     "plugins": [
       [
@@ -51,7 +51,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#E5E2F7",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {
