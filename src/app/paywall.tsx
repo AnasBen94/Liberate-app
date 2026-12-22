@@ -122,7 +122,7 @@ export default function Paywall() {
         )}
 
         {msg ? <Txt v="small" style={{ color: colors.danger, marginTop: space.md }}>{msg}</Txt> : null}
-        {purchasesAreSimulated ? <Txt v="caption" style={{ marginTop: space.md, color: colors.brand }}>{tr('Aperçu : paiement simulé, aucun montant réel.')}</Txt> : null}
+        {purchasesAreSimulated ? <Txt v="caption" style={{ marginTop: space.md, color: colors.accent }}>{tr('Aperçu : paiement simulé, aucun montant réel.')}</Txt> : null}
       </ScrollView>
 
       <View style={st.foot}>
@@ -162,11 +162,11 @@ const st = StyleSheet.create({
   tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   offer: { flexDirection: 'row', gap: 14, alignItems: 'center', borderWidth: 2, borderColor: colors.line, borderRadius: radius.lg, padding: 16 },
   offerOn: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#C9C9D3', alignItems: 'center', justifyContent: 'center' },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.handle, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.brand },
   timeline: { marginTop: space.xl, backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg, gap: 14 },
   tlRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  tlDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#C9C9D3', marginTop: 5 },
+  tlDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.handle, marginTop: 5 },
   foot: { paddingHorizontal: space.xl, paddingBottom: space.sm, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.line },
   links: { flexDirection: 'row', justifyContent: 'center', gap: 4, flexWrap: 'wrap' },
 });

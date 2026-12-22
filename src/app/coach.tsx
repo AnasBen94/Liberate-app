@@ -217,13 +217,13 @@ export default function Coach() {
 
         <View style={st.inputBar}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Importer un document')} onPress={() => setSheet('kind')} style={st.attach}>
-            <Glyph name="plus" size={20} color={colors.brand} />
+            <Glyph name="plus" size={20} color={colors.accent} />
           </Pressable>
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder={left <= 0 ? tr('Limite du jour atteinte') : tr('Écris au coach…')}
-            placeholderTextColor="#A7A7B2"
+            placeholderTextColor={colors.placeholder}
             style={st.input}
             multiline
             maxLength={1000}
@@ -316,7 +316,7 @@ function WeekCard({ week }: { week: WeekDay[] }) {
             <Txt v="small" style={{ color: colors.muted }}>
               {w.blocks.length ? tr('{0}–{1} occupé', fmtTime(w.blocks[0].start), fmtTime(w.blocks[w.blocks.length - 1].end)) : tr('Libre')}
             </Txt>
-            {w.session ? <Txt v="small" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{w.session.name} · {fmtTime(w.session.at)}</Txt> : null}
+            {w.session ? <Txt v="small" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{w.session.name} · {fmtTime(w.session.at)}</Txt> : null}
           </View>
         </View>
       ))}

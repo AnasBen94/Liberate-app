@@ -76,7 +76,7 @@ export default function Bilan() {
             {w.days.map((d, i) => (
               <View key={d.day} style={st.dayCol}>
                 <View style={[st.dayDot, d.count > 0 && st.dayOn, d.frozen && st.dayFrozen, d.future && { opacity: 0.35 }]}>
-                  {d.frozen ? <Glyph name="snowflake" size={14} color={colors.brand} /> : d.count > 0 ? <Text style={st.dayCount}>{d.count}</Text> : null}
+                  {d.frozen ? <Glyph name="snowflake" size={14} color={colors.accent} /> : d.count > 0 ? <Text style={st.dayCount}>{d.count}</Text> : null}
                 </View>
                 <Text style={st.dayLabel}>{DAY.at(i)}</Text>
               </View>
@@ -123,7 +123,7 @@ export default function Bilan() {
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, true)} style={[st.answer, { backgroundColor: colors.dark }]}>
                 <Text style={[st.answerText, { color: colors.white }]}>{tr('Oui')}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => answer(w.week, false)} style={[st.answer, { backgroundColor: colors.white }]}>
+              <Pressable accessibilityRole="button" onPress={() => answer(w.week, false)} style={[st.answer, { backgroundColor: colors.surface }]}>
                 <Text style={st.answerText}>{tr('Pas vraiment')}</Text>
               </Pressable>
             </View>
@@ -141,7 +141,7 @@ export default function Bilan() {
 function Stat({ icon, value, label }: { icon: 'bolt' | 'flame' | 'snowflake'; value: string; label: string }) {
   return (
     <View style={st.stat}>
-      <Glyph name={icon} size={18} color={colors.brand} />
+      <Glyph name={icon} size={18} color={colors.accent} />
       <Text style={st.statValue}>{value}</Text>
       <Text style={st.statLabel}>{label}</Text>
     </View>
@@ -155,7 +155,7 @@ const st = StyleSheet.create({
   title: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 28, color: colors.ink },
   sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
   body: { paddingHorizontal: space.lg, paddingBottom: 48, gap: 14 },
-  hero: { backgroundColor: colors.white, borderRadius: 28, padding: 20, marginTop: 8 },
+  hero: { backgroundColor: colors.surface, borderRadius: 28, padding: 20, marginTop: 8 },
   big: { fontFamily: fonts.bold, fontSize: 56, lineHeight: 62, color: colors.ink, letterSpacing: -1.5 },
   heroText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   heroSmall: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted, marginTop: 4 },
@@ -167,10 +167,10 @@ const st = StyleSheet.create({
   dayCount: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
   dayLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
   row3: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, backgroundColor: colors.white, borderRadius: 22, padding: 14, gap: 4 },
+  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4 },
   statValue: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink },
   statLabel: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: colors.muted },
-  card: { backgroundColor: colors.white, borderRadius: 24, padding: 18, gap: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, gap: 10 },
   cardTitle: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
   note: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },

@@ -127,7 +127,7 @@ export default function NewGoal() {
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xl, paddingTop: space.lg },
-  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: space.xl, paddingBottom: 40 },
   idea: { paddingHorizontal: 14, minHeight: 40, borderRadius: 999, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   label: { marginTop: space.xl, marginBottom: space.sm, fontFamily: fonts.semibold },

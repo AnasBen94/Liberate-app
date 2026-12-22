@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors, isDark } from '@/theme';
 
 /** Vrai Liquid Glass d'Apple (iOS 26 et plus). Ailleurs, on l'imite : flou fort, reflets, liseré qui réfracte. */
 export const NATIVE_GLASS =
@@ -21,12 +21,12 @@ type Tone = 'light' | 'dark' | 'brand';
 
 // Teinte du verre. Volontairement légère : c'est le flou et les reflets qui font la matière.
 const FILL: Record<Tone, string> = {
-  light: 'rgba(255,255,255,0.34)',
+  light: isDark ? 'rgba(64,50,118,0.50)' : 'rgba(255,255,255,0.34)',
   dark: 'rgba(18,18,24,0.42)',
-  brand: 'rgba(124,57,214,0.58)',
+  brand: 'rgba(124,57,214,0.84)',
 };
 const FILL_CLEAR: Record<Tone, string> = {
-  light: 'rgba(255,255,255,0.16)',
+  light: isDark ? 'rgba(64,50,118,0.34)' : 'rgba(255,255,255,0.16)',
   dark: 'rgba(18,18,24,0.26)',
   brand: 'rgba(124,57,214,0.40)',
 };
@@ -65,7 +65,7 @@ export function Glass({
         pointerEvents={pointerEvents}
         glassEffectStyle={clear ? 'clear' : 'regular'}
         tintColor={TINT[tone]}
-        colorScheme={tone === 'light' ? 'light' : 'dark'}
+        colorScheme={tone === 'light' && !isDark ? 'light' : 'dark'}
         isInteractive={interactive}
         style={[{ borderRadius: radius, overflow: 'hidden' }, style]}
       >
@@ -73,27 +73,29 @@ export function Glass({
       </GlassView>
     );
   }
-  const dark = tone !== 'light';
+  const dark = isDark || tone !== 'light';
+  // En sombre, les reflets restent discrets : sinon chaque carte brille comme une lampe.
+  const calm = isDark && tone === 'light';
   // Les calques passent sous le contenu (zIndex -1) : sur le web, une icône SVG resterait sinon dessous.
   const layer = [StyleSheet.absoluteFill, { borderRadius: radius, zIndex: -1 }];
   const inset = 1.5;
   return (
     <View pointerEvents={pointerEvents} style={[{ borderRadius: radius, overflow: 'hidden', zIndex: 0 }, style]}>
       {/* 1. flou fort et saturé de ce qui passe dessous */}
-      <BlurView intensity={clear ? 60 : 100} tint="default" style={layer} />
+      <BlurView intensity={clear ? 60 : 100} tint={isDark ? 'dark' : 'default'} style={layer} />
       {/* 2. teinte du verre */}
       <View pointerEvents="none" style={[layer, { backgroundColor: clear ? FILL_CLEAR[tone] : FILL[tone] }]} />
       {/* 3. bande de lumière en haut : le verre est épais et bombé */}
       <LinearGradient
         pointerEvents="none"
-        colors={dark ? ['rgba(255,255,255,0.42)', 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0)'] : ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
+        colors={calm ? ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0)'] : dark ? ['rgba(255,255,255,0.42)', 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0)'] : ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
         locations={[0, 0.24, 0.58]}
         style={layer}
       />
       {/* 4. reflet en biais, comme une fenêtre qui se reflète */}
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(255,255,255,0)', dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
+        colors={['rgba(255,255,255,0)', calm ? 'rgba(255,255,255,0.03)' : dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
         locations={[0.28, 0.42, 0.56]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -102,7 +104,7 @@ export function Glass({
       {/* 5. lumière concentrée en bas : la goutte agit comme une lentille */}
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(255,255,255,0)', dark ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.6)']}
+        colors={['rgba(255,255,255,0)', calm ? 'rgba(255,255,255,0.04)' : dark ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.6)']}
         start={{ x: 0.5, y: 0.5 }}
         end={{ x: 0.5, y: 1 }}
         style={layer}
@@ -114,10 +116,10 @@ export function Glass({
           layer,
           {
             borderWidth: 1.5,
-            borderTopColor: dark ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,1)',
-            borderLeftColor: dark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.9)',
-            borderRightColor: dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.6)',
-            borderBottomColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.75)',
+            borderTopColor: calm ? 'rgba(255,255,255,0.22)' : dark ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,1)',
+            borderLeftColor: calm ? 'rgba(255,255,255,0.14)' : dark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.9)',
+            borderRightColor: calm ? 'rgba(255,255,255,0.10)' : dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.6)',
+            borderBottomColor: calm ? 'rgba(255,255,255,0.08)' : dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.75)',
           },
         ]}
       />

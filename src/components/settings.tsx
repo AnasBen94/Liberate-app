@@ -25,7 +25,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
 export function Row({ icon, label, sub, right, onPress, last }: { icon: GlyphName; label: string; sub?: string; right?: ReactNode; onPress?: () => void; last?: boolean }) {
   const body = (
     <>
-      <View style={st.icon}><Glyph name={icon} size={18} color={colors.brand} /></View>
+      <View style={st.icon}><Glyph name={icon} size={18} color={colors.accent} /></View>
       <View style={{ flex: 1 }}>
         <Txt v="label" style={{ fontFamily: fonts.semibold }}>{label}</Txt>
         {sub ? <Txt v="small">{sub}</Txt> : null}
@@ -64,9 +64,9 @@ export function Switch({ on, onPress, label, busy }: { on: boolean; onPress: () 
 
 const st = StyleSheet.create({
   sectionTitle: { fontFamily: fonts.semibold, letterSpacing: 1, marginLeft: 6, marginBottom: 8 },
-  card: { backgroundColor: colors.white, borderRadius: 24, paddingHorizontal: space.lg },
+  card: { backgroundColor: colors.surface, borderRadius: 24, paddingHorizontal: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, minHeight: 56 },
   icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
-  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: '#D6D6DC', padding: 3 },
+  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.handle, padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white },
 });

@@ -6,7 +6,7 @@ import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withS
 import { Glyph } from '@/components/brand';
 import { Glass } from '@/components/glass';
 import { Txt } from '@/components/ui';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, isDark } from '@/theme';
 import { spring } from '@/theme/motion';
 
 const KNOB = 52;
@@ -87,7 +87,7 @@ export function SwipeToConfirm({
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[st.knob, knob]}>
-          <Glyph name={done ? 'check' : 'arrow'} size={22} color={done ? colors.success : colors.dark} strokeWidth={2.5} />
+          <Glyph name={done ? 'check' : 'arrow'} size={22} color={done ? colors.successFill : colors.onPastel} strokeWidth={2.5} />
         </Animated.View>
       </GestureDetector>
     </View>
@@ -96,7 +96,7 @@ export function SwipeToConfirm({
 
 const st = StyleSheet.create({
   track: { height: KNOB + PAD * 2, borderRadius: 999, padding: PAD, justifyContent: 'center', overflow: 'hidden' },
-  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 999, backgroundColor: 'rgba(124,57,214,0.85)' },
+  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 999, backgroundColor: isDark ? 'rgba(195,155,255,0.45)' : 'rgba(124,57,214,0.85)' },
   center: { alignItems: 'center', justifyContent: 'center' },
   knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
 });

@@ -7,7 +7,7 @@ import { Glyph } from '@/components/brand';
 import { IllusBackdrop, Illustration } from '@/components/illustrations';
 import { Button, Field, Txt } from '@/components/ui';
 import { useApp } from '@/store/app';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, isDark, radius, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 const n = (v: string) => {
@@ -83,7 +83,7 @@ export default function AddMeal() {
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   hero: { height: 300, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
-  bubble: { position: 'absolute', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  bubble: { position: 'absolute', alignItems: 'center', backgroundColor: isDark ? colors.surface : 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   pin: { position: 'absolute', bottom: -14, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.white },
   body: { paddingHorizontal: space.xl, paddingTop: space.xl },
   soon: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: space.lg },

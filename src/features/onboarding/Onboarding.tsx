@@ -513,7 +513,7 @@ function StepBody(props: {
           <View style={{ marginTop: space.xl, gap: 10 }}>
             {['Sommeil de la nuit', 'Pas et calories dépensées', 'Séances enregistrées par ta montre'].map((x) => (
               <View key={x} style={st.bullet}>
-                <Glyph name="check" size={18} color={colors.brand} />
+                <Glyph name="check" size={18} color={colors.accent} />
                 <Txt v="body">{x}</Txt>
               </View>
             ))}
@@ -568,7 +568,7 @@ function StepBody(props: {
           <Txt v="small" style={{ marginTop: space.md }}>{tr('Le téléphone sert seulement aux rappels par SMS si tu les actives.')}</Txt>
           {!isSupabaseConfigured && (
             <View style={st.devBanner}>
-              <Txt v="caption" style={{ color: colors.brand }}>{tr('Aperçu : le compte est créé sur cet appareil. Il sera relié au serveur dès que Supabase est configuré.')}</Txt>
+              <Txt v="caption" style={{ color: colors.accent }}>{tr('Aperçu : le compte est créé sur cet appareil. Il sera relié au serveur dès que Supabase est configuré.')}</Txt>
             </View>
           )}
         </>
@@ -593,7 +593,7 @@ function Proof() {
       <Txt v="body" style={{ color: colors.muted, marginTop: 10 }}>{tr('Seul, la motivation monte puis retombe. Avec des quêtes, des rappels et des récompenses, elle se transforme en routine.')}</Txt>
       <View style={st.chart}>
         <Svg width="100%" height={180} viewBox="0 0 320 180" preserveAspectRatio="none">
-          <Path d="M10 150 C60 145 90 120 130 100 C170 80 220 55 310 30" stroke={colors.brand} strokeWidth={4} fill="none" strokeLinecap="round" />
+          <Path d="M10 150 C60 145 90 120 130 100 C170 80 220 55 310 30" stroke={colors.accent} strokeWidth={4} fill="none" strokeLinecap="round" />
           <Path d="M10 150 C40 110 70 95 100 120 C130 145 160 150 200 135 C240 120 270 150 310 150" stroke="#B9B9C3" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray="2 9" />
         </Svg>
         <View style={st.legend}>
@@ -623,7 +623,7 @@ function Generating({ onDone }: { onDone: () => void }) {
     <View style={st.gen}>
       <AppIcon size={96} />
       <Txt v="title" style={{ marginTop: 28, textAlign: 'center' }}>{tr('On prépare ton plan')}</Txt>
-      <Txt v="display" style={{ marginTop: 10, color: colors.brand }}>{Math.round(t * 100)} %</Txt>
+      <Txt v="display" style={{ marginTop: 10, color: colors.accent }}>{Math.round(t * 100)} %</Txt>
       <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
         <ProgressBar value={t} height={10} />
       </View>
@@ -729,12 +729,12 @@ const st = StyleSheet.create({
   bandText: { paddingHorizontal: 40, paddingTop: space.xl, alignItems: 'center' },
   bandTitle: { color: colors.white, textAlign: 'center', fontFamily: fonts.bold, fontSize: 27, lineHeight: 33 },
   bandSub: { color: colors.white, opacity: 0.92, textAlign: 'center', marginTop: 6, fontSize: 15, lineHeight: 21 },
-  sheet: { flex: 1, backgroundColor: colors.surface, borderTopLeftRadius: 36, borderTopRightRadius: 36, marginTop: -32, overflow: 'hidden' },
+  sheet: { flex: 1, backgroundColor: colors.bg, borderTopLeftRadius: 36, borderTopRightRadius: 36, marginTop: -32, overflow: 'hidden' },
   sheetFull: { marginTop: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl, flexGrow: 1 },
-  foot: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.surface },
+  foot: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.bg },
   err: { color: colors.danger, fontFamily: fonts.medium, marginTop: space.md },
-  notice: { color: colors.brand, fontFamily: fonts.medium, marginTop: space.md },
+  notice: { color: colors.accent, fontFamily: fonts.medium, marginTop: space.md },
   welcome: { alignItems: 'center', paddingTop: 40 },
   domainList: { alignSelf: 'stretch', marginTop: space.xl },
   domainRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },

@@ -101,7 +101,7 @@ export default function PhotoScreen() {
         <View style={{ alignItems: 'center', gap: 8 }}>
           <MyPic size={132} badge />
           <Txt v="h2">{profile.prenom || tr('Toi')}</Txt>
-          <Txt v="label" style={{ color: colors.brand }}>{titleFor(profile.title, level)}</Txt>
+          <Txt v="label" style={{ color: colors.accent }}>{titleFor(profile.title, level)}</Txt>
           <Txt v="small">{tr('Cadre {0} · niveau {1}', stageLabel(stage), level)}</Txt>
         </View>
 
@@ -155,7 +155,7 @@ export default function PhotoScreen() {
           ) : null}
           {busy ? (
             <View style={st.row} accessibilityLiveRegion="polite">
-              <ActivityIndicator color={colors.brand} />
+              <ActivityIndicator color={colors.accent} />
               <Txt v="small">{busy === 'check' ? tr('Vérification de la photo…') : tr('Suppression…')}</Txt>
             </View>
           ) : null}
@@ -192,7 +192,7 @@ export default function PhotoScreen() {
                   accessibilityLabel={open ? tr('Couleur {0}', i + 1) : tr('Couleur {0}, débloquée au niveau {1}', i + 1, c.level)}
                   disabled={!open}
                   onPress={() => (tap(), updateIdentity({ color: i }))}
-                  style={[st.swatch, { backgroundColor: c.color }, on && st.swatchOn, !open && { opacity: 0.35 }]}
+                  style={[st.swatch, { backgroundColor: open ? c.color : `${c.color}59` }, on && st.swatchOn]}
                 >
                   {!open ? <Text style={st.lock}>{c.level}</Text> : null}
                 </Pressable>
@@ -235,12 +235,12 @@ const st = StyleSheet.create({
   title: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: 20, color: colors.ink },
   primary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.dark, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
-  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   secondaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' },
-  error: { backgroundColor: colors.white, borderRadius: 16, padding: 12, gap: 4 },
+  error: { backgroundColor: colors.surface, borderRadius: 16, padding: 12, gap: 4 },
   colors: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   swatch: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   swatchOn: { borderWidth: 3, borderColor: colors.ink },
@@ -250,7 +250,7 @@ const st = StyleSheet.create({
   mode: { flex: 1, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   modeOn: { backgroundColor: colors.dark },
   modeText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  chip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  chip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   chipOn: { backgroundColor: colors.dark, borderColor: colors.dark },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
 });

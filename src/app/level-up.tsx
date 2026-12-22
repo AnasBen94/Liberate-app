@@ -126,7 +126,7 @@ export default function LevelUp() {
 
         <Animated.View entering={FadeInDown.delay(1400).duration(500).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: 24, gap: 6 }}>
           <PressableScale accessibilityRole="button" onPress={() => router.back()} style={st.cta}>
-            <Txt v="label" style={{ color: colors.dark, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Continuer')}</Txt>
+            <Txt v="label" style={{ color: colors.onPastel, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Continuer')}</Txt>
           </PressableScale>
           {unlocked.length ? (
             <PressableScale accessibilityRole="button" onPress={() => router.replace('/photo')} style={st.secondary}>

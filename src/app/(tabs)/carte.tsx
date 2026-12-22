@@ -12,11 +12,11 @@ import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
 import { KIND_ORDER, PLACE_KINDS, distanceLabel, distanceM, pitchName, type Bbox, type Place, type PlaceKind, type PitchSport } from '@/lib/osm';
 import { directionsUrl, fetchPlaces } from '@/lib/places';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, isDark, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Fond de carte OpenFreeMap (données OpenStreetMap) : gratuit, sans clé, couvre le monde entier. */
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const MAP_STYLE = `https://tiles.openfreemap.org/styles/${isDark ? 'dark' : 'positron'}`;
 /** En dessous de ce zoom, la zone est trop grande pour charger les lieux. */
 const MIN_ZOOM = 12;
 const MAX_PINS = 150;
@@ -253,12 +253,12 @@ function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; on
 }
 
 const st = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F3F1EC' },
+  root: { flex: 1, backgroundColor: colors.bg },
   boot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0 },
   chips: { gap: 8, paddingHorizontal: space.xl, paddingTop: space.md },
   status: { alignItems: 'flex-start', marginLeft: space.xl, marginTop: 8, minHeight: 22 },
-  pill: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
+  pill: { backgroundColor: isDark ? 'rgba(43,33,80,0.94)' : 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
   pin: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white, shadowColor: '#1E1F22', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
   pinOn: { width: 38, height: 38, borderRadius: 19, borderWidth: 3 },
   bottom: { position: 'absolute', left: space.lg, right: space.lg, bottom: TAB_BAR_SPACE - 8 },

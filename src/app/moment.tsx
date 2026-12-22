@@ -111,7 +111,7 @@ export default function MomentCapture() {
                 value={caption}
                 onChangeText={(v) => setCaption(v.slice(0, 140))}
                 placeholder={tr('Une légende ? (facultatif)')}
-                placeholderTextColor="#8E8C88"
+                placeholderTextColor={colors.placeholder}
                 maxLength={140}
                 accessibilityLabel={tr('Légende')}
                 style={st.input}
@@ -149,7 +149,7 @@ const st = StyleSheet.create({
   primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
   ghost: { minHeight: 48, borderRadius: 999, backgroundColor: colors.field, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   ghostText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.white, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
   count: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, textAlign: 'right', marginTop: -8 },
   error: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.danger },
   note: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.muted, textAlign: 'center' },

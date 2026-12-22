@@ -24,7 +24,7 @@ import { isTimed, targetReps, volumeOf } from '@/lib/workout';
 import { fmtClock, useTimer } from '@/lib/useTimer';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, isDark, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 type Phase = 'work' | 'rest' | 'done';
@@ -192,8 +192,8 @@ export default function Seance() {
               <View style={st.exIcon}><Glyph name="dumbbell" size={26} color={colors.white} /></View>
               {alts.length && set === 1 ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={tr('Remplacer {0}', cur.name)} onPress={() => setSwapOpen(true)} style={st.swapBtn}>
-                  <Glyph name="reset" size={16} color={colors.brand} />
-                  <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Remplacer')}</Txt>
+                  <Glyph name="reset" size={16} color={colors.accent} />
+                  <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Remplacer')}</Txt>
                 </Pressable>
               ) : null}
             </View>
@@ -201,7 +201,7 @@ export default function Seance() {
             <Txt v="body" style={{ color: colors.muted }}>{tr('{0}Objectif : {1}{2}', (cur as SessionExercise).muscle ? `${MUSCLES[(cur as SessionExercise).muscle]} · ` : '', cur.reps ?? '10', timed ? '' : tr(' répétitions'))}</Txt>
             {(cur as SessionExercise).cue ? (
               <View style={st.cue}>
-                <Glyph name="spark" size={14} color={colors.brand} />
+                <Glyph name="spark" size={14} color={colors.accent} />
                 <Txt v="small" style={{ flex: 1, color: colors.ink }}>{(cur as SessionExercise).cue}</Txt>
               </View>
             ) : null}
@@ -296,7 +296,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
   const shownVolume = useCountUp(volume, 1100);
   const exercises = [...new Set(log.map((s) => s.ex))];
   return (
-    <SafeAreaView style={[st.safe, { backgroundColor: colors.dark }]} edges={['top', 'bottom']}>
+    <SafeAreaView style={[st.safe, { backgroundColor: isDark ? colors.bg : colors.dark }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: 140, alignItems: 'center' }}>
         <Animated.View entering={FadeInDown.duration(500).reduceMotion(ReduceMotion.System)}>
           <IllusBackdrop id="muscle" style={st.trophy}>
@@ -352,31 +352,31 @@ const st = StyleSheet.create({
   healthPill: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' },
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.sm, gap: 12 },
-  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   segments: { flexDirection: 'row', gap: 6, paddingHorizontal: space.lg, marginTop: space.md },
   segment: { flex: 1, height: 6, borderRadius: 3 },
-  work: { backgroundColor: colors.white, borderRadius: 28, padding: space.xl },
+  work: { backgroundColor: colors.surface, borderRadius: 28, padding: space.xl },
   exTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   swapBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: 999, backgroundColor: colors.brandSoft },
   cue: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: space.md, backgroundColor: colors.brandSoft, borderRadius: 14, padding: 12 },
   focusRow: { alignItems: 'center', marginTop: space.md },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
-  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
-  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   altRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   exIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   setDots: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.md },
   setDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.line },
   stepper: { marginTop: space.xl, alignItems: 'center', gap: 6, backgroundColor: colors.bg, borderRadius: 22, paddingVertical: space.lg },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 18, padding: 14, marginBottom: 8, borderWidth: 2, borderColor: 'transparent' },
+  stepBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 14, marginBottom: 8, borderWidth: 2, borderColor: 'transparent' },
   listDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   restWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
-  kicker: { letterSpacing: 2, fontFamily: fonts.semibold, color: colors.brand, marginBottom: space.lg },
+  kicker: { letterSpacing: 2, fontFamily: fonts.semibold, color: colors.accent, marginBottom: space.lg },
   restBtns: { flexDirection: 'row', gap: 12, marginTop: space.xl },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 20, minHeight: 48 },
-  nextCard: { alignSelf: 'stretch', backgroundColor: colors.white, borderRadius: 22, padding: space.lg, marginTop: space.xl },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 20, minHeight: 48 },
+  nextCard: { alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: 22, padding: space.lg, marginTop: space.xl },
   foot: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingBottom: space.xl },
   cta: { flexDirection: 'row', gap: 8, backgroundColor: colors.dark, borderRadius: 999, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   trophy: { width: 180, height: 180, borderRadius: 90, alignItems: 'center', justifyContent: 'flex-end', marginTop: space.xl },

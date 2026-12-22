@@ -66,7 +66,7 @@ const st = StyleSheet.create({
   scroll: { marginHorizontal: -16 },
   row: { paddingHorizontal: 16, gap: 14 },
   item: { width: SIZE + 4, alignItems: 'center' },
-  ring: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, overflow: 'hidden', backgroundColor: colors.white },
+  ring: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, overflow: 'hidden', backgroundColor: colors.surface },
   ringNew: { borderColor: colors.brand },
   ringSeen: { borderColor: colors.line },
   ringNone: { borderColor: 'transparent' },

@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { Glyph } from '@/components/brand';
 import { Txt } from '@/components/ui';
 import { currentWeek } from '@/lib/streaks';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, isDark } from '@/theme';
 
-const DOT = ['#ECE8F3', '#D9C6F6', '#A762F5', '#7C39D6'];
+// En sombre, plus la case est claire et vive, plus la journée a été remplie.
+const DOT = isDark ? ['#40356B', '#5B3FA3', '#8E54EA', '#C39BFF'] : ['#E8E3F5', '#CFB8F5', '#A762F5', '#7C39D6'];
 
 /** La semaine du lundi au dimanche : une flamme pour chaque jour actif. */
 export function WeekFlames({ active }: { active: (day: string) => boolean }) {

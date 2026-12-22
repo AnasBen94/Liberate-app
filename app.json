@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "liberate",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "app.liberate.ios",
       "supportsTablet": false,
@@ -36,7 +36,7 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#E5E2F7"
     },
     "plugins": [
       [
@@ -51,9 +51,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#E5E2F7",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#1D153A",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       [
