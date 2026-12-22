@@ -138,7 +138,7 @@ export default function QuestDetail() {
                   })}
                 </View>
               ) : (
-                <QuestArt id={ill} height={200} />
+                <QuestArt id={ill} height={214} />
               )}
             </View>
           ) : (
@@ -237,7 +237,7 @@ export default function QuestDetail() {
           <SwipeToConfirm label={tr('Glisse quand c\'est fait')} doneLabel={tr('Quête validée')} done={isDone} onConfirm={confirm} tint={colors.dark} />
         </Glass>
       </Animated.View>
-      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#FFA89B', '#FFFFFF']} originY={0.7} />
+      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#D6BBFA', '#FFFFFF']} originY={0.7} />
     </View>
   );
 }

@@ -26,6 +26,11 @@ describe('dessin de chaque quête', () => {
     for (const f of MOOD_FACES) expect(existsSync(new URL(`../../../assets/plats/${f.id}.webp`, import.meta.url))).toBe(true);
   });
 
+  it('chaque quête a aussi sa scène avec un personnage, pour les grandes cartes', () => {
+    const ids = new Set([...QUESTS.filter((q) => q !== 'mood').flatMap((q) => ['2026-12-21', '2026-12-22', '2026-12-23'].map((d) => questArt(q, d))), 'eau', 'zen']);
+    for (const a of ids) expect(existsSync(new URL(`../../../assets/scenes/${a}.webp`, import.meta.url)), `${a}`).toBe(true);
+  });
+
   it('change d’un jour à l’autre quand il y a le choix, même au passage du mois', () => {
     expect(questArt('friend', '2026-12-31')).not.toBe(questArt('friend', '2027-01-01'));
     expect(questArt('friend', '2026-12-21')).toBe(questArt('friend', '2026-12-21'));

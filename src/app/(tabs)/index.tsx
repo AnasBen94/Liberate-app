@@ -205,7 +205,7 @@ export default function Today() {
                   onPress={() => outing && router.navigate('/(tabs)/sorties')}
                   style={[st.day, on && st.dayOn]}
                 >
-                  <View style={[st.dayDot, { backgroundColor: outing ? '#DE5F55' : active ? (on ? colors.onBrand : colors.ink) : 'transparent' }]} />
+                  <View style={[st.dayDot, { backgroundColor: outing ? colors.accent : active ? (on ? colors.onBrand : colors.ink) : 'transparent' }]} />
                   <Text style={[st.dayLabel, on && { color: colors.onBrand }]}>{d.label}</Text>
                   <Text style={[st.dayNum, on && { color: colors.onBrand }]}>{d.date}</Text>
                 </Pressable>
@@ -381,10 +381,10 @@ const st = StyleSheet.create({
   coachBtn: { top: space.md, right: space.xl },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg },
   streakText: { color: colors.onBrand, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold },
-  challenge: { marginTop: space.xl, backgroundColor: pastel.honey, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
+  challenge: { marginTop: space.xl, backgroundColor: pastel.lilas, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
   challengeArt: { position: 'absolute', right: -6, top: 0, bottom: 0, width: 160, alignItems: 'center', justifyContent: 'center' },
-  shapeA: { position: 'absolute', right: -46, bottom: -58, width: 168, height: 168, borderRadius: 84, backgroundColor: pastel.coral },
-  shapeB: { position: 'absolute', right: 128, top: -34, width: 78, height: 78, borderRadius: 39, backgroundColor: pastel.mint },
+  shapeA: { position: 'absolute', right: -46, bottom: -58, width: 168, height: 168, borderRadius: 84, backgroundColor: pastel.violet },
+  shapeB: { position: 'absolute', right: 128, top: -34, width: 78, height: 78, borderRadius: 39, backgroundColor: pastel.iris },
   challengeHalo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.35)' },
   challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.onPastel, letterSpacing: -0.5 },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
@@ -402,7 +402,7 @@ const st = StyleSheet.create({
   col: { flex: 1, gap: 12 },
   card: { marginTop: space.md },
   coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.xxl, borderRadius: radius.xl, padding: space.lg, backgroundColor: colors.surface },
-  avatarCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radius.xl, padding: 14, marginTop: space.md, backgroundColor: pastel.coral },
+  avatarCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radius.xl, padding: 14, marginTop: space.md, backgroundColor: pastel.mauve },
   level: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 6 },
   badge: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
