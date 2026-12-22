@@ -9,6 +9,8 @@ import { GlassBg, glassHost } from '@/components/glass';
 import { summarizeWeek } from '@/features/review/week';
 import { itemEnter } from '@/features/welcome/kit';
 import { questDomain } from '@/features/welcome/content';
+import { DUO_QUESTS, type DuoQuestId } from '@/lib/duo';
+import { fmtLife, questMinutes } from '@/lib/life';
 import { localDay } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { useApp } from '@/store/app';
@@ -46,8 +48,9 @@ export default function Bilan() {
 
   const today = localDay();
   const w = useMemo(() => summarizeWeek(today, log, history, frozenDays), [today, log, history, frozenDays]);
+  const life = w.days.reduce((a, d) => a + (log[d.day] ?? []).reduce((b, id) => b + questMinutes(id), 0), 0);
   const quests = plan ? questsFor(profile, plan) : [];
-  const topTitle = w.top ? (quests.find((q) => q.id === w.top!.id)?.title ?? (w.top.id === 'irl' ? tr('Sorties') : w.top.id)) : null;
+  const topTitle = w.top ? (quests.find((q) => q.id === w.top!.id)?.title ?? (w.top.id === 'irl' ? tr('Sorties') : (DUO_QUESTS[w.top.id.slice(4) as DuoQuestId]?.title ?? w.top.id))) : null;
   const diff = w.quests - w.prevQuests;
   const max = Math.max(1, ...DOMAINS.map((d) => w.byDomain[d]));
   const suggestion = quests.find((q) => questDomain(q.id) === w.weakest);
@@ -72,6 +75,7 @@ export default function Bilan() {
           <Text style={st.heroSmall}>
             {diff > 0 ? tr('{0} de plus que la semaine dernière.', diff) : diff < 0 ? tr('{0} de moins que la semaine dernière, et c’est OK.', -diff) : tr('Autant que la semaine dernière.')}
           </Text>
+          {life > 0 ? <Text style={st.heroLife}>{tr('≈ {0} dans la vraie vie (estimation)', fmtLife(life))}</Text> : null}
           <View style={st.week} accessibilityLabel={tr('Jours actifs : {0} sur 7', w.activeDays)}>
             {w.days.map((d, i) => (
               <View key={d.day} style={st.dayCol}>
@@ -159,6 +163,7 @@ const st = StyleSheet.create({
   big: { fontFamily: fonts.bold, fontSize: 56, lineHeight: 62, color: colors.ink, letterSpacing: -1.5 },
   heroText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   heroSmall: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted, marginTop: 4 },
+  heroLife: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, color: colors.accent, marginTop: 6 },
   week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 18 },
   dayCol: { alignItems: 'center', gap: 6 },
   dayDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center' },

@@ -16,6 +16,7 @@ import { SwipeToConfirm } from '@/components/swipe';
 import { Txt } from '@/components/ui';
 import { sceneForQuest } from '@/features/today/sceneFor';
 import { FocusPill, FocusSheet, useFocusMode } from '@/features/focus/FocusMode';
+import { DUO_QUESTS, duoQuestId } from '@/lib/duo';
 import { useToday } from '@/features/today/useToday';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
@@ -57,14 +58,15 @@ export default function QuestDetail() {
   const completeQuest = useApp((s) => s.completeQuest);
   const showReward = useReward((s) => s.show);
   const q = quests.find((x) => x.id === id);
-  const ill = useQuestArt(id ?? '');
+  const duo = useApp((s) => s.duos.find((d) => id === duoQuestId(d.id)));
+  const ill = useQuestArt(duo ? `duo-${duo.quest}` : (id ?? ''));
   const mood = useApp((s) => s.tracks.humeur?.[s.day] ?? 0);
   const setTrack = useApp((s) => s.setTrack);
-  const base = id?.startsWith('irl-') ? 'irl' : (id ?? '');
+  const base = id?.startsWith('irl-') ? 'irl' : duo ? `duo-${duo.quest}` : (id ?? '');
   const [burst, setBurst] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
-  const timer = useTimer((FOCUS[base] ?? 15) * 60, () => {
+  const timer = useTimer((duo ? DUO_QUESTS[duo.quest].minutes : (FOCUS[base] ?? 15)) * 60, () => {
     success();
     setFinished(true);
   });
@@ -224,7 +226,7 @@ export default function QuestDetail() {
               <CoachLogo size={28} />
               <Txt v="h3">{tr('Le conseil du coach')}</Txt>
             </View>
-            <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{TIPS[base] ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>
+            <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{(duo ? DUO_QUESTS[duo.quest].tip : TIPS[base]) ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>
           </Animated.View>
         </View>
       </ScrollView>

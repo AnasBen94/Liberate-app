@@ -1,3 +1,4 @@
+import { duoQuest, type Duo } from './duo';
 import { IRL_XP, type Plan as IrlPlan } from './irl';
 import { weekPlan, weekdayOf, type Program, type Timetable } from './organizer';
 import { fmtHours, fmtTime, STUDENT } from './profile';
@@ -12,6 +13,8 @@ import { tr } from '@/i18n/tr';
 export interface Docs {
   program?: Program | null;
   timetable?: Timetable | null;
+  /** Quêtes à deux en cours. */
+  duos?: Duo[];
 }
 
 const byGoal: Record<GoalId, (p: Profile, plan: Plan, docs: Docs) => Quest> = {
@@ -140,7 +143,8 @@ export function questsFor(p: Profile, plan: Plan, todayPlans: IrlPlan[] = [], do
     if (ids.length >= 4) break;
     if (!ids.includes(f)) ids.push(f);
   }
-  return [...todayPlans.map(irlQuest), ...ids.map((g) => byGoal[g](p, plan, docs))];
+  const duos = (docs.duos ?? []).filter((d) => d.status === 'active');
+  return [...todayPlans.map(irlQuest), ...duos.map(duoQuest), ...ids.map((g) => byGoal[g](p, plan, docs))];
 }
 
 const START_MSG: Record<string, string> = {

@@ -1,5 +1,7 @@
 import { tr } from '@/i18n/tr';
+import { DUO_MAX, type Duo } from '@/lib/duo';
 import { DEFAULT_MEMOJI } from '@/lib/memoji';
+import { localDay } from '@/lib/progression';
 
 import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, Story, TodayMoments } from './types';
 
@@ -64,6 +66,16 @@ let stories: Story[] = [
   { id: 's-lea-2', userId: 'demo-lea', kind: 'free', media: IMG.repas, caption: tr('Bowl maison après la salle'), questTitle: null, xp: null, createdAt: ago(25) },
   { id: 's-ines-1', userId: 'demo-ines', kind: 'quest', media: IMG.meditation, caption: null, questTitle: tr('10 minutes de méditation'), xp: 15, createdAt: ago(95) },
   { id: 's-yanis-1', userId: 'demo-yanis', kind: 'free', media: IMG.focus, caption: tr('Révisions avant le partiel'), questTitle: null, xp: null, createdAt: ago(150) },
+];
+
+const back = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return localDay(d);
+};
+// Une quête à deux déjà lancée avec Léa (fictive) : elle a fait la sienne aujourd'hui.
+let duos: Duo[] = [
+  { id: 'demo-duo-lea', friendId: 'demo-lea', quest: 'marche', status: 'active', mine: true, days: [back(4), back(3), back(2), back(1)], meToday: false, friendToday: true, word: null },
 ];
 
 const listeners = new Set<(m: ChatMessage) => void>();
@@ -145,7 +157,30 @@ export function demoSocial(): SocialApi {
     deleteStory: async (id) => {
       stories = stories.filter((x) => !(x.id === id && x.userId === ME));
     },
+    duos: async (day) =>
+      duos.map((d) => ({ ...d, days: d.meToday && d.friendToday ? [...new Set([...d.days, day])] : d.days, word: d.meToday && d.friendId === 'demo-lea' ? 'force' : null })),
+    proposeDuo: async (friendId, quest) => {
+      if (duos.some((d) => d.friendId === friendId)) return { ok: false, error: 'exists' };
+      if (duos.length >= DUO_MAX) return { ok: false, error: 'limit' };
+      const id = `demo-duo-${++seq}`;
+      duos = [...duos, { id, friendId, quest, status: 'pending', mine: true, days: [], meToday: false, friendToday: false, word: null }];
+      // Les amis fictifs acceptent tout seuls après quelques secondes.
+      setTimeout(() => (duos = duos.map((d) => (d.id === id ? { ...d, status: 'active' } : d))), 4000);
+      return { ok: true };
+    },
+    answerDuo: async (id, accept) => {
+      duos = accept ? duos.map((d) => (d.id === id ? { ...d, status: 'active' } : d)) : duos.filter((d) => d.id !== id);
+      return true;
+    },
+    checkDuo: async (id) => {
+      duos = duos.map((d) => (d.id === id ? { ...d, meToday: true } : d));
+      return true;
+    },
+    leaveDuo: async (id) => {
+      duos = duos.filter((d) => d.id !== id);
+    },
     block: async (id) => {
+      duos = duos.filter((d) => d.friendId !== id);
       friends = friends.filter((f) => f.id !== id);
       incoming = incoming.filter((r) => r.id !== id);
     },

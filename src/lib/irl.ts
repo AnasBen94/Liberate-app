@@ -46,7 +46,18 @@ export interface Plan {
   friends: string[];
   eventId?: string;
   checkedIn: boolean;
+  /** Rendez-vous sans téléphone : on les range en arrivant. */
+  noPhone?: boolean;
 }
+
+/** Idées de rendez-vous sans téléphone : gratuites ou presque, partout, sans réservation. */
+export const NO_PHONE_IDEAS = [
+  { id: 'marche', title: tr('Marche et papote'), venue: tr('Un parc du quartier') },
+  { id: 'jeux', title: tr('Soirée jeux de société'), venue: tr('Chez moi') },
+  { id: 'cuisine', title: tr('On cuisine ensemble'), venue: tr('Chez moi') },
+  { id: 'course', title: tr('Petit footing, tous niveaux'), venue: tr('Un parc du quartier') },
+  { id: 'cafe', title: tr('Café sans écran'), venue: tr('Un café du quartier') },
+] as const;
 
 /** Amis d'exemple, en attendant la synchronisation des vrais contacts (avec accord). */
 export const FRIENDS = ['Karim', tr('Sofia'), tr('Inès'), tr('Yanis'), tr('Léa')];
@@ -183,6 +194,12 @@ export function searchEvents(events: IrlEvent[], query: string): IrlEvent[] {
 
 export const priceLabel = (e: IrlEvent) => (e.priceEur === 0 ? tr('Gratuit') : `${e.priceEur} €`);
 export const whenLabel = (time: number) => fmtTime(time);
+
+/** Date complète pour un message envoyé : « demain » serait faux si l'ami ne le lit que le lendemain. */
+export function fullDay(day: string) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, d));
+}
 
 export function dayLabel(day: string, today = localDay()) {
   const [y, m, d] = day.split('-').map(Number);

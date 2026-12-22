@@ -1,11 +1,13 @@
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
+import { DUO_QUESTS, isDuoWord, type Duo } from '@/lib/duo';
 import { lookOf } from '@/lib/memoji';
 import { supabase } from '@/lib/supabase';
 
 import type {
   ChatMessage,
+  DuoError,
   Friend,
   FriendRequest,
   FriendState,
@@ -306,6 +308,48 @@ export function liveSocial(me: string): SocialApi {
       const { data, error } = await db().rpc('respond_request', { requester: userId, accept });
       if (error) throw error;
       return data === true;
+    },
+
+    async duos(day) {
+      const { data, error } = await db().rpc('my_duos', { today: day });
+      if (error) throw error;
+      return ((data ?? []) as Row[])
+        .filter((r) => String(r.quest) in DUO_QUESTS)
+        .map((r) => ({
+          id: String(r.id),
+          friendId: String(r.friend_id),
+          quest: r.quest as Duo['quest'],
+          status: r.status === 'active' ? 'active' : 'pending',
+          mine: r.mine === true,
+          days: ((r.days as string[] | null) ?? []).map(String),
+          meToday: r.me_today === true,
+          friendToday: r.friend_today === true,
+          word: isDuoWord(r.word) ? r.word : null,
+        }));
+    },
+
+    async proposeDuo(friendId, quest) {
+      const { data, error } = await db().rpc('propose_duo', { target: friendId, quest });
+      if (error) return { ok: false, error: 'network' as DuoError };
+      const r = data as { ok: boolean; error?: DuoError };
+      return r.ok ? { ok: true } : { ok: false, error: r.error ?? 'network' };
+    },
+
+    async answerDuo(id, accept) {
+      const { data, error } = await db().rpc('answer_duo', { duo: id, accept });
+      if (error) throw error;
+      return data === true;
+    },
+
+    async checkDuo(id, day, word) {
+      const { data, error } = await db().rpc('check_duo', { duo: id, day, word });
+      if (error) throw error;
+      return data === true;
+    },
+
+    async leaveDuo(id) {
+      const { error } = await db().rpc('leave_duo', { duo: id });
+      if (error) throw error;
     },
 
     async report(r) {
