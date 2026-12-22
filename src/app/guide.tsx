@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Glyph, type GlyphName } from '@/components/brand';
+import { CoachLogo, Glyph, type GlyphName } from '@/components/brand';
 import { PressableScale } from '@/components/motion';
 import { tap } from '@/lib/device';
 import { socialEnabled } from '@/lib/social';
@@ -26,7 +26,7 @@ const TABS = ALL_TABS.filter((t) => t.id !== 'amis' || socialEnabled);
 
 interface Page {
   tab: Tab;
-  icon: GlyphName;
+  icon: GlyphName | 'coach';
   tint: string;
   title: string;
   text: string;
@@ -52,7 +52,7 @@ const ALL_PAGES: Page[] = [
   },
   {
     tab: 'index',
-    icon: 'spark',
+    icon: 'coach',
     tint: '#F1E9FC',
     title: tr('Ton coach'),
     text: tr('Le bouton violet en haut de l\'accueil ouvre ton coach.'),
@@ -140,8 +140,8 @@ export default function Guide() {
       </View>
 
       <Animated.View key={i} entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)} style={st.body}>
-        <View style={[st.art, { backgroundColor: p.tint }]}>
-          <Glyph name={p.icon} size={64} color={colors.onPastel} strokeWidth={1.8} />
+        <View style={[st.art, p.icon !== 'coach' && { backgroundColor: p.tint }]}>
+          {p.icon === 'coach' ? <CoachLogo size={148} /> : <Glyph name={p.icon} size={64} color={colors.onPastel} strokeWidth={1.8} />}
         </View>
         <Text style={st.title} accessibilityRole="header">{p.title}</Text>
         <Text style={st.text}>{p.text}</Text>

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Glyph } from '@/components/brand';
+import { CoachLogo, Glyph } from '@/components/brand';
 import { GlassBg, glassHost } from '@/components/glass';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
@@ -59,7 +59,7 @@ export default function Journal() {
           <Txt v="h3">{tr('Journal')}</Txt>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => router.push('/coach')} style={[st.roundBtn, glassHost]}>
             <GlassBg radius={20} />
-            <Glyph name="spark" size={18} color={colors.accent} />
+            <CoachLogo size={36} />
           </Pressable>
         </View>
 
