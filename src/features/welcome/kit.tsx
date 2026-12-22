@@ -195,7 +195,7 @@ const st = StyleSheet.create({
   langChipLight: { backgroundColor: 'rgba(255,255,255,0.18)' },
   langText: { fontFamily: fonts.semibold, fontSize: 14 },
   scrim: { flex: 1, backgroundColor: 'rgba(17,17,20,0.4)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.line, marginBottom: 14 },
   langRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 16 },
   langRowOn: { backgroundColor: colors.brandSoft },

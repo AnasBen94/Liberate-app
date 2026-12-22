@@ -21,7 +21,7 @@ describe('thème clair ou sombre', () => {
 
   it('garde les fonds choisis par Anas et un texte lisible dessus, dans les deux thèmes', async () => {
     const { colors, palettes } = await import('@/theme');
-    expect(palettes.light.bg).toBe('#E5E2F7');
+    expect(palettes.light.bg).toBe('#FFFFFF');
     expect(palettes.night.bg).toBe('#1D153A');
     expect(colors).toBe(palettes.night);
     const lum = (h: string) => {

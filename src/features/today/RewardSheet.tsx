@@ -138,12 +138,12 @@ function useSouvenir(questId: string | null) {
 
 const st = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.3)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.xl, paddingTop: 10 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.xl, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: space.md },
   close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   flame: { alignSelf: 'center', width: 112, height: 112, borderRadius: 56, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
-  weekBox: { marginTop: space.lg, backgroundColor: colors.bg, borderRadius: radius.lg, padding: space.lg },
+  weekBox: { marginTop: space.lg, backgroundColor: colors.inset, borderRadius: radius.lg, padding: space.lg },
   chestLine: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.md, paddingHorizontal: 4 },
   souvenir: { backgroundColor: colors.brandSoft, borderRadius: radius.lg, padding: space.lg, gap: 2, marginTop: space.lg },
   badge: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

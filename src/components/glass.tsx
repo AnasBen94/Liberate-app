@@ -21,12 +21,12 @@ type Tone = 'light' | 'dark' | 'brand';
 
 // Teinte du verre. Volontairement légère : c'est le flou et les reflets qui font la matière.
 const FILL: Record<Tone, string> = {
-  light: isDark ? 'rgba(64,50,118,0.50)' : 'rgba(255,255,255,0.34)',
+  light: isDark ? 'rgba(64,50,118,0.50)' : 'rgba(233,225,254,0.62)',
   dark: 'rgba(18,18,24,0.42)',
   brand: 'rgba(169,141,250,0.92)',
 };
 const FILL_CLEAR: Record<Tone, string> = {
-  light: isDark ? 'rgba(64,50,118,0.34)' : 'rgba(255,255,255,0.16)',
+  light: isDark ? 'rgba(64,50,118,0.34)' : 'rgba(233,225,254,0.34)',
   dark: 'rgba(18,18,24,0.26)',
   brand: 'rgba(169,141,250,0.62)',
 };

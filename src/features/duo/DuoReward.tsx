@@ -27,7 +27,7 @@ export function DuoReward({ duoId }: { duoId: string }) {
   return (
     <View style={st.box}>
       <View style={st.top}>
-        <DuoPics friend={friend} size={44} ring={colors.bg} />
+        <DuoPics friend={friend} size={44} ring={colors.inset} />
         <View style={{ flex: 1 }}>
           <Text style={st.title}>
             {both ? (showStreaks ? (n > 1 ? tr('{0} jours à deux', n) : tr('Premier jour à deux')) : tr('Faite à deux !')) : tr('Ta part est faite')}
@@ -66,7 +66,7 @@ export function DuoReward({ duoId }: { duoId: string }) {
 }
 
 const st = StyleSheet.create({
-  box: { backgroundColor: colors.bg, borderRadius: 24, padding: 16, gap: 12, marginTop: 16 },
+  box: { backgroundColor: colors.inset, borderRadius: 24, padding: 16, gap: 12, marginTop: 16 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 23, color: colors.ink },
   sub: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
@@ -74,7 +74,7 @@ const st = StyleSheet.create({
   wordFrom: { fontFamily: fonts.medium, fontSize: 13, color: colors.accentInk },
   wordText: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, color: colors.accentInk },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, borderRadius: 999, backgroundColor: colors.surface, paddingHorizontal: 14, justifyContent: 'center' },
+  chip: { minHeight: 44, borderRadius: 999, backgroundColor: colors.sheet, paddingHorizontal: 14, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.dark },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
 });
