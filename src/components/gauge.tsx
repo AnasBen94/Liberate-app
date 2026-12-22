@@ -45,7 +45,7 @@ export function SegmentGauge({
           const x = cx + r * Math.cos(a);
           const y = cy - r * Math.sin(a);
           const on = i < filled;
-          const color = on ? (over ? '#E0559F' : colors.brand) : colors.ringTrack;
+          const color = on ? (over ? colors.accent : colors.brand) : colors.ringTrack;
           return (
             <G key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(90 - deg).toFixed(2)})`}>
               <Rect x={-blockW / 2} y={-thick / 2} width={blockW} height={thick} rx={Math.min(blockW, thick) * 0.32} fill={color} opacity={on && !over ? 0.7 + (0.3 * i) / segments : 1} />

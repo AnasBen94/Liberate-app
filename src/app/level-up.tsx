@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -82,7 +81,7 @@ export default function LevelUp() {
   const unlocked = unlocksAt(level);
 
   return (
-    <LinearGradient colors={['#C8B2FF', '#B79FFC', colors.brand]} style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.brand }}>
       <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
         <Animated.View entering={FadeIn.duration(400)} style={st.center}>
           <Animated.View style={[st.rays, rays]} pointerEvents="none">
@@ -134,9 +133,9 @@ export default function LevelUp() {
             </PressableScale>
           ) : null}
         </Animated.View>
-        <Confetti burst={burst} palette={['#FFFFFF', '#F8B4EE', colors.brandLight, '#FF8FB1', '#C3B3FF']} originY={0.32} />
+        <Confetti burst={burst} palette={['#FFFFFF', '#7F52E0', colors.brandLight, '#E2D5FD', '#C9B8FA']} originY={0.32} />
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 

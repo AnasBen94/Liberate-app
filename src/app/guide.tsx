@@ -38,7 +38,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'today',
-    tint: '#BDA2FF',
+    tint: '#AC8FF2',
     title: tr('Une action à la fois'),
     text: tr('Chaque jour, l\'accueil te propose ta prochaine action, tout en haut.'),
     points: [tr('« J\'y vais » lance la quête et son minuteur'), tr('« Une autre » si celle-ci ne te va pas'), tr('Tes autres quêtes du jour sont juste en dessous')],
@@ -46,7 +46,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'flame',
-    tint: '#D6A6F7',
+    tint: '#BDB2FB',
     title: tr('Fais-la pour de vrai'),
     text: tr('Tu valides une fois la quête faite dans la vraie vie, pas avant.'),
     points: [tr('Tu gagnes des XP et ta série avance'), tr('Parfois, un coffre s\'ouvre avec une surprise'), tr('Défi du jour : 3 quêtes. Un gel peut sauver ta série')],
@@ -62,7 +62,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'amis',
     icon: 'users',
-    tint: '#F8B4EE',
+    tint: '#D6BBFA',
     title: tr('Tes amis, dès le début'),
     text: tr('L\'onglet Amis est dans la barre du bas. Ajoute quelqu\'un avec son pseudo ou un code.'),
     points: [tr('Vos discussions privées au même endroit'), tr('Tu acceptes qui tu veux comme ami'), tr('Tu peux bloquer ou signaler à tout moment')],
@@ -70,7 +70,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'amis',
     icon: 'camera',
-    tint: '#F2D3FB',
+    tint: '#E2D5FD',
     title: tr('Stories entre amis'),
     text: tr('Après une quête réussie, partage le moment avec tes amis.'),
     points: [tr('Une story de quête rapporte des XP'), tr('Seuls tes amis la voient, pendant 24 h'), tr('Leurs réactions arrivent en message privé')],
@@ -78,7 +78,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'carte',
     icon: 'map',
-    tint: '#D6A6F7',
+    tint: '#BDB2FB',
     title: tr('Explorer autour de toi'),
     text: tr('La carte montre les parcs, terrains de sport, piscines et lieux culturels proches.'),
     points: [tr('Touche un lieu pour l\'itinéraire ou le partager'), tr('« Voir les sorties » pour les événements'), tr('Idéal pour trouver ta prochaine sortie')],
@@ -86,7 +86,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'journal',
     icon: 'journal',
-    tint: '#BDA2FF',
+    tint: '#AC8FF2',
     title: tr('Ton journal'),
     text: tr('Le Journal garde ton suivi, selon tes objectifs.'),
     points: [tr('Choisis un suivi en haut : sommeil, eau, humeur…'), tr('Ajoute une valeur en quelques secondes'), tr('Ta semaine en un coup d\'œil')],
@@ -94,7 +94,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'progres',
     icon: 'progress',
-    tint: '#C3B3FF',
+    tint: '#C9B8FA',
     title: tr('Regarde-toi progresser'),
     text: tr('Progrès montre ton chemin, jour après jour.'),
     points: [tr('De l\'œuf au papillon, niveau après niveau'), tr('Des badges pour ce que tu as vraiment fait'), tr('Un bilan pour voir ta semaine')],

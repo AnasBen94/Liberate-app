@@ -13,12 +13,12 @@ import type { PortraitId } from './portraits';
 export type EventCategory = 'sport' | 'culture' | 'food' | 'soiree' | 'nature' | 'atelier';
 
 export const CATEGORIES: Record<EventCategory, { label: string; color: string }> = {
-  sport: { label: tr('Sport'), color: '#A65BEB' },
+  sport: { label: tr('Sport'), color: '#7D6BEF' },
   culture: { label: tr('Culture'), color: '#9470F5' },
-  food: { label: tr('Food'), color: '#CF5FD2' },
-  soiree: { label: tr('Soirée'), color: '#8B62EE' },
-  nature: { label: tr('Nature'), color: '#B07AE0' },
-  atelier: { label: tr('Atelier'), color: '#E83F8A' },
+  food: { label: tr('Food'), color: '#A866E6' },
+  soiree: { label: tr('Soirée'), color: '#7F52E0' },
+  nature: { label: tr('Nature'), color: '#8A63D2' },
+  atelier: { label: tr('Atelier'), color: '#B07AE0' },
 };
 
 export interface IrlEvent {

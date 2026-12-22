@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -60,7 +59,7 @@ export default function VenueScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={[`${look.bg}55`, colors.bg]} style={st.tint} pointerEvents="none" />
+      <View style={[st.tint, { backgroundColor: `${look.bg}55` }]} pointerEvents="none" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: space.xl, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
         <View style={st.topBar}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={st.square}>
@@ -121,7 +120,7 @@ export default function VenueScreen() {
 }
 
 const st = StyleSheet.create({
-  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
+  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 212 },
   missing: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', paddingHorizontal: space.xl },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   square: { width: 52, height: 52, borderRadius: 18, backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },

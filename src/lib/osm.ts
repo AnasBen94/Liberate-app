@@ -25,12 +25,12 @@ export interface Place {
 export type Bbox = [number, number, number, number];
 
 export const PLACE_KINDS: Record<PlaceKind, { label: string; unnamed: string; color: string; selectors: string[] }> = {
-  food: { label: 'Restos', unnamed: 'Restaurant', color: '#CF5FD2', selectors: ['nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["name"]'] },
-  sport: { label: 'Sport', unnamed: 'Terrain', color: '#A65BEB', selectors: ['nwr["leisure"="pitch"]["sport"~"(^|;)(soccer|futsal|basketball|tennis|padel|volleyball|beachvolleyball|handball|multi)(;|$)"]'] },
-  fitness: { label: 'Salles & street workout', unnamed: 'Street workout', color: '#8B62EE', selectors: ['nwr["leisure"~"^(fitness_centre|fitness_station)$"]', 'nwr["sport"="climbing"]["leisure"~"^(sports_centre|fitness_centre)$"]'] },
+  food: { label: 'Restos', unnamed: 'Restaurant', color: '#A866E6', selectors: ['nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["name"]'] },
+  sport: { label: 'Sport', unnamed: 'Terrain', color: '#7D6BEF', selectors: ['nwr["leisure"="pitch"]["sport"~"(^|;)(soccer|futsal|basketball|tennis|padel|volleyball|beachvolleyball|handball|multi)(;|$)"]'] },
+  fitness: { label: 'Salles & street workout', unnamed: 'Street workout', color: '#7F52E0', selectors: ['nwr["leisure"~"^(fitness_centre|fitness_station)$"]', 'nwr["sport"="climbing"]["leisure"~"^(sports_centre|fitness_centre)$"]'] },
   piscine: { label: 'Piscines', unnamed: 'Piscine', color: '#9470F5', selectors: ['nwr["leisure"~"^(sports_centre|swimming_pool|water_park)$"]["sport"~"swimming"]["access"!~"private"]', 'nwr["leisure"="water_park"]'] },
-  parc: { label: 'Parcs', unnamed: 'Parc', color: '#B07AE0', selectors: ['nwr["leisure"="park"]["name"]'] },
-  culture: { label: 'Culture', unnamed: 'Lieu culturel', color: '#E0559F', selectors: ['nwr["amenity"~"^(cinema|theatre|arts_centre)$"]', 'nwr["tourism"~"^(museum|gallery)$"]'] },
+  parc: { label: 'Parcs', unnamed: 'Parc', color: '#8A63D2', selectors: ['nwr["leisure"="park"]["name"]'] },
+  culture: { label: 'Culture', unnamed: 'Lieu culturel', color: '#B07AE0', selectors: ['nwr["amenity"~"^(cinema|theatre|arts_centre)$"]', 'nwr["tourism"~"^(museum|gallery)$"]'] },
 };
 
 export const KIND_ORDER = Object.keys(PLACE_KINDS) as PlaceKind[];

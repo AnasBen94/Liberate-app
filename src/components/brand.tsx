@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { useId } from 'react';
 import {
   Activity, ArrowRight, Bell, CalendarCheck, CalendarPlus, Footprints, Link2, RefreshCw, BookOpen, Dices, Calendar, Droplet, Pencil, Smartphone, Smile, Target, Trash2, Users, ChartColumn, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Gift, Heart, House, Lock, MapPin, Minus,
   Moon, NotebookPen, Pause, Play, Plus, RotateCcw, ScanLine, Search, Settings, Share2, SkipForward, SlidersHorizontal, Sparkles, Timer,
@@ -7,7 +6,7 @@ import {
   Goal, Volleyball, Waves, Trees, Drama, CircleDot,
 } from 'lucide-react-native';
 import { View, type ColorValue } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTween } from '@/components/motion';
 import { colors } from '@/theme';
@@ -38,23 +37,15 @@ export function Ring({ size = 128, stroke = 10, value, children }: { size?: numb
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = useTween(Math.max(0, Math.min(1, value)), 900);
-  // Identifiant unique : sur le web, un dégradé partagé avec un écran masqué ne s'affiche plus.
-  const gid = 'ring' + useId().replace(/:/g, '');
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Defs>
-          <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors.brandLight} />
-            <Stop offset="1" stopColor={colors.brand} />
-          </LinearGradient>
-        </Defs>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.ringTrack} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={`url(#${gid})`}
+          stroke={colors.brand}
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"

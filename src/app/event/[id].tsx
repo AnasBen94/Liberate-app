@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -49,7 +48,7 @@ export default function EventDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={[`${look.bg}66`, colors.bg]} style={st.tint} pointerEvents="none" />
+      <View style={[st.tint, { backgroundColor: `${look.bg}66` }]} pointerEvents="none" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: space.xl, paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
         <View style={st.topBar}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={st.square}>
@@ -130,7 +129,7 @@ export default function EventDetail() {
 }
 
 const st = StyleSheet.create({
-  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 440 },
+  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 232 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   square: { width: 52, height: 52, borderRadius: 18, backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
   posterWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#21174A', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },

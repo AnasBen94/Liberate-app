@@ -37,7 +37,7 @@ export function HeartButton({ on, onPress, size = 44 }: { on: boolean; onPress: 
     >
       <Animated.View style={a}>
         <Glass radius={size / 2} tone={on ? 'dark' : 'light'} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-          <Glyph name="heart" size={size * 0.45} color={on ? '#FF5A7A' : colors.ink} filled={on} />
+          <Glyph name="heart" size={size * 0.45} color={on ? colors.accent : colors.ink} filled={on} />
         </Glass>
       </Animated.View>
     </Pressable>

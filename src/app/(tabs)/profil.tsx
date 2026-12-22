@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MyPic } from '@/components/profilePic';
@@ -12,7 +12,9 @@ import { GOALS, STUDENT, fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { stageName } from '@/lib/progression';
 import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
-import { colors, domains, fonts, radius, space } from '@/theme';
+import { QuestArt } from '@/components/quest-art';
+import { GOAL_ART } from '@/lib/questArt';
+import { colors, domainPastel, fonts, radius, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
 export default function Profil() {
@@ -86,10 +88,12 @@ export default function Profil() {
         <View style={st.goals}>
           {p.goals.map((g) => {
             const def = GOALS.find((x) => x.id === g)!;
-            const c = domains[def.domain].color;
             return (
-              <View key={g} style={[st.goal, { borderColor: c, backgroundColor: c + '1F' }]}>
-                <Txt v="label">{def.label}</Txt>
+              <View key={g} style={[st.goal, { backgroundColor: domainPastel[def.domain] }]}>
+                <Text style={st.goalText}>{def.label}</Text>
+                <View style={st.goalArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <QuestArt id={GOAL_ART[g]} height={64} />
+                </View>
               </View>
             );
           })}
@@ -179,8 +183,10 @@ const st = StyleSheet.create({
   h: { marginTop: space.xxl, marginBottom: space.sm },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
   val: { flexShrink: 1, textAlign: 'right', fontFamily: fonts.semibold },
-  goals: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  goal: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8 },
+  goals: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  goal: { width: '48.3%', minHeight: 128, borderRadius: 24, padding: 14, overflow: 'hidden' },
+  goalText: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.onPastel, paddingBottom: 60 },
+  goalArt: { position: 'absolute', right: 8, bottom: 6 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.handle, padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white },

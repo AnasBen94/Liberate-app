@@ -33,9 +33,9 @@ export function addXp(state: { xp: number; level: number }, gain: number) {
 
 export type BadgeId = 'flamme' | 'eclair' | 'coeur' | 'papillon-dore';
 export const BADGES: Record<BadgeId, { label: string; color: string; rare: boolean }> = {
-  flamme: { label: tr('Le badge Flamme'), color: '#CF5FD2', rare: false },
+  flamme: { label: tr('Le badge Flamme'), color: '#7F52E0', rare: false },
   eclair: { label: tr('Le badge Éclair'), color: '#9470F5', rare: false },
-  coeur: { label: tr('Le badge Cœur'), color: '#E83F8A', rare: false },
+  coeur: { label: tr('Le badge Cœur'), color: '#A866E6', rare: false },
   'papillon-dore': { label: tr('Le papillon doré'), color: '#D99A00', rare: true },
 };
 

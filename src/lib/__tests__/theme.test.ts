@@ -20,7 +20,7 @@ describe('thème clair ou sombre', () => {
   });
 
   it('garde les fonds choisis par Anas et un texte lisible dessus, dans les deux thèmes', async () => {
-    const { colors, palettes } = await import('@/theme');
+    const { colors, domainHero, domainPastel, palettes } = await import('@/theme');
     expect(palettes.light.bg).toBe('#FFFFFF');
     expect(palettes.night.bg).toBe('#1D153A');
     expect(colors).toBe(palettes.night);
@@ -29,6 +29,10 @@ describe('thème clair ou sombre', () => {
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    // Rien que du violet : quatre nuances, avec leur texte foncé ; en sombre, l'en-tête profond avec un texte clair.
+    expect(domainPastel).toEqual({ corps: '#BDB2FB', esprit: '#AC8FF2', liens: '#D6BBFA', fun: '#E2D5FD' });
+    for (const fond of Object.values(domainPastel)) expect(ratio(palettes.light.onPastel, fond), fond).toBeGreaterThanOrEqual(4.5);
+    for (const fond of Object.values(domainHero)) expect(ratio(palettes.night.ink, fond), fond).toBeGreaterThanOrEqual(4.5);
     for (const [nom, c] of Object.entries(palettes)) {
       for (const fond of [c.bg, c.surface, c.field, c.brandSoft]) {
         for (const texte of [c.ink, c.muted, c.accent]) expect(ratio(texte, fond), `${nom} : ${texte} sur ${fond}`).toBeGreaterThanOrEqual(4.5);
