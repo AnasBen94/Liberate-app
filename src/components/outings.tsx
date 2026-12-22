@@ -11,10 +11,10 @@ import { colors, fonts } from '@/theme';
 
 /** Couleurs et pictogramme de l'affiche de chaque catégorie de sortie. */
 export const CATEGORY_LOOK: Record<EventCategory, { bg: string; fg: string; accent: string; icon: GlyphName }> = {
-  sport: { bg: '#8E3FE0', fg: '#FFFFFF', accent: '#EAD6FF', icon: 'steps' },
-  culture: { bg: '#6A3FCB', fg: '#FFFFFF', accent: '#D9D2FF', icon: 'ticket' },
+  sport: { bg: '#9850E8', fg: '#FFFFFF', accent: '#EAD6FF', icon: 'steps' },
+  culture: { bg: '#7B5AE3', fg: '#FFFFFF', accent: '#D9D2FF', icon: 'ticket' },
   food: { bg: '#F9D3F2', fg: '#5A1650', accent: '#A3348F', icon: 'food' },
-  soiree: { bg: '#4A2391', fg: '#F3DDFF', accent: '#C99BFF', icon: 'music' },
+  soiree: { bg: '#6F42C8', fg: '#F3DDFF', accent: '#E3C8FF', icon: 'music' },
   nature: { bg: '#C79BF2', fg: '#2D1258', accent: '#4F2391', icon: 'leaf' },
   atelier: { bg: '#B83C94', fg: '#FFE9F8', accent: '#FFC9EC', icon: 'palette' },
 };

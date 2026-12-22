@@ -45,7 +45,7 @@ export function Chip({
       {label ? (
         <Text style={[st.chipText, on && { color: colors.white }]}>
           {label}
-          {count !== undefined ? <Text style={{ color: on ? 'rgba(255,255,255,0.7)' : colors.muted }}> ({count})</Text> : null}
+          {count !== undefined ? <Text style={{ color: on ? colors.white : colors.muted }}> ({count})</Text> : null}
         </Text>
       ) : null}
     </Pressable>

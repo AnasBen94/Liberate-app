@@ -231,15 +231,15 @@ export default function Amis() {
                   <Glyph name="camera" size={22} color={colors.white} />
                   <Text style={[st.cardTitle, { color: colors.white }]}>{tr('Ton moment du jour')}</Text>
                 </View>
-                <Text style={[st.text, { color: 'rgba(255,255,255,0.85)' }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
+                <Text style={[st.text, { color: colors.white }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
                 {today.postedCount > 0 ? (
                   <View style={st.locked} accessibilityLabel={tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}>
                     {Array.from({ length: Math.min(3, today.postedCount) }, (_, i) => (
                       <View key={i} style={[st.blurTile, { transform: [{ rotate: `${(i - 1) * 6}deg` }] }]}>
-                        <Glyph name="lock" size={18} color="rgba(255,255,255,0.7)" />
+                        <Glyph name="lock" size={18} color={colors.white} />
                       </View>
                     ))}
-                    <Text style={[st.meta, { color: 'rgba(255,255,255,0.8)', flex: 1 }]}>{tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
+                    <Text style={[st.meta, { color: colors.white, flex: 1 }]}>{tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
                   </View>
                 ) : null}
                 <Pressable accessibilityRole="button" onPress={() => router.push('/moment')} style={[st.primary, { backgroundColor: colors.white }]}>

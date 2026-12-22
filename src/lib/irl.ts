@@ -14,7 +14,7 @@ export const CATEGORIES: Record<EventCategory, { label: string; color: string }>
   sport: { label: tr('Sport'), color: '#A65BEB' },
   culture: { label: tr('Culture'), color: '#9470F5' },
   food: { label: tr('Food'), color: '#CF5FD2' },
-  soiree: { label: tr('Soirée'), color: '#7C39D6' },
+  soiree: { label: tr('Soirée'), color: '#8C54EB' },
   nature: { label: tr('Nature'), color: '#B07AE0' },
   atelier: { label: tr('Atelier'), color: '#E83F8A' },
 };

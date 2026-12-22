@@ -214,7 +214,7 @@ export default function QuestDetail() {
                 <View style={st.seanceIcon}><Glyph name="dumbbell" size={22} color={colors.white} /></View>
                 <View style={{ flex: 1 }}>
                   <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
-                  <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
+                  <Txt v="small" style={{ color: colors.white }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
                 </View>
                 <Glyph name="next" size={22} color={colors.white} />
               </PressableScale>
