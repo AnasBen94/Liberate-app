@@ -134,7 +134,7 @@ export default function LevelUp() {
             </PressableScale>
           ) : null}
         </Animated.View>
-        <Confetti burst={burst} palette={['#FFFFFF', '#F2B544', colors.brandLight, '#FF8FB1', '#7FD1FF']} originY={0.32} />
+        <Confetti burst={burst} palette={['#FFFFFF', '#F8B4EE', colors.brandLight, '#FF8FB1', '#C3B3FF']} originY={0.32} />
       </SafeAreaView>
     </LinearGradient>
   );

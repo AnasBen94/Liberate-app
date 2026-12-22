@@ -197,8 +197,8 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
         {/* Bandeau violet avec ses formes, puis la feuille blanche qui le recouvre. */}
         {!hideChrome ? (
           <View style={[st.band, { paddingTop: insets.top + space.sm }]}>
-            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.coral, opacity: 0.5 }]} />
-            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.mint, opacity: 0.4 }]} />
+            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.pink, opacity: 0.5 }]} />
+            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.iris, opacity: 0.4 }]} />
             <View style={st.head}>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={back} style={st.back}>
                 <Glyph name="back" size={20} color={colors.white} />

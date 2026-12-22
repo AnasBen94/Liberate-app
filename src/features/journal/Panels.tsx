@@ -14,7 +14,7 @@ import { HEALTH_NAME, openHealthApp, readLastNight, readStepsToday } from '@/lib
 import { fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { MOODS, sleepHours, type TrackerDef } from '@/lib/trackers';
 import { useApp } from '@/store/app';
-import { colors, domains, fonts, isDark, radius, space } from '@/theme';
+import { colors, domains, fonts, radius, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
 const WEEKDAY = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
@@ -413,7 +413,7 @@ const st = StyleSheet.create({
   moods: { flexDirection: 'row', gap: 6, marginTop: space.lg },
   mood: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 18, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface },
   gym: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.dark, borderRadius: 24, padding: space.lg, marginTop: space.md },
-  gymIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : colors.brand, alignItems: 'center', justifyContent: 'center' },
+  gymIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   addBar: { marginTop: space.md, height: 60, borderRadius: radius.xl, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   mealTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   thumb: { width: 56, height: 56, borderRadius: 28 },

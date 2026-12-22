@@ -20,12 +20,12 @@ export type IllusId = keyof typeof STATIC;
 
 /** Fond pastel associé à chaque dessin (en-têtes, suivis du journal). */
 export const ILLUS_BG: Record<IllusId, [string, string]> = {
-  eau: ['#D9E9FF', '#F4F9FF'],
-  repas: ['#FFE5D2', '#FFF8F1'],
+  eau: ['#DFD8FF', '#F6F3FF'],
+  repas: ['#F9DCF6', '#FEF5FD'],
   sommeil: ['#E2D6FF', '#F6F2FF'],
-  muscle: ['#FFDCCF', '#FFF5F0'],
-  meditation: ['#D8F1E6', '#F3FBF7'],
-  focus: ['#DCE5FF', '#F4F7FF'],
+  muscle: ['#EBD2FB', '#FAF2FE'],
+  meditation: ['#F2DDFB', '#FCF5FE'],
+  focus: ['#DAD0FF', '#F4F1FF'],
 };
 
 /** Hauteur d'affichage qui donne à chaque dessin à peu près la même présence visuelle. */

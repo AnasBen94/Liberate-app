@@ -235,7 +235,7 @@ export default function QuestDetail() {
           <SwipeToConfirm label={tr('Glisse quand c\'est fait')} doneLabel={tr('Quête validée')} done={isDone} onConfirm={confirm} tint={colors.dark} />
         </Glass>
       </Animated.View>
-      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#F2B544', '#FFFFFF']} originY={0.7} />
+      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#F8B4EE', '#FFFFFF']} originY={0.7} />
     </View>
   );
 }
@@ -273,7 +273,7 @@ const st = StyleSheet.create({
   ctrlSmall: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   ctrlBig: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   seance: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.dark, borderRadius: 24, padding: space.lg, marginTop: space.md },
-  seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : colors.brand, alignItems: 'center', justifyContent: 'center' },
+  seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bottomGlass: { paddingHorizontal: space.lg, paddingTop: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   notice: { color: colors.ink, textAlign: 'center', marginBottom: 8 },

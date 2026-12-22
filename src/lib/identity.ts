@@ -9,9 +9,9 @@ import { tr } from '@/i18n/tr';
 /** Couleurs de profil : 4 dès le départ, les autres débloquées par niveau. */
 export const PROFILE_COLORS: { color: string; level: number }[] = [
   { color: '#C9C2F2', level: 1 }, // lilas
-  { color: '#BFE3D0', level: 1 }, // menthe
-  { color: '#FFD3B6', level: 1 }, // pêche
-  { color: '#BFD7F5', level: 1 }, // ciel
+  { color: '#DDBBF5', level: 1 }, // mauve
+  { color: '#F5BFE4', level: 1 }, // rose clair
+  { color: '#BBA8F7', level: 1 }, // iris
   { color: '#F6C1D3', level: 3 }, // rose
   { color: '#FBE3A1', level: 3 }, // citron
   { color: '#8FD3C8', level: 5 }, // lagon
@@ -52,8 +52,8 @@ export function stageOf(level: number): Stage {
 /** Couleur du cadre de niveau autour de la photo. */
 export const STAGE_RING: Record<Stage, string> = {
   egg: '#D9D6E8',
-  caterpillar: '#8CC63F',
-  cocoon: '#C08A4E',
+  caterpillar: '#B07AE0',
+  cocoon: '#CF5FD2',
   butterfly: '#7C39D6',
   legend: '#D99A00',
 };

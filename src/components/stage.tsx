@@ -55,7 +55,7 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
 
       {kind === 'chenille' ? (
         <G>
-          <Path d="M28 150 C 70 130 130 130 172 150" stroke="#7BC67E" strokeWidth={8} strokeLinecap="round" fill="none" />
+          <Path d="M28 150 C 70 130 130 130 172 150" stroke="#B9A2F2" strokeWidth={8} strokeLinecap="round" fill="none" />
           {[0, 1, 2, 3, 4].map((i) => (
             <Circle key={i} cx={52 + i * 22} cy={128 - Math.sin((i / 4) * Math.PI) * 22} r={18 - i * 0.6} fill={i % 2 ? colors.brand : colors.brandLight} />
           ))}
@@ -73,8 +73,8 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
 
       {kind === 'cocon' ? (
         <G>
-          <Path d="M40 34 L 160 34" stroke="#8A6A4A" strokeWidth={7} strokeLinecap="round" />
-          <Path d="M100 34 L 100 52" stroke="#8A6A4A" strokeWidth={3} />
+          <Path d="M40 34 L 160 34" stroke="#7A5AA8" strokeWidth={7} strokeLinecap="round" />
+          <Path d="M100 34 L 100 52" stroke="#7A5AA8" strokeWidth={3} />
           <Path d="M100 50 C 132 54 140 104 128 136 C 120 158 108 172 100 176 C 92 172 80 158 72 136 C 60 104 68 54 100 50 Z" fill={`url(#w${id})`} />
           {[78, 98, 118, 138].map((y) => (
             <Path key={y} d={`M${74 + (y - 78) * 0.05} ${y} Q 100 ${y + 10} ${126 - (y - 78) * 0.05} ${y}`} stroke="#fff" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.45} />

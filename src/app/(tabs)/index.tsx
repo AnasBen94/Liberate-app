@@ -133,7 +133,7 @@ export default function Today() {
               <MyPic size={54} ring={colors.surface} />
               {showStreaks && streak > 0 ? (
                 <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
-                  <Glyph name="flame" size={11} color="#FF7A45" />
+                  <Glyph name="flame" size={11} color={colors.accent} />
                   <Text style={st.streakText}>{streak}</Text>
                 </View>
               ) : null}
@@ -194,7 +194,7 @@ export default function Today() {
                   onPress={() => outing && router.navigate('/(tabs)/sorties')}
                   style={[st.day, on && st.dayOn]}
                 >
-                  <View style={[st.dayDot, { backgroundColor: outing ? '#FF7A45' : active ? (on ? colors.white : colors.ink) : 'transparent' }]} />
+                  <View style={[st.dayDot, { backgroundColor: outing ? '#E0559F' : active ? (on ? colors.white : colors.ink) : 'transparent' }]} />
                   <Text style={[st.dayLabel, on && { color: colors.white }]}>{d.label}</Text>
                   <Text style={[st.dayNum, on && { color: colors.white }]}>{d.date}</Text>
                 </Pressable>
@@ -370,7 +370,7 @@ const st = StyleSheet.create({
   challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.onPastel, letterSpacing: -0.5 },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   segments: { flexDirection: 'row', gap: 4 },
-  segment: { width: 22, height: 8, borderRadius: 4, backgroundColor: 'rgba(30,31,34,0.18)' },
+  segment: { width: 22, height: 8, borderRadius: 4, backgroundColor: 'rgba(33,23,74,0.18)' },
   more: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginLeft: -14, borderWidth: 2, borderColor: colors.white },
   moreText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white },
   week: { flexDirection: 'row', gap: 6, marginTop: space.xl },

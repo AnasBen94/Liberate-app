@@ -11,11 +11,11 @@ import { tr, locale } from '@/i18n/tr';
 export type EventCategory = 'sport' | 'culture' | 'food' | 'soiree' | 'nature' | 'atelier';
 
 export const CATEGORIES: Record<EventCategory, { label: string; color: string }> = {
-  sport: { label: tr('Sport'), color: '#FF5A3C' },
-  culture: { label: tr('Culture'), color: '#3D7BFF' },
-  food: { label: tr('Food'), color: '#D99A00' },
+  sport: { label: tr('Sport'), color: '#A65BEB' },
+  culture: { label: tr('Culture'), color: '#9470F5' },
+  food: { label: tr('Food'), color: '#CF5FD2' },
   soiree: { label: tr('Soirée'), color: '#7C39D6' },
-  nature: { label: tr('Nature'), color: '#1F9D57' },
+  nature: { label: tr('Nature'), color: '#B07AE0' },
   atelier: { label: tr('Atelier'), color: '#E83F8A' },
 };
 

@@ -123,7 +123,7 @@ export default function Carte() {
 
 /** Plan illustré : rues, deux parcs et une rivière, dessinés à la taille de l'écran. */
 // Couleurs du plan dessiné : sable le jour, indigo la nuit.
-const MAP = isDark ? { land: '#241B46', park: '#25463F', water: '#23406B', road: '#3A2F63', edge: '#2F2556', note: 'rgba(29,21,58,0.85)', more: '#CFC8E6' } : { land: '#F3ECE2', park: '#D7E7C4', water: '#BADFEA', road: '#FFFFFF', edge: '#E4DACB', note: 'rgba(255,255,255,0.85)', more: '#5F5A52' };
+const MAP = isDark ? { land: '#241B46', park: '#3B2A66', water: '#332A6E', road: '#3A2F63', edge: '#2F2556', note: 'rgba(29,21,58,0.85)', more: '#CFC8E6' } : { land: '#EFEBFB', park: '#DCCBF5', water: '#C9BFF5', road: '#FFFFFF', edge: '#DDD5F2', note: 'rgba(255,255,255,0.85)', more: '#5F5A52' };
 
 function MapBackground({ w, h }: { w: number; h: number }) {
   const v = [0.1, 0.3, 0.52, 0.74].map((k) => w * k);
@@ -157,7 +157,7 @@ const st = StyleSheet.create({
   pin: { position: 'absolute', width: PIN_W, alignItems: 'center' },
   stack: { width: 64, height: 64 },
   back: { position: 'absolute', top: 0, left: 0, width: 64, height: 64, borderRadius: 17, borderWidth: 3, borderColor: colors.white, transform: [{ rotate: '9deg' }, { translateX: 5 }, { translateY: -2 }] },
-  front: { borderRadius: 17, borderWidth: 3, borderColor: colors.white, overflow: 'hidden', shadowColor: '#1E1F22', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  front: { borderRadius: 17, borderWidth: 3, borderColor: colors.white, overflow: 'hidden', shadowColor: '#21174A', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
   pinName: { marginTop: 6, fontFamily: fonts.semibold, fontSize: 13.5, lineHeight: 17, color: colors.ink, textAlign: 'center', ...halo },
   pinMore: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 15, color: MAP.more, ...halo },
   me: { position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: colors.dark, borderWidth: 4, borderColor: colors.white },
