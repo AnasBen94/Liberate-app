@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { BadgeGlyph, Glyph } from '@/components/brand';
 import { MyPic } from '@/components/profilePic';
@@ -59,16 +58,7 @@ export default function Progres() {
 
   return (
     <View style={st.root}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height={420}>
-        <Defs>
-          <LinearGradient id="progHead" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#B9A2FF" />
-            <Stop offset="0.55" stopColor={colors.brand} />
-            <Stop offset="1" stopColor="#E0B2FA" />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height={420} fill="url(#progHead)" />
-      </Svg>
+      <View style={[StyleSheet.absoluteFill, { height: 420, backgroundColor: colors.brand }]} />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ScrollView contentContainerStyle={{ paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
           <View style={st.head}>

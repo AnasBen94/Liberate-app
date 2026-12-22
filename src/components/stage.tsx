@@ -1,7 +1,6 @@
-import { useId } from 'react';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
-import { colors } from '@/theme';
+import { colors, pastel } from '@/theme';
 
 export type StageKind = 'oeuf' | 'chenille' | 'cocon' | 'jeune' | 'papillon' | 'legende';
 
@@ -19,41 +18,32 @@ export function stageKind(level: number): StageKind {
   return 'legende';
 }
 
-const GOLD = ['#FFE08A', '#F2B544', '#C9861A'];
+const GOLD = '#F2B544';
+// Les quatre ailes portent les quatre couleurs des domaines. Encore pâles chez le jeune papillon.
+const WINGS = {
+  jeune: ['#C9B8FA', '#FFCFC8', '#CFF3E5', '#FFEBBF'],
+  papillon: [pastel.violet, pastel.coral, pastel.mint, pastel.honey],
+  legende: [GOLD, GOLD, '#FFD76A', '#FFD76A'],
+};
 
 /** Illustration vectorielle de l'étape de métamorphose (mêmes formes que le logo papillon). */
 export function StageArt({ level, size = 160 }: { level: number; size?: number }) {
-  const id = useId().replace(/:/g, '');
   const kind = stageKind(level);
-  const wing = kind === 'legende' ? GOLD : kind === 'jeune' ? ['#D9C2F7', '#B98AF0', LIGHT] : ['#C9A2F7', LIGHT, BODY];
+  const wing = kind === 'jeune' || kind === 'papillon' || kind === 'legende' ? WINGS[kind] : null;
 
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200">
-      <Defs>
-        <RadialGradient id={`glow${id}`} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={kind === 'legende' ? '#FFD76A' : '#B98AF0'} stopOpacity={0.55} />
-          <Stop offset="1" stopColor={kind === 'legende' ? '#FFD76A' : '#B98AF0'} stopOpacity={0} />
-        </RadialGradient>
-        <LinearGradient id={`w${id}`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={wing[0]} />
-          <Stop offset="0.5" stopColor={wing[1]} />
-          <Stop offset="1" stopColor={wing[2]} />
-        </LinearGradient>
-        <LinearGradient id={`b${id}`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#F4ECFF" />
-          <Stop offset="1" stopColor="#CDB4F2" />
-        </LinearGradient>
-      </Defs>
-      <Circle cx="100" cy="100" r="96" fill={`url(#glow${id})`} />
+      <Circle cx="100" cy="100" r="96" fill="#FFFFFF" opacity={0.32} />
 
       {kind === 'oeuf' ? (
         <G>
           <Ellipse cx="100" cy="168" rx="38" ry="7" fill="#000" opacity={0.12} />
-          <Path d="M100 38 C 136 38 152 96 152 122 C 152 150 130 166 100 166 C 70 166 48 150 48 122 C 48 96 64 38 100 38 Z" fill={`url(#b${id})`} />
-          <Circle cx="82" cy="104" r="7" fill={LIGHT} opacity={0.5} />
-          <Circle cx="118" cy="128" r="9" fill={LIGHT} opacity={0.45} />
-          <Circle cx="106" cy="84" r="5" fill={LIGHT} opacity={0.5} />
-          <Path d="M70 76 C 74 62 84 52 94 48" stroke="#fff" strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.7} />
+          <Path d="M100 38 C 136 38 152 96 152 122 C 152 150 130 166 100 166 C 70 166 48 150 48 122 C 48 96 64 38 100 38 Z" fill="#FFFFFF" />
+          <Path d="M112 40 C 140 50 152 98 152 122 C 152 150 130 166 100 166 C 128 150 136 92 112 40 Z" fill="#E3D8FC" />
+          <Circle cx="80" cy="98" r="11" fill={pastel.coral} />
+          <Circle cx="112" cy="126" r="13" fill={pastel.violet} />
+          <Circle cx="74" cy="136" r="8" fill={pastel.honey} />
+          <Circle cx="106" cy="72" r="8" fill={pastel.mint} />
         </G>
       ) : null}
 
@@ -79,7 +69,7 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
         <G>
           <Path d="M40 34 L 160 34" stroke="#7A5AA8" strokeWidth={7} strokeLinecap="round" />
           <Path d="M100 34 L 100 52" stroke="#7A5AA8" strokeWidth={3} />
-          <Path d="M100 50 C 132 54 140 104 128 136 C 120 158 108 172 100 176 C 92 172 80 158 72 136 C 60 104 68 54 100 50 Z" fill={`url(#w${id})`} />
+          <Path d="M100 50 C 132 54 140 104 128 136 C 120 158 108 172 100 176 C 92 172 80 158 72 136 C 60 104 68 54 100 50 Z" fill={LIGHT} />
           {[78, 98, 118, 138].map((y) => (
             <Path key={y} d={`M${74 + (y - 78) * 0.05} ${y} Q 100 ${y + 10} ${126 - (y - 78) * 0.05} ${y}`} stroke="#fff" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.45} />
           ))}
@@ -91,8 +81,8 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
         <G transform={kind === 'jeune' ? 'translate(100 100) scale(0.82) translate(-100 -100)' : undefined}>
           {[false, true].map((mirror) => (
             <G key={String(mirror)} transform={mirror ? 'translate(200 0) scale(-1 1)' : undefined}>
-              <Path d="M98 96 C 80 46 34 30 24 58 C 16 82 34 108 96 108 Z" fill={`url(#w${id})`} />
-              <Path d="M98 110 C 66 112 42 130 50 156 C 58 178 88 162 98 122 Z" fill={`url(#w${id})`} opacity={0.92} />
+              <Path d="M98 96 C 80 46 34 30 24 58 C 16 82 34 108 96 108 Z" fill={wing![mirror ? 1 : 0]} />
+              <Path d="M98 110 C 66 112 42 130 50 156 C 58 178 88 162 98 122 Z" fill={wing![mirror ? 3 : 2]} />
               <Circle cx="52" cy="66" r="9" fill="#fff" opacity={0.35} />
               <Circle cx="70" cy="140" r="6" fill="#fff" opacity={0.3} />
             </G>
@@ -107,7 +97,7 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
                 [166, 168, 6],
                 [34, 160, 4],
               ].map(([x, y, r], i) => (
-                <Path key={i} d={`M${x} ${y - r * 2} L ${x + r * 0.5} ${y - r * 0.5} L ${x + r * 2} ${y} L ${x + r * 0.5} ${y + r * 0.5} L ${x} ${y + r * 2} L ${x - r * 0.5} ${y + r * 0.5} L ${x - r * 2} ${y} L ${x - r * 0.5} ${y - r * 0.5} Z`} fill={GOLD[1]} />
+                <Path key={i} d={`M${x} ${y - r * 2} L ${x + r * 0.5} ${y - r * 0.5} L ${x + r * 2} ${y} L ${x + r * 0.5} ${y + r * 0.5} L ${x} ${y + r * 2} L ${x - r * 0.5} ${y + r * 0.5} L ${x - r * 2} ${y} L ${x - r * 0.5} ${y - r * 0.5} Z`} fill={GOLD} />
               ))
             : null}
         </G>

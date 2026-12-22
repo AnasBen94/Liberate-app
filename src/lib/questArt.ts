@@ -8,7 +8,7 @@ import type { GoalId } from './types';
  */
 export type QuestArtId =
   | 'lettre' | 'message' | 'appel' | 'telephone' | 'sortie' | 'cafe' | 'carte' | 'decouvrir'
-  | 'cible' | 'repas' | 'salle' | 'sac' | 'relax' | 'lune' | 'inquiet' | 'neutre' | 'heureux';
+  | 'cible' | 'repas' | 'salle' | 'sac' | 'relax' | 'lune' | 'eau' | 'zen' | 'inquiet' | 'neutre' | 'heureux';
 
 const FOR: Record<string, QuestArtId[]> = {
   friend: ['lettre', 'message'],
@@ -52,7 +52,7 @@ export const VOLET_ART: Record<string, QuestArtId> = {
   sommeil: 'lune',
   alimentation: 'repas',
   activite: 'sac',
-  hydratation: 'salle',
+  hydratation: 'eau',
   energie: 'heureux',
   amis: 'message',
   famille: 'telephone',

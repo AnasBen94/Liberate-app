@@ -30,7 +30,6 @@ import type { Quest } from '@/lib/types';
 import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { Degrade } from '@/components/degrade';
 import { QuestArt } from '@/components/quest-art';
 import { DOMAIN_ART } from '@/lib/questArt';
 import { colors, type DomainId, domains, fonts, pastel, radius, space } from '@/theme';
@@ -171,7 +170,8 @@ export default function Today() {
 
           {/* Défi du jour */}
           <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={won ? tr('Défi du jour réussi') : tr('Défi du jour : une petite quête suffit')} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
-            <Degrade />
+            <View style={st.shapeA} />
+            <View style={st.shapeB} />
             <View style={st.challengeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <View style={st.challengeHalo} />
               <StageArt level={level} size={140} />
@@ -381,8 +381,10 @@ const st = StyleSheet.create({
   coachBtn: { top: space.md, right: space.xl },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg },
   streakText: { color: colors.onBrand, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold },
-  challenge: { marginTop: space.xl, backgroundColor: pastel.lavender, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
+  challenge: { marginTop: space.xl, backgroundColor: pastel.honey, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
   challengeArt: { position: 'absolute', right: -6, top: 0, bottom: 0, width: 160, alignItems: 'center', justifyContent: 'center' },
+  shapeA: { position: 'absolute', right: -46, bottom: -58, width: 168, height: 168, borderRadius: 84, backgroundColor: pastel.coral },
+  shapeB: { position: 'absolute', right: 128, top: -34, width: 78, height: 78, borderRadius: 39, backgroundColor: pastel.mint },
   challengeHalo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.35)' },
   challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.onPastel, letterSpacing: -0.5 },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
