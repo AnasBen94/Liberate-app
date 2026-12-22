@@ -12,16 +12,16 @@ export type SceneKind =
   | 'corps' | 'esprit' | 'liens' | 'fun';
 
 const SKY: Record<SceneKind, [string, string]> = {
-  nature: ['#6FB8CF', '#E6F2EF'],
-  sport: ['#FF8A5B', '#FFD9B8'],
-  culture: ['#2F4A8A', '#8EA8DD'],
-  food: ['#F2B35E', '#FBE9CC'],
+  nature: ['#9079C5', '#EEE7F1'],
+  sport: ['#EF6BC7', '#F8BFE7'],
+  culture: ['#4E3881', '#A996D5'],
+  food: ['#E36DC0', '#F6D1EB'],
   soiree: ['#24163F', '#6A3E9E'],
   atelier: ['#EE9CB8', '#FCE6EE'],
-  corps: ['#FF6F4F', '#FFC9B3'],
-  esprit: ['#4C7DF0', '#CFDCFF'],
+  corps: ['#ED61C3', '#F7BBE5'],
+  esprit: ['#845CE0', '#DFD4FA'],
   liens: ['#D9488C', '#F8C6DD'],
-  fun: ['#EFAE36', '#FCE8B5'],
+  fun: ['#C949DC', '#EDBCF5'],
 };
 
 export function Scene({ kind, style, shade = false, children }: { kind: SceneKind; style?: StyleProp<ViewStyle>; shade?: boolean; children?: React.ReactNode }) {
@@ -54,53 +54,53 @@ function Art({ kind }: { kind: SceneKind }) {
     case 'nature':
       return (
         <G>
-          <Circle cx="318" cy="70" r="26" fill="#FFF6D8" opacity={0.9} />
-          <Path d="M0 190 L60 140 L110 170 L170 120 L240 168 L300 128 L400 175 V300 H0Z" fill="#A8C3CF" />
-          <Path d="M40 300 L150 150 L190 168 L230 92 L262 118 L292 104 L400 260 V300Z" fill="#B95B3B" />
-          <Path d="M230 92 L262 118 L292 104 L400 260 V300 H300 L262 170Z" fill="#6E3B33" />
-          <Path d="M230 92 L246 108 L238 112 L252 122 L262 118Z" fill="#F7EDE6" />
-          <Path d="M0 255 Q100 232 200 258 T400 250 V300 H0Z" fill="#3E6B4E" />
+          <Circle cx="318" cy="70" r="26" fill="#F7DCFB" opacity={0.9} />
+          <Path d="M0 190 L60 140 L110 170 L170 120 L240 168 L300 128 L400 175 V300 H0Z" fill="#B5ACCB" />
+          <Path d="M40 300 L150 150 L190 168 L230 92 L262 118 L292 104 L400 260 V300Z" fill="#AC488E" />
+          <Path d="M230 92 L262 118 L292 104 L400 260 V300 H300 L262 170Z" fill="#68395A" />
+          <Path d="M230 92 L246 108 L238 112 L252 122 L262 118Z" fill="#F5E8F1" />
+          <Path d="M0 255 Q100 232 200 258 T400 250 V300 H0Z" fill="#5A4266" />
         </G>
       );
     case 'sport':
       return (
         <G>
-          <Rect x="40" y="40" width="6" height="150" fill="#5A2E2A" />
-          <Rect x="354" y="40" width="6" height="150" fill="#5A2E2A" />
-          <Rect x="22" y="30" width="42" height="16" rx="4" fill="#FFF4D6" />
-          <Rect x="336" y="30" width="42" height="16" rx="4" fill="#FFF4D6" />
-          <Ellipse cx="200" cy="260" rx="240" ry="90" fill="#C8553D" />
-          <Ellipse cx="200" cy="262" rx="200" ry="66" fill="none" stroke="#FFE7DA" strokeWidth={3} />
-          <Ellipse cx="200" cy="264" rx="160" ry="44" fill="none" stroke="#FFE7DA" strokeWidth={3} />
-          <Ellipse cx="200" cy="266" rx="118" ry="24" fill="#3F8F5A" />
+          <Rect x="40" y="40" width="6" height="150" fill="#552F4A" />
+          <Rect x="354" y="40" width="6" height="150" fill="#552F4A" />
+          <Rect x="22" y="30" width="42" height="16" rx="4" fill="#F7DAFB" />
+          <Rect x="336" y="30" width="42" height="16" rx="4" fill="#F7DAFB" />
+          <Ellipse cx="200" cy="260" rx="240" ry="90" fill="#BA4B99" />
+          <Ellipse cx="200" cy="262" rx="200" ry="66" fill="none" stroke="#FBDEF2" strokeWidth={3} />
+          <Ellipse cx="200" cy="264" rx="160" ry="44" fill="none" stroke="#FBDEF2" strokeWidth={3} />
+          <Ellipse cx="200" cy="266" rx="118" ry="24" fill="#724787" />
         </G>
       );
     case 'culture':
       return (
         <G>
-          <Rect x="0" y="230" width="400" height="70" fill="#1F2F5C" />
-          <Rect x="48" y="70" width="110" height="140" rx="4" fill="#F4EDE1" />
-          <Rect x="60" y="82" width="86" height="116" fill="#E2725B" />
-          <Circle cx="103" cy="125" r="22" fill="#F6C177" />
-          <Rect x="186" y="96" width="76" height="96" rx="4" fill="#F4EDE1" />
-          <Rect x="196" y="106" width="56" height="76" fill="#5EA38F" />
-          <Rect x="288" y="60" width="74" height="74" rx="4" fill="#F4EDE1" />
-          <Rect x="298" y="70" width="54" height="54" fill="#E9B44C" />
-          <Path d="M0 230 H400" stroke="#C9B99A" strokeWidth={3} />
+          <Rect x="0" y="230" width="400" height="70" fill="#342556" />
+          <Rect x="48" y="70" width="110" height="140" rx="4" fill="#F2E3EE" />
+          <Rect x="60" y="82" width="86" height="116" fill="#D469B4" />
+          <Circle cx="103" cy="125" r="22" fill="#E984CB" />
+          <Rect x="186" y="96" width="76" height="96" rx="4" fill="#F2E3EE" />
+          <Rect x="196" y="106" width="56" height="76" fill="#8A659C" />
+          <Rect x="288" y="60" width="74" height="74" rx="4" fill="#F2E3EE" />
+          <Rect x="298" y="70" width="54" height="54" fill="#C95CD9" />
+          <Path d="M0 230 H400" stroke="#BF9FC4" strokeWidth={3} />
         </G>
       );
     case 'food':
       return (
         <G>
-          <Ellipse cx="200" cy="270" rx="260" ry="110" fill="#9C5B35" />
-          <Ellipse cx="200" cy="262" rx="250" ry="100" fill="#B66D40" />
+          <Ellipse cx="200" cy="270" rx="260" ry="110" fill="#923F79" />
+          <Ellipse cx="200" cy="262" rx="250" ry="100" fill="#AA4C8E" />
           <Circle cx="140" cy="220" r="62" fill="#FFFFFF" />
-          <Circle cx="140" cy="220" r="44" fill="#F6E7D4" />
-          <Circle cx="128" cy="212" r="16" fill="#E56B3F" />
-          <Circle cx="152" cy="228" r="13" fill="#6BAA5A" />
+          <Circle cx="140" cy="220" r="44" fill="#F3D7EA" />
+          <Circle cx="128" cy="212" r="16" fill="#D450AD" />
+          <Circle cx="152" cy="228" r="13" fill="#8D62A2" />
           <Circle cx="290" cy="208" r="48" fill="#FFFFFF" />
-          <Circle cx="290" cy="208" r="32" fill="#F2C14E" />
-          <Rect x="212" y="160" width="10" height="90" rx="5" fill="#EFE3D3" />
+          <Circle cx="290" cy="208" r="32" fill="#D05EE2" />
+          <Rect x="212" y="160" width="10" height="90" rx="5" fill="#ECD6E5" />
         </G>
       );
     case 'soiree':
@@ -109,40 +109,40 @@ function Art({ kind }: { kind: SceneKind }) {
           {[[40, 40], [90, 80], [150, 30], [250, 55], [370, 35], [330, 95]].map(([x, y], k) => (
             <Circle key={k} cx={x} cy={y} r={1.8} fill="#FFFFFF" opacity={0.8} />
           ))}
-          <Circle cx="300" cy="70" r="28" fill="#F8E7B9" />
+          <Circle cx="300" cy="70" r="28" fill="#EBBFF2" />
           <Circle cx="312" cy="62" r="24" fill="#3C2667" />
           <Path d="M0 300 V190 H40 V150 H80 V200 H120 V130 H170 V210 H210 V170 H250 V120 H300 V200 H340 V160 H400 V300Z" fill="#170F2A" />
           {[[52, 165], [92, 215], [132, 150], [140, 180], [222, 190], [262, 140], [270, 170], [352, 180]].map(([x, y], k) => (
-            <Rect key={k} x={x} y={y} width={8} height={10} fill="#F7C75A" opacity={0.9} />
+            <Rect key={k} x={x} y={y} width={8} height={10} fill="#D76AE7" opacity={0.9} />
           ))}
         </G>
       );
     case 'atelier':
       return (
         <G>
-          <Rect x="0" y="236" width="400" height="64" fill="#D98C9F" />
-          <Path d="M100 236 C70 236 72 180 92 160 C80 150 84 130 100 130 C116 130 120 150 108 160 C128 180 130 236 100 236Z" fill="#C06A4A" />
-          <Path d="M210 236 C170 236 168 168 200 150 L196 120 H224 L220 150 C252 168 250 236 210 236Z" fill="#E0A15A" />
-          <Path d="M310 236 C290 236 286 196 300 186 C292 176 300 166 310 166 C320 166 328 176 320 186 C334 196 330 236 310 236Z" fill="#7C9C84" />
+          <Rect x="0" y="236" width="400" height="64" fill="#D194BF" />
+          <Path d="M100 236 C70 236 72 180 92 160 C80 150 84 130 100 130 C116 130 120 150 108 160 C128 180 130 236 100 236Z" fill="#B45698" />
+          <Path d="M210 236 C170 236 168 168 200 150 L196 120 H224 L220 150 C252 168 250 236 210 236Z" fill="#D367B2" />
+          <Path d="M310 236 C290 236 286 196 300 186 C292 176 300 166 310 166 C320 166 328 176 320 186 C334 196 330 236 310 236Z" fill="#907F99" />
         </G>
       );
     case 'corps':
       return (
         <G>
-          <Rect x="110" y="138" width="180" height="24" rx="12" fill="#2A1E1E" />
-          <Rect x="78" y="100" width="34" height="100" rx="12" fill="#3A2A2A" />
-          <Rect x="288" y="100" width="34" height="100" rx="12" fill="#3A2A2A" />
-          <Rect x="52" y="118" width="28" height="64" rx="10" fill="#4B3636" />
-          <Rect x="320" y="118" width="28" height="64" rx="10" fill="#4B3636" />
-          <Path d="M0 250 Q200 220 400 250 V300 H0Z" fill="#E85A3C" />
+          <Rect x="110" y="138" width="180" height="24" rx="12" fill="#291F26" />
+          <Rect x="78" y="100" width="34" height="100" rx="12" fill="#382C35" />
+          <Rect x="288" y="100" width="34" height="100" rx="12" fill="#382C35" />
+          <Rect x="52" y="118" width="28" height="64" rx="10" fill="#493844" />
+          <Rect x="320" y="118" width="28" height="64" rx="10" fill="#493844" />
+          <Path d="M0 250 Q200 220 400 250 V300 H0Z" fill="#D74DAE" />
         </G>
       );
     case 'esprit':
       return (
         <G>
           <Path d="M90 210 Q150 180 200 200 Q250 180 310 210 V120 Q250 92 200 112 Q150 92 90 120Z" fill="#FFFFFF" />
-          <Path d="M200 112 V200" stroke="#B9C9F2" strokeWidth={3} />
-          <Path d="M110 132 Q150 116 186 128 M110 152 Q150 136 186 148 M214 128 Q250 116 290 132 M214 148 Q250 136 290 152" stroke="#B9C9F2" strokeWidth={3} fill="none" />
+          <Path d="M200 112 V200" stroke="#CCBFEC" strokeWidth={3} />
+          <Path d="M110 132 Q150 116 186 128 M110 152 Q150 136 186 148 M214 128 Q250 116 290 132 M214 148 Q250 136 290 152" stroke="#CCBFEC" strokeWidth={3} fill="none" />
           <Path d="M320 56 L326 72 L342 78 L326 84 L320 100 L314 84 L298 78 L314 72Z" fill="#FFFFFF" />
           <Path d="M70 60 L74 70 L84 74 L74 78 L70 88 L66 78 L56 74 L66 70Z" fill="#FFFFFF" opacity={0.8} />
         </G>
@@ -160,13 +160,13 @@ function Art({ kind }: { kind: SceneKind }) {
     case 'fun':
       return (
         <G>
-          <Circle cx="300" cy="80" r="34" fill="#FFF7DF" />
-          <Path d="M0 230 Q120 190 220 230 T400 220 V300 H0Z" fill="#E08E2B" />
-          <Path d="M150 300 Q200 240 260 230" stroke="#FFF1CF" strokeWidth={10} fill="none" strokeLinecap="round" />
+          <Circle cx="300" cy="80" r="34" fill="#F8E2FC" />
+          <Path d="M0 230 Q120 190 220 230 T400 220 V300 H0Z" fill="#CE3DA2" />
+          <Path d="M150 300 Q200 240 260 230" stroke="#F5D4FA" strokeWidth={10} fill="none" strokeLinecap="round" />
           <Rect x="70" y="110" width="120" height="64" rx="10" fill="#FFFFFF" />
-          <Circle cx="70" cy="142" r="10" fill="#EFAE36" />
-          <Circle cx="190" cy="142" r="10" fill="#EFAE36" />
-          <Path d="M100 132 H160 M100 150 H140" stroke="#EFAE36" strokeWidth={5} strokeLinecap="round" />
+          <Circle cx="70" cy="142" r="10" fill="#C949DC" />
+          <Circle cx="190" cy="142" r="10" fill="#C949DC" />
+          <Path d="M100 132 H160 M100 150 H140" stroke="#C949DC" strokeWidth={5} strokeLinecap="round" />
         </G>
       );
   }

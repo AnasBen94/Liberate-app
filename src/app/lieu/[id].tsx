@@ -125,7 +125,7 @@ const st = StyleSheet.create({
   missing: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', paddingHorizontal: space.xl },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   square: { width: 52, height: 52, borderRadius: 18, backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
-  logoWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#1E1F22', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
+  logoWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#21174A', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
   logo: { width: 200, height: 200, borderRadius: 36, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18 },
   logoText: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 22, letterSpacing: 0.6, textAlign: 'center' },
   name: { textAlign: 'center', marginTop: space.xl, fontFamily: fonts.bold },

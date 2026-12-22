@@ -7,19 +7,19 @@ import { isDark } from './mode';
 // Identité Liberate : Poppins, violet du logo, une couleur par domaine.
 
 // Style « pastel » : fond lavande (indigo en sombre), cartes blanches ou pastel très arrondies, actions
-// principales en pilule noire (violette en sombre), barre d'onglets noire flottante. Le violet reste la couleur de la marque ; le corail sert aux
-// écrans d'accueil et d'inscription.
+// principales en pilule violette, barre d'onglets en verre. Partout des violets, lilas et roses accordés aux deux fonds : pas d'orange, de
+// bleu, de vert ni de noir. Le rouge est réservé aux erreurs et aux suppressions.
 const light = {
   /** Fond de tous les écrans. */
   bg: '#E5E2F7',
   /** Cartes, boutons ronds, champs posés sur le fond. */
   surface: '#FFFFFF',
   /** Fond des actions principales et des choix sélectionnés : le texte dessus est `white`. */
-  dark: '#1E1F22',
-  darkSoft: 'rgba(30,31,34,0.72)',
+  dark: '#7C39D6',
+  darkSoft: 'rgba(33,23,74,0.74)',
   /** Texte et icônes. */
-  ink: '#1E1F22',
-  muted: '#5F5B6E',
+  ink: '#21174A',
+  muted: '#5D5480',
   line: '#D3CCEB',
   card: '#FFFFFF',
   /** Violet de la marque, en aplat (texte `white` dessus). Pour un texte ou une icône : `accent`. */
@@ -33,13 +33,9 @@ const light = {
   danger: '#B82A1C',
   dangerFill: '#D93A2B',
   dangerSoft: '#FDECEC',
-  success: '#146B3B',
-  successFill: '#1F9D57',
+  success: '#6B2FC4',
+  successFill: '#8B45E6',
   white: '#FFFFFF',
-  bar: '#16161B',
-  barMuted: '#9A9AA3',
-  coral: '#F0806F',
-  coralDark: '#CC4A37',
   field: '#EDEAF9',
   /** Panneau teinté, un cran plus marqué que `field`. */
   panel: '#F1ECFB',
@@ -47,8 +43,8 @@ const light = {
   handle: '#CFCBDF',
   placeholder: '#67637A',
   /** Texte posé sur un aplat pastel ou blanc fixe : reste foncé dans les deux thèmes. */
-  onPastel: '#1E1F22',
-  onPastelMuted: 'rgba(30,31,34,0.72)',
+  onPastel: '#21174A',
+  onPastelMuted: 'rgba(33,23,74,0.74)',
 };
 
 const night: typeof light = {
@@ -69,19 +65,15 @@ const night: typeof light = {
   danger: '#FF9486',
   dangerFill: '#D93A2B',
   dangerSoft: '#4A2138',
-  success: '#5FD79A',
-  successFill: '#1F9D57',
+  success: '#D3B4FF',
+  successFill: '#8B45E6',
   white: '#FFFFFF',
-  bar: '#100B24',
-  barMuted: '#9A9AA3',
-  coral: '#F0806F',
-  coralDark: '#CC4A37',
   field: '#382C62',
   panel: '#35295F',
   handle: '#5B4F87',
   placeholder: '#A19ABF',
-  onPastel: '#1E1F22',
-  onPastelMuted: 'rgba(30,31,34,0.72)',
+  onPastel: '#21174A',
+  onPastelMuted: 'rgba(33,23,74,0.74)',
 };
 
 export { isDark } from './mode';
@@ -92,30 +84,30 @@ export const colors = isDark ? night : light;
 /** Aplats pastel des cartes (défi du jour, quêtes), un par domaine. Le texte posé dessus est `onPastel`, en clair comme en sombre. */
 export const pastel = {
   lavender: '#C3B3FF',
-  orange: '#FFC468',
-  sky: '#B3CCFF',
+  iris: '#BDA2FF',
+  mauve: '#D6A6F7',
   pink: '#F8B4EE',
-  mint: '#A9E5C6',
-  coral: '#F7B1A6',
+  lilac: '#F2D3FB',
 } as const;
 
 export const domainPastel: Record<'corps' | 'esprit' | 'liens' | 'fun', string> = {
-  corps: pastel.orange,
-  esprit: pastel.sky,
+  corps: pastel.mauve,
+  esprit: pastel.iris,
   liens: pastel.pink,
-  fun: pastel.mint,
+  fun: pastel.lilac,
 };
 
 /** Haut des en-têtes de quête : pastel en clair, version profonde du même ton en sombre (texte `ink` dessus). */
-export const domainHero: typeof domainPastel = isDark ? { corps: '#7A5220', esprit: '#35508C', liens: '#7C3874', fun: '#246A50' } : domainPastel;
+export const domainHero: typeof domainPastel = isDark ? { corps: '#5E2F86', esprit: '#443496', liens: '#7C3874', fun: '#6B4A8C' } : domainPastel;
 
 export type DomainId = 'corps' | 'esprit' | 'liens' | 'fun';
 
+/** Couleurs vives des domaines : lisibles sur une carte claire comme sur une carte sombre, et sous une icône blanche. */
 export const domains: Record<DomainId, { label: string; color: string; hint: string }> = {
-  corps: { label: tr('Corps'), color: '#FF5A3C', hint: tr('salle, calories, sommeil') },
-  esprit: { label: tr('Esprit'), color: '#3D7BFF', hint: tr('apprentissage, moral') },
-  liens: { label: tr('Liens'), color: '#E83F8A', hint: tr('famille, amis, couple') },
-  fun: { label: tr('Fun'), color: '#D99A00', hint: tr('sorties, déconnexion') },
+  corps: { label: tr('Corps'), color: '#A65BEB', hint: tr('salle, calories, sommeil') },
+  esprit: { label: tr('Esprit'), color: '#9470F5', hint: tr('apprentissage, moral') },
+  liens: { label: tr('Liens'), color: '#E0559F', hint: tr('famille, amis, couple') },
+  fun: { label: tr('Fun'), color: '#CF5FD2', hint: tr('sorties, déconnexion') },
 };
 
 // Poppins n'a ni cyrillique, ni arabe, ni chinois. Sur téléphone, le système prend le relais tout seul ;
@@ -132,7 +124,7 @@ export const fonts = {
 export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 
 export const shadow = {
-  shadowColor: '#1E1F22',
+  shadowColor: '#21174A',
   shadowOpacity: isDark ? 0.3 : 0.06,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 6 },

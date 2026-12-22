@@ -106,7 +106,7 @@ export function DemoCard({ onDone, onLock }: { onDone: () => void; onLock: (l: b
       <View style={{ margin: 12, direction: 'ltr' }}>
         <SwipeToConfirm label={t('demoSwipe')} doneLabel={t('demoDone')} done={done} onConfirm={confirm} onActiveChange={onLock} tint={colors.dark} />
       </View>
-      <Confetti burst={burst} palette={[domains.corps.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
+      <Confetti burst={burst} palette={[domains.corps.color, colors.brand, colors.brandLight, '#FFFFFF', '#F8B4EE']} originY={0.55} />
       <FloatingXp burst={burst} xp={DEMO_XP} />
     </IllusBackdrop>
   );
