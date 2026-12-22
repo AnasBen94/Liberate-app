@@ -1,5 +1,6 @@
 
 import type { Memoji, PicMode } from './memoji';
+import type { PortraitId } from './portraits';
 import type { DomainId } from '@/theme';
 
 export type GoalId =
@@ -27,6 +28,8 @@ export interface Profile {
   picMode?: PicMode | null;
   /** Avatar dessiné façon Memoji (visible par les amis). Ancien éditeur, gardé pour qui l'a déjà. */
   memoji?: Memoji | null;
+  /** Avatar 3D prêt à choisir (`portraits.ts`). Prioritaire sur l'image de l'Atelier, qui reste gardée. */
+  portrait?: PortraitId | null;
   /** Avatar de l'Atelier : image sur le téléphone, même image vérifiée sur le serveur, et réglages pour la retoucher. */
   avatarImage?: string | null;
   avatarPath?: string | null;

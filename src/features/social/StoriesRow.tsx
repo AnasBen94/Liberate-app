@@ -31,7 +31,7 @@ export function StoriesRow({ mine, friends }: { mine: StoryGroup | null; friends
           <MyPic size={SIZE - 8} showLevel={false} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Publier une story')} onPress={() => (tap(), router.push('/story-new'))} style={st.plus} hitSlop={6}>
-          <Glyph name="plus" size={14} color={colors.white} />
+          <Glyph name="plus" size={14} color={colors.onBrand} />
         </Pressable>
         <Text style={st.name} numberOfLines={1}>{tr('Ta story')}</Text>
       </View>
@@ -51,7 +51,7 @@ export function StoriesRow({ mine, friends }: { mine: StoryGroup | null; friends
             </View>
             {g.hasQuest ? (
               <View style={st.quest}>
-                <Glyph name="trophy" size={12} color={colors.white} />
+                <Glyph name="trophy" size={12} color={colors.onBrand} />
               </View>
             ) : null}
             <Text style={[st.name, g.unseen && { color: colors.ink, fontFamily: fonts.semibold }]} numberOfLines={1}>{name}</Text>
@@ -67,7 +67,7 @@ const st = StyleSheet.create({
   row: { paddingHorizontal: 16, gap: 14 },
   item: { width: SIZE + 4, alignItems: 'center' },
   ring: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 3, overflow: 'hidden', backgroundColor: colors.surface },
-  ringNew: { borderColor: colors.brand },
+  ringNew: { borderColor: colors.accent },
   ringSeen: { borderColor: colors.line },
   ringNone: { borderColor: 'transparent' },
   plus: { position: 'absolute', top: SIZE - 22, right: 0, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.dark, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },

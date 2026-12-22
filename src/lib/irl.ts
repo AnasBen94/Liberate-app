@@ -8,13 +8,15 @@ import { fmtTime } from './profile';
 import { localDay } from './progression';
 import { tr, locale } from '@/i18n/tr';
 
+import type { PortraitId } from './portraits';
+
 export type EventCategory = 'sport' | 'culture' | 'food' | 'soiree' | 'nature' | 'atelier';
 
 export const CATEGORIES: Record<EventCategory, { label: string; color: string }> = {
   sport: { label: tr('Sport'), color: '#A65BEB' },
   culture: { label: tr('Culture'), color: '#9470F5' },
   food: { label: tr('Food'), color: '#CF5FD2' },
-  soiree: { label: tr('Soirée'), color: '#8C54EB' },
+  soiree: { label: tr('Soirée'), color: '#8B62EE' },
   nature: { label: tr('Nature'), color: '#B07AE0' },
   atelier: { label: tr('Atelier'), color: '#E83F8A' },
 };
@@ -60,6 +62,8 @@ export const NO_PHONE_IDEAS = [
 ] as const;
 
 /** Amis d'exemple, en attendant la synchronisation des vrais contacts (avec accord). */
+/** Visages des amis d'exemple (les mêmes que dans l'onglet Amis). */
+export const FRIEND_FACE: Record<string, PortraitId> = { Karim: 'p03', [tr('Sofia')]: 'p04', [tr('Inès')]: 'p08', [tr('Yanis')]: 'p07', [tr('Léa')]: 'p06' };
 export const FRIENDS = ['Karim', tr('Sofia'), tr('Inès'), tr('Yanis'), tr('Léa')];
 
 const TEMPLATES: Omit<IrlEvent, 'id' | 'day' | 'venueId'>[] = [

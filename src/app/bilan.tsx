@@ -125,7 +125,7 @@ export default function Bilan() {
           {answered == null ? (
             <View style={st.answers}>
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, true)} style={[st.answer, { backgroundColor: colors.dark }]}>
-                <Text style={[st.answerText, { color: colors.white }]}>{tr('Oui')}</Text>
+                <Text style={[st.answerText, { color: colors.onBrand }]}>{tr('Oui')}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, false)} style={[st.answer, { backgroundColor: colors.surface }]}>
                 <Text style={st.answerText}>{tr('Pas vraiment')}</Text>
@@ -166,10 +166,10 @@ const st = StyleSheet.create({
   heroLife: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, color: colors.accent, marginTop: 6 },
   week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 18 },
   dayCol: { alignItems: 'center', gap: 6 },
-  dayDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center' },
+  dayDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ringTrack, alignItems: 'center', justifyContent: 'center' },
   dayOn: { backgroundColor: colors.dark },
   dayFrozen: { backgroundColor: colors.brandSoft },
-  dayCount: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
+  dayCount: { fontFamily: fonts.semibold, fontSize: 14, color: colors.onBrand },
   dayLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
   row3: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4 },
@@ -181,7 +181,7 @@ const st = StyleSheet.create({
   note: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   barLabel: { width: 64, fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
-  barTrack: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.field, overflow: 'hidden' },
+  barTrack: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.ringTrack, overflow: 'hidden' },
   barFill: { height: 14, borderRadius: 7 },
   barValue: { width: 24, textAlign: 'right', fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   answers: { flexDirection: 'row', gap: 10 },

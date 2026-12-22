@@ -145,7 +145,7 @@ export default function StoryNew() {
           {error ? <Text style={[st.hint, { color: colors.danger }]}>{error}</Text> : null}
 
           <Pressable accessibilityRole="button" disabled={!photo || busy || !api} onPress={() => void post()} style={[st.primary, (!photo || !api) && { opacity: 0.4 }]}>
-            {busy ? <ActivityIndicator color={colors.white} /> : <Text style={st.primaryText}>{quest ? tr('Partager ma quête') : tr('Publier ma story')}</Text>}
+            {busy ? <ActivityIndicator color={colors.onBrand} /> : <Text style={st.primaryText}>{quest ? tr('Partager ma quête') : tr('Publier ma story')}</Text>}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -167,10 +167,10 @@ const st = StyleSheet.create({
   hint: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 40, maxWidth: '100%', borderRadius: 999, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  chipOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  chipOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
-  chipTextOn: { color: colors.white },
+  chipTextOn: { color: colors.onBrand },
   input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
   primary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
 });

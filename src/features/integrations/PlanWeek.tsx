@@ -166,8 +166,8 @@ export function PlanWeekCard() {
       {slots?.length ? (
         <>
           <PressableScale accessibilityRole="button" accessibilityState={{ disabled: blocked || busy }} disabled={blocked || busy} onPress={add} style={[st.cta, (busy || blocked) && { opacity: 0.5 }]}>
-            <Glyph name="calendarAdd" size={18} color={colors.white} />
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Ajouter à mon agenda')}</Txt>
+            <Glyph name="calendarAdd" size={18} color={colors.onBrand} />
+            <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('Ajouter à mon agenda')}</Txt>
           </PressableScale>
           {hint ? <Txt v="caption" style={{ textAlign: 'center', marginTop: 6 }}>{hint}</Txt> : null}
           {cal === 'denied' ? (
@@ -178,8 +178,8 @@ export function PlanWeekCard() {
         </>
       ) : (
         <PressableScale accessibilityRole="button" disabled={busy} onPress={planned.length ? replan : propose} style={[st.cta, st.ctaSoft, busy && { opacity: 0.6 }]}>
-          <Glyph name={planned.length ? 'refresh' : 'search'} size={18} color={colors.white} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{planned.length ? tr('Replanifier') : tr('Trouver mes créneaux')}</Txt>
+          <Glyph name={planned.length ? 'refresh' : 'search'} size={18} color={colors.onBrand} />
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{planned.length ? tr('Replanifier') : tr('Trouver mes créneaux')}</Txt>
         </PressableScale>
       )}
     </Card>

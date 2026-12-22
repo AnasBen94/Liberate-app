@@ -137,8 +137,8 @@ export default function Sorties() {
                 return (
                   <View key={pl.id} style={st.planCard}>
                     <View style={st.planDate}>
-                      <Txt v="caption" style={{ color: colors.white }}>{dayLabel(pl.day)}</Txt>
-                      <Txt v="h3" style={{ color: colors.white }}>{whenLabel(pl.time)}</Txt>
+                      <Txt v="caption" style={{ color: colors.onBrand }}>{dayLabel(pl.day)}</Txt>
+                      <Txt v="h3" style={{ color: colors.onBrand }}>{whenLabel(pl.time)}</Txt>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Txt v="label" style={{ fontFamily: fonts.semibold }} numberOfLines={1}>{pl.title}</Txt>
@@ -147,7 +147,7 @@ export default function Sorties() {
                     </View>
                     {open ? (
                       <Pressable accessibilityRole="button" onPress={() => checkIn(pl.id)} style={st.checkBtn}>
-                        <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('J’y suis · +{0}', IRL_XP)}</Txt>
+                        <Txt v="caption" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('J’y suis · +{0}', IRL_XP)}</Txt>
                       </Pressable>
                     ) : checked ? (
                       <Txt v="caption" style={{ color: colors.success, fontFamily: fonts.semibold }}>{tr('Fait ✓')}</Txt>

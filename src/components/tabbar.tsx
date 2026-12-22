@@ -94,7 +94,7 @@ export function BottomTabBar({ state, descriptors, navigateToTab }: BottomTabBar
               style={st.item}
             >
               <View style={[st.pill, focused && st.pillOn]}>
-                <Glyph name={ICONS[name] ?? 'today'} size={22} color={focused ? colors.white : colors.ink} strokeWidth={focused ? 2.2 : 1.9} />
+                <Glyph name={ICONS[name] ?? 'today'} size={22} color={focused ? colors.onBrand : colors.ink} strokeWidth={focused ? 2.2 : 1.9} />
               </View>
               <Text style={[st.label, focused && st.labelOn]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
                 {label}

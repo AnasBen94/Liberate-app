@@ -8,7 +8,7 @@ export const ATELIER_CSS = [
   `button,label,select{background:${c.surface};border-color:${c.line}!important;color:${c.ink}}`,
   `article{background:${c.surface}!important}`,
   `body aside{background:${c.brandSoft}!important}`,
-  `nav button[aria-pressed=true],.primary,#liberateUse{background:${c.dark}!important;border-color:${c.dark}!important;color:#fff!important}`,
+  `nav button[aria-pressed=true],.primary,#liberateUse{background:${c.dark}!important;border-color:${c.dark}!important;color:${c.onBrand}!important}`,
   `#tools button{background:none!important;border-color:transparent!important;color:${c.muted}!important}`,
   `#tools button[aria-pressed=true]{border-color:${c.accent}!important;color:${c.accent}!important}`,
   `#grid button{background:${isDark ? c.field : '#faf9fd'};border-color:${isDark ? c.field : '#f1eefb'}!important}`,

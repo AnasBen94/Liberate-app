@@ -143,7 +143,7 @@ export default function Today() {
               <MyPic size={54} ring={colors.surface} />
               {showStreaks && streak > 0 ? (
                 <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
-                  <Glyph name="flame" size={11} color={colors.white} />
+                  <Glyph name="flame" size={11} color={colors.onBrand} />
                   <Text style={st.streakText}>{streak}</Text>
                 </View>
               ) : null}
@@ -202,9 +202,9 @@ export default function Today() {
                   onPress={() => outing && router.navigate('/(tabs)/sorties')}
                   style={[st.day, on && st.dayOn]}
                 >
-                  <View style={[st.dayDot, { backgroundColor: outing ? '#E0559F' : active ? (on ? colors.white : colors.ink) : 'transparent' }]} />
-                  <Text style={[st.dayLabel, on && { color: colors.white }]}>{d.label}</Text>
-                  <Text style={[st.dayNum, on && { color: colors.white }]}>{d.date}</Text>
+                  <View style={[st.dayDot, { backgroundColor: outing ? '#E0559F' : active ? (on ? colors.onBrand : colors.ink) : 'transparent' }]} />
+                  <Text style={[st.dayLabel, on && { color: colors.onBrand }]}>{d.label}</Text>
+                  <Text style={[st.dayNum, on && { color: colors.onBrand }]}>{d.date}</Text>
                 </Pressable>
               );
             })}
@@ -307,7 +307,7 @@ export default function Today() {
                   <Txt v="caption">{gym.imported ? tr('Séance du jour') : training.split.name} · {profile.salle.nom || tr('Salle')}</Txt>
                   <Txt v="h3">{gym.s.name}</Txt>
                 </View>
-                {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
+                {gym.at !== null ? <View style={st.timePill}><Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{fmtTime(gym.at)}</Txt></View> : null}
               </View>
               {gym.s.exercises.slice(0, 6).map((e) => (
                 <View key={e.name} style={st.exRow}>
@@ -322,8 +322,8 @@ export default function Today() {
                 </Pressable>
               )}
               <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
-                <Glyph name="play" size={18} color={colors.white} />
-                <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done.includes('gym') ? tr('Refaire la séance') : tr('Commencer la séance')}</Txt>
+                <Glyph name="play" size={18} color={colors.onBrand} />
+                <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{done.includes('gym') ? tr('Refaire la séance') : tr('Commencer la séance')}</Txt>
               </PressableScale>
             </Card>
           ) : null}
@@ -337,7 +337,7 @@ export default function Today() {
                 <Txt v="small">{tr('kcal restantes')}</Txt>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un repas')} onPress={() => router.push('/add-meal')} style={st.addMeal}>
-                <Glyph name="plus" size={24} color={colors.white} />
+                <Glyph name="plus" size={24} color={colors.onBrand} />
               </Pressable>
             </View>
             <View style={{ marginTop: space.md }}>
@@ -378,17 +378,17 @@ const st = StyleSheet.create({
   coachRoom: { width: 56, height: 56 },
   coachBtn: { top: space.md, right: space.xl },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg },
-  streakText: { color: colors.white, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold },
+  streakText: { color: colors.onBrand, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold },
   challenge: { marginTop: space.xl, backgroundColor: pastel.lavender, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
   challengeArt: { position: 'absolute', right: -6, top: 0, bottom: 0, width: 160, alignItems: 'center', justifyContent: 'center' },
   challengeHalo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.35)' },
   challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.onPastel, letterSpacing: -0.5 },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   more: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginLeft: -14, borderWidth: 2, borderColor: colors.white },
-  moreText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white },
+  moreText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.onBrand },
   week: { flexDirection: 'row', gap: 6, marginTop: space.xl },
   day: { flex: 1, minHeight: 86, borderRadius: 999, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 8 },
-  dayOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  dayOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   dayDot: { width: 6, height: 6, borderRadius: 3, marginBottom: 2 },
   dayLabel: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 18, color: colors.muted },
   dayNum: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22, color: colors.ink },

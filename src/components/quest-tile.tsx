@@ -70,7 +70,7 @@ export function QuestTile({
       )}
       <View style={st.foot}>
         <View style={st.xpPill}>
-          <Glyph name="bolt" size={13} color={colors.brand} />
+          <Glyph name="bolt" size={13} color="#6A2FC2" />
           <Text style={st.xpText}>+{q.xp} XP</Text>
         </View>
         {preview ? (
@@ -91,7 +91,7 @@ export function QuestTile({
             hitSlop={6}
             style={[st.check, done && st.checkOn]}
           >
-            <Glyph name="check" size={20} color={done ? colors.white : colors.onPastel} strokeWidth={2.6} />
+            <Glyph name="check" size={20} color={done ? colors.onBrand : colors.onPastel} strokeWidth={2.6} />
           </Pressable>
         )}
       </View>
@@ -108,7 +108,7 @@ const st = StyleSheet.create({
   art: { flex: 1, minHeight: 70, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   xpPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  xpText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.brand },
+  xpText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: '#6A2FC2' },
   check: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.dark },
 });

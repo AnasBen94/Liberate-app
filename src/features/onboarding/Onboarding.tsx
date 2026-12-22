@@ -201,7 +201,7 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
             <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.iris, opacity: 0.4 }]} />
             <View style={st.head}>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={back} style={st.back}>
-                <Glyph name="back" size={20} color={colors.white} />
+                <Glyph name="back" size={20} color={colors.onBrand} />
               </Pressable>
               <View style={{ flex: 1 }}>
                 <View style={st.progress}><View style={[st.progressFill, { width: `${Math.round((idx / (steps.length - 1)) * 100)}%` }]} /></View>
@@ -632,7 +632,7 @@ function Generating({ onDone }: { onDone: () => void }) {
           const done = t > (k + 1) / (lines.length + 0.5);
           return (
             <View key={l} style={st.bullet}>
-              <View style={[st.genDot, done && { backgroundColor: colors.brand, borderColor: colors.brand }]}>{done ? <Glyph name="check" size={12} color={colors.white} /> : null}</View>
+              <View style={[st.genDot, done && { backgroundColor: colors.brand, borderColor: colors.accent }]}>{done ? <Glyph name="check" size={12} color={colors.onBrand} /> : null}</View>
               <Txt v="body" style={{ color: done ? colors.ink : colors.muted }}>{l}</Txt>
             </View>
           );
@@ -727,8 +727,8 @@ const st = StyleSheet.create({
   progress: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 4, backgroundColor: colors.white },
   bandText: { paddingHorizontal: 40, paddingTop: space.xl, alignItems: 'center' },
-  bandTitle: { color: colors.white, textAlign: 'center', fontFamily: fonts.bold, fontSize: 27, lineHeight: 33 },
-  bandSub: { color: colors.white, opacity: 0.92, textAlign: 'center', marginTop: 6, fontSize: 15, lineHeight: 21 },
+  bandTitle: { color: colors.onBrand, textAlign: 'center', fontFamily: fonts.bold, fontSize: 27, lineHeight: 33 },
+  bandSub: { color: colors.onBrand, opacity: 0.92, textAlign: 'center', marginTop: 6, fontSize: 15, lineHeight: 21 },
   sheet: { flex: 1, backgroundColor: colors.bg, borderTopLeftRadius: 36, borderTopRightRadius: 36, marginTop: -32, overflow: 'hidden' },
   sheetFull: { marginTop: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl, flexGrow: 1 },

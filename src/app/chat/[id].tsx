@@ -180,13 +180,13 @@ export default function Chat() {
                   style={[st.row, mine ? st.rowMine : null]}
                 >
                   <View style={[st.bubble, mine ? st.mine : st.theirs, m.kind === 'photo' && { padding: 4 }]}>
-                    {m.momentId ? <Text style={[st.ref, mine && { color: colors.white }]}>{tr('En réponse à un moment')}</Text> : null}
-                    {m.storyId ? <Text style={[st.ref, mine && { color: colors.white }]}>{tr('En réponse à une story')}</Text> : null}
+                    {m.momentId ? <Text style={[st.ref, mine && { color: colors.onBrand }]}>{tr('En réponse à un moment')}</Text> : null}
+                    {m.storyId ? <Text style={[st.ref, mine && { color: colors.onBrand }]}>{tr('En réponse à une story')}</Text> : null}
                     {m.kind === 'photo' && m.media != null ? (
                       <MediaImage api={api} bucket="chat" media={m.media} style={st.photo} label={mine ? tr('Photo envoyée') : tr('Photo de {0}', title)} />
                     ) : null}
                     {m.kind === 'voice' && m.media != null ? <VoiceBubble api={api} media={m.media} durationMs={m.durationMs} mine={mine} /> : null}
-                    {m.body ? <Text style={[st.text, mine && { color: colors.white }, m.kind === 'photo' && { padding: 8 }]}>{m.body}</Text> : null}
+                    {m.body ? <Text style={[st.text, mine && { color: colors.onBrand }, m.kind === 'photo' && { padding: 8 }]}>{m.body}</Text> : null}
                   </View>
                   <Text style={st.time}>
                     {time(m.createdAt)}
@@ -221,7 +221,7 @@ export default function Chat() {
               </Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer la note vocale')} onPress={() => void stopVoice(true)} style={[st.send, { backgroundColor: colors.brand }]}>
-              <Glyph name="send" size={20} color={colors.white} />
+              <Glyph name="send" size={20} color={colors.onBrand} />
             </Pressable>
           </View>
         ) : (
@@ -242,11 +242,11 @@ export default function Chat() {
             />
             {text.trim() ? (
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer')} onPress={sendText} disabled={sending} style={st.send}>
-                <Glyph name="send" size={20} color={colors.white} />
+                <Glyph name="send" size={20} color={colors.onBrand} />
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Enregistrer une note vocale')} onPress={startVoice} disabled={sending} style={st.send}>
-                <Glyph name="mic" size={20} color={colors.white} />
+                <Glyph name="mic" size={20} color={colors.onBrand} />
               </Pressable>
             )}
           </View>

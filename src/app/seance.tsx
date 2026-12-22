@@ -24,7 +24,7 @@ import { isTimed, targetReps, volumeOf } from '@/lib/workout';
 import { fmtClock, useTimer } from '@/lib/useTimer';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, fonts, isDark, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 type Phase = 'work' | 'rest' | 'done';
@@ -173,8 +173,8 @@ export default function Seance() {
               <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('+15 s')}</Txt>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => { tap(); rest.reset(0); setPhase('work'); }} style={[st.pill, { backgroundColor: colors.dark }]}>
-              <Glyph name="skip" size={18} color={colors.white} />
-              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.white }}>{tr('Passer')}</Txt>
+              <Glyph name="skip" size={18} color={colors.onBrand} />
+              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.onBrand }}>{tr('Passer')}</Txt>
             </Pressable>
           </View>
           {next ? (
@@ -189,7 +189,7 @@ export default function Seance() {
         <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 140 }}>
           <Animated.View key={`${ex}-${set}`} entering={FadeInRight.duration(300).reduceMotion(ReduceMotion.System)} exiting={FadeOutLeft.duration(200)} style={st.work}>
             <View style={st.exTop}>
-              <View style={st.exIcon}><Glyph name="dumbbell" size={26} color={colors.white} /></View>
+              <View style={st.exIcon}><Glyph name="dumbbell" size={26} color={colors.onBrand} /></View>
               {alts.length && set === 1 ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={tr('Remplacer {0}', cur.name)} onPress={() => setSwapOpen(true)} style={st.swapBtn}>
                   <Glyph name="reset" size={16} color={colors.accent} />
@@ -207,7 +207,7 @@ export default function Seance() {
             ) : null}
             <View style={st.setDots}>
               {Array.from({ length: sets }, (_, i) => (
-                <View key={i} style={[st.setDot, i < set - 1 && { backgroundColor: colors.brand }, i === set - 1 && { borderColor: colors.brand, borderWidth: 3 }]} />
+                <View key={i} style={[st.setDot, i < set - 1 && { backgroundColor: colors.brand }, i === set - 1 && { borderColor: colors.accent, borderWidth: 3 }]} />
               ))}
               <Txt v="label" style={{ fontFamily: fonts.semibold, marginLeft: 6 }}>{tr('Série {0} sur {1}', set, sets)}</Txt>
             </View>
@@ -220,8 +220,8 @@ export default function Seance() {
 
           <Txt v="h3" style={{ marginTop: space.xl, marginBottom: space.sm }}>{tr('Au programme')}</Txt>
           {exercises.map((e, i) => (
-            <View key={e.name + i} style={[st.listRow, i === ex && { borderColor: colors.brand }]}>
-              <View style={[st.listDot, i < ex && { backgroundColor: colors.brand }]}>{i < ex ? <Glyph name="check" size={14} color={colors.white} /> : null}</View>
+            <View key={e.name + i} style={[st.listRow, i === ex && { borderColor: colors.accent }]}>
+              <View style={[st.listDot, i < ex && { backgroundColor: colors.brand }]}>{i < ex ? <Glyph name="check" size={14} color={colors.onBrand} /> : null}</View>
               <Txt v="body" style={[{ flex: 1, fontSize: 15 }, i < ex && { color: colors.muted }]}>{e.name}</Txt>
               <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('{0} × {1}', e.sets ?? 3, e.reps ?? '10')}</Txt>
             </View>
@@ -232,8 +232,8 @@ export default function Seance() {
       {phase === 'work' ? (
         <View style={st.foot}>
           <PressableScale accessibilityRole="button" onPress={finishSet} style={st.cta}>
-            <Glyph name="check" size={22} color={colors.white} strokeWidth={2.6} />
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Série terminée')}</Txt>
+            <Glyph name="check" size={22} color={colors.onBrand} strokeWidth={2.6} />
+            <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Série terminée')}</Txt>
           </PressableScale>
         </View>
       ) : null}
@@ -283,7 +283,7 @@ function BigStepper({ label, unit, value, step, min, onChange, hint }: { label: 
           {unit ? <Txt v="h3" style={{ color: colors.muted }}> {unit}</Txt> : null}
         </Txt>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Plus {0}', step)} onPress={() => change(step)} style={[st.stepBtn, { backgroundColor: colors.dark }]}>
-          <Glyph name="plus" size={22} color={colors.white} />
+          <Glyph name="plus" size={22} color={colors.onBrand} />
         </Pressable>
       </View>
       {hint ? <Txt v="small" style={{ textAlign: 'center' }}>{hint}</Txt> : null}
@@ -296,15 +296,15 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
   const shownVolume = useCountUp(volume, 1100);
   const exercises = [...new Set(log.map((s) => s.ex))];
   return (
-    <SafeAreaView style={[st.safe, { backgroundColor: isDark ? colors.bg : colors.dark }]} edges={['top', 'bottom']}>
+    <SafeAreaView style={[st.safe, { backgroundColor: colors.bg }]} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: 140, alignItems: 'center' }}>
         <Animated.View entering={FadeInDown.duration(500).reduceMotion(ReduceMotion.System)}>
           <IllusBackdrop id="muscle" style={st.trophy}>
             <Illustration id="muscle" height={128} />
           </IllusBackdrop>
         </Animated.View>
-        <Txt v="display" style={{ color: colors.white, textAlign: 'center', marginTop: space.lg }}>{tr('Séance terminée')}</Txt>
-        <Txt v="body" style={{ color: colors.white, textAlign: 'center', marginTop: 4 }}>{tr('Bien joué. Tes charges sont gardées pour la prochaine fois.')}</Txt>
+        <Txt v="display" style={{ color: colors.ink, textAlign: 'center', marginTop: space.lg }}>{tr('Séance terminée')}</Txt>
+        <Txt v="body" style={{ color: colors.ink, textAlign: 'center', marginTop: 4 }}>{tr('Bien joué. Tes charges sont gardées pour la prochaine fois.')}</Txt>
         <View style={st.sumStats}>
           {[
             [`${minutes} min`, 'Durée'],
@@ -312,15 +312,15 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
             [`${fmtNumber(Math.round(shownVolume))} kg`, 'Volume'],
           ].map(([v, k], i) => (
             <Animated.View key={k} entering={FadeInDown.delay(200 + i * 90).duration(450).reduceMotion(ReduceMotion.System)} style={st.sumStat}>
-              <Txt v="h2" style={{ color: colors.white }}>{v}</Txt>
-              <Txt v="caption" style={{ color: colors.white }}>{k}</Txt>
+              <Txt v="h2" style={{ color: colors.ink }}>{v}</Txt>
+              <Txt v="caption" style={{ color: colors.ink }}>{k}</Txt>
             </Animated.View>
           ))}
         </View>
         {healthSaved !== null ? (
           <Animated.View entering={FadeInDown.delay(500).duration(400).reduceMotion(ReduceMotion.System)} style={st.healthPill}>
-            <Glyph name={healthSaved ? 'activity' : 'close'} size={16} color={colors.white} />
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>
+            <Glyph name={healthSaved ? 'activity' : 'close'} size={16} color={colors.ink} />
+            <Txt v="label" style={{ color: colors.ink, fontFamily: fonts.semibold }}>
               {healthSaved ? tr('Enregistrée dans {0}', HEALTH_NAME) : tr('Pas enregistrée dans {0}', HEALTH_NAME)}
             </Txt>
           </Animated.View>
@@ -331,8 +331,8 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
             const best = Math.max(...s.map((x) => x.kg));
             return (
               <View key={name} style={st.sumRow}>
-                <Txt v="label" style={{ color: colors.white, flex: 1 }}>{name}</Txt>
-                <Txt v="label" style={{ color: colors.white }}>{tr('{0} × {1}', s.length, best ? `${fmtNumber(best)} kg` : `${s[0].reps}`)}</Txt>
+                <Txt v="label" style={{ color: colors.ink, flex: 1 }}>{name}</Txt>
+                <Txt v="label" style={{ color: colors.ink }}>{tr('{0} × {1}', s.length, best ? `${fmtNumber(best)} kg` : `${s[0].reps}`)}</Txt>
               </View>
             );
           })}
@@ -340,7 +340,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
       </ScrollView>
       <View style={st.foot}>
         <PressableScale accessibilityRole="button" onPress={onValidate} style={[st.cta, { backgroundColor: colors.brand }]}>
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 16 }}>{gymDone ? tr('Terminer') : tr('Valider ma quête Salle')}</Txt>
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold, fontSize: 16 }}>{gymDone ? tr('Terminer') : tr('Valider ma quête Salle')}</Txt>
         </PressableScale>
       </View>
       <Confetti burst={burst} palette={['#FFFFFF', '#F8B4EE', colors.brandLight, colors.brand]} originY={0.2} />
@@ -349,7 +349,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
 }
 
 const st = StyleSheet.create({
-  healthPill: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' },
+  healthPill: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.surface },
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.sm, gap: 12 },
   round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
@@ -361,7 +361,7 @@ const st = StyleSheet.create({
   cue: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: space.md, backgroundColor: colors.brandSoft, borderRadius: 14, padding: 12 },
   focusRow: { alignItems: 'center', marginTop: space.md },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10, paddingBottom: 40 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   altRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   exIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
@@ -381,6 +381,6 @@ const st = StyleSheet.create({
   cta: { flexDirection: 'row', gap: 8, backgroundColor: colors.dark, borderRadius: 999, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   trophy: { width: 180, height: 180, borderRadius: 90, alignItems: 'center', justifyContent: 'flex-end', marginTop: space.xl },
   sumStats: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: space.xl },
-  sumStat: { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 20, padding: 14, alignItems: 'center' },
-  sumRow: { flexDirection: 'row', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)' },
+  sumStat: { flex: 1, backgroundColor: colors.surface, borderRadius: 20, padding: 14, alignItems: 'center' },
+  sumRow: { flexDirection: 'row', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
 });

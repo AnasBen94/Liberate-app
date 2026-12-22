@@ -59,8 +59,8 @@ export function FocusPill({ status, onPress, dark }: { status: FocusStatus; onPr
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={tr('{0}, réglages du mode focus', label)} onPress={onPress} hitSlop={6}>
       <Glass tone={on ? 'brand' : dark ? 'dark' : 'light'} style={st.pill}>
-        <Glyph name="moon" size={14} color={on || dark ? colors.white : colors.accent} filled={on} />
-        <Txt v="caption" style={{ color: on || dark ? colors.white : colors.ink, fontFamily: fonts.semibold }}>{label}</Txt>
+        <Glyph name="moon" size={14} color={on ? colors.onBrand : dark ? colors.white : colors.accent} filled={on} />
+        <Txt v="caption" style={{ color: on ? colors.onBrand : dark ? colors.white : colors.ink, fontFamily: fonts.semibold }}>{label}</Txt>
       </Glass>
     </Pressable>
   );
@@ -79,7 +79,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
       <View style={[st.sheet, { paddingBottom: insets.bottom + space.lg }]}>
         <View style={st.handle} />
         <View style={st.icon}>
-          <Glyph name="moon" size={28} color={colors.white} filled />
+          <Glyph name="moon" size={28} color={colors.onBrand} filled />
         </View>
         {Platform.OS === 'ios' ? (
           <>
@@ -88,7 +88,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
             {['Ouvre Réglages, puis Concentration.', 'Choisis « Ne pas déranger », ou crée une Concentration « Sport ».', 'Touche « Ajouter une programmation », puis « App », et choisis Liberate.'].map((t, i) => (
               <View key={t} style={st.step}>
                 <View style={st.num}>
-                  <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{i + 1}</Txt>
+                  <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{i + 1}</Txt>
                 </View>
                 <Txt v="body" style={{ flex: 1, fontSize: 15 }}>{t}</Txt>
               </View>
@@ -126,7 +126,7 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
 const st = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7 },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   icon: { alignSelf: 'center', width: 64, height: 64, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
   center: { textAlign: 'center' },

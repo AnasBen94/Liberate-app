@@ -95,7 +95,7 @@ export function DuoRow({ d, friend, onStop }: { d: Duo; friend: Friend; onStop?:
 function Action({ label, onPress, main, disabled }: { label: string; onPress: () => void; main?: boolean; disabled?: boolean }) {
   return (
     <PressableScale scaleTo={0.97} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[st.btn, main && st.btnMain, disabled && { opacity: 0.55 }]}>
-      <Text style={[st.btnText, main && { color: colors.white }]} numberOfLines={1}>{label}</Text>
+      <Text style={[st.btnText, main && { color: colors.onBrand }]} numberOfLines={1}>{label}</Text>
     </PressableScale>
   );
 }

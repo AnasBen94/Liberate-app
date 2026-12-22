@@ -21,7 +21,7 @@ describe('thème clair ou sombre', () => {
 
   it('garde les fonds choisis par Anas et un texte lisible dessus, dans les deux thèmes', async () => {
     const { colors, palettes } = await import('@/theme');
-    expect(palettes.light.bg).toBe('#E5E2F7');
+    expect(palettes.light.bg).toBe('#FFFFFF');
     expect(palettes.night.bg).toBe('#1D153A');
     expect(colors).toBe(palettes.night);
     const lum = (h: string) => {
@@ -38,7 +38,7 @@ describe('thème clair ou sombre', () => {
       }
       expect(ratio(c.accentInk, c.brandSoft), nom).toBeGreaterThanOrEqual(4.5);
       expect(ratio(c.placeholder, c.surface), nom).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(c.white, c.dark), nom).toBeGreaterThanOrEqual(4.5);
+      for (const fond of [c.dark, c.brand, c.brandLight, c.successFill]) expect(ratio(c.onBrand, fond), nom).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

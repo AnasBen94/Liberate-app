@@ -62,7 +62,7 @@ export function TopBar({ onBack, progress, total, index, onSkip, light = false }
     w.value = withTiming(progress, { duration: MOTION.shared, easing: EASE_IN_OUT, reduceMotion: ReduceMotion.System });
   }, [progress, w]);
   const fill = useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, w.value)) * 100}%` }));
-  const ink = light ? colors.white : colors.ink;
+  const ink = light ? colors.onBrand : colors.ink;
   return (
     <View style={st.top}>
       {onBack ? (
@@ -100,8 +100,9 @@ export function StepTitle({ title, text, center = false }: { title: string; text
 
 /** Bouton principal pleine largeur, 58 px, qui rétrécit à 0,97 sous le doigt. */
 export function PrimaryButton({ label, onPress, disabled, loading, tone = 'dark', icon }: { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; tone?: 'dark' | 'brand' | 'light'; icon?: GlyphName }) {
-  const bg = tone === 'brand' ? colors.brand : tone === 'light' ? colors.surface : colors.dark;
-  const fg = tone === 'light' ? colors.ink : colors.white;
+  const off = !!disabled && !loading;
+  const bg = off ? colors.field : tone === 'brand' ? colors.brand : tone === 'light' ? colors.surface : colors.dark;
+  const fg = off ? colors.muted : tone === 'light' ? colors.ink : colors.onBrand;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -109,7 +110,7 @@ export function PrimaryButton({ label, onPress, disabled, loading, tone = 'dark'
       disabled={disabled || loading}
       onPress={onPress}
       scaleTo={0.97}
-      style={[st.primary, { backgroundColor: bg }, (disabled || loading) && { opacity: 0.38 }]}
+      style={[st.primary, { backgroundColor: bg }, loading && { opacity: 0.6 }]}
     >
       {loading ? <ActivityIndicator color={fg} /> : <Text style={[st.primaryText, { color: fg }]}>{label}</Text>}
       {icon && !loading ? <Glyph name={icon} size={20} color={fg} /> : null}
@@ -137,8 +138,8 @@ export function LanguageChip({ onPress, light = false }: { onPress: () => void; 
   const { t } = useI18n();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('chooseLanguage')} onPress={onPress} style={[st.langChip, light && st.langChipLight]} hitSlop={6}>
-      <Glyph name="globe" size={16} color={light ? colors.white : colors.ink} />
-      <Text style={[st.langText, { color: light ? colors.white : colors.ink }]}>{t('langName')}</Text>
+      <Glyph name="globe" size={16} color={light ? colors.onBrand : colors.ink} />
+      <Text style={[st.langText, { color: light ? colors.onBrand : colors.ink }]}>{t('langName')}</Text>
     </Pressable>
   );
 }
@@ -194,7 +195,7 @@ const st = StyleSheet.create({
   langChipLight: { backgroundColor: 'rgba(255,255,255,0.18)' },
   langText: { fontFamily: fonts.semibold, fontSize: 14 },
   scrim: { flex: 1, backgroundColor: 'rgba(17,17,20,0.4)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10 },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.line, marginBottom: 14 },
   langRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 16 },
   langRowOn: { backgroundColor: colors.brandSoft },

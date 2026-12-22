@@ -330,6 +330,7 @@ export const en: Record<string, string> = {
   "Choisis ton pseudo : c’est lui que tes amis cherchent, et lui qu’ils voient avec tes demandes.": "Pick your username: it’s what your friends search for, and what they see with your requests.",
   "Choisis ton split": "Choose your split",
   "Choisis un ami": "Choose a friend",
+  "Choisis un avatar 3D, ou fais le tien dans l’atelier. Seul l’avatar est partagé avec tes amis.": "Pick a 3D avatar, or make your own in the studio. Only the avatar is shared with your friends.",
   "Choisis un exercice": "Choose an exercise",
   "Choisis un suivi en haut : sommeil, eau, humeur…": "Pick a tracker at the top: sleep, water, mood…",
   "Choisis une charge que tu tiens proprement": "Pick a weight you can handle with good form",

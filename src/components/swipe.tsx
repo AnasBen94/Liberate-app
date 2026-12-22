@@ -6,7 +6,7 @@ import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withS
 import { Glyph } from '@/components/brand';
 import { Glass } from '@/components/glass';
 import { Txt } from '@/components/ui';
-import { colors, fonts, isDark } from '@/theme';
+import { colors, fonts } from '@/theme';
 import { spring } from '@/theme/motion';
 
 const KNOB = 52;
@@ -81,13 +81,13 @@ export function SwipeToConfirm({
       onAccessibilityAction={() => !done && onConfirm()}
     >
       {tint ? null : <Glass tone="dark" style={StyleSheet.absoluteFill} pointerEvents="none" />}
-      <Animated.View style={[st.fill, fill, done && { backgroundColor: 'rgba(31,157,87,0.9)' }]} />
+      <Animated.View style={[st.fill, fill, done && { backgroundColor: colors.brandLight }]} />
       <Animated.View style={[StyleSheet.absoluteFill, st.center, text]} pointerEvents="none">
-        <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{done ? doneLabel : `${label}  ›››`}</Txt>
+        <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{done ? doneLabel : `${label}  ›››`}</Txt>
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[st.knob, knob]}>
-          <Glyph name={done ? 'check' : 'arrow'} size={22} color={done ? colors.successFill : colors.onPastel} strokeWidth={2.5} />
+          <Glyph name={done ? 'check' : 'arrow'} size={22} color={colors.onPastel} strokeWidth={2.5} />
         </Animated.View>
       </GestureDetector>
     </View>
@@ -96,7 +96,7 @@ export function SwipeToConfirm({
 
 const st = StyleSheet.create({
   track: { height: KNOB + PAD * 2, borderRadius: 999, padding: PAD, justifyContent: 'center', overflow: 'hidden' },
-  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 999, backgroundColor: isDark ? 'rgba(195,155,255,0.45)' : 'rgba(124,57,214,0.85)' },
+  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.38)' },
   center: { alignItems: 'center', justifyContent: 'center' },
   knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
 });
