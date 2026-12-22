@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glyph } from '@/components/brand';
+import { CoachLogo, Glyph } from '@/components/brand';
 import { Button, Txt } from '@/components/ui';
 import { FREE_CHAT_PER_DAY, aiIsLive, askCoach, readAsBase64, readDocument, type ChatMsg, type CoachContext, type PickedFile } from '@/lib/ai';
 import { track } from '@/lib/analytics';
@@ -151,7 +151,7 @@ export default function Coach() {
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={() => router.back()} style={st.close}>
           <Glyph name="back" size={20} />
         </Pressable>
-        <View style={st.avatar}><Glyph name="spark" size={18} color={colors.white} /></View>
+        <CoachLogo size={42} />
         <View style={{ flex: 1 }}>
           <Txt v="h3">{tr('Coach Liberate')}</Txt>
           <Txt v="caption">{aiIsLive ? tr('Lit tes programmes et emplois du temps') : tr('Aperçu : lectures et réponses d’exemple')}</Txt>
@@ -328,7 +328,6 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.line },
   close: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   list: { padding: space.lg, gap: 10, flexGrow: 1 },
   hello: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
   bigActions: { gap: 10, marginTop: space.lg },

@@ -15,9 +15,18 @@ import { tr } from '@/i18n/tr';
 
 const icon = require('../../assets/brand/icon-512.png');
 const wordmark = require('../../assets/brand/wordmark.png');
+const coach = require('../../assets/brand/coach.webp');
 
 export function AppIcon({ size = 44 }: { size?: number }) {
   return <Image source={icon} style={{ width: size, height: size, borderRadius: size * 0.23 }} contentFit="cover" accessibilityLabel={tr('Liberate')} />;
+}
+
+/**
+ * Logo du coach : le papillon de Liberate dans une bulle de verre (dessin source : assets/brand/coach.svg).
+ * Purement visuel : c'est le bouton ou le texte à côté qui porte le nom.
+ */
+export function CoachLogo({ size = 36 }: { size?: number }) {
+  return <Image source={coach} style={{ width: size, height: size }} contentFit="contain" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
 }
 
 /** Le wordmark est noir sur transparent ; tintColor permet de le passer en blanc si besoin. */

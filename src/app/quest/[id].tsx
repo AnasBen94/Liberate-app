@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glyph, Ring } from '@/components/brand';
+import { CoachLogo, Glyph, Ring } from '@/components/brand';
 import { Confetti } from '@/components/celebrate';
 import { Glass } from '@/components/glass';
 import { IllusBackdrop } from '@/components/illustrations';
@@ -220,7 +220,7 @@ export default function QuestDetail() {
 
           <Animated.View entering={FadeInDown.delay(280).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Glyph name="spark" size={18} color={colors.accent} />
+              <CoachLogo size={28} />
               <Txt v="h3">{tr('Le conseil du coach')}</Txt>
             </View>
             <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{TIPS[base] ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>

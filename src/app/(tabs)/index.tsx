@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
+import { BadgeGlyph, CoachLogo, Glyph, Ring, type GlyphName } from '@/components/brand';
+import { GlassBg, glassHost } from '@/components/glass';
 import { Appear, PressableScale, useCountUp } from '@/components/motion';
 import { Chip } from '@/components/sand';
 import { MyPic } from '@/components/profilePic';
@@ -141,8 +142,9 @@ export default function Today() {
             <Txt v="h3" style={{ fontSize: 18 }} numberOfLines={1}>{tr('Salut, {0}', profile.prenom || tr('toi'))}</Txt>
             <Txt v="small" style={{ color: colors.ink }}>{tr('Aujourd\'hui {0}', dateShort)}</Txt>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => { tap(); router.push('/coach'); }} style={st.coachBtn}>
-            <Glyph name="spark" size={22} />
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => { tap(); router.push('/coach'); }} style={[st.coachBtn, glassHost]}>
+            <GlassBg radius={27} />
+            <CoachLogo size={38} />
           </Pressable>
         </View>
 
@@ -246,7 +248,7 @@ export default function Today() {
 
         {/* Coach */}
         <PressableScale accessibilityRole="button" onPress={() => router.push('/coach')} style={st.coach}>
-          <View style={st.coachAv}><Glyph name="spark" size={16} color={colors.white} /></View>
+          <CoachLogo size={38} />
           <View style={{ flex: 1 }}>
             <Txt v="caption" style={{ fontFamily: fonts.semibold }}>{tr('Ton coach')}</Txt>
             <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
@@ -358,7 +360,7 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: TAB_BAR_SPACE },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  coachBtn: { width: 54, height: 54, borderRadius: 27, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  coachBtn: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   streakDot: { position: 'absolute', bottom: -4, right: -6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg },
   streakText: { color: colors.white, fontSize: 11, lineHeight: 14, fontFamily: fonts.semibold },
   challenge: { marginTop: space.xl, backgroundColor: pastel.lavender, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
@@ -382,7 +384,6 @@ const st = StyleSheet.create({
   col: { flex: 1, gap: 12 },
   card: { marginTop: space.md },
   coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.xxl, borderRadius: radius.xl, padding: space.lg, backgroundColor: colors.surface },
-  coachAv: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   avatarCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radius.xl, padding: 14, marginTop: space.md, backgroundColor: pastel.pink },
   level: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 6 },
