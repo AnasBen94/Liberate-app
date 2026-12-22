@@ -139,7 +139,7 @@ export default function Amis() {
     <SafeAreaView style={st.safe} edges={['top']}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE, paddingHorizontal: space.lg, gap: space.lg }}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.brand} />}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={colors.accent} />}
         showsVerticalScrollIndicator={false}
       >
         <View style={st.head}>
@@ -238,7 +238,7 @@ export default function Amis() {
                   </View>
                 ) : null}
                 <Pressable accessibilityRole="button" onPress={() => router.push('/moment')} style={[st.primary, { backgroundColor: colors.white }]}>
-                  <Text style={[st.primaryText, { color: colors.ink }]}>{tr('Prendre mon moment')}</Text>
+                  <Text style={[st.primaryText, { color: colors.onPastel }]}>{tr('Prendre mon moment')}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -334,20 +334,20 @@ const st = StyleSheet.create({
   title: { fontFamily: fonts.bold, fontSize: 30, color: colors.ink },
   sub: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   addBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: colors.white, borderRadius: 28, padding: 20, gap: 12 },
+  card: { backgroundColor: colors.surface, borderRadius: 28, padding: 20, gap: 12 },
   cardTitle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.ink },
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   primary: { minHeight: 52, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
   demoBanner: { backgroundColor: colors.brandSoft, borderRadius: 16, padding: 12 },
-  demoText: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.brand },
+  demoText: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.accent },
   locked: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   blurTile: { width: 44, height: 56, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.white, borderRadius: 24, padding: 12 },
+  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, padding: 12 },
   mineThumb: { width: 72, height: 96, borderRadius: 14 },
   mineInset: { position: 'absolute', top: 6, left: 6, width: 26, height: 34, borderRadius: 7, overflow: 'hidden', borderWidth: 1.5, borderColor: colors.white },
-  moment: { backgroundColor: colors.white, borderRadius: 28, padding: 12, gap: 10 },
+  moment: { backgroundColor: colors.surface, borderRadius: 28, padding: 12, gap: 10 },
   momentHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
   name: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   meta: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
@@ -358,7 +358,7 @@ const st = StyleSheet.create({
   reply: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: colors.field },
   replyText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   section: { fontFamily: fonts.semibold, fontSize: 20, color: colors.ink, marginTop: space.sm },
-  list: { backgroundColor: colors.white, borderRadius: 28, paddingHorizontal: 14 },
+  list: { backgroundColor: colors.surface, borderRadius: 28, paddingHorizontal: 14 },
   chatRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 72 },
   chatSep: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   preview: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },

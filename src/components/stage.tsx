@@ -62,10 +62,10 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
           <Circle cx="150" cy="104" r="22" fill={colors.brand} />
           <Circle cx="143" cy="99" r="5" fill="#fff" />
           <Circle cx="158" cy="99" r="5" fill="#fff" />
-          <Circle cx="144" cy="100" r="2.5" fill={colors.dark} />
-          <Circle cx="159" cy="100" r="2.5" fill={colors.dark} />
+          <Circle cx="144" cy="100" r="2.5" fill={colors.onPastel} />
+          <Circle cx="159" cy="100" r="2.5" fill={colors.onPastel} />
           <Path d="M144 112 Q 151 117 158 112" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" fill="none" />
-          <Path d="M142 84 L 134 64 M158 84 L 166 64" stroke={colors.dark} strokeWidth={3} strokeLinecap="round" />
+          <Path d="M142 84 L 134 64 M158 84 L 166 64" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" />
           <Circle cx="134" cy="62" r="4" fill={colors.brandLight} />
           <Circle cx="166" cy="62" r="4" fill={colors.brandLight} />
         </G>
@@ -93,9 +93,9 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
               <Circle cx="70" cy="140" r="6" fill="#fff" opacity={0.3} />
             </G>
           ))}
-          <Rect x="94" y="78" width="12" height="70" rx="6" fill={colors.dark} />
-          <Circle cx="100" cy="74" r="9" fill={colors.dark} />
-          <Path d="M96 68 C 90 52 82 44 74 42 M104 68 C 110 52 118 44 126 42" stroke={colors.dark} strokeWidth={3} strokeLinecap="round" fill="none" />
+          <Rect x="94" y="78" width="12" height="70" rx="6" fill={colors.onPastel} />
+          <Circle cx="100" cy="74" r="9" fill={colors.onPastel} />
+          <Path d="M96 68 C 90 52 82 44 74 42 M104 68 C 110 52 118 44 126 42" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" fill="none" />
           {kind === 'legende'
             ? [
                 [30, 30, 7],

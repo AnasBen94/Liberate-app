@@ -15,7 +15,7 @@ import { STORY_XP, isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, radius, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
-const tierColor = { Commun: '#B98A5A', Rare: colors.brand, Légendaire: '#D99A00' } as const;
+const tierColor = { Commun: '#B98A5A', Rare: colors.accent, Légendaire: '#D99A00' } as const;
 
 /**
  * Récompense après une quête. La première quête du jour célèbre la série (flamme, semaine) ;
@@ -50,7 +50,7 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
         {streakUp && showStreaks ? (
           <>
             <View style={st.flame}>
-              <Glyph name="flame" size={56} color={colors.brand} />
+              <Glyph name="flame" size={56} color={colors.accent} />
             </View>
             <Txt v="title" style={{ textAlign: 'center', marginTop: space.md }}>{tr('{0} jour{1} de série', streak, streak > 1 ? 's' : '')}</Txt>
             <Txt v="body" style={{ textAlign: 'center', color: colors.muted, marginTop: 4 }}>{tr('Bravo ! Plus que  {0} jour{1} pour atteindre {2}  jours.', goal - streak, goal - streak > 1 ? 's' : '', goal)}</Txt>
@@ -62,7 +62,7 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
                 <View style={[st.badge, { backgroundColor: BADGES[chest.badge].color }]}><BadgeGlyph id={chest.badge} size={14} /></View>
               ) : null}
               <Txt v="small" style={{ flex: 1, color: colors.ink }}>{chest.tier} · {reward}</Txt>
-              <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>+{gained} XP</Txt>
+              <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>+{gained} XP</Txt>
             </View>
           </>
         ) : (
@@ -83,10 +83,10 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
               {chest.tier === 'Commun' ? tr('Coffre ouvert') : chest.tier === 'Rare' ? tr('Objet rare !') : tr('Légendaire !')}
             </Txt>
             <Txt v="body" style={{ color: colors.muted, marginTop: 4, textAlign: 'center' }}>{reward}.</Txt>
-            <Txt v="h2" style={{ color: colors.brand, marginTop: 8 }}>+{gained} XP</Txt>
+            <Txt v="h2" style={{ color: colors.accent, marginTop: 8 }}>+{gained} XP</Txt>
           </View>
         )}
-        {leveledUp ? <Txt v="label" style={{ color: colors.brand, marginTop: 8, textAlign: 'center' }}>{tr('Niveau {0} : {1}', level, stageName(level))}</Txt> : null}
+        {leveledUp ? <Txt v="label" style={{ color: colors.accent, marginTop: 8, textAlign: 'center' }}>{tr('Niveau {0} : {1}', level, stageName(level))}</Txt> : null}
         {canShare ? (
           <Button
             label={tr('Partager en story · +{0} XP', STORY_XP.quest)}
@@ -107,7 +107,7 @@ export function RewardSheet({ outcome, onClose }: { outcome: QuestOutcome | null
 const st = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.3)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.xl, paddingTop: 10 },
-  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.md },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: space.md },
   close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   flame: { alignSelf: 'center', width: 112, height: 112, borderRadius: 56, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },

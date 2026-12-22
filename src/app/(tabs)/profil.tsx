@@ -55,7 +55,7 @@ export default function Profil() {
             </View>
           </PressableScale>
           <Txt v="h2" style={{ marginTop: space.sm }}>{p.prenom || tr('Toi')}</Txt>
-          <Txt v="label" style={{ color: colors.brand }}>{titleFor(p.title, level)}</Txt>
+          <Txt v="label" style={{ color: colors.accent }}>{titleFor(p.title, level)}</Txt>
           <Txt v="small">{tr('Niveau {0} · {1}', level, stageName(level))}</Txt>
         </View>
 
@@ -136,7 +136,7 @@ export default function Profil() {
         {p.goals.includes('salle') ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={[st.settingsLink, glassHost]}>
             <GlassBg radius={22} />
-            <Glyph name="dumbbell" size={20} color={colors.brand} />
+            <Glyph name="dumbbell" size={20} color={colors.accent} />
             <View style={{ flex: 1 }}>
               <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Mon programme')}</Txt>
               <Txt v="small">{tr('Split, exercices et séances de la semaine')}</Txt>
@@ -146,7 +146,7 @@ export default function Profil() {
         ) : null}
         <Pressable accessibilityRole="button" onPress={() => router.push('/connexions')} style={[st.settingsLink, glassHost]}>
           <GlassBg radius={22} />
-          <Glyph name="link" size={20} color={colors.brand} />
+          <Glyph name="link" size={20} color={colors.accent} />
           <View style={{ flex: 1 }}>
             <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Connexions')}</Txt>
             <Txt v="small">{tr('Agenda, Santé, Ne pas déranger, rappels')}</Txt>
@@ -155,7 +155,7 @@ export default function Profil() {
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => router.push('/reglages')} style={[st.settingsLink, glassHost]}>
           <GlassBg radius={22} />
-          <Glyph name="settings" size={20} color={colors.brand} />
+          <Glyph name="settings" size={20} color={colors.accent} />
           <View style={{ flex: 1 }}>
             <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Réglages')}</Txt>
             <Txt v="small">{tr('Rappels, vibrations, données santé, compte')}</Txt>
@@ -171,8 +171,8 @@ const st = StyleSheet.create({
   me: { alignItems: 'center', marginTop: space.md },
   editBadge: { position: 'absolute', left: 2, bottom: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
-  gear: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  settingsLink: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 22, padding: space.lg, marginTop: space.xl },
+  gear: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  settingsLink: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: space.lg, marginTop: space.xl },
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.lg, paddingBottom: 130 },
   premium: { marginTop: space.lg, backgroundColor: colors.brand, borderRadius: radius.xl, padding: space.lg },
@@ -182,6 +182,6 @@ const st = StyleSheet.create({
   goals: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   goal: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: '#D5D5DD', padding: 3 },
+  switch: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.handle, padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white },
 });

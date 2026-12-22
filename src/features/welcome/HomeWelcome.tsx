@@ -48,7 +48,7 @@ export function HomeWelcome({ first, onGo }: { first: Quest | undefined; onGo: (
 }
 
 const st = StyleSheet.create({
-  card: { flexDirection: 'row', gap: 14, backgroundColor: colors.white, borderRadius: 28, padding: 18, marginTop: 18, borderWidth: 2, borderColor: colors.brandSoft },
+  card: { flexDirection: 'row', gap: 14, backgroundColor: colors.surface, borderRadius: 28, padding: 18, marginTop: 18, borderWidth: 2, borderColor: colors.brandSoft },
   icon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, color: colors.ink },
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.muted, marginTop: 4 },

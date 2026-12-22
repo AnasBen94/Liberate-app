@@ -317,5 +317,5 @@ const st = StyleSheet.create({
   endTitle: { fontFamily: fonts.bold, fontSize: 26, color: colors.white, textAlign: 'center' },
   endText: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
   endBtn: { minHeight: 52, borderRadius: 999, backgroundColor: colors.white, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center' },
-  endBtnText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  endBtnText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onPastel },
 });

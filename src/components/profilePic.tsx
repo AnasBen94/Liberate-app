@@ -223,5 +223,5 @@ const st = StyleSheet.create({
   frame: { alignItems: 'center', justifyContent: 'center' },
   inner: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   letter: { fontFamily: fonts.bold, color: colors.white },
-  badge: { position: 'absolute', right: -2, bottom: -2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },
+  badge: { position: 'absolute', right: -2, bottom: -2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.surface },
 });

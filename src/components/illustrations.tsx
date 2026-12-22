@@ -4,6 +4,8 @@ import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
+import { isDark } from '@/theme';
+
 /** Dessins au trait (fond transparent, intérieur blanc). Proportions largeur / hauteur indiquées pour réserver la place. */
 const STATIC = {
   eau: { src: require('../../assets/illustrations/eau.png'), ratio: 720 / 847 },
@@ -84,5 +86,5 @@ export function IllusBackdrop({ id, tint, style, children }: { id?: IllusId; tin
 }
 
 const st = StyleSheet.create({
-  halo: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.55)', top: '8%', alignSelf: 'center' },
+  halo: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.55)', top: '8%', alignSelf: 'center' },
 });

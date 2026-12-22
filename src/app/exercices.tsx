@@ -88,7 +88,7 @@ export default function Exercices() {
                   <Txt v="label" style={{ fontFamily: fonts.semibold, fontSize: 16 }}>{e.name}</Txt>
                   <Txt v="caption">{MUSCLES[e.muscle]} · {EQUIP[e.equip]}{e.kind === 'poly' ? tr(' · polyarticulaire') : ''}</Txt>
                 </View>
-                {pick ? <Glyph name="plus" size={20} color={colors.brand} /> : null}
+                {pick ? <Glyph name="plus" size={20} color={colors.accent} /> : null}
               </View>
               <Txt v="small" style={{ marginTop: 6, color: colors.ink }}>{e.cue}</Txt>
             </Card>

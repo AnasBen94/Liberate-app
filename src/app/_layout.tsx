@@ -3,17 +3,22 @@ import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
 import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
 import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useNotifications } from '@/features/notifications/useNotifications';
 import { applyLang, currentLang } from '@/i18n/tr';
 import { useApp } from '@/store/app';
-import { colors } from '@/theme';
+import { colors, isDark } from '@/theme';
+import { followDevice } from '@/theme/mode';
+
+/** Écrans où l'on ne perd rien si l'appli change de couleurs toute seule. */
+const CALM_PATHS = new Set(['/', '/carte', '/sorties', '/journal', '/progres', '/profil', '/amis', '/reglages', '/bilan', '/programme', '/exercices']);
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -34,12 +39,21 @@ export default function RootLayout() {
     if (lang && lang !== currentLang()) void applyLang(lang);
   }, [hydrated]);
 
+  // En « Auto », l'appli suit le téléphone quand on y revient, jamais au milieu d'une saisie ou d'une séance.
+  const path = usePathname();
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active' && CALM_PATHS.has(path)) setTimeout(() => void followDevice(), 400);
+    });
+    return () => sub.remove();
+  }, [path]);
+
   if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="intro" options={{ animation: 'fade' }} />

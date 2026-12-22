@@ -90,7 +90,7 @@ export default function Progres() {
             )}
 
             <Pressable accessibilityRole="button" onPress={() => router.push('/bilan')} style={st.review}>
-              <Glyph name="calendar" size={20} color={colors.brand} />
+              <Glyph name="calendar" size={20} color={colors.accent} />
               <Txt v="h3" style={{ flex: 1 }}>{tr('Bilan de la semaine')}</Txt>
               <Glyph name="next" size={18} color={colors.muted} />
             </Pressable>
@@ -104,18 +104,18 @@ export default function Progres() {
                 </View>
                 <View style={st.sep} />
                 <View style={{ flex: 1 }}>
-                  <Txt v="h2" style={{ color: colors.brand }}>{streak} <Txt v="small" style={{ color: colors.brand }}>{tr('jours')}</Txt></Txt>
-                  <Txt v="small" style={{ color: colors.brand }}>{tr('Accomplis')}</Txt>
+                  <Txt v="h2" style={{ color: colors.accent }}>{streak} <Txt v="small" style={{ color: colors.accent }}>{tr('jours')}</Txt></Txt>
+                  <Txt v="small" style={{ color: colors.accent }}>{tr('Accomplis')}</Txt>
                 </View>
               </View>
               <View style={st.line}>
-                <Glyph name="check" size={16} color={colors.brand} />
+                <Glyph name="check" size={16} color={colors.accent} />
                 <Txt v="small" style={{ color: colors.ink }}>{tr('{0} quête{1} validée{2} ces 30 derniers jours', questsMonth, questsMonth > 1 ? 's' : '', questsMonth > 1 ? 's' : '')}</Txt>
               </View>
               <View style={{ marginTop: space.md, alignItems: 'center' }}>
                 <DotGrid values={values} cols={14} size={dot} />
               </View>
-              <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>{tr('10 dernières semaines · plus c’est foncé, plus tu as gagné d’XP')}</Txt>
+              <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>{tr('10 dernières semaines · plus c’est vif, plus tu as gagné d’XP')}</Txt>
             </Card>
 
             {habits.length ? <Txt v="h2" style={st.h}>{tr('Tes habitudes')}</Txt> : null}
@@ -124,8 +124,8 @@ export default function Progres() {
               <Card style={st.habit}>
                 <View style={{ flex: 1 }}>
                   <View style={[st.habitTag, !showStreaks && { display: 'none' }]}>
-                    <Glyph name="flame" size={14} color={colors.brand} />
-                    <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('{0} jour{1} de série', h.stats.streak, h.stats.streak > 1 ? 's' : '')}</Txt>
+                    <Glyph name="flame" size={14} color={colors.accent} />
+                    <Txt v="caption" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('{0} jour{1} de série', h.stats.streak, h.stats.streak > 1 ? 's' : '')}</Txt>
                   </View>
                   <Txt v="h3" style={{ marginTop: 6 }} numberOfLines={2}>{h.label}</Txt>
                   <Txt v="small" style={{ marginTop: 6, color: colors.ink }}>{h.stats.doneDays}/60 jours</Txt>
@@ -201,19 +201,19 @@ const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: 56 },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.5)' },
+  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.5)' },
   streakPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 18, minHeight: 52, backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 34, borderTopRightRadius: 34, paddingHorizontal: space.lg, paddingTop: 10, minHeight: 600 },
-  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
-  stats: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: space.lg, backgroundColor: '#F4EEFC', borderRadius: radius.lg, padding: space.lg },
-  sep: { width: 1, alignSelf: 'stretch', backgroundColor: '#DCCDF5' },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
+  stats: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: space.lg, backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.lg },
+  sep: { width: 1, alignSelf: 'stretch', backgroundColor: colors.line },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md },
   h: { marginTop: space.xxl, marginBottom: space.sm },
   habit: { flexDirection: 'row', gap: 14, marginTop: space.md, ...shadow },
   habitTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  box: { width: 26, height: 26, borderRadius: 8, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 26, height: 26, borderRadius: 8, borderWidth: 1.5, borderColor: colors.handle, alignItems: 'center', justifyContent: 'center' },
   stage: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 7 },
-  stageDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: '#C9C9D3' },
+  stageDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.handle },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   badge: { width: 76, alignItems: 'center' },
   badgeIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },

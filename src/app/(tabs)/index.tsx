@@ -129,7 +129,7 @@ export default function Today() {
         {/* En-tête : photo de profil, bonjour et date, coach */}
         <View style={st.header}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
-            <MyPic size={54} ring={colors.white} />
+            <MyPic size={54} ring={colors.surface} />
             {showStreaks && streak > 0 ? (
               <View style={st.streakDot} accessibilityLabel={tr('Série de {0} jours', streak)}>
                 <Glyph name="flame" size={11} color="#FF7A45" />
@@ -162,13 +162,13 @@ export default function Today() {
           </View>
           <View style={{ maxWidth: '62%' }}>
             <Text style={st.challengeTitle}>{won ? tr('Défi\nréussi !') : tr('Défi\ndu jour')}</Text>
-            <Txt v="small" style={{ color: colors.ink, marginTop: 6 }}>
+            <Txt v="small" style={{ color: colors.onPastel, marginTop: 6 }}>
               {won ? tr('{0} quêtes validées. Ta série avance.', doneCount) : tr('Valide {0} quête{1} avant ce soir', target, target > 1 ? 's' : '')}
             </Txt>
             <View style={st.challengeRow}>
               <View style={st.segments}>
                 {Array.from({ length: target }, (_, k) => (
-                  <View key={k} style={[st.segment, k < doneCount && { backgroundColor: colors.ink }]} />
+                  <View key={k} style={[st.segment, k < doneCount && { backgroundColor: colors.onPastel }]} />
                 ))}
               </View>
               {friends.length ? <Avatars names={friends.slice(0, 3)} size={30} /> : null}
@@ -250,7 +250,7 @@ export default function Today() {
           <View style={{ flex: 1 }}>
             <Txt v="caption" style={{ fontFamily: fonts.semibold }}>{tr('Ton coach')}</Txt>
             <Txt v="body" style={{ fontSize: 15, lineHeight: 22 }}>{coach}</Txt>
-            <Txt v="caption" style={{ color: colors.brand, marginTop: 6 }}>{tr('Demande au coach…')}</Txt>
+            <Txt v="caption" style={{ color: colors.accent, marginTop: 6 }}>{tr('Demande au coach…')}</Txt>
           </View>
         </PressableScale>
 
@@ -259,10 +259,10 @@ export default function Today() {
           <PressableScale accessibilityRole="button" onPress={() => router.push('/photo')} style={st.avatarCard}>
             <MyPic size={56} />
             <View style={{ flex: 1 }}>
-              <Txt v="h3">{tr('Ajoute ta photo de profil')}</Txt>
-              <Txt v="small" style={{ color: colors.ink }}>{tr('Tes amis te reconnaîtront tout de suite. C’est facultatif.')}</Txt>
+              <Txt v="h3" style={{ color: colors.onPastel }}>{tr('Ajoute ta photo de profil')}</Txt>
+              <Txt v="small" style={{ color: colors.onPastel }}>{tr('Tes amis te reconnaîtront tout de suite. C’est facultatif.')}</Txt>
             </View>
-            <Glyph name="next" size={22} color={colors.ink} />
+            <Glyph name="next" size={22} color={colors.onPastel} />
           </PressableScale>
         )}
 
@@ -274,7 +274,7 @@ export default function Today() {
           <View style={{ flex: 1 }}>
             <Txt v="caption">{tr('Niveau {0}', level)}</Txt>
             <Txt v="h3">{stageName(level)}</Txt>
-            <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{xp} / {need} XP</Txt>
+            <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{xp} / {need} XP</Txt>
             <View style={st.badges}>
               {badges.map((b) => (
                 <View key={b} style={[st.badge, { backgroundColor: BADGES[b].color }]} accessibilityLabel={BADGES[b].label}>
@@ -303,8 +303,8 @@ export default function Today() {
             ))}
             {gym.imported ? null : (
               <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programLink}>
-                <Glyph name="calendar" size={16} color={colors.brand} />
-                <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
+                <Glyph name="calendar" size={16} color={colors.accent} />
+                <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
               </Pressable>
             )}
             <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.startBtn}>
@@ -344,8 +344,8 @@ export default function Today() {
           </View>
           {!premium && paywallEnabled ? (
             <Pressable onPress={() => router.push('/paywall')} style={st.premiumHint}>
-              <Glyph name="lock" size={16} color={colors.brand} />
-              <Txt v="caption" style={{ color: colors.brand, flex: 1 }}>{tr('Scan photo et saisie vocale avec Premium')}</Txt>
+              <Glyph name="lock" size={16} color={colors.accent} />
+              <Txt v="caption" style={{ color: colors.accent, flex: 1 }}>{tr('Scan photo et saisie vocale avec Premium')}</Txt>
             </Pressable>
           ) : null}
         </Card>
@@ -364,7 +364,7 @@ const st = StyleSheet.create({
   challenge: { marginTop: space.xl, backgroundColor: pastel.lavender, borderRadius: 32, padding: 22, minHeight: 200, overflow: 'hidden', justifyContent: 'center' },
   challengeArt: { position: 'absolute', right: -6, top: 0, bottom: 0, width: 160, alignItems: 'center', justifyContent: 'center' },
   challengeHalo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.35)' },
-  challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.ink, letterSpacing: -0.5 },
+  challengeTitle: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 36, color: colors.onPastel, letterSpacing: -0.5 },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   segments: { flexDirection: 'row', gap: 4 },
   segment: { width: 22, height: 8, borderRadius: 4, backgroundColor: 'rgba(30,31,34,0.18)' },

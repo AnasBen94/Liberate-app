@@ -59,7 +59,7 @@ export default function Journal() {
           <Txt v="h3">{tr('Journal')}</Txt>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => router.push('/coach')} style={[st.roundBtn, glassHost]}>
             <GlassBg radius={20} />
-            <Glyph name="spark" size={18} color={colors.brand} />
+            <Glyph name="spark" size={18} color={colors.accent} />
           </Pressable>
         </View>
 
@@ -84,8 +84,8 @@ export default function Journal() {
             );
           })}
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Créer un objectif perso')} onPress={() => router.push('/objectif')} style={[st.chip, st.chipAdd]}>
-            <Glyph name="plus" size={16} color={colors.brand} />
-            <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.brand }}>{tr('Objectif perso')}</Txt>
+            <Glyph name="plus" size={16} color={colors.accent} />
+            <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.accent }}>{tr('Objectif perso')}</Txt>
           </Pressable>
         </ScrollView>
 
@@ -267,12 +267,12 @@ function TargetEdit({ def }: { def: TrackerDef }) {
   const min = def.unit === 'h' ? 5 : step;
   const max = def.unit === 'h' ? 11 : def.target * 10 + step * 10;
   const label = `${def.mode === 'auPlus' ? tr('Limite') : tr('Objectif')} ${fmtValue(def, def.target)}${def.period === 'semaine' ? ' / sem.' : ''}`;
-  if (def.kind === 'calories') return <Txt v="label" style={{ color: colors.brand }}>{label}</Txt>;
+  if (def.kind === 'calories') return <Txt v="label" style={{ color: colors.accent }}>{label}</Txt>;
   if (!open) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={tr('{0}, modifier', label)} onPress={() => setOpen(true)} style={st.targetPill} hitSlop={8}>
-        <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{label}</Txt>
-        <Glyph name="pencil" size={14} color={colors.brand} />
+        <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{label}</Txt>
+        <Glyph name="pencil" size={14} color={colors.accent} />
       </Pressable>
     );
   }
@@ -302,7 +302,7 @@ const st = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.md },
   roundBtn: { minWidth: 56, height: 56, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, ...shadow },
   chips: { gap: 8, paddingHorizontal: space.lg, paddingTop: space.lg },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 999, backgroundColor: colors.white },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 999, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.dark },
   chipAdd: { backgroundColor: colors.brandSoft },
   questBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, minHeight: 54, paddingHorizontal: 18, marginTop: space.md },

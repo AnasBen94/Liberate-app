@@ -13,6 +13,7 @@ import { canScan, scanFace } from '@/features/profile/avatarScan';
 import { deleteLocalPhoto, openPhoneSettings, uploadProfilePhoto } from '@/features/profile/photo';
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
+import { ATELIER_SKIN } from '@/lib/atelierSkin';
 import { success, tap, warn } from '@/lib/device';
 import { colorAt, photoErrorText, scanErrorText } from '@/lib/identity';
 import { ATELIER_MAX } from '@/lib/memoji';
@@ -179,7 +180,7 @@ export default function AvatarAtelier() {
         </View>
       ) : (
         <Pressable accessibilityRole="button" onPress={() => (tap(), setScanError(null), setIntro(true))} style={st.scan}>
-          <Glyph name="scan" size={20} color={colors.brand} />
+          <Glyph name="scan" size={20} color={colors.accent} />
           <Text style={st.scanText}>{tr('Un avatar qui me ressemble')}</Text>
         </Pressable>
       )}
@@ -193,6 +194,7 @@ export default function AvatarAtelier() {
             allowFileAccessFromFileURLs
             allowingReadAccessToURL={Platform.OS === 'ios' ? page.dir : undefined}
             onMessage={onMessage}
+            injectedJavaScript={ATELIER_SKIN}
             style={st.web}
             bounces={false}
             overScrollMode="never"
@@ -202,7 +204,7 @@ export default function AvatarAtelier() {
         ) : null}
         {!ready || saving ? (
           <View style={st.cover} pointerEvents={saving ? 'auto' : 'none'}>
-            <ActivityIndicator color={colors.brand} />
+            <ActivityIndicator color={colors.accent} />
             <Txt v="small" style={{ color: colors.muted }}>
               {saving ? tr('Vérification de ton avatar…') : tr('Préparation de l’atelier…')}
             </Txt>
@@ -218,7 +220,7 @@ export default function AvatarAtelier() {
           </View>
           <ScrollView contentContainerStyle={st.introBody}>
             <View style={st.halo}>
-              {scanning ? <ActivityIndicator size="large" color={colors.brand} /> : <Glyph name="scan" size={64} color={colors.brand} strokeWidth={1.6} />}
+              {scanning ? <ActivityIndicator size="large" color={colors.accent} /> : <Glyph name="scan" size={64} color={colors.accent} strokeWidth={1.6} />}
             </View>
             <Txt v="title" style={{ textAlign: 'center' }} accessibilityRole="header">
               {scanning ? tr('On dessine ton avatar…') : tr('Un avatar qui te ressemble')}
@@ -279,7 +281,7 @@ const st = StyleSheet.create({
   scanText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   found: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: 6 },
   foundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  num: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  num: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   numOn: { backgroundColor: colors.dark, borderColor: colors.dark },
   numText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   again: { minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
@@ -287,10 +289,10 @@ const st = StyleSheet.create({
   intro: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.bg },
   introBody: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: space.xl },
   halo: { width: 168, height: 168, borderRadius: 84, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  scanError: { backgroundColor: colors.white, borderRadius: 16, padding: 12, gap: 4, alignSelf: 'stretch', alignItems: 'center' },
+  scanError: { backgroundColor: colors.surface, borderRadius: 16, padding: 12, gap: 4, alignSelf: 'stretch', alignItems: 'center' },
   introFoot: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: 10 },
   primary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.dark, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   web: { flex: 1, backgroundColor: colors.bg },
-  cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'rgba(244,243,240,0.85)' },
+  cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.bg },
 });

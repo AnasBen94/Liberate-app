@@ -191,7 +191,7 @@ function Note({ text, action }: { text: string; action?: [string, () => void] })
       <Txt v="small" style={{ color: colors.ink }}>{text}</Txt>
       {action ? (
         <Pressable accessibilityRole="button" onPress={action[1]} hitSlop={8}>
-          <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold, marginTop: 6 }}>{action[0]}</Txt>
+          <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold, marginTop: 6 }}>{action[0]}</Txt>
         </Pressable>
       ) : null}
     </View>

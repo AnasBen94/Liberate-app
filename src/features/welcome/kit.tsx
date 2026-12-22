@@ -100,7 +100,7 @@ export function StepTitle({ title, text, center = false }: { title: string; text
 
 /** Bouton principal pleine largeur, 58 px, qui rétrécit à 0,97 sous le doigt. */
 export function PrimaryButton({ label, onPress, disabled, loading, tone = 'dark', icon }: { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; tone?: 'dark' | 'brand' | 'light'; icon?: GlyphName }) {
-  const bg = tone === 'brand' ? colors.brand : tone === 'light' ? colors.white : colors.dark;
+  const bg = tone === 'brand' ? colors.brand : tone === 'light' ? colors.surface : colors.dark;
   const fg = tone === 'light' ? colors.ink : colors.white;
   return (
     <PressableScale
@@ -165,7 +165,7 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
             return (
               <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => pick(l)} style={[st.langRow, on && st.langRowOn]}>
                 <Text style={[st.langRowText, { writingDirection: l === 'ar' ? 'rtl' : 'ltr' }]}>{DICTS[l].langName}</Text>
-                {on ? <Glyph name="check" size={20} color={colors.brand} strokeWidth={2.6} /> : null}
+                {on ? <Glyph name="check" size={20} color={colors.accent} strokeWidth={2.6} /> : null}
               </Pressable>
             );
           })}
@@ -190,11 +190,11 @@ const st = StyleSheet.create({
   link: { minHeight: 48, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', paddingHorizontal: 12 },
   linkText: { fontFamily: fonts.semibold, fontSize: 15, textDecorationLine: 'underline' },
   footer: { paddingHorizontal: 24, paddingTop: 12, gap: 4 },
-  langChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.white },
+  langChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface },
   langChipLight: { backgroundColor: 'rgba(255,255,255,0.18)' },
   langText: { fontFamily: fonts.semibold, fontSize: 14 },
   scrim: { flex: 1, backgroundColor: 'rgba(17,17,20,0.4)' },
-  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10 },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.line, marginBottom: 14 },
   langRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 16 },
   langRowOn: { backgroundColor: colors.brandSoft },

@@ -83,12 +83,12 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={kind === 'secondary' ? colors.dark : colors.white} />
+        <ActivityIndicator color={kind === 'secondary' ? colors.ink : colors.white} />
       ) : (
         <Text
           style={[
             s.btnText,
-            kind === 'secondary' && { color: colors.dark },
+            kind === 'secondary' && { color: colors.ink },
             isLink && { color: colors.muted, textDecorationLine: 'underline', fontFamily: fonts.medium, fontSize: 15 },
           ]}
         >
@@ -141,7 +141,7 @@ export function Field({ label, error, ...input }: TextInputProps & { label: stri
     <View style={{ marginTop: space.lg }}>
       <Text style={s.fieldLabel}>{label}</Text>
       <TextInput
-        placeholderTextColor="#A7A7B2"
+        placeholderTextColor={colors.placeholder}
         {...input}
         style={[s.input, error ? { borderColor: colors.danger } : null, input.style]}
       />
@@ -299,7 +299,7 @@ const s = StyleSheet.create({
     height: 24,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: '#C9C9D3',
+    borderColor: colors.handle,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

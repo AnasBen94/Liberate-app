@@ -59,7 +59,7 @@ export function FocusPill({ status, onPress, dark }: { status: FocusStatus; onPr
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={tr('{0}, réglages du mode focus', label)} onPress={onPress} hitSlop={6}>
       <Glass tone={on ? 'brand' : dark ? 'dark' : 'light'} style={st.pill}>
-        <Glyph name="moon" size={14} color={on || dark ? colors.white : colors.brand} filled={on} />
+        <Glyph name="moon" size={14} color={on || dark ? colors.white : colors.accent} filled={on} />
         <Txt v="caption" style={{ color: on || dark ? colors.white : colors.ink, fontFamily: fonts.semibold }}>{label}</Txt>
       </Glass>
     </Pressable>
@@ -126,8 +126,8 @@ export function FocusSheet({ visible, onClose, onRetry }: { visible: boolean; on
 const st = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7 },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,14,22,0.35)' },
-  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10 },
-  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: space.xl, paddingTop: 10 },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   icon: { alignSelf: 'center', width: 64, height: 64, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
   center: { textAlign: 'center' },
   muted: { color: colors.muted, marginTop: 6 },

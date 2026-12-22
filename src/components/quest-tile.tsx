@@ -75,7 +75,7 @@ export function QuestTile({
         </View>
         {preview ? (
           <View style={st.check} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Glyph name="check" size={20} color={colors.ink} strokeWidth={2.6} />
+            <Glyph name="check" size={20} color={colors.onPastel} strokeWidth={2.6} />
           </View>
         ) : (
           <Pressable
@@ -91,7 +91,7 @@ export function QuestTile({
             hitSlop={6}
             style={[st.check, done && st.checkOn]}
           >
-            <Glyph name="check" size={20} color={done ? colors.white : colors.ink} strokeWidth={2.6} />
+            <Glyph name="check" size={20} color={done ? colors.white : colors.onPastel} strokeWidth={2.6} />
           </Pressable>
         )}
       </View>
@@ -102,9 +102,9 @@ export function QuestTile({
 const st = StyleSheet.create({
   tile: { borderRadius: 30, padding: 16 },
   tag: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  tagText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.ink },
-  title: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 24, color: colors.ink, marginTop: 12, letterSpacing: -0.2 },
-  detail: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: 'rgba(30,31,34,0.72)', marginTop: 6 },
+  tagText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.onPastel },
+  title: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 24, color: colors.onPastel, marginTop: 12, letterSpacing: -0.2 },
+  detail: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.onPastelMuted, marginTop: 6 },
   art: { flex: 1, minHeight: 70, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   xpPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },

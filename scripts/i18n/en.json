@@ -21,7 +21,7 @@
  ", nouveau message": ", new message",
  ", une sortie prévue": ", one outing planned",
  "1 h sans téléphone": "1 h without your phone",
- "10 dernières semaines · plus c’est foncé, plus tu as gagné d’XP": "Last 10 weeks · the darker, the more XP you earned",
+ "10 dernières semaines · plus c’est vif, plus tu as gagné d’XP": "Last 10 weeks · the brighter, the more XP you earned",
  "10 minutes de méditation": "10 minutes of meditation",
  "12 min": "12 min",
  "3 fois par semaine": "3 times a week",
@@ -1694,5 +1694,10 @@
  "D’accord, prendre un selfie": "OK, take a selfie",
  "Créer à la main": "Create by hand",
  "{0} sur {1} faites": "{0} of {1} done",
- "Récupération active : 20 min de marche": "Active recovery: 20-minute walk"
+ "Récupération active : 20 min de marche": "Active recovery: 20-minute walk",
+ "Apparence": "Appearance",
+ "Auto": "Auto",
+ "Clair": "Light",
+ "Sombre": "Dark",
+ "Auto suit le réglage de ton téléphone.": "Auto follows your phone's setting."
 }

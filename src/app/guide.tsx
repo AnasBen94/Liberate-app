@@ -101,7 +101,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'settings',
-    tint: '#E6E3DE',
+    tint: '#D9D3F2',
     title: tr('Ton profil et tes réglages'),
     text: tr('Touche ta photo en haut de l\'accueil pour ouvrir ton profil.'),
     points: [tr('Change ta photo, ta couleur et ton titre'), tr('Choisis l\'heure de ton rappel du jour'), tr('Revois cette visite dans Réglages')],
@@ -141,7 +141,7 @@ export default function Guide() {
 
       <Animated.View key={i} entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)} style={st.body}>
         <View style={[st.art, { backgroundColor: p.tint }]}>
-          <Glyph name={p.icon} size={64} color={colors.ink} strokeWidth={1.8} />
+          <Glyph name={p.icon} size={64} color={colors.onPastel} strokeWidth={1.8} />
         </View>
         <Text style={st.title} accessibilityRole="header">{p.title}</Text>
         <Text style={st.text}>{p.text}</Text>
@@ -212,7 +212,7 @@ const st = StyleSheet.create({
   art: { width: 150, height: 150, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, color: colors.ink, textAlign: 'center' },
   text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.muted, textAlign: 'center', maxWidth: 330 },
-  points: { alignSelf: 'stretch', gap: 10, marginTop: 8, backgroundColor: colors.white, borderRadius: 24, padding: 16 },
+  points: { alignSelf: 'stretch', gap: 10, marginTop: 8, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   check: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   pointText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: colors.ink },
@@ -223,9 +223,9 @@ const st = StyleSheet.create({
   label: { fontFamily: fonts.medium, fontSize: 10, color: '#A3A3AC' },
   labelOn: { fontFamily: fonts.semibold, color: colors.white },
   actions: { flexDirection: 'row', gap: 10, marginBottom: 8 },
-  back: { width: 56, minHeight: 56, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 56, minHeight: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   next: { flex: 1, minHeight: 56, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
   nextText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.brand },
+  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent },
 });

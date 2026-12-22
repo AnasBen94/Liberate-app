@@ -24,7 +24,7 @@ import { fmtClock, useTimer } from '@/lib/useTimer';
 import type { Quest } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, domainPastel, domains, fonts, space } from '@/theme';
+import { colors, domainHero, domains, fonts, isDark, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Durée de concentration proposée par défaut, selon la quête (en minutes). */
@@ -105,7 +105,7 @@ export default function QuestDetail() {
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()}>
               <Glass radius={24} interactive style={st.round}>
-                <Glyph name="back" size={22} color={colors.dark} />
+                <Glyph name="back" size={22} color={colors.ink} />
               </Glass>
             </Pressable>
             <Glass tone="dark" clear={!ill} style={st.xp}>
@@ -220,7 +220,7 @@ export default function QuestDetail() {
 
           <Animated.View entering={FadeInDown.delay(280).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Glyph name="spark" size={18} color={colors.brand} />
+              <Glyph name="spark" size={18} color={colors.accent} />
               <Txt v="h3">{tr('Le conseil du coach')}</Txt>
             </View>
             <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{TIPS[base] ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>
@@ -241,7 +241,7 @@ export default function QuestDetail() {
 
 /** En-tête : dessin de la quête sur le pastel de son domaine pour les quêtes illustrées, illustration vectorielle sinon. */
 function Hero({ illustrated, q, children }: { illustrated: boolean; q: Quest; children: React.ReactNode }) {
-  if (illustrated) return <IllusBackdrop tint={[domainPastel[q.domain], colors.bg]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
+  if (illustrated) return <IllusBackdrop tint={[domainHero[q.domain], colors.bg]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
   return (
     <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
       {children}
@@ -252,8 +252,8 @@ function Hero({ illustrated, q, children }: { illustrated: boolean; q: Quest; ch
 const st = StyleSheet.create({
   heroIllus: { alignItems: 'center', justifyContent: 'flex-end', paddingTop: 8, paddingBottom: 4 },
   faces: { flexDirection: 'row', alignSelf: 'stretch', gap: 8, paddingHorizontal: space.lg, paddingVertical: 24 },
-  face: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 24, borderWidth: 2, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.55)' },
-  faceOn: { backgroundColor: colors.white, borderColor: colors.brand },
+  face: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 24, borderWidth: 2, borderColor: 'transparent', backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.55)' },
+  faceOn: { backgroundColor: colors.surface, borderColor: colors.brand },
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
@@ -261,10 +261,10 @@ const st = StyleSheet.create({
   tag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   sheet: { marginTop: -32, backgroundColor: colors.bg, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.lg, paddingTop: 10 },
-  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, backgroundColor: colors.white, borderRadius: 20, padding: 14 },
-  card: { backgroundColor: colors.white, borderRadius: 24, padding: space.xl, marginTop: space.md },
+  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 20, padding: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: space.xl, marginTop: space.md },
   presets: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   preset: { paddingHorizontal: 14, minHeight: 40, borderRadius: 999, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   presetOn: { backgroundColor: colors.dark },
@@ -272,7 +272,7 @@ const st = StyleSheet.create({
   ctrlSmall: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   ctrlBig: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   seance: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.dark, borderRadius: 24, padding: space.lg, marginTop: space.md },
-  seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : colors.brand, alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bottomGlass: { paddingHorizontal: space.lg, paddingTop: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   notice: { color: colors.ink, textAlign: 'center', marginBottom: 8 },

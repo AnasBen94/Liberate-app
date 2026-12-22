@@ -88,7 +88,7 @@ export function VoiceBubble({ api, media, durationMs, mine }: { api: SocialApi |
         }}
         style={[st.play, { backgroundColor: mine ? 'rgba(255,255,255,0.2)' : colors.brandSoft }]}
       >
-        <Glyph name={playing ? 'pause' : 'play'} size={18} color={mine ? colors.white : colors.brand} />
+        <Glyph name={playing ? 'pause' : 'play'} size={18} color={mine ? colors.white : colors.accent} />
       </Pressable>
       <View style={st.wave} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {Array.from({ length: 18 }, (_, i) => {

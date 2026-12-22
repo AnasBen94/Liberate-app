@@ -14,7 +14,7 @@ import { HEALTH_NAME, openHealthApp, readLastNight, readStepsToday } from '@/lib
 import { fmtHours, fmtNumber, fmtTime } from '@/lib/profile';
 import { MOODS, sleepHours, type TrackerDef } from '@/lib/trackers';
 import { useApp } from '@/store/app';
-import { colors, domains, fonts, radius, space } from '@/theme';
+import { colors, domains, fonts, isDark, radius, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
 const WEEKDAY = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
@@ -159,13 +159,13 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
       <Txt v="small" style={{ marginTop: 2 }}>{tr('Ajuste par quarts d’heure. Objectif {0}, coucher vers {1}.', fmtHours(def.target), fmtTime(plan?.coucher ?? 23 * 60))}</Txt>
       {imported && !entry ? (
         <View style={st.synced}>
-          <Glyph name="activity" size={14} color={colors.brand} />
-          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Importé depuis {0} · vérifie puis enregistre', HEALTH_NAME)}</Txt>
+          <Glyph name="activity" size={14} color={colors.accent} />
+          <Txt v="caption" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Importé depuis {0} · vérifie puis enregistre', HEALTH_NAME)}</Txt>
         </View>
       ) : !healthSleep && !entry ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/connexions')} style={st.synced}>
-          <Glyph name="link" size={14} color={colors.brand} />
-          <Txt v="caption" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Remplir tout seul avec {0}', HEALTH_NAME)}</Txt>
+          <Glyph name="link" size={14} color={colors.accent} />
+          <Txt v="caption" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Remplir tout seul avec {0}', HEALTH_NAME)}</Txt>
         </Pressable>
       ) : null}
       {(
@@ -176,7 +176,7 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
       ).map(([label, v, set, icon]) => (
         <View key={label} style={st.timeRow}>
           <View style={st.timeIcon}>
-            <Glyph name={icon} size={18} color={colors.brand} />
+            <Glyph name={icon} size={18} color={colors.accent} />
           </View>
           <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }}>{label}</Txt>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('{0} 15 minutes plus tôt', label)} onPress={() => shift(set, -15)} style={st.small}>
@@ -238,7 +238,7 @@ export function StepsPanel({ def }: { def: TrackerDef }) {
     <Card style={{ marginTop: space.md }}>
       <View style={st.stepsHead}>
         <View style={st.timeIcon}>
-          <Glyph name="activity" size={18} color={colors.brand} />
+          <Glyph name="activity" size={18} color={colors.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Txt v="label" style={{ fontFamily: fonts.semibold }}>
@@ -254,7 +254,7 @@ export function StepsPanel({ def }: { def: TrackerDef }) {
       </View>
       {state === 'error' ? (
         <Pressable accessibilityRole="button" onPress={openHealthApp} style={st.stepsLink}>
-          <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{tr('Ouvrir {0}', HEALTH_NAME)}</Txt>
+          <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{tr('Ouvrir {0}', HEALTH_NAME)}</Txt>
         </Pressable>
       ) : null}
     </Card>
@@ -338,7 +338,7 @@ export function GymPanel() {
       <Glyph name="next" size={22} color={colors.white} />
     </PressableScale>
     <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programme}>
-      <Glyph name="calendar" size={18} color={colors.brand} />
+      <Glyph name="calendar" size={18} color={colors.accent} />
       <Txt v="label" style={{ flex: 1, fontFamily: fonts.semibold }}>{tr('Mon programme et mes splits')}</Txt>
       <Glyph name="next" size={18} color={colors.muted} />
     </Pressable>
@@ -354,7 +354,7 @@ export function CaloriesPanel({ goal }: { goal: number }) {
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un repas')} onPress={() => router.push('/add-meal')} style={st.addBar}>
-        <Glyph name="plus" size={24} color={colors.dark} />
+        <Glyph name="plus" size={24} color={colors.ink} />
         <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Ajouter un repas')}</Txt>
       </Pressable>
       {meals.length === 0 ? null : (
@@ -369,7 +369,7 @@ export function CaloriesPanel({ goal }: { goal: number }) {
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Txt v="h2">{fmtNumber(m.kcal)} kcal</Txt>
-                  <Txt v="caption" style={{ color: colors.brand }}>{tr('{0} % de l’objectif', Math.round((m.kcal / goal) * 100))}</Txt>
+                  <Txt v="caption" style={{ color: colors.accent }}>{tr('{0} % de l’objectif', Math.round((m.kcal / goal) * 100))}</Txt>
                 </View>
               </View>
               <View style={st.macros}>
@@ -404,22 +404,22 @@ const st = StyleSheet.create({
   stepsLink: { marginTop: space.sm, paddingVertical: 6 },
   targetLine: { position: 'absolute', left: 0, right: 0, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted },
   row: { flexDirection: 'row', gap: 10, marginTop: space.lg },
-  minus: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  minus: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   add: { flex: 1, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.lg },
   timeIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   small: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   cta: { backgroundColor: colors.dark, borderRadius: 999, minHeight: 54, alignItems: 'center', justifyContent: 'center' },
   moods: { flexDirection: 'row', gap: 6, marginTop: space.lg },
-  mood: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 18, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white },
+  mood: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 18, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface },
   gym: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.dark, borderRadius: 24, padding: space.lg, marginTop: space.md },
-  gymIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  addBar: { marginTop: space.md, height: 60, borderRadius: radius.xl, backgroundColor: '#E9E5EF', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  gymIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : colors.brand, alignItems: 'center', justifyContent: 'center' },
+  addBar: { marginTop: space.md, height: 60, borderRadius: radius.xl, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   mealTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   thumb: { width: 56, height: 56, borderRadius: 28 },
   macros: { flexDirection: 'row', alignItems: 'flex-end', gap: 24, marginTop: space.lg },
   del: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  programme: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderRadius: 20, padding: space.lg, marginTop: space.sm },
+  programme: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: 20, padding: space.lg, marginTop: space.sm },
   tipArt: { width: 112, height: 112, borderRadius: 22, alignItems: 'center', justifyContent: 'flex-end' },
 });
 
