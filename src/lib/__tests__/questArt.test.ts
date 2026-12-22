@@ -11,7 +11,7 @@ describe('dessin de chaque quête', () => {
   it('chaque domaine, objectif et thème d’inscription a son dessin, et le fichier existe', () => {
     for (const part of Object.values(SURVEY_PARTS)) for (const v of part.volets) expect(VOLET_ART[v.id], v.id).toBeDefined();
     for (const a of [...Object.values(DOMAIN_ART), ...Object.values(GOAL_ART), ...Object.values(VOLET_ART)]) {
-      expect(existsSync(new URL(`../../../assets/quetes/${a}.webp`, import.meta.url)), a).toBe(true);
+      expect(existsSync(new URL(`../../../assets/plats/${a}.webp`, import.meta.url)), a).toBe(true);
     }
   });
 
@@ -20,10 +20,10 @@ describe('dessin de chaque quête', () => {
       for (const day of ['2026-12-21', '2026-12-22', '2026-12-23']) {
         const a = questArt(id, day);
         expect(a, id).toBeDefined();
-        expect(existsSync(new URL(`../../../assets/quetes/${a}.webp`, import.meta.url)), `${a}`).toBe(true);
+        expect(existsSync(new URL(`../../../assets/plats/${a}.webp`, import.meta.url)), `${a}`).toBe(true);
       }
     }
-    for (const f of MOOD_FACES) expect(existsSync(new URL(`../../../assets/quetes/${f.id}.webp`, import.meta.url))).toBe(true);
+    for (const f of MOOD_FACES) expect(existsSync(new URL(`../../../assets/plats/${f.id}.webp`, import.meta.url))).toBe(true);
   });
 
   it('change d’un jour à l’autre quand il y a le choix, même au passage du mois', () => {

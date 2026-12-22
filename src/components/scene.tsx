@@ -1,10 +1,9 @@
-import { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 /**
  * Illustrations de couverture, dessinées en SVG (aucune photo nécessaire).
- * Une scène par thème ; `shade` assombrit le bas pour poser du texte blanc par-dessus.
+ * Une scène par thème ; `shade` assombrit le dessin pour poser du texte blanc par-dessus.
  * Les vraies photos (événements, lieux) les remplaceront quand les sources seront branchées.
  */
 export type SceneKind =
@@ -25,24 +24,13 @@ const SKY: Record<SceneKind, [string, string]> = {
 };
 
 export function Scene({ kind, style, shade = false, children }: { kind: SceneKind; style?: StyleProp<ViewStyle>; shade?: boolean; children?: React.ReactNode }) {
-  const uid = 'g' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const [a, b] = SKY[kind];
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: a }, style]}>
       <Svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={`${uid}s`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={a} />
-            <Stop offset="1" stopColor={b} />
-          </LinearGradient>
-          <LinearGradient id={`${uid}d`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0.45" stopColor="#000" stopOpacity="0" />
-            <Stop offset="1" stopColor="#000" stopOpacity="0.62" />
-          </LinearGradient>
-        </Defs>
-        <Rect width="400" height="300" fill={`url(#${uid}s)`} />
+        <Rect width="400" height="300" fill={b} />
         <Art kind={kind} />
-        {shade ? <Rect width="400" height="300" fill={`url(#${uid}d)`} /> : null}
+        {shade ? <Rect width="400" height="300" fill="#21174A" opacity={0.42} /> : null}
       </Svg>
       {children}
     </View>

@@ -150,7 +150,7 @@ export default function QuestDetail() {
               <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
             </Glass>
             <Txt v="display" style={{ color: ill ? colors.ink : colors.white, marginTop: 10 }}>{q.title}</Txt>
-            <Txt v="body" style={{ color: ill ? colors.muted : 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
+            <Txt v="body" style={{ color: ill ? colors.darkSoft : 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
           </Animated.View>
         </Hero>
 
@@ -244,7 +244,7 @@ export default function QuestDetail() {
 
 /** En-tête : dessin de la quête sur le pastel de son domaine pour les quêtes illustrées, illustration vectorielle sinon. */
 function Hero({ illustrated, q, children }: { illustrated: boolean; q: Quest; children: React.ReactNode }) {
-  if (illustrated) return <IllusBackdrop tint={[domainHero[q.domain], colors.bg]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
+  if (illustrated) return <IllusBackdrop tint={domainHero[q.domain]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
   return (
     <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
       {children}
