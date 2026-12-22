@@ -2,10 +2,12 @@
  * Avatar façon « Memoji » : un visage dessiné et personnalisable (peau, coiffure, yeux, bouche,
  * barbe, lunettes, couvre-chef, haut). Dessin original, en volume léger (dégradés doux, reflets).
  *
- * Ce fichier ne dépend de rien : il décrit le dessin comme une liste de formes SVG (toile 100 × 100),
+ * Ce fichier ne dépend d'aucun composant : il décrit le dessin comme une liste de formes SVG (toile 100 × 100),
  * que `components/memoji.tsx` affiche avec react-native-svg et que `scripts/memoji/preview.ts`
  * transforme en image pour vérifier le rendu. Le fond reste transparent : c'est la couleur de profil.
  */
+
+import { isPortrait, type PortraitId } from './portraits';
 
 export const SKINS = ['#FFDCC2', '#F6C9A4', '#E3A77F', '#C88559', '#9C5F3B', '#6B3F26'] as const;
 
@@ -148,6 +150,8 @@ export interface StoredLook {
   v: 2;
   mode: PicMode;
   memoji: Memoji | null;
+  /** Avatar 3D prêt à choisir (nom de l'image intégrée à l'appli). Il passe avant l'image de l'Atelier. */
+  portrait?: PortraitId;
   /** Réglages de l'Atelier (JSON), pour retoucher son avatar sur un autre téléphone. */
   atelier?: string;
 }
@@ -155,26 +159,27 @@ export interface StoredLook {
 /** Les réglages de l'Atelier restent petits (40 choix et quelques décalages) : au-delà, on les ignore. */
 export const ATELIER_MAX = 1200;
 
-export function storedLook(mode: PicMode, memoji: Memoji | null | undefined, atelier?: string | null): StoredLook {
+export function storedLook(mode: PicMode, memoji: Memoji | null | undefined, atelier?: string | null, portrait?: string | null): StoredLook {
   const look: StoredLook = { v: 2, mode, memoji: memoji ?? null };
   if (atelier && atelier.length <= ATELIER_MAX) look.atelier = atelier;
+  if (isPortrait(portrait)) look.portrait = portrait;
   return look;
 }
 
 /** Lit `profiles.avatar`. Les anciens avatars (v1) et tout le reste sont ignorés. */
-export function readLook(x: unknown): { mode: PicMode | null; memoji: Memoji | null; atelier: string | null } {
-  if (!x || typeof x !== 'object') return { mode: null, memoji: null, atelier: null };
+export function readLook(x: unknown): { mode: PicMode | null; memoji: Memoji | null; atelier: string | null; portrait: PortraitId | null } {
+  if (!x || typeof x !== 'object') return { mode: null, memoji: null, atelier: null, portrait: null };
   const o = x as Record<string, unknown>;
-  if (o.v !== 2) return { mode: null, memoji: null, atelier: null };
+  if (o.v !== 2) return { mode: null, memoji: null, atelier: null, portrait: null };
   const atelier = typeof o.atelier === 'string' && o.atelier.length <= ATELIER_MAX ? o.atelier : null;
-  return { mode: PIC_MODES.includes(o.mode as PicMode) ? (o.mode as PicMode) : null, memoji: normalizeMemoji(o.memoji), atelier };
+  return { mode: PIC_MODES.includes(o.mode as PicMode) ? (o.mode as PicMode) : null, memoji: normalizeMemoji(o.memoji), atelier, portrait: isPortrait(o.portrait) ? o.portrait : null };
 }
 
 /** Les champs d'un ami lus depuis `profiles.avatar`. */
-export function lookOf(x: unknown): { picMode: PicMode | null; memoji: Memoji | null } {
+export function lookOf(x: unknown): { picMode: PicMode | null; memoji: Memoji | null; portrait: PortraitId | null } {
   // Les réglages de l'Atelier ne servent qu'à la personne elle-même : on ne les garde pas pour ses amis.
   const l = readLook(x);
-  return { picMode: l.mode, memoji: l.memoji };
+  return { picMode: l.mode, memoji: l.memoji, portrait: l.portrait };
 }
 
 /**

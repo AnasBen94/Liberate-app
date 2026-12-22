@@ -51,7 +51,7 @@ export default function Profil() {
           <PressableScale accessibilityRole="button" accessibilityLabel={tr('Modifier ma photo et mon style')} onPress={() => router.push('/photo')}>
             <MyPic size={120} badge />
             <View style={st.editBadge}>
-              <Glyph name="pencil" size={16} color={colors.white} />
+              <Glyph name="pencil" size={16} color={colors.onBrand} />
             </View>
           </PressableScale>
           <Txt v="h2" style={{ marginTop: space.sm }}>{p.prenom || tr('Toi')}</Txt>
@@ -61,8 +61,8 @@ export default function Profil() {
 
         {paywallEnabled ? (
           <Pressable onPress={() => !premium && router.push('/paywall')} style={[st.premium, premium && { backgroundColor: colors.card }]}>
-            <Txt v="h3" style={{ color: premium ? colors.ink : colors.white }}>{premium ? tr('Liberate Premium') : tr('Passer à Premium')}</Txt>
-            <Txt v="small" style={{ color: premium ? colors.muted : colors.white }}>
+            <Txt v="h3" style={{ color: premium ? colors.ink : colors.onBrand }}>{premium ? tr('Liberate Premium') : tr('Passer à Premium')}</Txt>
+            <Txt v="small" style={{ color: premium ? colors.muted : colors.onBrand }}>
               {premium
                 ? trialEndsAt
                   ? tr('Essai gratuit jusqu\'au {0}', new Date(trialEndsAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }))

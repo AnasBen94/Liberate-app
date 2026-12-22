@@ -6,6 +6,10 @@ import { colors } from '@/theme';
 export type StageKind = 'oeuf' | 'chenille' | 'cocon' | 'jeune' | 'papillon' | 'legende';
 
 /** Les 10 niveaux regroupés en 6 apparences : œuf, chenille, cocon, jeune papillon, papillon, légende. */
+// Couleurs du personnage : un cran plus foncées que les aplats, pour rester visibles sur le violet clair.
+const BODY = '#7F58E3';
+const LIGHT = '#9E80F2';
+
 export function stageKind(level: number): StageKind {
   if (level <= 1) return 'oeuf';
   if (level <= 4) return 'chenille';
@@ -21,7 +25,7 @@ const GOLD = ['#FFE08A', '#F2B544', '#C9861A'];
 export function StageArt({ level, size = 160 }: { level: number; size?: number }) {
   const id = useId().replace(/:/g, '');
   const kind = stageKind(level);
-  const wing = kind === 'legende' ? GOLD : kind === 'jeune' ? ['#D9C2F7', '#B98AF0', colors.brandLight] : ['#C9A2F7', colors.brandLight, colors.brand];
+  const wing = kind === 'legende' ? GOLD : kind === 'jeune' ? ['#D9C2F7', '#B98AF0', LIGHT] : ['#C9A2F7', LIGHT, BODY];
 
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200">
@@ -46,9 +50,9 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
         <G>
           <Ellipse cx="100" cy="168" rx="38" ry="7" fill="#000" opacity={0.12} />
           <Path d="M100 38 C 136 38 152 96 152 122 C 152 150 130 166 100 166 C 70 166 48 150 48 122 C 48 96 64 38 100 38 Z" fill={`url(#b${id})`} />
-          <Circle cx="82" cy="104" r="7" fill={colors.brandLight} opacity={0.5} />
-          <Circle cx="118" cy="128" r="9" fill={colors.brandLight} opacity={0.45} />
-          <Circle cx="106" cy="84" r="5" fill={colors.brandLight} opacity={0.5} />
+          <Circle cx="82" cy="104" r="7" fill={LIGHT} opacity={0.5} />
+          <Circle cx="118" cy="128" r="9" fill={LIGHT} opacity={0.45} />
+          <Circle cx="106" cy="84" r="5" fill={LIGHT} opacity={0.5} />
           <Path d="M70 76 C 74 62 84 52 94 48" stroke="#fff" strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.7} />
         </G>
       ) : null}
@@ -57,17 +61,17 @@ export function StageArt({ level, size = 160 }: { level: number; size?: number }
         <G>
           <Path d="M28 150 C 70 130 130 130 172 150" stroke="#B9A2F2" strokeWidth={8} strokeLinecap="round" fill="none" />
           {[0, 1, 2, 3, 4].map((i) => (
-            <Circle key={i} cx={52 + i * 22} cy={128 - Math.sin((i / 4) * Math.PI) * 22} r={18 - i * 0.6} fill={i % 2 ? colors.brand : colors.brandLight} />
+            <Circle key={i} cx={52 + i * 22} cy={128 - Math.sin((i / 4) * Math.PI) * 22} r={18 - i * 0.6} fill={i % 2 ? BODY : LIGHT} />
           ))}
-          <Circle cx="150" cy="104" r="22" fill={colors.brand} />
+          <Circle cx="150" cy="104" r="22" fill={BODY} />
           <Circle cx="143" cy="99" r="5" fill="#fff" />
           <Circle cx="158" cy="99" r="5" fill="#fff" />
           <Circle cx="144" cy="100" r="2.5" fill={colors.onPastel} />
           <Circle cx="159" cy="100" r="2.5" fill={colors.onPastel} />
           <Path d="M144 112 Q 151 117 158 112" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" fill="none" />
           <Path d="M142 84 L 134 64 M158 84 L 166 64" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" />
-          <Circle cx="134" cy="62" r="4" fill={colors.brandLight} />
-          <Circle cx="166" cy="62" r="4" fill={colors.brandLight} />
+          <Circle cx="134" cy="62" r="4" fill={LIGHT} />
+          <Circle cx="166" cy="62" r="4" fill={LIGHT} />
         </G>
       ) : null}
 

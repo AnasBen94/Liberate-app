@@ -113,7 +113,7 @@ export default function DuoScreen() {
                 return (
                   <Pressable key={f.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={f.prenom || f.pseudo || ''} onPress={() => (tap(), setFriendId(f.id), setMsg(null))} style={[st.friend, on && st.friendOn]}>
                     <FriendPic friend={f} size={56} />
-                    <Text style={[st.friendName, on && { color: colors.white }]} numberOfLines={1}>{f.prenom || f.pseudo}</Text>
+                    <Text style={[st.friendName, on && { color: colors.onBrand }]} numberOfLines={1}>{f.prenom || f.pseudo}</Text>
                   </Pressable>
                 );
               })}
@@ -133,7 +133,7 @@ export default function DuoScreen() {
                       <Text style={st.questTitle}>{DUO_QUESTS[id].title}</Text>
                       <Text style={st.text}>{DUO_QUESTS[id].detail}</Text>
                     </View>
-                    <View style={[st.radio, on && st.radioOn]}>{on ? <Glyph name="check" size={14} color={colors.white} strokeWidth={3} /> : null}</View>
+                    <View style={[st.radio, on && st.radioOn]}>{on ? <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={3} /> : null}</View>
                   </Pressable>
                 );
               })}
@@ -170,9 +170,9 @@ const st = StyleSheet.create({
   friendName: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   plus: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   quest: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 16, borderWidth: 2, borderColor: colors.surface },
-  questOn: { borderColor: colors.brand },
+  questOn: { borderColor: colors.accent },
   questTitle: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, color: colors.ink },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.handle, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  radioOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   foot: { paddingHorizontal: space.xl, paddingBottom: 8, paddingTop: 8, gap: 8 },
 });

@@ -113,7 +113,7 @@ export function CounterPanel({ def }: { def: TrackerDef }) {
           }}
           style={[st.add, { backgroundColor: c }]}
         >
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>+{fmtNumber(n)}{def.unit.length <= 3 ? ' ' + tr(def.unit) : ''}</Txt>
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>+{fmtNumber(n)}{def.unit.length <= 3 ? ' ' + tr(def.unit) : ''}</Txt>
         </PressableScale>
       ))}
     </View>
@@ -184,7 +184,7 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
           </Pressable>
           <Txt v="h2" style={{ width: 86, textAlign: 'center' }}>{fmtTime(v)}</Txt>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('{0} 15 minutes plus tard', label)} onPress={() => shift(set, 15)} style={[st.small, { backgroundColor: colors.dark }]}>
-            <Glyph name="plus" size={18} color={colors.white} />
+            <Glyph name="plus" size={18} color={colors.onBrand} />
           </Pressable>
         </View>
       ))}
@@ -196,7 +196,7 @@ export function SleepPanel({ def }: { def: TrackerDef }) {
         }}
         style={[st.cta, { marginTop: space.lg }]}
       >
-        <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{entry ? tr('Mettre à jour · {0}', fmtHours(hours)) : tr('Enregistrer ma nuit · {0}', fmtHours(hours))}</Txt>
+        <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{entry ? tr('Mettre à jour · {0}', fmtHours(hours)) : tr('Enregistrer ma nuit · {0}', fmtHours(hours))}</Txt>
       </PressableScale>
     </Card>
   );
@@ -285,8 +285,8 @@ export function MoodPanel({ def }: { def: TrackerDef }) {
               }}
               style={[st.mood, on && { backgroundColor: m.color, borderColor: m.color }]}
             >
-              <Face level={m.value} color={on ? colors.white : m.color} />
-              <Txt v="caption" style={{ color: on ? colors.white : colors.ink, fontFamily: fonts.semibold, fontSize: 11 }}>{m.label}</Txt>
+              <Face level={m.value} color={on ? colors.onBrand : m.color} />
+              <Txt v="caption" style={{ color: on ? colors.onBrand : colors.ink, fontFamily: fonts.semibold, fontSize: 11 }}>{m.label}</Txt>
             </PressableScale>
           );
         })}
@@ -329,13 +329,13 @@ export function GymPanel() {
     <>
     <PressableScale accessibilityRole="button" onPress={() => router.push('/seance')} style={st.gym}>
       <View style={st.gymIcon}>
-        <Glyph name="dumbbell" size={22} color={colors.white} />
+        <Glyph name="dumbbell" size={22} color={colors.onBrand} />
       </View>
       <View style={{ flex: 1 }}>
-        <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
-        <Txt v="small" style={{ color: colors.white }}>{tr('Séries, charges et repos minuté')}</Txt>
+        <Txt v="h3" style={{ color: colors.onBrand }}>{tr('Séance guidée')}</Txt>
+        <Txt v="small" style={{ color: colors.onBrand }}>{tr('Séries, charges et repos minuté')}</Txt>
       </View>
-      <Glyph name="next" size={22} color={colors.white} />
+      <Glyph name="next" size={22} color={colors.onBrand} />
     </PressableScale>
     <Pressable accessibilityRole="button" onPress={() => router.push('/programme')} style={st.programme}>
       <Glyph name="calendar" size={18} color={colors.accent} />

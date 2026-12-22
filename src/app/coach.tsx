@@ -181,7 +181,7 @@ export default function Coach() {
           {s.chat.map((m) => (
             <View key={m.id} style={[st.row, m.role === 'user' && { justifyContent: 'flex-end' }]}>
               <View style={[st.bubble, m.role === 'user' ? st.mine : st.theirs]}>
-                <Txt v="body" style={[{ fontSize: 15, lineHeight: 22 }, m.role === 'user' && { color: colors.white }]}>{m.text}</Txt>
+                <Txt v="body" style={[{ fontSize: 15, lineHeight: 22 }, m.role === 'user' && { color: colors.onBrand }]}>{m.text}</Txt>
                 {m.card?.type === 'import' ? (
                   <ImportCard result={m.card.result} pending={pending === m.id} onApply={() => apply((m.card as { result: ImportResult }).result)} onIgnore={() => { setPending(null); say(tr('D\'accord, je n\'en tiens pas compte. Tu peux m\'envoyer une photo plus nette si besoin.')); }} />
                 ) : null}
@@ -232,7 +232,7 @@ export default function Coach() {
             accessibilityLabel={tr('Message au coach')}
           />
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer')} onPress={() => void send(input)} disabled={!input.trim() || !!busy || left <= 0} style={[st.send, (!input.trim() || !!busy || left <= 0) && { opacity: 0.35 }]}>
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>↑</Txt>
+            <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>↑</Txt>
           </Pressable>
         </View>
         {!s.premium && left > 0 && left < FREE_CHAT_PER_DAY ? <Txt v="caption" style={{ textAlign: 'center', marginBottom: 4 }}>{tr('{0} message{1} gratuit{2} restant{3} aujourd’hui', left, left > 1 ? 's' : '', left > 1 ? 's' : '', left > 1 ? 's' : '')}</Txt> : null}

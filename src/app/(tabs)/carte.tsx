@@ -196,7 +196,7 @@ export default function Carte() {
         ) : (
           <View style={st.row} pointerEvents="box-none">
             <Pressable accessibilityRole="button" onPress={() => router.navigate('/(tabs)/sorties')} style={st.listBtn}>
-              <Glyph name="list" size={20} color={colors.white} />
+              <Glyph name="list" size={20} color={colors.onBrand} />
               <Text style={st.listText}>{tr('Voir les sorties')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Me recentrer')} onPress={recenter} style={st.round}>
@@ -238,8 +238,8 @@ function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; on
             Linking.openURL(directionsUrl(place, Platform.OS)).catch(() => undefined);
           }}
         >
-          <Glyph name="navigate" size={18} color={colors.white} />
-          <Text style={[st.actionText, { color: colors.white }]}>{tr('Y aller')}</Text>
+          <Glyph name="navigate" size={18} color={colors.onBrand} />
+          <Text style={[st.actionText, { color: colors.onBrand }]}>{tr('Y aller')}</Text>
         </Pressable>
         {place.website ? (
           <Pressable accessibilityRole="button" style={st.action} onPress={() => Linking.openURL(place.website!).catch(() => undefined)}>
@@ -264,7 +264,7 @@ const st = StyleSheet.create({
   bottom: { position: 'absolute', left: space.lg, right: space.lg, bottom: TAB_BAR_SPACE - 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   listBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 22, minHeight: 52 },
-  listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
   round: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', shadowColor: '#21174A', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
   card: { backgroundColor: colors.surface, borderRadius: 24, padding: space.lg, gap: 6, shadowColor: '#21174A', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },

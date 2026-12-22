@@ -55,7 +55,7 @@ export default function Exercices() {
           return (
             <Pressable key={k ?? 'tous'} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setMuscle(k); }} style={[st.chip, glassHost, on && st.chipOn]}>
               {on ? null : <GlassBg />}
-              <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{k ? MUSCLES[k] : tr('Tous')}</Txt>
+              <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{k ? MUSCLES[k] : tr('Tous')}</Txt>
             </Pressable>
           );
         })}
@@ -64,7 +64,7 @@ export default function Exercices() {
       <View style={st.countRow}>
         <Txt v="small">{list.length} exercice{list.length > 1 ? 's' : ''}</Txt>
         <Pressable accessibilityRole="switch" accessibilityState={{ checked: mine }} onPress={() => setMine(!mine)} style={st.mine} hitSlop={8}>
-          <View style={[st.box, mine && { backgroundColor: colors.dark, borderColor: colors.dark }]}>{mine ? <Glyph name="check" size={12} color={colors.white} strokeWidth={3} /> : null}</View>
+          <View style={[st.box, mine && { backgroundColor: colors.dark, borderColor: colors.accent }]}>{mine ? <Glyph name="check" size={12} color={colors.onBrand} strokeWidth={3} /> : null}</View>
           <Txt v="label" style={{ fontFamily: fonts.semibold }}>{tr('Mon matériel')}</Txt>
         </Pressable>
       </View>

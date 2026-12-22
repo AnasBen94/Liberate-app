@@ -41,7 +41,7 @@ export function CoachButton({ size = 56, style }: { size?: number; style?: Style
     >
       <Glass interactive radius={size / 2} tail={size * 0.14} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={size * 0.64} height={size * 0.64} viewBox="-205 -205 410 410">
-          <Path d={BUTTERFLY} fill={isDark ? colors.white : colors.brand} fillRule="evenodd" />
+          <Path d={BUTTERFLY} fill={isDark ? colors.white : '#8B62EE'} fillRule="evenodd" />
         </Svg>
       </Glass>
     </Pressable>

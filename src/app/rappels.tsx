@@ -295,7 +295,7 @@ function Note({ icon, text }: { icon: GlyphName; text: string }) {
 function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[st2.chip, on && st2.chipOn]}>
-      <Text style={[st2.chipText, on && { color: colors.white }]}>{label}</Text>
+      <Text style={[st2.chipText, on && { color: colors.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }

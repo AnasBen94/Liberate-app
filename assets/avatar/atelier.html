@@ -82,7 +82,7 @@ const conf=[
 ['Cheveux','Coiffure',13,1],['Cheveux','Couleur',hairs],['Pilosité','Barbe',6,1],['Pilosité','Couleur de barbe',hairs],['Pilosité','Moustache',6,1],['Pilosité','Couleur de moustache',hairs],['Pilosité','Favoris',6,1],
 ['Expressions','Humeur','Repos|Rire|Surprise|Tristesse|Colère|Clin d’œil|Langue|Réflexion|Fatigue|Étonnement|Malice|Bisou|Ange'],
 ['Accessoires','Lunettes',12,1],['Accessoires','Cache-œil',6,1],['Accessoires','Boucles',6,1],['Accessoires','Puces',6,1],['Accessoires','Métal',metal],['Accessoires','Bandeau',6,1],['Accessoires','Chapeau',6,1],['Tenues','Vêtement',6,1]]
-const init=[4,0,1,0,1,1,2,0,0,0,3,1,1,0,0,0,0,1,0,0,1,1,0,0,13,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0]
+const init=[4,0,1,0,1,1,2,0,0,0,3,1,1,0,0,0,0,1,0,0,1,1,0,0,8,1,0,1,0,1,0,0,0,0,0,0,0,0,0,2]
 const canvas=(w=512,h=w)=>{let a=document.createElement('canvas');a.width=w;a.height=h;return a},ctx=a=>a.getContext('2d'),rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),shade=(s,k)=>'rgb('+rgb(s).map(v=>Math.round(k>0?v+(255-v)*k:v*(1+k))).join(',')+')'
 const imgs=[]
 // Centroids in the original 512 px render
@@ -610,7 +610,11 @@ Promise.all([Promise.all(Object.entries(fournis).map(async([i,src])=>[i,await im
  document.getElementById('liberateUse').onclick=function(){
   try{if(typeof previewBase!=='undefined'&&previewBase){toggleCompare(false);showCurrent()}
    const out=document.createElement('canvas');out.width=out.height=512
-   const c=out.getContext('2d');c.fillStyle=window.liberateBg;c.fillRect(0,0,512,512);c.drawImage(document.getElementById('view'),0,0,512,512)
+   const c=out.getContext('2d');c.fillStyle=window.liberateBg;c.fillRect(0,0,512,512)
+   // Même mise en scène que les avatars 3D prêts à choisir : lumière en haut, ombre douce, cadrage du buste (CROP dans portraits.py)
+   const h=c.createRadialGradient(256,174,0,256,174,480);h.addColorStop(0,'rgba(255,255,255,.58)');h.addColorStop(.3,'rgba(255,255,255,.3)');h.addColorStop(.66,'rgba(255,255,255,0)');h.addColorStop(.67,'rgba(33,23,74,0)');h.addColorStop(1,'rgba(33,23,74,.22)')
+   c.fillStyle=h;c.fillRect(0,0,512,512);c.shadowColor='rgba(33,23,74,.34)';c.shadowBlur=28;c.shadowOffsetY=8
+   c.imageSmoothingQuality='high';c.drawImage(document.getElementById('view'),26,8,460,460,0,0,512,512)
    post({type:'avatar',jpeg:out.toDataURL('image/jpeg',0.9),settings:settings()})
   }catch(e){post({type:'error',message:String(e)})}
  }

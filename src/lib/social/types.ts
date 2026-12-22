@@ -1,5 +1,6 @@
 import type { Duo, DuoQuestId, DuoWord } from '@/lib/duo';
 import type { Memoji, PicMode } from '@/lib/memoji';
+import type { PortraitId } from '@/lib/portraits';
 
 /** Amis, discussions et moment photo du jour. */
 
@@ -14,6 +15,8 @@ export interface Friend {
   /** Ce qu'il a choisi d'afficher (avatar, photo, initiale) et son avatar. */
   picMode?: PicMode | null;
   memoji?: Memoji | null;
+  /** Avatar 3D prêt à choisir. */
+  portrait?: PortraitId | null;
   /** Image de son avatar de l'Atelier (chemin dans le stockage). */
   avatarPath?: string | null;
   /** Ami fictif de l'aperçu (mode démo, sans serveur). */

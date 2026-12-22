@@ -6,7 +6,7 @@ import { currentWeek } from '@/lib/streaks';
 import { colors, fonts, isDark } from '@/theme';
 
 // En sombre, plus la case est claire et vive, plus la journée a été remplie.
-const DOT = isDark ? ['#40356B', '#6A4DB8', '#9A66F0', '#C39BFF'] : ['#E8E3F5', '#D3BEF8', '#B48CF3', '#8C54EB'];
+const DOT = isDark ? ['#40356B', '#6A4DB8', '#9A66F0', '#C39BFF'] : ['#E8E3F5', '#D3C4FA', '#BBA3FB', '#9470F5'];
 
 /** La semaine du lundi au dimanche : une flamme pour chaque jour actif. */
 export function WeekFlames({ active }: { active: (day: string) => boolean }) {
@@ -18,8 +18,8 @@ export function WeekFlames({ active }: { active: (day: string) => boolean }) {
         return (
           <View key={d.day} style={st.col}>
             <Txt v="caption" style={[{ color: colors.ink }, d.isToday && { fontFamily: fonts.semibold }]}>{d.label}</Txt>
-            <View style={[st.circle, on ? st.on : st.off, d.isToday && !on && { borderColor: colors.brand }]}>
-              {on ? <Glyph name="flame" size={18} color={colors.white} /> : <Txt v="label" style={{ color: d.isFuture ? colors.muted : colors.ink }}>{d.date}</Txt>}
+            <View style={[st.circle, on ? st.on : st.off, d.isToday && !on && { borderColor: colors.accent }]}>
+              {on ? <Glyph name="flame" size={18} color={colors.onBrand} /> : <Txt v="label" style={{ color: d.isFuture ? colors.muted : colors.ink }}>{d.date}</Txt>}
             </View>
           </View>
         );

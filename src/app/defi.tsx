@@ -92,7 +92,7 @@ export default function Defi() {
                 const v = Object.entries(detox.days).find(([d]) => detoxDay(detox, d) === i + 1)?.[1];
                 return (
                   <View key={i} style={[st.dot, i + 1 === day && st.dotToday, v === true && st.dotOn]}>
-                    {v === true ? <Glyph name="check" size={16} color={colors.white} strokeWidth={3} /> : <Text style={st.dotText}>{i + 1}</Text>}
+                    {v === true ? <Glyph name="check" size={16} color={colors.onBrand} strokeWidth={3} /> : <Text style={st.dotText}>{i + 1}</Text>}
                   </View>
                 );
               })}
@@ -134,9 +134,9 @@ function Step({ n, title, text }: { n: number; title: string; text: string }) {
 function Stat({ label, value, main }: { label: string; value: string; main?: boolean }) {
   return (
     <View style={[st.stat, main && { backgroundColor: colors.dark }]}>
-      <Text style={[st.text, main && { color: colors.white }]}>{label}</Text>
-      <Text style={[st.statValue, main && { color: colors.white }]}>{value}</Text>
-      <Text style={[st.text, main && { color: colors.white }]}>{tr('par jour')}</Text>
+      <Text style={[st.text, main && { color: colors.onBrand }]}>{label}</Text>
+      <Text style={[st.statValue, main && { color: colors.onBrand }]}>{value}</Text>
+      <Text style={[st.text, main && { color: colors.onBrand }]}>{tr('par jour')}</Text>
     </View>
   );
 }
@@ -144,7 +144,7 @@ function Stat({ label, value, main }: { label: string; value: string; main?: boo
 function Pick({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[st.pick, on && { backgroundColor: colors.dark }]}>
-      <Text style={[st.pickText, on && { color: colors.white }]}>{label}</Text>
+      <Text style={[st.pickText, on && { color: colors.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -161,14 +161,14 @@ const st = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: 28, padding: 18, gap: 16 },
   step: { flexDirection: 'row', gap: 12 },
   num: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  numText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
+  numText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.onBrand },
   row: { flexDirection: 'row', gap: 12 },
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 28, padding: 18 },
   statValue: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 38, color: colors.ink },
   dots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, columnGap: 6 },
   dot: { width: '12%', aspectRatio: 1, borderRadius: 999, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   dotToday: { borderWidth: 2, borderColor: colors.accent },
-  dotOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  dotOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   dotText: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
   pick: { flex: 1, minHeight: 52, borderRadius: 999, backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center' },
   pickText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },

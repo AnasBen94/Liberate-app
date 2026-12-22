@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } 
 import { ProfilePic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { Glass } from '@/components/glass';
+import { FRIEND_FACE } from '@/lib/irl';
 
 import { colors } from '@/theme';
 import { bouncy } from '@/theme/motion';
@@ -14,7 +15,7 @@ export function Avatars({ names, size = 26, ring = colors.white }: { names: stri
   return (
     <View style={{ flexDirection: 'row' }} accessibilityLabel={names.join(', ')}>
       {names.slice(0, 4).map((n, k) => (
-        <ProfilePic key={n} name={n} size={size} ring={ring} style={{ marginLeft: k ? -8 : 0 }} />
+        <ProfilePic key={n} name={n} mode="avatar" portrait={FRIEND_FACE[n]} size={size} ring={ring} style={{ marginLeft: k ? -8 : 0 }} />
       ))}
     </View>
   );

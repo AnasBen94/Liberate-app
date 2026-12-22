@@ -150,7 +150,7 @@ export default function Guide() {
           {p.points.map((pt) => (
             <View key={pt} style={st.point}>
               <View style={st.check}>
-                <Glyph name="check" size={14} color={colors.white} strokeWidth={2.6} />
+                <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={2.6} />
               </View>
               <Text style={st.pointText}>{pt}</Text>
             </View>
@@ -165,7 +165,7 @@ export default function Guide() {
           return (
             <View key={t.id} style={st.item}>
               <View style={[st.pill, on && st.pillOn]}>
-                <Glyph name={t.icon} size={20} color={on ? colors.white : colors.muted} strokeWidth={on ? 2.2 : 1.9} />
+                <Glyph name={t.icon} size={20} color={on ? colors.onBrand : colors.muted} strokeWidth={on ? 2.2 : 1.9} />
               </View>
               <Text style={[st.label, on && st.labelOn]} numberOfLines={1}>{t.label}</Text>
             </View>
@@ -226,7 +226,7 @@ const st = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10, marginBottom: 8 },
   back: { width: 56, minHeight: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   next: { flex: 1, minHeight: 56, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  nextText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
+  nextText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.onBrand },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent },
 });

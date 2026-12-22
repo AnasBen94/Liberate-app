@@ -1,6 +1,6 @@
 import { tr } from '@/i18n/tr';
 import { DUO_MAX, type Duo } from '@/lib/duo';
-import { DEFAULT_MEMOJI } from '@/lib/memoji';
+import type { PortraitId } from '@/lib/portraits';
 import { localDay } from '@/lib/progression';
 
 import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, Story, TodayMoments } from './types';
@@ -21,9 +21,9 @@ const IMG = {
 };
 
 let friends: Friend[] = [
-  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, picMode: 'avatar', memoji: { ...DEFAULT_MEMOJI, hair: 'long', hairColor: 2, skin: 1, eyes: 'lashes', mouth: 'grin', top: 7 }, demo: true },
-  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, picMode: 'avatar', memoji: { ...DEFAULT_MEMOJI, hair: 'curly', hairColor: 0, skin: 3, beard: 'stubble', top: 3 }, demo: true },
-  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', color: 1, level: 5, demo: true },
+  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, picMode: 'avatar', portrait: 'p06', demo: true },
+  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, picMode: 'avatar', portrait: 'p07', demo: true },
+  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', color: 1, level: 5, picMode: 'avatar', portrait: 'p08', demo: true },
 ];
 
 /** Annuaire fictif pour essayer la recherche. Certains acceptent tout seuls après quelques secondes. */
@@ -35,12 +35,13 @@ const DIRECTORY: { id: string; pseudo: string; prenom: string; accepts?: boolean
   { id: 'demo-samy', pseudo: 'samy_92', prenom: tr('Samy') },
   { id: 'demo-jules', pseudo: 'jules.velo', prenom: tr('Jules') },
 ];
+const DIRECTORY_FACE: Record<string, PortraitId> = { 'demo-sami': 'p15', 'demo-sara': 'p04', 'demo-max': 'p13', 'demo-nora': 'p12', 'demo-samy': 'p09', 'demo-jules': 'p11' };
 const sent = new Set<string>();
 let incoming: FriendRequest[] = [{ id: 'demo-jules', pseudo: 'jules.velo', prenom: tr('Jules'), createdAt: Date.now() - 3 * 3600000 }];
 const profile: SocialProfile = { pseudo: null, discoverable: null, minor: false };
 const makeFriend = (id: string) => {
   const d = DIRECTORY.find((x) => x.id === id);
-  if (d && !friends.some((f) => f.id === id)) friends = [...friends, { id, prenom: d.prenom, pseudo: d.pseudo, demo: true }];
+  if (d && !friends.some((f) => f.id === id)) friends = [...friends, { id, prenom: d.prenom, pseudo: d.pseudo, picMode: 'avatar', portrait: DIRECTORY_FACE[id] ?? null, demo: true }];
   sent.delete(id);
   incoming = incoming.filter((r) => r.id !== id);
 };
