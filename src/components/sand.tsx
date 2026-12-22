@@ -18,6 +18,7 @@ export function Chip({
   count,
   icon,
   iconColor = colors.ink,
+  art,
   on = false,
   onPress,
   bordered = false,
@@ -26,6 +27,8 @@ export function Chip({
   count?: number;
   icon?: GlyphName;
   iconColor?: string;
+  /** Petit dessin à la place du pictogramme. */
+  art?: ReactNode;
   on?: boolean;
   onPress?: () => void;
   bordered?: boolean;
@@ -41,6 +44,7 @@ export function Chip({
       }}
       style={[st.chip, bordered && !on && st.chipBorder, on && st.chipOn, !label && st.chipIcon]}
     >
+      {art}
       {icon ? <Glyph name={icon} size={19} color={on ? colors.onBrand : iconColor === colors.brand ? colors.accent : iconColor} /> : null}
       {label ? (
         <Text style={[st.chipText, on && { color: colors.onBrand }]}>

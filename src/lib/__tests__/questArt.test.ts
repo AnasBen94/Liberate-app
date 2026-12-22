@@ -2,11 +2,19 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { MOOD_FACES, questArt } from '../questArt';
+import { DOMAIN_ART, GOAL_ART, MOOD_FACES, VOLET_ART, questArt } from '../questArt';
+import { SURVEY_PARTS } from '../survey';
 
 const QUESTS = ['gym', 'meal', 'sleep', 'learn', 'mood', 'family', 'friend', 'couple', 'outing', 'screen'];
 
 describe('dessin de chaque quête', () => {
+  it('chaque domaine, objectif et thème d’inscription a son dessin, et le fichier existe', () => {
+    for (const part of Object.values(SURVEY_PARTS)) for (const v of part.volets) expect(VOLET_ART[v.id], v.id).toBeDefined();
+    for (const a of [...Object.values(DOMAIN_ART), ...Object.values(GOAL_ART), ...Object.values(VOLET_ART)]) {
+      expect(existsSync(new URL(`../../../assets/quetes/${a}.webp`, import.meta.url)), a).toBe(true);
+    }
+  });
+
   it('toutes les quêtes ont un dessin, et le fichier existe', () => {
     for (const id of QUESTS) {
       for (const day of ['2026-12-21', '2026-12-22', '2026-12-23']) {

@@ -14,7 +14,9 @@ import { fmtLife, questMinutes } from '@/lib/life';
 import { localDay } from '@/lib/progression';
 import { questsFor } from '@/lib/quests';
 import { useApp } from '@/store/app';
-import { colors, domainPastel, domains, fonts, space, type DomainId } from '@/theme';
+import { QuestArt } from '@/components/quest-art';
+import { DOMAIN_ART } from '@/lib/questArt';
+import { colors, type DomainId, domainPastel, domains, fonts, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
 const DAY = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -98,6 +100,9 @@ export default function Bilan() {
           <Text style={st.cardTitle}>{tr('Par domaine')}</Text>
           {DOMAINS.map((d) => (
             <View key={d} style={st.barRow} accessibilityLabel={`${domains[d].label} : ${w.byDomain[d]}`}>
+              <View style={[st.barArt, { backgroundColor: domainPastel[d] }]}>
+                <QuestArt id={DOMAIN_ART[d]} height={32} />
+              </View>
               <Text style={st.barLabel}>{domains[d].label}</Text>
               <View style={st.barTrack}>
                 <View style={[st.barFill, { width: `${(w.byDomain[d] / max) * 100}%`, backgroundColor: domainPastel[d] }]} />
@@ -180,7 +185,8 @@ const st = StyleSheet.create({
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
   note: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  barLabel: { width: 64, fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  barArt: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  barLabel: { width: 50, fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   barTrack: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.ringTrack, overflow: 'hidden' },
   barFill: { height: 14, borderRadius: 7 },
   barValue: { width: 24, textAlign: 'right', fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },

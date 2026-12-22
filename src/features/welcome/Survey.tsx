@@ -4,7 +4,9 @@ import Animated from 'react-native-reanimated';
 
 import { Glyph } from '@/components/brand';
 import { PressableScale } from '@/components/motion';
+import { QuestArt } from '@/components/quest-art';
 import { tap, warn } from '@/lib/device';
+import { VOLET_ART } from '@/lib/questArt';
 import { SURVEY_PARTS, partFlow, voletsKey, type SurveyAnswers, type SurveyPart } from '@/lib/survey';
 import { colors, fonts } from '@/theme';
 import { tr } from '@/i18n/tr';
@@ -69,9 +71,7 @@ function VoletPicker({ part, answers, onChange, onStart }: { part: SurveyPart; a
                   onPress={() => toggle(v.id)}
                   style={[st.volet, on && { backgroundColor: v.tint, borderColor: colors.accent }]}
                 >
-                  <View style={[st.voletIcon, { backgroundColor: on ? colors.onBrand : v.tint }]}>
-                    <Glyph name={v.icon} size={22} color={colors.onPastel} />
-                  </View>
+                  <QuestArt id={VOLET_ART[v.id]} height={58} />
                   <Text style={[st.voletText, on && { color: colors.onPastel }]} numberOfLines={2}>{v.label}</Text>
                   <Text style={[st.voletSub, on && { color: colors.onPastelMuted }]}>{tr('{0} question{1}', v.questions.length, v.questions.length > 1 ? 's' : '')}</Text>
                   {on ? (
@@ -209,7 +209,6 @@ const st = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 20, marginHorizontal: -6 },
   cell: { width: '50%', padding: 6 },
   volet: { minHeight: 120, borderRadius: 24, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface, padding: 14 },
-  voletIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   voletText: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink, marginTop: 12 },
   voletSub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted, marginTop: 2 },
   voletCheck: { position: 'absolute', top: 12, end: 12, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
