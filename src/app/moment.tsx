@@ -139,7 +139,7 @@ const st = StyleSheet.create({
   step: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
   body: { padding: space.lg, gap: 14 },
   frame: { width: '100%', aspectRatio: 3 / 4, borderRadius: 28, backgroundColor: colors.dark, overflow: 'hidden', alignSelf: 'center', maxWidth: 460 },
-  frameInner: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12, backgroundColor: 'rgba(30,31,34,0.55)' },
+  frameInner: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12, backgroundColor: 'rgba(33,23,74,0.55)' },
   bigIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   frameTitle: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 30, color: colors.white, textAlign: 'center' },
   frameText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },

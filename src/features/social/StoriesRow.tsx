@@ -71,6 +71,6 @@ const st = StyleSheet.create({
   ringSeen: { borderColor: colors.line },
   ringNone: { borderColor: 'transparent' },
   plus: { position: 'absolute', top: SIZE - 22, right: 0, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.dark, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  quest: { position: 'absolute', top: SIZE - 20, right: 0, width: 22, height: 22, borderRadius: 11, backgroundColor: '#1F9D57', borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  quest: { position: 'absolute', top: SIZE - 20, right: 0, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   name: { marginTop: 6, fontFamily: fonts.regular, fontSize: 12, color: colors.muted, maxWidth: SIZE + 4, textAlign: 'center' },
 });

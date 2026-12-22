@@ -113,8 +113,8 @@ export function reached(def: Pick<TrackerDef, 'mode' | 'target'>, value: number)
 
 export const MOODS = [
   { value: 1, label: tr('Très bas'), color: '#7A7A85' },
-  { value: 2, label: tr('Bas'), color: '#3D7BFF' },
+  { value: 2, label: tr('Bas'), color: '#9470F5' },
   { value: 3, label: tr('Correct'), color: '#A762F5' },
-  { value: 4, label: tr('Bien'), color: '#E83F8A' },
-  { value: 5, label: tr('Super'), color: '#F2B544' },
+  { value: 4, label: tr('Bien'), color: '#E0559F' },
+  { value: 5, label: tr('Super'), color: '#CF5FD2' },
 ] as const;

@@ -83,7 +83,7 @@ export default function EventDetail() {
 
           {/* Lieu */}
           <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Voir le lieu {0}', e.venue)} onPress={() => router.push({ pathname: '/lieu/[id]', params: { id: e.venueId } })} style={st.card}>
-            <MapTile size={56} bg={isDark ? colors.panel : '#F3ECE2'} />
+            <MapTile size={56} bg={isDark ? colors.panel : '#EDE6FA'} />
             <View style={{ flex: 1 }}>
               <Txt v="label" style={{ fontSize: 16 }} numberOfLines={1}>{e.venue}</Txt>
               <Txt v="small" numberOfLines={1}>{CATEGORIES[e.category].label} · {e.area}</Txt>
@@ -133,7 +133,7 @@ const st = StyleSheet.create({
   tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 440 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   square: { width: 52, height: 52, borderRadius: 18, backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
-  posterWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#1E1F22', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
+  posterWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#21174A', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
   title: { textAlign: 'center', marginTop: space.xl, fontFamily: fonts.bold },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 28, padding: 12, paddingRight: 16 },
   iconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },

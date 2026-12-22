@@ -40,12 +40,14 @@ const TINT: Record<Tone, string | undefined> = {
  * Surface en verre liquide.
  * - `tone` : verre clair, sombre (sur image claire) ou violet (actions principales).
  * - `clear` : verre plus transparent, pour les petites pastilles posées sur une image.
+ * - `tail` : rayon du coin en bas à gauche, pour une forme de bulle de discussion.
  * - `interactive` : sur iOS 26, le verre réagit au toucher (il gonfle et s'illumine).
  */
 export function Glass({
   children,
   style,
   radius = 999,
+  tail = radius,
   tone = 'light',
   clear = false,
   interactive = false,
@@ -54,11 +56,13 @@ export function Glass({
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   radius?: number;
+  tail?: number;
   tone?: Tone;
   clear?: boolean;
   interactive?: boolean;
   pointerEvents?: 'box-none' | 'none' | 'auto' | 'box-only';
 }) {
+  const shape: ViewStyle = { borderRadius: radius, borderBottomLeftRadius: tail };
   if (NATIVE_GLASS) {
     return (
       <GlassView
@@ -67,7 +71,7 @@ export function Glass({
         tintColor={TINT[tone]}
         colorScheme={tone === 'light' && !isDark ? 'light' : 'dark'}
         isInteractive={interactive}
-        style={[{ borderRadius: radius, overflow: 'hidden' }, style]}
+        style={[shape, { overflow: 'hidden' }, style]}
       >
         {children}
       </GlassView>
@@ -77,10 +81,10 @@ export function Glass({
   // En sombre, les reflets restent discrets : sinon chaque carte brille comme une lampe.
   const calm = isDark && tone === 'light';
   // Les calques passent sous le contenu (zIndex -1) : sur le web, une icône SVG resterait sinon dessous.
-  const layer = [StyleSheet.absoluteFill, { borderRadius: radius, zIndex: -1 }];
+  const layer = [StyleSheet.absoluteFill, shape, { zIndex: -1 }];
   const inset = 1.5;
   return (
-    <View pointerEvents={pointerEvents} style={[{ borderRadius: radius, overflow: 'hidden', zIndex: 0 }, style]}>
+    <View pointerEvents={pointerEvents} style={[shape, { overflow: 'hidden', zIndex: 0 }, style]}>
       {/* 1. flou fort et saturé de ce qui passe dessous */}
       <BlurView intensity={clear ? 60 : 100} tint={isDark ? 'dark' : 'default'} style={layer} />
       {/* 2. teinte du verre */}
@@ -135,6 +139,7 @@ export function Glass({
             right: inset,
             bottom: inset,
             borderRadius: Math.max(0, radius - inset),
+            borderBottomLeftRadius: Math.max(0, tail - inset),
             borderWidth: 1,
             borderTopColor: dark ? 'rgba(167,98,245,0.45)' : 'rgba(167,98,245,0.28)',
             borderLeftColor: dark ? 'rgba(61,123,255,0.30)' : 'rgba(61,123,255,0.16)',

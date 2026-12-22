@@ -15,7 +15,7 @@ import { STORY_XP, isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, radius, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
-const tierColor = { Commun: '#B98A5A', Rare: colors.accent, Légendaire: '#D99A00' } as const;
+const tierColor = { Commun: '#B07AE0', Rare: colors.accent, Légendaire: '#E0559F' } as const;
 
 /**
  * Récompense après une quête. La première quête du jour célèbre la série (flamme, semaine) ;
