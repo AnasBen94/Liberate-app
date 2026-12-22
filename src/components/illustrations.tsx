@@ -5,26 +5,26 @@ import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withD
 
 import { isDark, pastel } from '@/theme';
 
-/** Dessins à plat du journal, des repas et de l'accueil. Proportions largeur / hauteur indiquées pour réserver la place. */
+/** Scènes à plat du journal, des repas et de l'accueil (voir scripts/avatar-pack/scenes.py). Proportions largeur / hauteur indiquées pour réserver la place. */
 const STATIC = {
-  eau: { src: require('../../assets/plats/eau.webp'), ratio: 416 / 417 },
-  repas: { src: require('../../assets/plats/repas.webp'), ratio: 408 / 360 },
-  sommeil: { src: require('../../assets/plats/lune.webp'), ratio: 384 / 384 },
-  muscle: { src: require('../../assets/plats/sac.webp'), ratio: 390 / 356 },
-  meditation: { src: require('../../assets/plats/zen.webp'), ratio: 400 / 414 },
-  focus: { src: require('../../assets/plats/cible.webp'), ratio: 412 / 429 },
+  eau: { src: require('../../assets/scenes/eau.webp'), ratio: 504 / 418 },
+  repas: { src: require('../../assets/scenes/repas.webp'), ratio: 504 / 405 },
+  sommeil: { src: require('../../assets/scenes/lune.webp'), ratio: 484 / 453 },
+  muscle: { src: require('../../assets/scenes/salle.webp'), ratio: 504 / 466 },
+  meditation: { src: require('../../assets/scenes/zen.webp'), ratio: 531 / 458 },
+  focus: { src: require('../../assets/scenes/cible.webp'), ratio: 504 / 428 },
 } as const;
 
 export type IllusId = keyof typeof STATIC;
 
 /** Fond uni associé à chaque dessin (en-têtes, suivis du journal). */
 export const ILLUS_BG: Record<IllusId, string> = {
-  eau: pastel.mint,
-  repas: pastel.honey,
+  eau: pastel.iris,
+  repas: pastel.lilas,
   sommeil: pastel.lavender,
-  muscle: pastel.mint,
+  muscle: pastel.mauve,
   meditation: pastel.lavender,
-  focus: pastel.coral,
+  focus: pastel.iris,
 };
 
 /** Hauteur d'affichage qui donne à chaque dessin à peu près la même présence visuelle. */
@@ -83,5 +83,5 @@ export function IllusBackdrop({ id, tint, style, children }: { id?: IllusId; tin
 }
 
 const st = StyleSheet.create({
-  halo: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.38)', top: '8%', alignSelf: 'center' },
+  halo: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.38)', top: '8%', alignSelf: 'center' },
 });

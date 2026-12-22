@@ -48,7 +48,7 @@ export function QuestTile({
       {tall && (art || irl) ? (
         <View style={[st.art, irl ? { alignItems: 'flex-end' } : q.id !== 'mood' && { minHeight: 132 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {irl || q.id === 'mood' ? null : <View style={st.halo} />}
-          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : q.id === 'mood' ? <MoodRow size={44} /> : <QuestArt id={art!} height={108} />}
+          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : q.id === 'mood' ? <MoodRow size={44} /> : <QuestArt id={art!} height={114} />}
         </View>
       ) : null}
     </>

@@ -199,8 +199,8 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
         {/* Bandeau violet avec ses formes, puis la feuille blanche qui le recouvre. */}
         {!hideChrome ? (
           <View style={[st.band, { paddingTop: insets.top + space.sm }]}>
-            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.coral, opacity: 0.5 }]} />
-            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.honey, opacity: 0.4 }]} />
+            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.mauve, opacity: 0.5 }]} />
+            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.iris, opacity: 0.4 }]} />
             <View style={st.head}>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={back} style={st.back}>
                 <Glyph name="back" size={20} color={colors.onBrand} />
@@ -289,7 +289,7 @@ function StepBody(props: {
                 <Text style={st.domainName}>{domains[d].label}</Text>
                 <Text style={st.domainHint}>{domains[d].hint}</Text>
                 <View style={st.domainArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <QuestArt id={DOMAIN_ART[d]} height={88} />
+                  <QuestArt id={DOMAIN_ART[d]} height={86} />
                 </View>
               </View>
             ))}
@@ -744,7 +744,7 @@ const st = StyleSheet.create({
   notice: { color: colors.accent, fontFamily: fonts.medium, marginTop: space.md },
   welcome: { alignItems: 'center', paddingTop: 20 },
   domainList: { alignSelf: 'stretch', marginTop: space.xl, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-  domainCard: { width: '48.3%', height: 160, borderRadius: 26, padding: 14, overflow: 'hidden' },
+  domainCard: { width: '48.3%', height: 174, borderRadius: 26, padding: 14, overflow: 'hidden' },
   domainName: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22, color: colors.onPastel },
   domainHint: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 17, color: colors.onPastelMuted, marginTop: 1 },
   domainArt: { position: 'absolute', right: 8, bottom: 6 },

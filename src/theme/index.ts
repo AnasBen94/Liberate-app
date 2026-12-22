@@ -4,11 +4,11 @@ import { tr } from '@/i18n/tr';
 
 import { isDark } from './mode';
 
-// Identité Liberate : Poppins, violet du logo, une couleur par domaine.
+// Identité Liberate : Poppins et violet, rien d'autre. Chaque domaine a sa nuance de violet.
 
 // Style « pastel » : fond blanc (indigo en sombre), cartes lavande très claires ou pastel, très arrondies, actions
-// principales en pilule violet clair à texte foncé, barre d'onglets en verre. Les actions sont violettes ;
-// menthe, corail et miel ne servent qu'aux domaines (cartes, icônes, graphiques), jamais aux boutons. Le rouge est réservé aux erreurs et aux suppressions.
+// principales en pilule violet clair à texte foncé, barre d'onglets en verre. Tout est violet ; le rouge est réservé
+// aux erreurs et aux suppressions.
 const light = {
   /** Fond de tous les écrans. */
   bg: '#FFFFFF',
@@ -90,34 +90,37 @@ export { isDark } from './mode';
 export const palettes = { light, night };
 export const colors = isDark ? night : light;
 
-/** Les quatre couleurs d'Anas, une par domaine. Le texte posé dessus est `onPastel`, en clair comme en sombre. */
+/** Les nuances de violet des grandes surfaces. Le texte posé dessus est `onPastel`, en clair comme en sombre. */
 export const pastel = {
   violet: '#AC8FF2',
-  coral: '#FFA89B',
-  honey: '#FFDC91',
-  mint: '#A4E8CE',
+  /** Tire vers le bleu. */
+  iris: '#BDB2FB',
+  /** Tire vers le rose. */
+  mauve: '#D6BBFA',
+  /** Le plus clair. */
+  lilas: '#E2D5FD',
   /** Violet plus doux, pour les grandes cartes. */
   lavender: '#C9B8FA',
 } as const;
 
 export const domainPastel: Record<'corps' | 'esprit' | 'liens' | 'fun', string> = {
-  corps: pastel.mint,
+  corps: pastel.iris,
   esprit: pastel.violet,
-  liens: pastel.coral,
-  fun: pastel.honey,
+  liens: pastel.mauve,
+  fun: pastel.lilas,
 };
 
 /** Haut des en-têtes de quête : pastel en clair, version profonde du même ton en sombre (texte `ink` dessus). */
-export const domainHero: typeof domainPastel = isDark ? { corps: '#25664F', esprit: '#5545B0', liens: '#94424D', fun: '#7A5B1F' } : domainPastel;
+export const domainHero: typeof domainPastel = isDark ? { corps: '#4C44A8', esprit: '#5D45B4', liens: '#70429F', fun: '#5A4A94' } : domainPastel;
 
 export type DomainId = 'corps' | 'esprit' | 'liens' | 'fun';
 
-/** Couleurs vives des domaines : lisibles sur une carte claire comme sur une carte sombre, et sous une icône blanche. */
+/** Violets vifs des domaines : lisibles sur une carte claire comme sur une carte sombre, et sous une icône blanche. */
 export const domains: Record<DomainId, { label: string; color: string; hint: string }> = {
-  corps: { label: tr('Corps'), color: '#1F9A70', hint: tr('salle, calories, sommeil') },
+  corps: { label: tr('Corps'), color: '#7D6BEF', hint: tr('salle, calories, sommeil') },
   esprit: { label: tr('Esprit'), color: '#9470F5', hint: tr('apprentissage, moral') },
-  liens: { label: tr('Liens'), color: '#DE5F55', hint: tr('famille, amis, couple') },
-  fun: { label: tr('Fun'), color: '#B87F14', hint: tr('sorties, déconnexion') },
+  liens: { label: tr('Liens'), color: '#A866E6', hint: tr('famille, amis, couple') },
+  fun: { label: tr('Fun'), color: '#8A63D2', hint: tr('sorties, déconnexion') },
 };
 
 // Poppins n'a ni cyrillique, ni arabe, ni chinois. Sur téléphone, le système prend le relais tout seul ;

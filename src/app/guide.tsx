@@ -46,7 +46,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'flame',
-    tint: '#A4E8CE',
+    tint: '#BDB2FB',
     title: tr('Fais-la pour de vrai'),
     text: tr('Tu valides une fois la quête faite dans la vraie vie, pas avant.'),
     points: [tr('Tu gagnes des XP et ta série avance'), tr('Parfois, un coffre s\'ouvre avec une surprise'), tr('Défi du jour : 3 quêtes. Un gel peut sauver ta série')],
@@ -62,7 +62,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'amis',
     icon: 'users',
-    tint: '#FFA89B',
+    tint: '#D6BBFA',
     title: tr('Tes amis, dès le début'),
     text: tr('L\'onglet Amis est dans la barre du bas. Ajoute quelqu\'un avec son pseudo ou un code.'),
     points: [tr('Vos discussions privées au même endroit'), tr('Tu acceptes qui tu veux comme ami'), tr('Tu peux bloquer ou signaler à tout moment')],
@@ -70,7 +70,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'amis',
     icon: 'camera',
-    tint: '#FFDC91',
+    tint: '#E2D5FD',
     title: tr('Stories entre amis'),
     text: tr('Après une quête réussie, partage le moment avec tes amis.'),
     points: [tr('Une story de quête rapporte des XP'), tr('Seuls tes amis la voient, pendant 24 h'), tr('Leurs réactions arrivent en message privé')],
@@ -78,7 +78,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'carte',
     icon: 'map',
-    tint: '#A4E8CE',
+    tint: '#BDB2FB',
     title: tr('Explorer autour de toi'),
     text: tr('La carte montre les parcs, terrains de sport, piscines et lieux culturels proches.'),
     points: [tr('Touche un lieu pour l\'itinéraire ou le partager'), tr('« Voir les sorties » pour les événements'), tr('Idéal pour trouver ta prochaine sortie')],
