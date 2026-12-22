@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BadgeGlyph, Glyph, Ring, type GlyphName } from '@/components/brand';
+import { BadgeGlyph, Glyph, Ring } from '@/components/brand';
 import { CoachButton, CoachLogo } from '@/components/coach';
 import { tap } from '@/lib/device';
 import { socialEnabled } from '@/lib/social';
@@ -30,11 +30,13 @@ import type { Quest } from '@/lib/types';
 import { paywallEnabled } from '@/lib/purchases';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
+import { Degrade } from '@/components/degrade';
+import { QuestArt } from '@/components/quest-art';
+import { DOMAIN_ART } from '@/lib/questArt';
+import { colors, type DomainId, domains, fonts, pastel, radius, space } from '@/theme';
 import { tr, locale } from '@/i18n/tr';
 
 const FILTERS: (DomainId | 'tout')[] = ['tout', 'corps', 'esprit', 'liens', 'fun'];
-const DOMAIN_ICON: Record<DomainId, GlyphName> = { corps: 'dumbbell', esprit: 'book', liens: 'heart', fun: 'spark' };
 /** Quêtes montrées d'abord : trop de choix décourage. Le reste est à un toucher. */
 const FIRST = 4;
 
@@ -169,6 +171,7 @@ export default function Today() {
 
           {/* Défi du jour */}
           <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={won ? tr('Défi du jour réussi') : tr('Défi du jour : une petite quête suffit')} onPress={() => router.navigate('/(tabs)/progres')} style={st.challenge}>
+            <Degrade />
             <View style={st.challengeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <View style={st.challengeHalo} />
               <StageArt level={level} size={140} />
@@ -202,7 +205,7 @@ export default function Today() {
                   onPress={() => outing && router.navigate('/(tabs)/sorties')}
                   style={[st.day, on && st.dayOn]}
                 >
-                  <View style={[st.dayDot, { backgroundColor: outing ? '#E0559F' : active ? (on ? colors.onBrand : colors.ink) : 'transparent' }]} />
+                  <View style={[st.dayDot, { backgroundColor: outing ? '#DE5F55' : active ? (on ? colors.onBrand : colors.ink) : 'transparent' }]} />
                   <Text style={[st.dayLabel, on && { color: colors.onBrand }]}>{d.label}</Text>
                   <Text style={[st.dayNum, on && { color: colors.onBrand }]}>{d.date}</Text>
                 </Pressable>
@@ -225,8 +228,7 @@ export default function Today() {
                   on={f === filter}
                   label={f === 'tout' ? tr('Tout') : domains[f].label}
                   count={count}
-                  icon={f === 'tout' ? undefined : DOMAIN_ICON[f]}
-                  iconColor={f === 'tout' ? undefined : domains[f].color}
+                  art={f === 'tout' ? undefined : <QuestArt id={DOMAIN_ART[f]} height={28} />}
                   onPress={() => setFilter(f)}
                 />
               );
@@ -398,7 +400,7 @@ const st = StyleSheet.create({
   col: { flex: 1, gap: 12 },
   card: { marginTop: space.md },
   coach: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: space.xxl, borderRadius: radius.xl, padding: space.lg, backgroundColor: colors.surface },
-  avatarCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radius.xl, padding: 14, marginTop: space.md, backgroundColor: pastel.pink },
+  avatarCard: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radius.xl, padding: 14, marginTop: space.md, backgroundColor: pastel.coral },
   level: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 6 },
   badge: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

@@ -11,12 +11,12 @@ import { colors, fonts } from '@/theme';
 
 /** Couleurs et pictogramme de l'affiche de chaque catégorie de sortie. */
 export const CATEGORY_LOOK: Record<EventCategory, { bg: string; fg: string; accent: string; icon: GlyphName }> = {
-  sport: { bg: '#B79BFF', fg: '#21174A', accent: '#4F2391', icon: 'steps' },
-  culture: { bg: '#A9A6FF', fg: '#1F1B57', accent: '#3A2F9E', icon: 'ticket' },
-  food: { bg: '#F9D3F2', fg: '#5A1650', accent: '#A3348F', icon: 'food' },
-  soiree: { bg: '#9F86F2', fg: '#1D153A', accent: '#2D1258', icon: 'music' },
-  nature: { bg: '#C79BF2', fg: '#2D1258', accent: '#4F2391', icon: 'leaf' },
-  atelier: { bg: '#F2A9E2', fg: '#5A1650', accent: '#8A2A78', icon: 'palette' },
+  sport: { bg: '#A4E8CE', fg: '#14392C', accent: '#17684B', icon: 'steps' },
+  culture: { bg: '#C9B8FA', fg: '#21174A', accent: '#4F2391', icon: 'ticket' },
+  food: { bg: '#FFDC91', fg: '#453008', accent: '#7A5310', icon: 'food' },
+  soiree: { bg: '#AC8FF2', fg: '#1D153A', accent: '#2D1258', icon: 'music' },
+  nature: { bg: '#C5EBA9', fg: '#24400F', accent: '#3C651C', icon: 'leaf' },
+  atelier: { bg: '#FFA89B', fg: '#4F1710', accent: '#8C2E22', icon: 'palette' },
 };
 
 /** Affiche carrée d'une sortie : un fond franc, un pictogramme et deux mots en capitales. */

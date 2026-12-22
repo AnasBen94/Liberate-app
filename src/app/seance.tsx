@@ -343,7 +343,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
           <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold, fontSize: 16 }}>{gymDone ? tr('Terminer') : tr('Valider ma quête Salle')}</Txt>
         </PressableScale>
       </View>
-      <Confetti burst={burst} palette={['#FFFFFF', '#F8B4EE', colors.brandLight, colors.brand]} originY={0.2} />
+      <Confetti burst={burst} palette={['#FFFFFF', '#FFA89B', colors.brandLight, colors.brand]} originY={0.2} />
     </SafeAreaView>
   );
 }

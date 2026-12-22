@@ -26,6 +26,8 @@ import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supa
 import { pullAccount } from '@/lib/sync';
 import type { Genre, GoalId } from '@/lib/types';
 import { useApp } from '@/store/app';
+import { QuestArt } from '@/components/quest-art';
+import { GOAL_ART } from '@/lib/questArt';
 import { colors, domainPastel, fonts } from '@/theme';
 
 import { fmtMinute } from '../notifications/format';
@@ -564,9 +566,7 @@ function Goals({ value, onChange, onNext, notice }: { value: GoalId[]; onChange:
                   onPress={() => toggle(g.id)}
                   style={[st.goal, on && { backgroundColor: domainPastel[g.domain], borderColor: colors.accent }]}
                 >
-                  <View style={[st.goalIcon, { backgroundColor: on ? colors.onBrand : domainPastel[g.domain] }]}>
-                    <Glyph name={g.icon} size={22} color={colors.onPastel} />
-                  </View>
+                  <QuestArt id={GOAL_ART[g.id]} height={58} />
                   <Text style={[st.goalText, on && { color: colors.onPastel }]} numberOfLines={3}>{t(g.label)}</Text>
                   {on ? (
                     <Animated.View entering={selectEnter} style={st.goalCheck}>

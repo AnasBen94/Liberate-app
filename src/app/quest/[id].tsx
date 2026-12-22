@@ -237,7 +237,7 @@ export default function QuestDetail() {
           <SwipeToConfirm label={tr('Glisse quand c\'est fait')} doneLabel={tr('Quête validée')} done={isDone} onConfirm={confirm} tint={colors.dark} />
         </Glass>
       </Animated.View>
-      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#F8B4EE', '#FFFFFF']} originY={0.7} />
+      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#FFA89B', '#FFFFFF']} originY={0.7} />
     </View>
   );
 }

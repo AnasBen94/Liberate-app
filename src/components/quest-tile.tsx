@@ -46,8 +46,9 @@ export function QuestTile({
       <Text style={[st.title, done && { textDecorationLine: 'line-through' }]} numberOfLines={6}>{title ?? q.title}</Text>
       {showDetail ? <Text style={st.detail} numberOfLines={4}>{q.detail}</Text> : null}
       {tall && (art || irl) ? (
-        <View style={[st.art, irl && { alignItems: 'flex-end' }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : q.id === 'mood' ? <MoodRow size={42} /> : <QuestArt id={art!} height={104} />}
+        <View style={[st.art, irl ? { alignItems: 'flex-end' } : q.id !== 'mood' && { minHeight: 132 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {irl || q.id === 'mood' ? null : <View style={st.halo} />}
+          {irl ? <Poster title={q.title} category={category} size={64} radius={18} /> : q.id === 'mood' ? <MoodRow size={44} /> : <QuestArt id={art!} height={108} />}
         </View>
       ) : null}
     </>
@@ -68,14 +69,14 @@ export function QuestTile({
           {body}
         </PressableScale>
       )}
-      <View style={st.foot}>
+      <View style={[st.foot, preview && { alignItems: 'flex-end' }]}>
         <View style={st.xpPill}>
           <Glyph name="bolt" size={13} color="#6A2FC2" />
           <Text style={st.xpText}>+{q.xp} XP</Text>
         </View>
         {preview ? (
-          <View style={st.check} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Glyph name="check" size={20} color={colors.onPastel} strokeWidth={2.6} />
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {art && !tall ? <QuestArt id={art} height={54} /> : null}
           </View>
         ) : (
           <Pressable
@@ -105,7 +106,9 @@ const st = StyleSheet.create({
   tagText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.onPastel },
   title: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 24, color: colors.onPastel, marginTop: 12, letterSpacing: -0.2 },
   detail: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.onPastelMuted, marginTop: 6 },
-  art: { flex: 1, minHeight: 70, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  art: { flex: 1, minHeight: 70, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  /** Cercle de lumière derrière le dessin : la carte a du relief au lieu d'un grand aplat. */
+  halo: { position: 'absolute', width: 132, height: 132, borderRadius: 66, backgroundColor: 'rgba(255,255,255,0.28)' },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   xpPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   xpText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: '#6A2FC2' },

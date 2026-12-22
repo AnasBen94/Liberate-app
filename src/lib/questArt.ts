@@ -1,3 +1,7 @@
+import type { DomainId } from '@/theme';
+
+import type { GoalId } from './types';
+
 /**
  * Quel dessin de la collection d'Anas pour quelle quête. Quand il y en a plusieurs, ils tournent d'un jour à
  * l'autre : la même quête ne montre pas la même image deux jours de suite, et reste la même toute la journée.
@@ -24,6 +28,39 @@ const FOR: Record<string, QuestArtId[]> = {
   'duo-appel': ['appel'],
   'duo-dehors': ['carte'],
   'duo-sans-tel': ['relax'],
+};
+
+/** Un dessin par domaine : accueil, filtres, bilan. */
+export const DOMAIN_ART: Record<DomainId, QuestArtId> = { corps: 'salle', esprit: 'cible', liens: 'lettre', fun: 'cafe' };
+
+/** Un dessin par objectif : profil et inscription. */
+export const GOAL_ART: Record<GoalId, QuestArtId> = {
+  salle: 'salle',
+  nutri: 'repas',
+  sommeil: 'lune',
+  apprendre: 'cible',
+  moral: 'heureux',
+  famille: 'telephone',
+  amis: 'message',
+  couple: 'lettre',
+  sortir: 'carte',
+  ecran: 'relax',
+};
+
+/** Un dessin par thème du questionnaire d'inscription. */
+export const VOLET_ART: Record<string, QuestArtId> = {
+  sommeil: 'lune',
+  alimentation: 'repas',
+  activite: 'sac',
+  hydratation: 'salle',
+  energie: 'heureux',
+  amis: 'message',
+  famille: 'telephone',
+  couple: 'lettre',
+  sorties: 'cafe',
+  ecran: 'relax',
+  distractions: 'appel',
+  concentration: 'cible',
 };
 
 /** Les trois visages, et la note du journal qui correspond (voir MOODS dans trackers.ts). */
