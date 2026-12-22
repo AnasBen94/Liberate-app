@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CoachLogo, Glyph, Ring } from '@/components/brand';
+import { Glyph, Ring } from '@/components/brand';
+import { CoachLogo } from '@/components/coach';
 import { Confetti } from '@/components/celebrate';
 import { Glass } from '@/components/glass';
 import { IllusBackdrop } from '@/components/illustrations';

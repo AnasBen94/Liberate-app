@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CoachLogo, Glyph, type GlyphName } from '@/components/brand';
+import { Glyph, type GlyphName } from '@/components/brand';
+import { CoachLogo } from '@/components/coach';
 import { PressableScale } from '@/components/motion';
 import { tap } from '@/lib/device';
 import { socialEnabled } from '@/lib/social';
@@ -55,7 +56,7 @@ const ALL_PAGES: Page[] = [
     icon: 'coach',
     tint: '#F1E9FC',
     title: tr('Ton coach'),
-    text: tr('Le bouton violet en haut de l\'accueil ouvre ton coach.'),
+    text: tr('La bulle en verre, en haut de l\'accueil, ouvre ton coach.'),
     points: [tr('Il connaît tes objectifs et ton plan'), tr('Demande-lui une idée de quête ou un conseil'), tr('Il te répond dans la langue de l\'appli')],
   },
   {
