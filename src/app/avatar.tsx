@@ -17,6 +17,7 @@ import { ATELIER_SKIN } from '@/lib/atelierSkin';
 import { success, tap, warn } from '@/lib/device';
 import { colorAt, photoErrorText, scanErrorText } from '@/lib/identity';
 import { ATELIER_MAX } from '@/lib/memoji';
+import { isPortrait, portraitSettings } from '@/lib/portraits';
 import { useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
 
@@ -32,7 +33,8 @@ type Msg = { type: 'ready' } | { type: 'avatar'; jpeg: string; settings: string 
  * dans l'atelier. On peut ensuite tout retoucher. Le selfie n'est gardé ni sur le téléphone ni sur le serveur.
  */
 export default function AvatarAtelier() {
-  const atelier = useApp((s) => s.profile.atelier);
+  // On part de l'avatar affiché : l'avatar 3D choisi, sinon celui déjà fait dans l'Atelier.
+  const atelier = useApp((s) => (isPortrait(s.profile.portrait) ? portraitSettings(s.profile.portrait) : s.profile.atelier));
   const oldImage = useApp((s) => s.profile.avatarImage);
   const color = useApp((s) => s.profile.color);
   const userId = useApp((s) => s.userId);
@@ -126,7 +128,7 @@ export default function AvatarAtelier() {
         return;
       }
       if (oldImage && oldImage !== file.uri) deleteLocalPhoto(oldImage);
-      updateIdentity({ avatarImage: file.uri, avatarPath: res.path ?? null, atelier: settings, picMode: 'avatar' });
+      updateIdentity({ avatarImage: file.uri, avatarPath: res.path ?? null, atelier: settings, portrait: null, picMode: 'avatar' });
       track('avatar_saved', { atelier: true });
       success();
       router.back();
@@ -169,7 +171,7 @@ export default function AvatarAtelier() {
                     onPress={() => (tap(), setPick(i), load(p))}
                     style={[st.num, i === pick && st.numOn]}
                   >
-                    <Text style={[st.numText, i === pick && { color: colors.white }]}>{i + 1}</Text>
+                    <Text style={[st.numText, i === pick && { color: colors.onBrand }]}>{i + 1}</Text>
                   </Pressable>
                 ))
               : null}
@@ -251,8 +253,8 @@ export default function AvatarAtelier() {
               {account ? (
                 <>
                   <Pressable accessibilityRole="button" onPress={() => void scan('camera')} style={st.primary}>
-                    <Glyph name="camera" size={20} color={colors.white} />
-                    <Text style={[st.scanText, { color: colors.white }]}>{tr('D’accord, prendre un selfie')}</Text>
+                    <Glyph name="camera" size={20} color={colors.onBrand} />
+                    <Text style={[st.scanText, { color: colors.onBrand }]}>{tr('D’accord, prendre un selfie')}</Text>
                   </Pressable>
                   <Pressable accessibilityRole="button" onPress={() => void scan('library')} style={st.secondary}>
                     <Glyph name="image" size={20} color={colors.ink} />
@@ -282,7 +284,7 @@ const st = StyleSheet.create({
   found: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: 6 },
   foundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   num: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  numOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  numOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   numText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   again: { minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   againText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },

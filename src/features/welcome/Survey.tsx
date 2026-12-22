@@ -67,16 +67,16 @@ function VoletPicker({ part, answers, onChange, onStart }: { part: SurveyPart; a
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={v.label}
                   onPress={() => toggle(v.id)}
-                  style={[st.volet, on && { backgroundColor: v.tint, borderColor: colors.dark }]}
+                  style={[st.volet, on && { backgroundColor: v.tint, borderColor: colors.accent }]}
                 >
-                  <View style={[st.voletIcon, { backgroundColor: on ? colors.white : v.tint }]}>
+                  <View style={[st.voletIcon, { backgroundColor: on ? colors.onBrand : v.tint }]}>
                     <Glyph name={v.icon} size={22} color={colors.onPastel} />
                   </View>
                   <Text style={[st.voletText, on && { color: colors.onPastel }]} numberOfLines={2}>{v.label}</Text>
                   <Text style={[st.voletSub, on && { color: colors.onPastelMuted }]}>{tr('{0} question{1}', v.questions.length, v.questions.length > 1 ? 's' : '')}</Text>
                   {on ? (
                     <Animated.View entering={selectEnter} style={st.voletCheck}>
-                      <Glyph name="check" size={14} color={colors.white} strokeWidth={3} />
+                      <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={3} />
                     </Animated.View>
                   ) : null}
                 </PressableScale>
@@ -173,7 +173,7 @@ function Question({ part, sub, answers, onChange, onSub, onDone }: { part: Surve
                   <View style={[q.multi ? st.box : st.radio, on && st.markOn]}>
                     {on ? (
                       <Animated.View entering={selectEnter}>
-                        <Glyph name="check" size={14} color={colors.white} strokeWidth={3} />
+                        <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={3} />
                       </Animated.View>
                     ) : null}
                   </View>
@@ -223,11 +223,11 @@ const st = StyleSheet.create({
   help: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted, marginTop: 4 },
   options: { gap: 10, marginTop: 18 },
   option: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 2, borderColor: colors.surface, paddingHorizontal: 18 },
-  optionOn: { borderColor: colors.dark, backgroundColor: colors.brandSoft },
+  optionOn: { borderColor: colors.accent, backgroundColor: colors.brandSoft },
   optionText: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   box: { width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  markOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  markOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   count: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 18 },
   hint: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink, textAlign: 'center', marginBottom: 8 },
 });

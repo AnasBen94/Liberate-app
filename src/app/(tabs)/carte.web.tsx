@@ -113,7 +113,7 @@ export default function Carte() {
 
       <View style={st.bottom} pointerEvents="box-none">
         <Pressable accessibilityRole="button" onPress={() => router.navigate('/(tabs)/sorties')} style={st.listBtn}>
-          <Glyph name="list" size={20} color={colors.white} />
+          <Glyph name="list" size={20} color={colors.onBrand} />
           <Text style={st.listText}>Afficher la liste</Text>
         </Pressable>
       </View>
@@ -165,5 +165,5 @@ const st = StyleSheet.create({
   bottom: { position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_SPACE - 8, alignItems: 'center', gap: 8 },
   note: { alignSelf: 'flex-start', marginLeft: space.xl, marginTop: 8, backgroundColor: MAP.note, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
   listBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 22, minHeight: 52 },
-  listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
 });

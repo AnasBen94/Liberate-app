@@ -95,7 +95,7 @@ export default function EventDetail() {
 
           {/* XP sur place */}
           <View style={[st.card, { backgroundColor: colors.brandSoft }]}>
-            <View style={[st.iconCircle, { backgroundColor: colors.brand }]}><Glyph name="bolt" size={20} color={colors.white} /></View>
+            <View style={[st.iconCircle, { backgroundColor: colors.brand }]}><Glyph name="bolt" size={20} color={colors.onBrand} /></View>
             <View style={{ flex: 1 }}>
               <Txt v="label" style={{ fontSize: 16, fontFamily: fonts.semibold, color: colors.accentInk }}>{tr('Valide sur place')}</Txt>
               <Txt v="small" style={{ color: colors.accentInk }}>{tr('« J’y suis » s’ouvre à  {0} : +{1}  XP, un coffre, et ta série avance.', whenLabel(e.start - 30), IRL_XP)}</Txt>
@@ -118,8 +118,8 @@ export default function EventDetail() {
           }}
           style={[st.join, going && { backgroundColor: colors.brand }]}
         >
-          <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 17 }}>{going ? tr('Dans tes plans') : tr('Je participe')}</Txt>
+          <Glyph name="check" size={20} color={colors.onBrand} strokeWidth={2.6} />
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold, fontSize: 17 }}>{going ? tr('Dans tes plans') : tr('Je participe')}</Txt>
         </PressableScale>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Partager')} onPress={share} style={st.shareBtn}>
           <Glyph name="share" size={22} />

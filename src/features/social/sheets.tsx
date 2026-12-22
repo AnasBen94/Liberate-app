@@ -72,7 +72,7 @@ export function InviteSheet({ api, visible, onClose, onAdded }: { api: SocialApi
             onPress={() => (tap(), setTab(id))}
             style={[st.tab, tab === id && st.tabOn]}
           >
-            <Text style={[st.tabText, tab === id && { color: colors.white }]}>{label}</Text>
+            <Text style={[st.tabText, tab === id && { color: colors.onBrand }]}>{label}</Text>
           </Pressable>
         ))}
       </View>
@@ -365,7 +365,7 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
         }}
         style={[st.whatsapp, !code && { opacity: 0.4 }]}
       >
-        <Glyph name="chat" size={20} color={colors.white} />
+        <Glyph name="chat" size={20} color={colors.onBrand} />
         <Text style={st.addText}>{tr('Envoyer par WhatsApp')}</Text>
       </Pressable>
       <Text style={st.label}>{tr('Le code d’un ami')}</Text>
@@ -500,7 +500,7 @@ const st = StyleSheet.create({
   input: { flex: 1, minWidth: 0, minHeight: 52, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 16, fontFamily: fonts.semibold, fontSize: 20, letterSpacing: 3, color: colors.ink },
   whatsapp: { flexDirection: 'row', gap: 10, minHeight: 52, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
   addBtn: { minHeight: 52, paddingHorizontal: 18, borderRadius: 18, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  addText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  addText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onBrand },
   msg: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
   demo: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
   reason: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface },
@@ -512,12 +512,12 @@ const st = StyleSheet.create({
   tabOn: { backgroundColor: colors.dark },
   tabText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   inputWrap: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 14, borderWidth: 2, borderColor: 'transparent' },
-  inputFocus: { borderColor: colors.brand },
+  inputFocus: { borderColor: colors.accent },
   at: { fontFamily: fonts.semibold, fontSize: 18, color: colors.muted },
   // Sur le web, le contour de focus est porté par le cadre autour du champ.
   pseudoInput: { flex: 1, minWidth: 0, minHeight: 48, fontFamily: fonts.medium, fontSize: 17, color: colors.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
   visRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 14 },
   resultRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 6 },
   smallAction: { minHeight: 40, minWidth: 92, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  smallActionText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
+  smallActionText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.onBrand },
 });

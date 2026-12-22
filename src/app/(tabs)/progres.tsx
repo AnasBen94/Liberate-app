@@ -62,9 +62,9 @@ export default function Progres() {
       <Svg style={StyleSheet.absoluteFill} width="100%" height={420}>
         <Defs>
           <LinearGradient id="progHead" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#7A42DE" />
+            <Stop offset="0" stopColor="#B9A2FF" />
             <Stop offset="0.55" stopColor={colors.brand} />
-            <Stop offset="1" stopColor="#C26BF0" />
+            <Stop offset="1" stopColor="#E0B2FA" />
           </LinearGradient>
         </Defs>
         <Rect width="100%" height={420} fill="url(#progHead)" />
@@ -76,13 +76,13 @@ export default function Progres() {
               <MyPic size={60} ring="rgba(255,255,255,0.5)" badge />
               {showStreaks ? (
                 <View style={st.streakPill} accessibilityLabel={tr('Série de {0} jours', streak)}>
-                  <Glyph name="flame" size={18} color={colors.white} />
-                  <Txt v="h3" style={{ color: colors.white }}>{streak}</Txt>
+                  <Glyph name="flame" size={18} color={colors.onBrand} />
+                  <Txt v="h3" style={{ color: colors.onBrand }}>{streak}</Txt>
                 </View>
               ) : null}
             </View>
-            <Txt v="body" style={{ color: colors.white, marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
-            <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>{showStreaks ? tr('Garde ta série en vie, un jour à la fois.') : tr('Ta vraie vie, un jour à la fois.')}</Txt>
+            <Txt v="body" style={{ color: colors.onBrand, marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
+            <Txt v="title" style={{ color: colors.onBrand, marginTop: 4 }}>{showStreaks ? tr('Garde ta série en vie, un jour à la fois.') : tr('Ta vraie vie, un jour à la fois.')}</Txt>
           </View>
 
           <View style={st.sheet}>
@@ -156,8 +156,8 @@ export default function Progres() {
                   <Txt v="small" style={{ marginTop: 6, color: colors.ink }}>{h.stats.doneDays}/60 jours</Txt>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 10 }}>
-                  <View style={[st.box, h.stats.doneToday && { backgroundColor: colors.brand, borderColor: colors.brand }]}>
-                    {h.stats.doneToday ? <Glyph name="check" size={14} color={colors.white} /> : null}
+                  <View style={[st.box, h.stats.doneToday && { backgroundColor: colors.brand, borderColor: colors.accent }]}>
+                    {h.stats.doneToday ? <Glyph name="check" size={14} color={colors.onBrand} /> : null}
                   </View>
                   <DotGrid values={h.stats.grid.map((v) => (v ? 3 : 0))} cols={7} size={10} gap={4} />
                 </View>
@@ -179,7 +179,7 @@ export default function Progres() {
                 const reached = k + 1 <= level;
                 return (
                   <View key={s} style={st.stage}>
-                    <View style={[st.stageDot, reached && { backgroundColor: colors.brand, borderColor: colors.brand }]} />
+                    <View style={[st.stageDot, reached && { backgroundColor: colors.brand, borderColor: colors.accent }]} />
                     <Txt v="label" style={{ flex: 1, color: reached ? colors.ink : colors.muted, fontFamily: k + 1 === level ? fonts.semibold : fonts.medium }}>{s}</Txt>
                     <Txt v="caption">niv. {k + 1}</Txt>
                   </View>

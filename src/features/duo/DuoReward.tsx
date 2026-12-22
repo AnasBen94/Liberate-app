@@ -57,7 +57,7 @@ export function DuoReward({ duoId }: { duoId: string }) {
             }}
             style={[st.chip, w === word && st.chipOn]}
           >
-            <Text style={[st.chipText, w === word && { color: colors.white }]}>{DUO_WORDS[w]}</Text>
+            <Text style={[st.chipText, w === word && { color: colors.onBrand }]}>{DUO_WORDS[w]}</Text>
           </Pressable>
         ))}
       </View>

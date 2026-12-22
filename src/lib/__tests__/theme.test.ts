@@ -38,7 +38,7 @@ describe('thème clair ou sombre', () => {
       }
       expect(ratio(c.accentInk, c.brandSoft), nom).toBeGreaterThanOrEqual(4.5);
       expect(ratio(c.placeholder, c.surface), nom).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(c.white, c.dark), nom).toBeGreaterThanOrEqual(4.5);
+      for (const fond of [c.dark, c.brand, c.brandLight, c.successFill]) expect(ratio(c.onBrand, fond), nom).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

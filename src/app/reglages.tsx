@@ -115,7 +115,7 @@ export default function Reglages() {
                     }}
                     style={[st.theme, on && st.themeOn]}
                   >
-                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{o.label}</Txt>
+                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{o.label}</Txt>
                   </Pressable>
                 );
               })}

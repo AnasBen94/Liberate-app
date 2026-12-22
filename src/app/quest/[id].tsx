@@ -80,7 +80,7 @@ export default function QuestDetail() {
         <Txt v="h2">{tr('Cette quête n’est plus disponible')}</Txt>
         <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>{tr('Elle a peut-être changé avec la nouvelle journée.')}</Txt>
         <PressableScale onPress={() => router.back()} style={[st.cta, { marginTop: space.xl }]}>
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Retour')}</Txt>
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('Retour')}</Txt>
         </PressableScale>
       </SafeAreaView>
     );
@@ -189,7 +189,7 @@ export default function QuestDetail() {
                 const on = !timer.running && Math.round(timer.total / 60000) === m;
                 return (
                   <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setFinished(false); timer.reset(m * 60); }} style={[st.preset, on && st.presetOn]}>
-                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{m} min</Txt>
+                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{m} min</Txt>
                   </Pressable>
                 );
               })}
@@ -199,7 +199,7 @@ export default function QuestDetail() {
                 <Glyph name="reset" size={20} />
               </Pressable>
               <PressableScale accessibilityRole="button" accessibilityLabel={timer.running ? tr('Pause') : tr('Démarrer')} onPress={() => { setFinished(false); if (timer.running) timer.pause(); else timer.start(); }} style={st.ctrlBig}>
-                <Glyph name={timer.running ? 'pause' : 'play'} size={28} color={colors.white} filled />
+                <Glyph name={timer.running ? 'pause' : 'play'} size={28} color={colors.onBrand} filled />
               </PressableScale>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter 5 minutes')} onPress={() => { tap(); timer.add(300); }} style={st.ctrlSmall}>
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>+5</Txt>
@@ -211,12 +211,12 @@ export default function QuestDetail() {
           {base === 'gym' ? (
             <Animated.View entering={FadeInDown.delay(220).duration(450).reduceMotion(ReduceMotion.System)}>
               <PressableScale accessibilityRole="button" onPress={() => router.replace('/seance')} style={st.seance}>
-                <View style={st.seanceIcon}><Glyph name="dumbbell" size={22} color={colors.white} /></View>
+                <View style={st.seanceIcon}><Glyph name="dumbbell" size={22} color={colors.onBrand} /></View>
                 <View style={{ flex: 1 }}>
-                  <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
-                  <Txt v="small" style={{ color: colors.white }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
+                  <Txt v="h3" style={{ color: colors.onBrand }}>{tr('Séance guidée')}</Txt>
+                  <Txt v="small" style={{ color: colors.onBrand }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
                 </View>
-                <Glyph name="next" size={22} color={colors.white} />
+                <Glyph name="next" size={22} color={colors.onBrand} />
               </PressableScale>
             </Animated.View>
           ) : null}
@@ -256,7 +256,7 @@ const st = StyleSheet.create({
   heroIllus: { alignItems: 'center', justifyContent: 'flex-end', paddingTop: 8, paddingBottom: 4 },
   faces: { flexDirection: 'row', alignSelf: 'stretch', gap: 8, paddingHorizontal: space.lg, paddingVertical: 24 },
   face: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 24, borderWidth: 2, borderColor: 'transparent', backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.55)' },
-  faceOn: { backgroundColor: colors.surface, borderColor: colors.brand },
+  faceOn: { backgroundColor: colors.surface, borderColor: colors.accent },
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

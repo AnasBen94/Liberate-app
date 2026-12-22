@@ -35,10 +35,10 @@ describe('memoji : lecture sûre', () => {
   });
 
   it('lit seulement le format v2 de profiles.avatar (l’ancien avatar est ignoré)', () => {
-    expect(readLook({ hair: 'x', skin: 2 })).toEqual({ mode: null, memoji: null, atelier: null });
-    expect(readLook(storedLook('avatar', DEFAULT_MEMOJI))).toEqual({ mode: 'avatar', memoji: DEFAULT_MEMOJI, atelier: null });
-    expect(readLook({ v: 2, mode: 'hack', memoji: null })).toEqual({ mode: null, memoji: null, atelier: null });
-    expect(lookOf(storedLook('initial', null))).toEqual({ picMode: 'initial', memoji: null });
+    expect(readLook({ hair: 'x', skin: 2 })).toEqual({ mode: null, memoji: null, atelier: null, portrait: null });
+    expect(readLook(storedLook('avatar', DEFAULT_MEMOJI))).toEqual({ mode: 'avatar', memoji: DEFAULT_MEMOJI, atelier: null, portrait: null });
+    expect(readLook({ v: 2, mode: 'hack', memoji: null })).toEqual({ mode: null, memoji: null, atelier: null, portrait: null });
+    expect(lookOf(storedLook('initial', null))).toEqual({ picMode: 'initial', memoji: null, portrait: null });
   });
 });
 
@@ -123,7 +123,7 @@ describe('réglages de l’Atelier dans profiles.avatar', () => {
     expect(readLook(look).atelier).toBe(settings);
     expect(storedLook('avatar', null, 'x'.repeat(ATELIER_MAX + 1)).atelier).toBeUndefined();
     expect(storedLook('photo', null)).toEqual({ v: 2, mode: 'photo', memoji: null });
-    // Les amis ne reçoivent que le mode et l'ancien dessin.
-    expect(lookOf(look)).toEqual({ picMode: 'avatar', memoji: null });
+    // Les amis ne reçoivent que le mode, l'ancien dessin et l'avatar 3D choisi.
+    expect(lookOf(look)).toEqual({ picMode: 'avatar', memoji: null, portrait: null });
   });
 });

@@ -125,7 +125,7 @@ export default function Bilan() {
           {answered == null ? (
             <View style={st.answers}>
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, true)} style={[st.answer, { backgroundColor: colors.dark }]}>
-                <Text style={[st.answerText, { color: colors.white }]}>{tr('Oui')}</Text>
+                <Text style={[st.answerText, { color: colors.onBrand }]}>{tr('Oui')}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => answer(w.week, false)} style={[st.answer, { backgroundColor: colors.surface }]}>
                 <Text style={st.answerText}>{tr('Pas vraiment')}</Text>
@@ -169,7 +169,7 @@ const st = StyleSheet.create({
   dayDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center' },
   dayOn: { backgroundColor: colors.dark },
   dayFrozen: { backgroundColor: colors.brandSoft },
-  dayCount: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
+  dayCount: { fontFamily: fonts.semibold, fontSize: 14, color: colors.onBrand },
   dayLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
   row3: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 4 },

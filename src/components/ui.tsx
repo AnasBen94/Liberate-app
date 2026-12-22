@@ -66,6 +66,7 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const isLink = kind === 'link';
+  const off = !!disabled && !loading && !isLink;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -78,17 +79,20 @@ export function Button({
         kind === 'primary' && { backgroundColor: colors.dark },
         kind === 'secondary' && { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
         kind === 'ink' && { backgroundColor: colors.brand },
-        (disabled || loading) && !isLink && { opacity: 0.4 },
+        // Désactivé : un fond neutre et un texte lisible, plutôt qu'un bouton transparent (illisible en sombre).
+        off && { backgroundColor: colors.field, borderColor: colors.field },
+        loading && !isLink && { opacity: 0.6 },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={kind === 'secondary' ? colors.ink : colors.white} />
+        <ActivityIndicator color={kind === 'secondary' ? colors.ink : colors.onBrand} />
       ) : (
         <Text
           style={[
             s.btnText,
             kind === 'secondary' && { color: colors.ink },
+            off && { color: colors.muted },
             isLink && { color: colors.muted, textDecorationLine: 'underline', fontFamily: fonts.medium, fontSize: 15 },
           ]}
         >
@@ -119,13 +123,13 @@ export function Choice({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[s.choice, selected && { backgroundColor: colors.dark, borderColor: colors.dark }]}
+      style={[s.choice, selected && { backgroundColor: colors.dark, borderColor: colors.accent }]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {color !== colors.brand ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
-        <Text style={[s.choiceText, selected && { color: colors.white }]}>{label}</Text>
+        <Text style={[s.choiceText, selected && { color: colors.onBrand }]}>{label}</Text>
       </View>
-      {hint ? <Text style={[s.choiceHint, selected && { color: colors.white }]}>{hint}</Text> : null}
+      {hint ? <Text style={[s.choiceHint, selected && { color: colors.onBrand }]}>{hint}</Text> : null}
     </PressableScale>
   );
 }
@@ -230,8 +234,8 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
       }}
       style={s.check}
     >
-      <View style={[s.box, checked && { backgroundColor: colors.dark, borderColor: colors.dark }]}>
-        {checked ? <Text style={{ color: colors.white, fontFamily: fonts.bold, fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
+      <View style={[s.box, checked && { backgroundColor: colors.dark, borderColor: colors.accent }]}>
+        {checked ? <Text style={{ color: colors.onBrand, fontFamily: fonts.bold, fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
       </View>
       <Text style={[s.body15, { flex: 1 }]}>{children}</Text>
     </Pressable>
@@ -240,7 +244,7 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
 
 const s = StyleSheet.create({
   btn: { minHeight: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
-  btnText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 17 },
+  btnText: { color: colors.onBrand, fontFamily: fonts.semibold, fontSize: 17 },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: space.md },
   choice: {

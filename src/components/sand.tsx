@@ -41,11 +41,11 @@ export function Chip({
       }}
       style={[st.chip, bordered && !on && st.chipBorder, on && st.chipOn, !label && st.chipIcon]}
     >
-      {icon ? <Glyph name={icon} size={19} color={on ? colors.white : iconColor === colors.brand ? colors.accent : iconColor} /> : null}
+      {icon ? <Glyph name={icon} size={19} color={on ? colors.onBrand : iconColor === colors.brand ? colors.accent : iconColor} /> : null}
       {label ? (
-        <Text style={[st.chipText, on && { color: colors.white }]}>
+        <Text style={[st.chipText, on && { color: colors.onBrand }]}>
           {label}
-          {count !== undefined ? <Text style={{ color: on ? colors.white : colors.muted }}> ({count})</Text> : null}
+          {count !== undefined ? <Text style={{ color: on ? colors.onBrand : colors.muted }}> ({count})</Text> : null}
         </Text>
       ) : null}
     </Pressable>
@@ -94,7 +94,7 @@ export function RoundButton({ icon, label, onPress, dark = false, size = 48 }: {
       }}
       style={[st.round, { width: size, height: size, borderRadius: size / 2 }, dark && { backgroundColor: colors.dark }]}
     >
-      <Glyph name={icon} size={size * 0.44} color={dark ? colors.white : colors.ink} />
+      <Glyph name={icon} size={size * 0.44} color={dark ? colors.onBrand : colors.ink} />
     </Pressable>
   );
 }

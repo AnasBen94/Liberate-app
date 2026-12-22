@@ -232,7 +232,7 @@ interface AppState {
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
   updateProfile: (p: Profile) => void;
   /** Photo, couleur ou titre : sans recalculer le plan ni changer le message du coach. */
-  updateIdentity: (patch: Pick<Partial<Profile>, 'photo' | 'photoPath' | 'color' | 'title' | 'picMode' | 'memoji' | 'avatarImage' | 'avatarPath' | 'atelier'>) => void;
+  updateIdentity: (patch: Pick<Partial<Profile>, 'photo' | 'photoPath' | 'color' | 'title' | 'picMode' | 'memoji' | 'portrait' | 'avatarImage' | 'avatarPath' | 'atelier'>) => void;
   updatePlan: (patch: Partial<Plan>) => void;
   setPaywallResult: (premium: boolean, trialDays: number) => void;
   rollDay: () => void;
@@ -403,7 +403,7 @@ export const useApp = create<AppState>()(
         const profile = { ...get().profile, ...patch };
         set({ profile });
         const { userId, plan } = get();
-        if (userId && plan && ('color' in patch || 'title' in patch || 'picMode' in patch || 'memoji' in patch || 'atelier' in patch)) void pushProfile(userId, profile, plan);
+        if (userId && plan && ('color' in patch || 'title' in patch || 'picMode' in patch || 'memoji' in patch || 'portrait' in patch || 'atelier' in patch)) void pushProfile(userId, profile, plan);
       },
 
       updatePlan: (patch) => {

@@ -78,8 +78,8 @@ export default function Journal() {
                   style={[st.chip, glassHost, on && st.chipOn]}
                 >
                   {on ? null : <GlassBg />}
-                  <Glyph name={iconFor(t)} size={16} color={on ? colors.white : domains[t.domain].color} />
-                  <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{t.label}</Txt>
+                  <Glyph name={iconFor(t)} size={16} color={on ? colors.onBrand : domains[t.domain].color} />
+                  <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{t.label}</Txt>
                 </Pressable>
               );
             })}
@@ -227,8 +227,8 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
           }}
           style={[st.questBtn, { backgroundColor: c }]}
         >
-          <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }} numberOfLines={1}>{tr('Valider « {0} » · +{1} XP', quest.title, quest.xp)}</Txt>
+          <Glyph name="check" size={20} color={colors.onBrand} strokeWidth={2.6} />
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }} numberOfLines={1}>{tr('Valider « {0} » · +{1} XP', quest.title, quest.xp)}</Txt>
         </PressableScale>
       ) : null}
 
@@ -292,7 +292,7 @@ function TargetEdit({ def }: { def: TrackerDef }) {
         <Glyph name="plus" size={16} />
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Terminer')} onPress={() => setOpen(false)} style={[st.tBtn, { backgroundColor: colors.dark }]}>
-        <Glyph name="check" size={16} color={colors.white} />
+        <Glyph name="check" size={16} color={colors.onBrand} />
       </Pressable>
     </View>
   );

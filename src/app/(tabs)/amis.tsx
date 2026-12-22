@@ -152,7 +152,7 @@ export default function Amis() {
           </View>
           {api ? (
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter un ami')} onPress={() => (tap(), setInvite(true))} style={st.addBtn}>
-              <Glyph name="userPlus" size={22} color={colors.white} />
+              <Glyph name="userPlus" size={22} color={colors.onBrand} />
             </Pressable>
           ) : null}
         </View>
@@ -228,18 +228,18 @@ export default function Amis() {
             {today && !today.mine ? (
               <View style={[st.card, { backgroundColor: colors.dark }]}>
                 <View style={st.row}>
-                  <Glyph name="camera" size={22} color={colors.white} />
-                  <Text style={[st.cardTitle, { color: colors.white }]}>{tr('Ton moment du jour')}</Text>
+                  <Glyph name="camera" size={22} color={colors.onBrand} />
+                  <Text style={[st.cardTitle, { color: colors.onBrand }]}>{tr('Ton moment du jour')}</Text>
                 </View>
-                <Text style={[st.text, { color: colors.white }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
+                <Text style={[st.text, { color: colors.onBrand }]}>{tr('Une photo de ce que tu fais, un selfie, pas de filtre. Tu verras ceux de tes amis après avoir posté le tien.')}</Text>
                 {today.postedCount > 0 ? (
                   <View style={st.locked} accessibilityLabel={tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}>
                     {Array.from({ length: Math.min(3, today.postedCount) }, (_, i) => (
                       <View key={i} style={[st.blurTile, { transform: [{ rotate: `${(i - 1) * 6}deg` }] }]}>
-                        <Glyph name="lock" size={18} color={colors.white} />
+                        <Glyph name="lock" size={18} color={colors.onBrand} />
                       </View>
                     ))}
-                    <Text style={[st.meta, { color: colors.white, flex: 1 }]}>{tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
+                    <Text style={[st.meta, { color: colors.onBrand, flex: 1 }]}>{tr('{0} ami{1} déjà posté', today.postedCount, today.postedCount > 1 ? tr('s ont') : ' a')}</Text>
                   </View>
                 ) : null}
                 <Pressable accessibilityRole="button" onPress={() => router.push('/moment')} style={[st.primary, { backgroundColor: colors.white }]}>
@@ -344,7 +344,7 @@ const st = StyleSheet.create({
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   primary: { minHeight: 52, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
   demoBanner: { backgroundColor: colors.brandSoft, borderRadius: 16, padding: 12 },
   demoText: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.accent },
   locked: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -370,6 +370,6 @@ const st = StyleSheet.create({
   unread: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.brand },
   requestRow: { gap: 10, paddingVertical: 4 },
   answer: { flex: 1, minHeight: 44, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  answerText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  answerText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onBrand },
   note: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.muted, textAlign: 'center' },
 });
