@@ -62,7 +62,7 @@ export default function Progres() {
       <Svg style={StyleSheet.absoluteFill} width="100%" height={420}>
         <Defs>
           <LinearGradient id="progHead" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#5B22B8" />
+            <Stop offset="0" stopColor="#7A42DE" />
             <Stop offset="0.55" stopColor={colors.brand} />
             <Stop offset="1" stopColor="#C26BF0" />
           </LinearGradient>
@@ -81,7 +81,7 @@ export default function Progres() {
                 </View>
               ) : null}
             </View>
-            <Txt v="body" style={{ color: 'rgba(255,255,255,0.85)', marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
+            <Txt v="body" style={{ color: colors.white, marginTop: space.xl }}>{greeting()} {profile.prenom}</Txt>
             <Txt v="title" style={{ color: colors.white, marginTop: 4 }}>{showStreaks ? tr('Garde ta série en vie, un jour à la fois.') : tr('Ta vraie vie, un jour à la fois.')}</Txt>
           </View>
 

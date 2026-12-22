@@ -333,7 +333,7 @@ export function GymPanel() {
       </View>
       <View style={{ flex: 1 }}>
         <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
-        <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>{tr('Séries, charges et repos minuté')}</Txt>
+        <Txt v="small" style={{ color: colors.white }}>{tr('Séries, charges et repos minuté')}</Txt>
       </View>
       <Glyph name="next" size={22} color={colors.white} />
     </PressableScale>

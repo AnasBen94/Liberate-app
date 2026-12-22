@@ -97,7 +97,7 @@ export default function Connexions() {
               <Glyph name="link" size={26} color={colors.white} />
             </View>
             <Txt v="h3" style={{ color: colors.white, marginTop: space.sm }}>{tr('{0} lien{1} actif{2} sur 4', count, count > 1 ? 's' : '', count > 1 ? 's' : '')}</Txt>
-            <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center', marginTop: 2 }}>{tr('Relie Liberate à ton téléphone : moins de saisie, des séances au bon moment. Rien ne s’active sans toi.')}</Txt>
+            <Txt v="small" style={{ color: colors.white, textAlign: 'center', marginTop: 2 }}>{tr('Relie Liberate à ton téléphone : moins de saisie, des séances au bon moment. Rien ne s’active sans toi.')}</Txt>
           </View>
         </Appear>
 

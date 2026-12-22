@@ -137,7 +137,7 @@ export default function Sorties() {
                 return (
                   <View key={pl.id} style={st.planCard}>
                     <View style={st.planDate}>
-                      <Txt v="caption" style={{ color: 'rgba(255,255,255,0.75)' }}>{dayLabel(pl.day)}</Txt>
+                      <Txt v="caption" style={{ color: colors.white }}>{dayLabel(pl.day)}</Txt>
                       <Txt v="h3" style={{ color: colors.white }}>{whenLabel(pl.time)}</Txt>
                     </View>
                     <View style={{ flex: 1 }}>

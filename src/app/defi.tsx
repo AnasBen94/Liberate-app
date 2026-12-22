@@ -134,9 +134,9 @@ function Step({ n, title, text }: { n: number; title: string; text: string }) {
 function Stat({ label, value, main }: { label: string; value: string; main?: boolean }) {
   return (
     <View style={[st.stat, main && { backgroundColor: colors.dark }]}>
-      <Text style={[st.text, main && { color: 'rgba(255,255,255,0.85)' }]}>{label}</Text>
+      <Text style={[st.text, main && { color: colors.white }]}>{label}</Text>
       <Text style={[st.statValue, main && { color: colors.white }]}>{value}</Text>
-      <Text style={[st.text, main && { color: 'rgba(255,255,255,0.85)' }]}>{tr('par jour')}</Text>
+      <Text style={[st.text, main && { color: colors.white }]}>{tr('par jour')}</Text>
     </View>
   );
 }

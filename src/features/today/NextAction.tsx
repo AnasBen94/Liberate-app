@@ -7,7 +7,7 @@ import { questTitle } from '@/features/welcome/content';
 import { useI18n } from '@/i18n/useI18n';
 import { tap } from '@/lib/device';
 import type { Quest } from '@/lib/types';
-import { colors, domains, fonts } from '@/theme';
+import { colors, domainPastel, domains, fonts } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /**
@@ -32,7 +32,7 @@ export function NextAction({ quests, done }: { quests: Quest[]; done: string[] }
       </View>
       <Text style={st.title} accessibilityRole="header">{questTitle(q, lang)}</Text>
       <View style={st.domain}>
-        <View style={[st.dot, { backgroundColor: d.color }]} />
+        <View style={[st.dot, { backgroundColor: domainPastel[q.domain] }]} />
         <Text style={st.domainText}>{d.label}</Text>
       </View>
       <View style={st.row}>
@@ -69,13 +69,13 @@ export function NextAction({ quests, done }: { quests: Quest[]; done: string[] }
 const st = StyleSheet.create({
   card: { backgroundColor: colors.dark, borderRadius: 28, padding: 20, marginTop: 18, gap: 12 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  kicker: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: '#D9CEFF' },
-  xp: { backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  kicker: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.white },
+  xp: { backgroundColor: 'rgba(33,23,74,0.2)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   xpText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.white },
   title: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.white },
   domain: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  domainText: { fontFamily: fonts.medium, fontSize: 13, color: '#DAD6E8' },
+  domainText: { fontFamily: fonts.medium, fontSize: 13, color: colors.white },
   row: { flexDirection: 'row', gap: 10, marginTop: 2 },
   go: { flex: 1, minHeight: 52, borderRadius: 999, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   goText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onPastel },

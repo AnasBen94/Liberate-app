@@ -54,7 +54,7 @@ export const STAGE_RING: Record<Stage, string> = {
   egg: '#D9D6E8',
   caterpillar: '#B07AE0',
   cocoon: '#CF5FD2',
-  butterfly: '#7C39D6',
+  butterfly: '#8C54EB',
   legend: '#D99A00',
 };
 

@@ -304,7 +304,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
           </IllusBackdrop>
         </Animated.View>
         <Txt v="display" style={{ color: colors.white, textAlign: 'center', marginTop: space.lg }}>{tr('Séance terminée')}</Txt>
-        <Txt v="body" style={{ color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginTop: 4 }}>{tr('Bien joué. Tes charges sont gardées pour la prochaine fois.')}</Txt>
+        <Txt v="body" style={{ color: colors.white, textAlign: 'center', marginTop: 4 }}>{tr('Bien joué. Tes charges sont gardées pour la prochaine fois.')}</Txt>
         <View style={st.sumStats}>
           {[
             [`${minutes} min`, 'Durée'],
@@ -313,7 +313,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
           ].map(([v, k], i) => (
             <Animated.View key={k} entering={FadeInDown.delay(200 + i * 90).duration(450).reduceMotion(ReduceMotion.System)} style={st.sumStat}>
               <Txt v="h2" style={{ color: colors.white }}>{v}</Txt>
-              <Txt v="caption" style={{ color: 'rgba(255,255,255,0.65)' }}>{k}</Txt>
+              <Txt v="caption" style={{ color: colors.white }}>{k}</Txt>
             </Animated.View>
           ))}
         </View>
@@ -332,7 +332,7 @@ function Summary({ log, minutes, burst, gymDone, onValidate, healthSaved }: { lo
             return (
               <View key={name} style={st.sumRow}>
                 <Txt v="label" style={{ color: colors.white, flex: 1 }}>{name}</Txt>
-                <Txt v="label" style={{ color: 'rgba(255,255,255,0.7)' }}>{tr('{0} × {1}', s.length, best ? `${fmtNumber(best)} kg` : `${s[0].reps}`)}</Txt>
+                <Txt v="label" style={{ color: colors.white }}>{tr('{0} × {1}', s.length, best ? `${fmtNumber(best)} kg` : `${s[0].reps}`)}</Txt>
               </View>
             );
           })}
