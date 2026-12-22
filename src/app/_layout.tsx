@@ -72,6 +72,8 @@ export default function RootLayout() {
           <Stack.Screen name="reglages" />
           <Stack.Screen name="rappels" />
           <Stack.Screen name="bilan" />
+          <Stack.Screen name="duo" />
+          <Stack.Screen name="defi" />
           <Stack.Screen name="moment" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="story/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="story-new" options={{ presentation: 'modal' }} />

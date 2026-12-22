@@ -3,8 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Switch } from '@/components/settings';
 import { Button, Choice, ChoiceGroup, Field, Stepper, Txt } from '@/components/ui';
-import { FRIENDS, dayLabel, getEvents, whenLabel, type IrlEvent } from '@/lib/irl';
+import { track } from '@/lib/analytics';
+import { shareOnWhatsApp } from '@/lib/whatsapp';
+import { FRIENDS, NO_PHONE_IDEAS, dayLabel, fullDay, getEvents, whenLabel, type IrlEvent } from '@/lib/irl';
 import { localDay } from '@/lib/progression';
 import { useApp } from '@/store/app';
 import { colors, space } from '@/theme';
@@ -19,11 +22,13 @@ const nextDays = (n: number) =>
 
 /** Créer un plan IRL : quoi, où, quand, avec qui. Depuis un événement, tout est pré-rempli. */
 export default function NewPlan() {
-  const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+  const { eventId, idea: ideaId } = useLocalSearchParams<{ eventId?: string; idea?: string }>();
+  const idea = NO_PHONE_IDEAS.find((i) => i.id === ideaId);
   const addIrlPlan = useApp((s) => s.addIrlPlan);
   const [event, setEvent] = useState<IrlEvent | null>(null);
-  const [title, setTitle] = useState('');
-  const [venue, setVenue] = useState('');
+  const [title, setTitle] = useState<string>(idea?.title ?? '');
+  const [venue, setVenue] = useState<string>(idea?.venue ?? '');
+  const [noPhone, setNoPhone] = useState(!!idea);
   const [day, setDay] = useState(localDay());
   const [time, setTime] = useState(19 * 60);
   const [friends, setFriends] = useState<string[]>([]);
@@ -46,8 +51,18 @@ export default function NewPlan() {
   const ok = title.trim().length > 1 && venue.trim().length > 1;
 
   const save = () => {
-    addIrlPlan({ title: title.trim(), venue: venue.trim(), day, time, friends, eventId: event?.id });
+    addIrlPlan({ title: title.trim(), venue: venue.trim(), day, time, friends, eventId: event?.id, noPhone: noPhone || undefined });
     router.back();
+  };
+
+  // L'invitation part par WhatsApp : pas besoin que l'ami ait Liberate.
+  const saveAndShare = () => {
+    const text = noPhone
+      ? tr('« {0} », {1} à {2}. Lieu : {3}. On range les téléphones. Tu viens ?', title.trim(), fullDay(day), whenLabel(time), venue.trim())
+      : tr('« {0} », {1} à {2}. Lieu : {3}. Tu viens ?', title.trim(), fullDay(day), whenLabel(time), venue.trim());
+    track('invite_shared', { by: 'whatsapp', what: 'plan' });
+    save();
+    void shareOnWhatsApp(text);
   };
 
   return (
@@ -68,6 +83,14 @@ export default function NewPlan() {
             <Stepper label={tr('Heure')} value={time} display={whenLabel(time)} min={6 * 60} max={23 * 60 + 30} step={30} onChange={setTime} />
           </View>
 
+          <View style={st.noPhone}>
+            <View style={{ flex: 1 }}>
+              <Txt v="label">{tr('Sans téléphone')}</Txt>
+              <Txt v="small">{tr('On les range en arrivant, et on profite.')}</Txt>
+            </View>
+            <Switch on={noPhone} label={tr('Sans téléphone')} onPress={() => setNoPhone((v) => !v)} />
+          </View>
+
           <Txt v="label" style={{ marginTop: space.lg }}>{tr('Avec qui')}</Txt>
           <ChoiceGroup>
             {FRIENDS.map((f) => (
@@ -78,6 +101,7 @@ export default function NewPlan() {
         </ScrollView>
         <View style={st.foot}>
           <Button label={friends.length ? tr('Envoyer l\'invitation à {0} ami{1}', friends.length, friends.length > 1 ? 's' : '') : tr('Créer le plan')} onPress={save} disabled={!ok} />
+          <Button kind="secondary" label={tr('Créer et inviter par WhatsApp')} onPress={saveAndShare} disabled={!ok} style={{ marginTop: space.sm }} />
           <Button kind="link" label={tr('Annuler')} onPress={() => router.back()} />
         </View>
       </KeyboardAvoidingView>
@@ -88,5 +112,6 @@ export default function NewPlan() {
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { padding: space.xl },
+  noPhone: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.lg, backgroundColor: colors.surface, borderRadius: 22, padding: 16 },
   foot: { paddingHorizontal: space.xl, paddingBottom: space.sm },
 });

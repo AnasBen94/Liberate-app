@@ -37,6 +37,7 @@ const QUEST_GOAL: Record<string, GoalId> = {
 /** Domaine d'une quête d'après son identifiant (les sorties « irl » comptent dans Fun). */
 export function questDomain(id: string): DomainId | null {
   if (id === 'irl' || id.startsWith('irl-')) return 'fun';
+  if (id.startsWith('duo-')) return 'liens';
   const g = QUEST_GOAL[id];
   return GOAL_CONTENT.find((x) => x.id === g)?.domain ?? null;
 }
