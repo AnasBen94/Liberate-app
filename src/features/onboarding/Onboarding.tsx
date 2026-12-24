@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -19,7 +19,9 @@ import { questsFor, welcomeCoach } from '@/lib/quests';
 import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supabase';
 import type { GoalId, Plan, Profile } from '@/lib/types';
 import { useApp } from '@/store/app';
-import { colors, domains, fonts, pastel, radius, space, type DomainId } from '@/theme';
+import { QuestArt } from '@/components/quest-art';
+import { DOMAIN_ART } from '@/lib/questArt';
+import { colors, type DomainId, domainPastel, domains, fonts, pastel, radius, space } from '@/theme';
 import { slideIn } from '@/theme/motion';
 
 import {
@@ -197,11 +199,11 @@ export default function Onboarding({ edit = false, intro = false, demo = false }
         {/* Bandeau violet avec ses formes, puis la feuille blanche qui le recouvre. */}
         {!hideChrome ? (
           <View style={[st.band, { paddingTop: insets.top + space.sm }]}>
-            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.coral, opacity: 0.5 }]} />
-            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.mint, opacity: 0.4 }]} />
+            <View pointerEvents="none" style={[st.blob, { left: -96, top: '38%', width: 150, height: 150, backgroundColor: pastel.mauve, opacity: 0.5 }]} />
+            <View pointerEvents="none" style={[st.blob, { right: -44, bottom: -40, width: 120, height: 120, backgroundColor: pastel.iris, opacity: 0.4 }]} />
             <View style={st.head}>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={back} style={st.back}>
-                <Glyph name="back" size={20} color={colors.white} />
+                <Glyph name="back" size={20} color={colors.onBrand} />
               </Pressable>
               <View style={{ flex: 1 }}>
                 <View style={st.progress}><View style={[st.progressFill, { width: `${Math.round((idx / (steps.length - 1)) * 100)}%` }]} /></View>
@@ -275,18 +277,20 @@ function StepBody(props: {
     case 'welcome':
       return (
         <View style={st.welcome}>
-          <AppIcon size={112} />
+          <AppIcon size={84} />
           <View style={{ marginTop: 18 }}>
-            <Wordmark height={44} />
+            <Wordmark height={36} />
           </View>
-          <Txt v="title" style={{ marginTop: 36, alignSelf: 'stretch' }}>{tr('Bienvenue')}</Txt>
+          <Txt v="title" style={{ marginTop: 24, alignSelf: 'stretch' }}>{tr('Bienvenue')}</Txt>
           <Txt v="body" style={{ color: colors.muted, marginTop: 8, alignSelf: 'stretch' }}>{tr('Des quêtes dans ta vraie vie. Chaque quête réussie te fait évoluer, de la chenille au papillon.')}</Txt>
           <View style={st.domainList}>
             {(Object.keys(domains) as DomainId[]).map((d) => (
-              <View key={d} style={st.domainRow}>
-                <View style={[st.dot, { backgroundColor: domains[d].color }]} />
-                <Txt v="label" style={{ width: 70 }}>{domains[d].label}</Txt>
-                <Txt v="small">{domains[d].hint}</Txt>
+              <View key={d} style={[st.domainCard, { backgroundColor: domainPastel[d] }]}>
+                <Text style={st.domainName}>{domains[d].label}</Text>
+                <Text style={st.domainHint}>{domains[d].hint}</Text>
+                <View style={st.domainArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <QuestArt id={DOMAIN_ART[d]} height={86} />
+                </View>
               </View>
             ))}
           </View>
@@ -361,7 +365,10 @@ function StepBody(props: {
         <>
           {(Object.keys(domains) as DomainId[]).map((d) => (
             <View key={d}>
-              <Txt v="caption" style={{ marginTop: space.lg }}>{domains[d].label}</Txt>
+              <View style={st.goalHead}>
+                <QuestArt id={DOMAIN_ART[d]} height={34} />
+                <Txt v="label" style={{ fontFamily: fonts.semibold }}>{domains[d].label}</Txt>
+              </View>
               <ChoiceGroup style={{ marginTop: 8 }}>
                 {GOALS.filter((g) => g.domain === d).map((g) => (
                   <Choice
@@ -513,7 +520,7 @@ function StepBody(props: {
           <View style={{ marginTop: space.xl, gap: 10 }}>
             {['Sommeil de la nuit', 'Pas et calories dépensées', 'Séances enregistrées par ta montre'].map((x) => (
               <View key={x} style={st.bullet}>
-                <Glyph name="check" size={18} color={colors.brand} />
+                <Glyph name="check" size={18} color={colors.accent} />
                 <Txt v="body">{x}</Txt>
               </View>
             ))}
@@ -568,7 +575,7 @@ function StepBody(props: {
           <Txt v="small" style={{ marginTop: space.md }}>{tr('Le téléphone sert seulement aux rappels par SMS si tu les actives.')}</Txt>
           {!isSupabaseConfigured && (
             <View style={st.devBanner}>
-              <Txt v="caption" style={{ color: colors.brand }}>{tr('Aperçu : le compte est créé sur cet appareil. Il sera relié au serveur dès que Supabase est configuré.')}</Txt>
+              <Txt v="caption" style={{ color: colors.accent }}>{tr('Aperçu : le compte est créé sur cet appareil. Il sera relié au serveur dès que Supabase est configuré.')}</Txt>
             </View>
           )}
         </>
@@ -593,7 +600,7 @@ function Proof() {
       <Txt v="body" style={{ color: colors.muted, marginTop: 10 }}>{tr('Seul, la motivation monte puis retombe. Avec des quêtes, des rappels et des récompenses, elle se transforme en routine.')}</Txt>
       <View style={st.chart}>
         <Svg width="100%" height={180} viewBox="0 0 320 180" preserveAspectRatio="none">
-          <Path d="M10 150 C60 145 90 120 130 100 C170 80 220 55 310 30" stroke={colors.brand} strokeWidth={4} fill="none" strokeLinecap="round" />
+          <Path d="M10 150 C60 145 90 120 130 100 C170 80 220 55 310 30" stroke={colors.accent} strokeWidth={4} fill="none" strokeLinecap="round" />
           <Path d="M10 150 C40 110 70 95 100 120 C130 145 160 150 200 135 C240 120 270 150 310 150" stroke="#B9B9C3" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray="2 9" />
         </Svg>
         <View style={st.legend}>
@@ -623,7 +630,7 @@ function Generating({ onDone }: { onDone: () => void }) {
     <View style={st.gen}>
       <AppIcon size={96} />
       <Txt v="title" style={{ marginTop: 28, textAlign: 'center' }}>{tr('On prépare ton plan')}</Txt>
-      <Txt v="display" style={{ marginTop: 10, color: colors.brand }}>{Math.round(t * 100)} %</Txt>
+      <Txt v="display" style={{ marginTop: 10, color: colors.accent }}>{Math.round(t * 100)} %</Txt>
       <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
         <ProgressBar value={t} height={10} />
       </View>
@@ -632,7 +639,7 @@ function Generating({ onDone }: { onDone: () => void }) {
           const done = t > (k + 1) / (lines.length + 0.5);
           return (
             <View key={l} style={st.bullet}>
-              <View style={[st.genDot, done && { backgroundColor: colors.brand, borderColor: colors.brand }]}>{done ? <Glyph name="check" size={12} color={colors.white} /> : null}</View>
+              <View style={[st.genDot, done && { backgroundColor: colors.brand, borderColor: colors.accent }]}>{done ? <Glyph name="check" size={12} color={colors.onBrand} /> : null}</View>
               <Txt v="body" style={{ color: done ? colors.ink : colors.muted }}>{l}</Txt>
             </View>
           );
@@ -727,17 +734,21 @@ const st = StyleSheet.create({
   progress: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 4, backgroundColor: colors.white },
   bandText: { paddingHorizontal: 40, paddingTop: space.xl, alignItems: 'center' },
-  bandTitle: { color: colors.white, textAlign: 'center', fontFamily: fonts.bold, fontSize: 27, lineHeight: 33 },
-  bandSub: { color: colors.white, opacity: 0.92, textAlign: 'center', marginTop: 6, fontSize: 15, lineHeight: 21 },
-  sheet: { flex: 1, backgroundColor: colors.surface, borderTopLeftRadius: 36, borderTopRightRadius: 36, marginTop: -32, overflow: 'hidden' },
+  bandTitle: { color: colors.onBrand, textAlign: 'center', fontFamily: fonts.bold, fontSize: 27, lineHeight: 33 },
+  bandSub: { color: colors.onBrand, opacity: 0.92, textAlign: 'center', marginTop: 6, fontSize: 15, lineHeight: 21 },
+  sheet: { flex: 1, backgroundColor: colors.bg, borderTopLeftRadius: 36, borderTopRightRadius: 36, marginTop: -32, overflow: 'hidden' },
   sheetFull: { marginTop: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 },
   body: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl, flexGrow: 1 },
-  foot: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.surface },
+  foot: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.bg },
   err: { color: colors.danger, fontFamily: fonts.medium, marginTop: space.md },
-  notice: { color: colors.brand, fontFamily: fonts.medium, marginTop: space.md },
-  welcome: { alignItems: 'center', paddingTop: 40 },
-  domainList: { alignSelf: 'stretch', marginTop: space.xl },
-  domainRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
+  notice: { color: colors.accent, fontFamily: fonts.medium, marginTop: space.md },
+  welcome: { alignItems: 'center', paddingTop: 20 },
+  domainList: { alignSelf: 'stretch', marginTop: space.xl, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  domainCard: { width: '48.3%', height: 174, borderRadius: 26, padding: 14, overflow: 'hidden' },
+  domainName: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22, color: colors.onPastel },
+  domainHint: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 17, color: colors.onPastelMuted, marginTop: 1 },
+  domainArt: { position: 'absolute', right: 8, bottom: 6 },
+  goalHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.lg },
   dot: { width: 10, height: 10, borderRadius: 5 },
   bullet: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   notifCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg, borderRadius: radius.lg, padding: 14 },

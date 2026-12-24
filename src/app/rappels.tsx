@@ -127,7 +127,7 @@ export default function Rappels() {
                   <Text style={st2.bigTime} accessibilityLiveRegion="polite">{fmtMinute(s.reminderAt, lang)}</Text>
                   <Text style={st2.small}>{t('remMomentSub')}</Text>
                   {shifted != null && shifted !== s.reminderAt ? (
-                    <Text style={[st2.small, { color: colors.brand, textAlign: 'center' }]}>{t('remShifted', { time: fmtMinute(shifted, lang) })}</Text>
+                    <Text style={[st2.small, { color: colors.accent, textAlign: 'center' }]}>{t('remShifted', { time: fmtMinute(shifted, lang) })}</Text>
                   ) : null}
                 </View>
                 <Stepper label={t('remLater')} icon="plus" onPress={() => update({ reminderAt: (s.reminderAt + 15) % (24 * 60) })} />
@@ -286,7 +286,7 @@ function Ltr({ children }: { children: React.ReactNode }) {
 function Note({ icon, text }: { icon: GlyphName; text: string }) {
   return (
     <View style={st2.note} accessibilityLiveRegion="polite">
-      <Glyph name={icon} size={18} color={colors.brand} />
+      <Glyph name={icon} size={18} color={colors.accent} />
       <Text style={st2.noteText}>{text}</Text>
     </View>
   );
@@ -295,7 +295,7 @@ function Note({ icon, text }: { icon: GlyphName; text: string }) {
 function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[st2.chip, on && st2.chipOn]}>
-      <Text style={[st2.chipText, on && { color: colors.white }]}>{label}</Text>
+      <Text style={[st2.chipText, on && { color: colors.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -320,7 +320,7 @@ const st2 = StyleSheet.create({
   blocked: { paddingVertical: 14, gap: 8 },
   blockedText: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.danger },
   linkBtn: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.brand },
+  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent },
   moment: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 16 },
   bigTime: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 48, color: colors.ink, letterSpacing: -1 },
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
@@ -332,7 +332,7 @@ const st2 = StyleSheet.create({
   chipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   pauseRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   next: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, gap: 2 },
-  nextWhen: { fontFamily: fonts.semibold, fontSize: 12, color: colors.brand, textTransform: 'capitalize' },
+  nextWhen: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent, textTransform: 'capitalize' },
   nextTitle: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21, color: colors.ink },
   reason: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted, marginTop: 2 },
 });

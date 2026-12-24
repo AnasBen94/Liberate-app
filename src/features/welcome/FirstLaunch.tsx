@@ -12,6 +12,8 @@ import { QuestTile } from '@/components/quest-tile';
 import { Checkbox } from '@/components/ui';
 import { translate } from '@/i18n';
 import { useI18n } from '@/i18n/useI18n';
+import { PortraitPicker } from '@/features/profile/PortraitPicker';
+import type { PortraitId } from '@/lib/portraits';
 import { track } from '@/lib/analytics';
 import { ageFrom, checkBirthdate, splitBirthdate } from '@/lib/birthdate';
 import { tap, warn } from '@/lib/device';
@@ -24,6 +26,8 @@ import { isSupabaseConfigured, sendEmailCode, verifyEmailCode } from '@/lib/supa
 import { pullAccount } from '@/lib/sync';
 import type { Genre, GoalId } from '@/lib/types';
 import { useApp } from '@/store/app';
+import { QuestArt } from '@/components/quest-art';
+import { GOAL_ART } from '@/lib/questArt';
 import { colors, domainPastel, fonts } from '@/theme';
 
 import { fmtMinute } from '../notifications/format';
@@ -248,7 +252,7 @@ export function FirstLaunch() {
               advance('name', { skipped: true });
             }}
           />
-          <NameStep value={draft.prenom} rtl={rtl} onChange={(prenom) => setDraft({ prenom })} onNext={() => advance('name')} />
+          <NameStep value={draft.prenom} portrait={draft.portrait ?? null} rtl={rtl} onChange={(prenom) => setDraft({ prenom })} onPortrait={(portrait) => setDraft({ portrait })} onNext={() => advance('name')} />
         </>
       );
       break;
@@ -463,7 +467,7 @@ function Welcome({ onStart, onSkip, onSignIn, onLang, revealing }: { onStart: ()
       <View style={[st.wTop, { paddingTop: insets.top + 6 }]}>
         <LanguageChip light onPress={onLang} />
         <View accessibilityRole="header" accessibilityLabel={tr('Liberate')}>
-          <Wordmark height={22} color={colors.white} />
+          <Wordmark height={22} color={colors.onBrand} />
         </View>
         <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8} style={st.wSkip}>
           <Text style={st.wSkipText}>{t('skip')}</Text>
@@ -541,7 +545,7 @@ function Goals({ value, onChange, onNext, notice }: { value: GoalId[]; onChange:
       <ScrollView contentContainerStyle={st.body}>
         {notice ? (
           <View style={st.notice} accessibilityLiveRegion="polite">
-            <Glyph name="spark" size={18} color={colors.brand} />
+            <Glyph name="spark" size={18} color={colors.accent} />
             <Text style={st.noticeText}>{notice}</Text>
           </View>
         ) : null}
@@ -560,15 +564,13 @@ function Goals({ value, onChange, onNext, notice }: { value: GoalId[]; onChange:
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={t(g.label)}
                   onPress={() => toggle(g.id)}
-                  style={[st.goal, on && { backgroundColor: domainPastel[g.domain], borderColor: colors.dark }]}
+                  style={[st.goal, on && { backgroundColor: domainPastel[g.domain], borderColor: colors.accent }]}
                 >
-                  <View style={[st.goalIcon, { backgroundColor: on ? colors.white : domainPastel[g.domain] }]}>
-                    <Glyph name={g.icon} size={22} color={colors.ink} />
-                  </View>
-                  <Text style={st.goalText} numberOfLines={3}>{t(g.label)}</Text>
+                  <QuestArt id={GOAL_ART[g.id]} height={58} />
+                  <Text style={[st.goalText, on && { color: colors.onPastel }]} numberOfLines={3}>{t(g.label)}</Text>
                   {on ? (
                     <Animated.View entering={selectEnter} style={st.goalCheck}>
-                      <Glyph name="check" size={14} color={colors.white} strokeWidth={3} />
+                      <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={3} />
                     </Animated.View>
                   ) : null}
                 </PressableScale>
@@ -589,7 +591,7 @@ function Goals({ value, onChange, onNext, notice }: { value: GoalId[]; onChange:
   );
 }
 
-function NameStep({ value, onChange, onNext, rtl }: { value: string; onChange: (v: string) => void; onNext: () => void; rtl: boolean }) {
+function NameStep({ value, portrait, onChange, onPortrait, onNext, rtl }: { value: string; portrait: PortraitId | null; onChange: (v: string) => void; onPortrait: (id: PortraitId) => void; onNext: () => void; rtl: boolean }) {
   const { t } = useI18n();
   const ok = value.trim().length > 0;
   return (
@@ -603,7 +605,7 @@ function NameStep({ value, onChange, onNext, rtl }: { value: string; onChange: (
             value={value}
             onChangeText={(v) => onChange(v.replace(/\s{2,}/g, ' ').slice(0, 30))}
             placeholder={t('namePlaceholder')}
-            placeholderTextColor="#8E8C88"
+            placeholderTextColor={colors.placeholder}
             autoFocus
             autoCapitalize="words"
             autoComplete="given-name"
@@ -614,6 +616,9 @@ function NameStep({ value, onChange, onNext, rtl }: { value: string; onChange: (
             maxLength={30}
             style={[st.input, { textAlign: rtl ? 'right' : 'left' }]}
           />
+        </Animated.View>
+        <Animated.View entering={itemEnter(2)} style={{ marginTop: 20 }}>
+          <PortraitPicker row value={portrait} onPick={onPortrait} />
         </Animated.View>
       </ScrollView>
       <Footer>
@@ -791,7 +796,7 @@ function Preview({ draft, onChange, onNext }: { draft: FirstDraft; onChange: (p:
           {benefits.map((b) => (
             <View key={b.id} style={st.benefit}>
               <View style={st.benefitIcon}>
-                <Glyph name="check" size={14} color={colors.white} strokeWidth={3} />
+                <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={3} />
               </View>
               <Text style={st.benefitText}>{t(b.benefit)}</Text>
             </View>
@@ -871,7 +876,7 @@ function MomentStep({
                   }}
                   style={[st.moment, on && st.momentOn]}
                 >
-                  <View style={[st.goalIcon, { backgroundColor: on ? colors.white : colors.brandSoft }]}>
+                  <View style={[st.goalIcon, { backgroundColor: on ? colors.surface : colors.brandSoft }]}>
                     <Glyph name={m.icon} size={22} color={colors.ink} />
                   </View>
                   <Text style={st.optionText}>{t(m.key)}</Text>
@@ -882,7 +887,7 @@ function MomentStep({
           })}
         </View>
         <Animated.View entering={itemEnter(6)} style={st.promise}>
-          <Glyph name="bell" size={18} color={colors.brand} />
+          <Glyph name="bell" size={18} color={colors.accent} />
           <Text style={st.noticeText}>{t(minor ? 'momentMinor' : 'momentAdult')}</Text>
         </Animated.View>
         {denied ? (
@@ -1039,7 +1044,7 @@ const st = StyleSheet.create({
   reveal: { backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   wTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, minHeight: 56 },
   wSkip: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  wSkipText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  wSkipText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onBrand },
   wArt: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   wSheet: { backgroundColor: colors.bg, borderTopLeftRadius: 34, borderTopRightRadius: 34, paddingHorizontal: 24, paddingTop: 28 },
   wTitle: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 46, color: colors.ink, letterSpacing: -0.8 },
@@ -1047,7 +1052,7 @@ const st = StyleSheet.create({
   body: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 22, marginHorizontal: -6 },
   cell: { width: '50%', padding: 6 },
-  goal: { minHeight: 108, borderRadius: 24, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.white, padding: 14, justifyContent: 'space-between' },
+  goal: { minHeight: 108, borderRadius: 24, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface, padding: 14, justifyContent: 'space-between' },
   goalIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   goalText: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink, marginTop: 10 },
   goalCheck: { position: 'absolute', top: 12, end: 12, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
@@ -1058,20 +1063,20 @@ const st = StyleSheet.create({
   code: { textAlign: 'center', letterSpacing: 10, fontSize: 28, fontFamily: fonts.semibold },
   label: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted, marginBottom: 6 },
   error: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 10 },
-  option: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, borderRadius: 20, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.white },
-  optionOn: { borderColor: colors.dark },
+  option: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, borderRadius: 20, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface },
+  optionOn: { borderColor: colors.accent },
   optionText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: colors.dark },
+  radioOn: { borderColor: colors.accent },
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.dark },
   row2: { flexDirection: 'row', gap: 12, marginTop: 20 },
   bento: { flexDirection: 'row', gap: 12, marginTop: 22 },
-  moment: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, borderRadius: 22, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.white },
-  momentOn: { borderColor: colors.dark, backgroundColor: colors.brandSoft },
+  moment: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, borderRadius: 22, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface },
+  momentOn: { borderColor: colors.accent, backgroundColor: colors.brandSoft },
   momentTime: { marginStart: 'auto', fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
-  promise: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.white, borderRadius: 18, padding: 14, marginTop: 18 },
-  benefits: { marginTop: 18, gap: 10, backgroundColor: colors.white, borderRadius: 24, padding: 16 },
+  promise: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.surface, borderRadius: 18, padding: 14, marginTop: 18 },
+  benefits: { marginTop: 18, gap: 10, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   benefit: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  benefitIcon: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
+  benefitIcon: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' },
   benefitText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: colors.ink },
 });

@@ -66,16 +66,16 @@ export default function Programme() {
               >
                 {on ? null : <GlassBg radius={24} />}
                 <View style={st.splitTop}>
-                  <Txt v="caption" style={{ color: on ? 'rgba(255,255,255,0.75)' : colors.muted, fontFamily: fonts.semibold }}>{tr('{0} j / sem.', sp.perWeek.join(' ou '))}</Txt>
+                  <Txt v="caption" style={{ color: on ? colors.onBrand : colors.muted, fontFamily: fonts.semibold }}>{tr('{0} j / sem.', sp.perWeek.join(' ou '))}</Txt>
                   {sp.id === recommended.id ? (
                     <View style={[st.badge, on && { backgroundColor: colors.white }]}>
-                      <Txt v="caption" style={{ color: on ? colors.dark : colors.white, fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 }}>{tr('Conseillé')}</Txt>
+                      <Txt v="caption" style={{ color: on ? colors.onPastel : colors.onBrand, fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 }}>{tr('Conseillé')}</Txt>
                     </View>
                   ) : null}
                 </View>
-                <Txt v="h3" style={[{ marginTop: 6 }, on && { color: colors.white }]}>{sp.name}</Txt>
-                <Txt v="small" style={[{ marginTop: 4 }, on && { color: 'rgba(255,255,255,0.8)' }]} numberOfLines={3}>{sp.description}</Txt>
-                <Txt v="caption" style={[{ marginTop: 'auto', fontFamily: fonts.semibold }, on ? { color: colors.white } : { color: colors.brand }]}>{sp.days.map((d) => d.name).join(' · ')}</Txt>
+                <Txt v="h3" style={[{ marginTop: 6 }, on && { color: colors.onBrand }]}>{sp.name}</Txt>
+                <Txt v="small" style={[{ marginTop: 4 }, on && { color: colors.onBrand }]} numberOfLines={3}>{sp.description}</Txt>
+                <Txt v="caption" style={[{ marginTop: 'auto', fontFamily: fonts.semibold }, on ? { color: colors.onBrand } : { color: colors.accent }]}>{sp.days.map((d) => d.name).join(' · ')}</Txt>
               </PressableScale>
             );
           })}
@@ -93,7 +93,7 @@ export default function Programme() {
                 </View>
                 {i === next ? (
                   <View style={st.nextBadge}>
-                    <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Prochaine')}</Txt>
+                    <Txt v="caption" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('Prochaine')}</Txt>
                   </View>
                 ) : null}
               </View>
@@ -118,8 +118,8 @@ export default function Programme() {
                 </Pressable>
               ))}
               <PressableScale accessibilityRole="button" onPress={() => router.push({ pathname: '/seance', params: { day: String(i) } })} style={st.start}>
-                <Glyph name="play" size={16} color={colors.white} filled />
-                <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Commencer {0}', s.name)}</Txt>
+                <Glyph name="play" size={16} color={colors.onBrand} filled />
+                <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('Commencer {0}', s.name)}</Txt>
               </PressableScale>
             </Card>
           </Appear>

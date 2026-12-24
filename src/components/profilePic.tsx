@@ -4,8 +4,10 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 import { MemojiView } from '@/components/memoji';
+import { HALO, PORTRAIT_IMAGE } from '@/components/portraits';
 import { photoUrl } from '@/features/profile/photo';
 import { effectiveMode, type Memoji, type PicMode } from '@/lib/memoji';
+import { isPortrait, type PortraitId } from '@/lib/portraits';
 import { STAGE_RING, colorAt, colorFor, initial, stageOf, type Stage } from '@/lib/identity';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
@@ -62,6 +64,12 @@ export function StageGlyph({ stage, size, color = colors.white }: { stage: Stage
   );
 }
 
+/** Initiale foncée sur une couleur claire, blanche sur une couleur foncée. */
+function inkOn(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.3 + g * 0.59 + b * 0.11 > 140 ? colors.onPastel : colors.white;
+}
+
 /** Silhouette neutre, sans genre : une tête et des épaules. */
 function Silhouette({ size }: { size: number }) {
   return (
@@ -82,6 +90,7 @@ export function ProfilePic({
   hasPhoto,
   mode,
   memoji,
+  portrait,
   avatarUri,
   hasAvatarImage,
   name,
@@ -97,6 +106,8 @@ export function ProfilePic({
   hasPhoto?: boolean;
   mode?: PicMode | null;
   memoji?: Memoji | null;
+  /** Avatar 3D prêt à choisir (prioritaire). */
+  portrait?: PortraitId | null;
   /** Image de l'avatar de l'Atelier (prioritaire sur l'ancien dessin). */
   avatarUri?: string | null;
   /** Une image d'avatar existe (même si son adresse n'est pas encore chargée). Par défaut : `avatarUri` présent. */
@@ -115,7 +126,7 @@ export function ProfilePic({
   const inner = size - frame * 2 - (ring ? 4 : 0);
   const letter = initial(name);
   const avatarImage = hasAvatarImage ?? !!avatarUri;
-  const show = effectiveMode(mode, { photo: hasPhoto ?? !!uri, memoji: !!memoji || avatarImage });
+  const show = effectiveMode(mode, { photo: hasPhoto ?? !!uri, memoji: !!memoji || avatarImage || isPortrait(portrait) });
   const bg = colorAt(color ?? (name ? colorFor(name) : 0));
   const badgeSize = Math.max(16, Math.round(size * 0.32));
   return (
@@ -129,14 +140,19 @@ export function ProfilePic({
         ]}
       >
         <View style={[st.inner, { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: bg }]}>
-          {show === 'avatar' && avatarImage ? (
+          {show === 'avatar' && isPortrait(portrait) ? (
+            <>
+              <Image source={HALO} style={StyleSheet.absoluteFill} contentFit="fill" />
+              <Image source={PORTRAIT_IMAGE[portrait]} style={StyleSheet.absoluteFill} contentFit="cover" />
+            </>
+          ) : show === 'avatar' && avatarImage ? (
             avatarUri ? <Image source={{ uri: avatarUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} /> : null
           ) : show === 'avatar' && memoji ? (
             <MemojiView memoji={memoji} size={inner} />
           ) : show === 'photo' ? (
             uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} /> : null
           ) : letter ? (
-            <Text style={[st.letter, { fontSize: inner * 0.42 }]}>{letter}</Text>
+            <Text style={[st.letter, { fontSize: inner * 0.42, color: inkOn(bg) }]}>{letter}</Text>
           ) : (
             <Silhouette size={inner} />
           )}
@@ -160,12 +176,13 @@ export function MyPic(props: { size: number; badge?: boolean; ring?: string; sty
   const level = useApp((s) => s.level);
   const picMode = useApp((s) => s.profile.picMode);
   const memoji = useApp((s) => s.profile.memoji);
+  const portrait = useApp((s) => s.profile.portrait);
   const avatarImage = useApp((s) => s.profile.avatarImage);
   const avatarPath = useApp((s) => s.profile.avatarPath);
   const hasAvatarImage = !!(avatarImage || avatarPath);
-  const show = effectiveMode(picMode, { photo: !!(photo || photoPath), memoji: !!memoji || hasAvatarImage });
+  const show = effectiveMode(picMode, { photo: !!(photo || photoPath), memoji: !!memoji || hasAvatarImage || isPortrait(portrait) });
   const remote = useRemotePhoto(photo || show !== 'photo' ? null : photoPath);
-  const remoteAvatar = useRemotePhoto(avatarImage || show !== 'avatar' ? null : avatarPath);
+  const remoteAvatar = useRemotePhoto(avatarImage || isPortrait(portrait) || show !== 'avatar' ? null : avatarPath);
   return (
     <ProfilePic
       {...props}
@@ -173,6 +190,7 @@ export function MyPic(props: { size: number; badge?: boolean; ring?: string; sty
       hasPhoto={!!(photo || photoPath)}
       mode={picMode}
       memoji={memoji}
+      portrait={portrait}
       avatarUri={avatarImage || remoteAvatar}
       hasAvatarImage={hasAvatarImage}
       name={prenom}
@@ -190,15 +208,15 @@ export function FriendPic({
   ring,
   style,
 }: {
-  friend: { prenom?: string | null; pseudo?: string | null; photo?: string | null; color?: number | null; level?: number | null; picMode?: PicMode | null; memoji?: Memoji | null; avatarPath?: string | null };
+  friend: { prenom?: string | null; pseudo?: string | null; photo?: string | null; color?: number | null; level?: number | null; picMode?: PicMode | null; memoji?: Memoji | null; portrait?: PortraitId | null; avatarPath?: string | null };
   size: number;
   badge?: boolean;
   ring?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  const show = effectiveMode(friend.picMode, { photo: !!friend.photo, memoji: !!friend.memoji || !!friend.avatarPath });
+  const show = effectiveMode(friend.picMode, { photo: !!friend.photo, memoji: !!friend.memoji || !!friend.avatarPath || isPortrait(friend.portrait) });
   const uri = useRemotePhoto(show === 'photo' ? friend.photo : null);
-  const avatarUri = useRemotePhoto(show === 'avatar' ? friend.avatarPath : null);
+  const avatarUri = useRemotePhoto(show === 'avatar' && !isPortrait(friend.portrait) ? friend.avatarPath : null);
   const name = friend.prenom || friend.pseudo || '';
   return (
     <ProfilePic
@@ -206,6 +224,7 @@ export function FriendPic({
       hasPhoto={!!friend.photo}
       mode={friend.picMode}
       memoji={friend.memoji}
+      portrait={friend.portrait}
       avatarUri={avatarUri}
       hasAvatarImage={!!friend.avatarPath}
       name={name}
@@ -222,6 +241,6 @@ export function FriendPic({
 const st = StyleSheet.create({
   frame: { alignItems: 'center', justifyContent: 'center' },
   inner: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  letter: { fontFamily: fonts.bold, color: colors.white },
-  badge: { position: 'absolute', right: -2, bottom: -2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },
+  letter: { fontFamily: fonts.bold },
+  badge: { position: 'absolute', right: -2, bottom: -2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.surface },
 });

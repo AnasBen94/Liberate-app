@@ -304,7 +304,7 @@ const st = StyleSheet.create({
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   bottomWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bottom: { paddingHorizontal: 14, paddingBottom: 10, gap: 10 },
-  questTag: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1F9D57', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '100%' },
+  questTag: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brand, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '100%' },
   questText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.white, flexShrink: 1 },
   caption: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: colors.white, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 },
   sent: { fontFamily: fonts.medium, fontSize: 13, color: colors.white },
@@ -317,5 +317,5 @@ const st = StyleSheet.create({
   endTitle: { fontFamily: fonts.bold, fontSize: 26, color: colors.white, textAlign: 'center' },
   endText: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
   endBtn: { minHeight: 52, borderRadius: 999, backgroundColor: colors.white, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center' },
-  endBtnText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  endBtnText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onPastel },
 });

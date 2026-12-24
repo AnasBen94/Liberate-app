@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
+import { CoachLogo } from '@/components/coach';
 import { Button, Txt } from '@/components/ui';
 import { FREE_CHAT_PER_DAY, aiIsLive, askCoach, readAsBase64, readDocument, type ChatMsg, type CoachContext, type PickedFile } from '@/lib/ai';
 import { track } from '@/lib/analytics';
@@ -151,7 +152,7 @@ export default function Coach() {
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Fermer')} onPress={() => router.back()} style={st.close}>
           <Glyph name="back" size={20} />
         </Pressable>
-        <View style={st.avatar}><Glyph name="spark" size={18} color={colors.white} /></View>
+        <CoachLogo size={42} />
         <View style={{ flex: 1 }}>
           <Txt v="h3">{tr('Coach Liberate')}</Txt>
           <Txt v="caption">{aiIsLive ? tr('Lit tes programmes et emplois du temps') : tr('Aperçu : lectures et réponses d’exemple')}</Txt>
@@ -180,7 +181,7 @@ export default function Coach() {
           {s.chat.map((m) => (
             <View key={m.id} style={[st.row, m.role === 'user' && { justifyContent: 'flex-end' }]}>
               <View style={[st.bubble, m.role === 'user' ? st.mine : st.theirs]}>
-                <Txt v="body" style={[{ fontSize: 15, lineHeight: 22 }, m.role === 'user' && { color: colors.white }]}>{m.text}</Txt>
+                <Txt v="body" style={[{ fontSize: 15, lineHeight: 22 }, m.role === 'user' && { color: colors.onBrand }]}>{m.text}</Txt>
                 {m.card?.type === 'import' ? (
                   <ImportCard result={m.card.result} pending={pending === m.id} onApply={() => apply((m.card as { result: ImportResult }).result)} onIgnore={() => { setPending(null); say(tr('D\'accord, je n\'en tiens pas compte. Tu peux m\'envoyer une photo plus nette si besoin.')); }} />
                 ) : null}
@@ -217,13 +218,13 @@ export default function Coach() {
 
         <View style={st.inputBar}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Importer un document')} onPress={() => setSheet('kind')} style={st.attach}>
-            <Glyph name="plus" size={20} color={colors.brand} />
+            <Glyph name="plus" size={20} color={colors.accent} />
           </Pressable>
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder={left <= 0 ? tr('Limite du jour atteinte') : tr('Écris au coach…')}
-            placeholderTextColor="#A7A7B2"
+            placeholderTextColor={colors.placeholder}
             style={st.input}
             multiline
             maxLength={1000}
@@ -231,7 +232,7 @@ export default function Coach() {
             accessibilityLabel={tr('Message au coach')}
           />
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer')} onPress={() => void send(input)} disabled={!input.trim() || !!busy || left <= 0} style={[st.send, (!input.trim() || !!busy || left <= 0) && { opacity: 0.35 }]}>
-            <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>↑</Txt>
+            <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>↑</Txt>
           </Pressable>
         </View>
         {!s.premium && left > 0 && left < FREE_CHAT_PER_DAY ? <Txt v="caption" style={{ textAlign: 'center', marginBottom: 4 }}>{tr('{0} message{1} gratuit{2} restant{3} aujourd’hui', left, left > 1 ? 's' : '', left > 1 ? 's' : '', left > 1 ? 's' : '')}</Txt> : null}
@@ -316,7 +317,7 @@ function WeekCard({ week }: { week: WeekDay[] }) {
             <Txt v="small" style={{ color: colors.muted }}>
               {w.blocks.length ? tr('{0}–{1} occupé', fmtTime(w.blocks[0].start), fmtTime(w.blocks[w.blocks.length - 1].end)) : tr('Libre')}
             </Txt>
-            {w.session ? <Txt v="small" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{w.session.name} · {fmtTime(w.session.at)}</Txt> : null}
+            {w.session ? <Txt v="small" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{w.session.name} · {fmtTime(w.session.at)}</Txt> : null}
           </View>
         </View>
       ))}
@@ -328,7 +329,6 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.line },
   close: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   list: { padding: space.lg, gap: 10, flexGrow: 1 },
   hello: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.lg },
   bigActions: { gap: 10, marginTop: space.lg },

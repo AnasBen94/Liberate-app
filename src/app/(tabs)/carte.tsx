@@ -12,11 +12,11 @@ import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
 import { KIND_ORDER, PLACE_KINDS, distanceLabel, distanceM, pitchName, type Bbox, type Place, type PlaceKind, type PitchSport } from '@/lib/osm';
 import { directionsUrl, fetchPlaces } from '@/lib/places';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, isDark, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Fond de carte OpenFreeMap (données OpenStreetMap) : gratuit, sans clé, couvre le monde entier. */
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const MAP_STYLE = `https://tiles.openfreemap.org/styles/${isDark ? 'dark' : 'positron'}`;
 /** En dessous de ce zoom, la zone est trop grande pour charger les lieux. */
 const MIN_ZOOM = 12;
 const MAX_PINS = 150;
@@ -196,7 +196,7 @@ export default function Carte() {
         ) : (
           <View style={st.row} pointerEvents="box-none">
             <Pressable accessibilityRole="button" onPress={() => router.navigate('/(tabs)/sorties')} style={st.listBtn}>
-              <Glyph name="list" size={20} color={colors.white} />
+              <Glyph name="list" size={20} color={colors.onBrand} />
               <Text style={st.listText}>{tr('Voir les sorties')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Me recentrer')} onPress={recenter} style={st.round}>
@@ -238,8 +238,8 @@ function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; on
             Linking.openURL(directionsUrl(place, Platform.OS)).catch(() => undefined);
           }}
         >
-          <Glyph name="navigate" size={18} color={colors.white} />
-          <Text style={[st.actionText, { color: colors.white }]}>{tr('Y aller')}</Text>
+          <Glyph name="navigate" size={18} color={colors.onBrand} />
+          <Text style={[st.actionText, { color: colors.onBrand }]}>{tr('Y aller')}</Text>
         </Pressable>
         {place.website ? (
           <Pressable accessibilityRole="button" style={st.action} onPress={() => Linking.openURL(place.website!).catch(() => undefined)}>
@@ -253,20 +253,20 @@ function PlaceCard({ place, me, onClose }: { place: Place; me: LngLat | null; on
 }
 
 const st = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F3F1EC' },
+  root: { flex: 1, backgroundColor: colors.bg },
   boot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0 },
   chips: { gap: 8, paddingHorizontal: space.xl, paddingTop: space.md },
   status: { alignItems: 'flex-start', marginLeft: space.xl, marginTop: 8, minHeight: 22 },
-  pill: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
-  pin: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white, shadowColor: '#1E1F22', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  pill: { backgroundColor: isDark ? 'rgba(43,33,80,0.94)' : 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
+  pin: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white, shadowColor: '#21174A', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
   pinOn: { width: 38, height: 38, borderRadius: 19, borderWidth: 3 },
   bottom: { position: 'absolute', left: space.lg, right: space.lg, bottom: TAB_BAR_SPACE - 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   listBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.dark, borderRadius: 999, paddingHorizontal: 22, minHeight: 52 },
-  listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
-  round: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', shadowColor: '#1E1F22', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
-  card: { backgroundColor: colors.surface, borderRadius: 24, padding: space.lg, gap: 6, shadowColor: '#1E1F22', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  listText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
+  round: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', shadowColor: '#21174A', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: space.lg, gap: 6, shadowColor: '#21174A', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cardIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   line: { color: colors.muted },

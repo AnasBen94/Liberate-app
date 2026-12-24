@@ -56,7 +56,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'sommeil',
         label: tr('Sommeil'),
         icon: 'moon',
-        tint: '#B3CCFF',
+        tint: '#AC8FF2',
         goal: 'sommeil',
         questions: [
           { id: 'sleep', title: tr('Tu dors combien d\'heures, en général ?'), options: opts(['<6', tr('Moins de 6 h')], ['6-7', tr('6 à 7 h')], ['7-8', tr('7 à 8 h')], ['8+', tr('Plus de 8 h')]) },
@@ -68,7 +68,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'alimentation',
         label: tr('Alimentation'),
         icon: 'food',
-        tint: '#FFC468',
+        tint: '#BDB2FB',
         goal: 'nutri',
         questions: [
           { id: 'meals', title: tr('Tu manges comment, en général ?'), options: opts(['3', tr('3 repas par jour')], ['3+', tr('3 repas et des en-cas')], ['2', tr('2 repas par jour')], ['irregular', tr('Ça dépend des jours')]) },
@@ -80,7 +80,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'activite',
         label: tr('Activité'),
         icon: 'dumbbell',
-        tint: '#A9E5C6',
+        tint: '#E2D5FD',
         goal: 'salle',
         questions: [
           { id: 'move', title: tr('Tu bouges combien par semaine ?'), options: opts(['none', tr('Presque pas')], ['1-2', tr('1 à 2 fois')], ['3-4', tr('3 à 4 fois')], ['5+', tr('5 fois ou plus')]) },
@@ -92,7 +92,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'hydratation',
         label: tr('Hydratation'),
         icon: 'droplet',
-        tint: '#CFE3FF',
+        tint: '#C9B8FA',
         goal: 'nutri',
         questions: [
           { id: 'water', title: tr('Tu bois combien de verres d\'eau par jour ?'), options: opts(['<4', tr('Moins de 4')], ['4-6', tr('4 à 6')], ['6-8', tr('6 à 8')], ['8+', tr('8 ou plus')]) },
@@ -102,7 +102,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'energie',
         label: tr('Énergie et moral'),
         icon: 'bolt',
-        tint: '#F8B4EE',
+        tint: '#D6BBFA',
         goal: 'moral',
         questions: [
           { id: 'energy', title: tr('Ton énergie dans la journée'), options: opts(['low', tr('Plutôt basse')], ['mid', tr('Ça varie')], ['high', tr('Plutôt bonne')]) },
@@ -121,7 +121,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'amis',
         label: tr('Amis'),
         icon: 'users',
-        tint: '#F8B4EE',
+        tint: '#D6BBFA',
         goal: 'amis',
         questions: [
           { id: 'friends', title: tr('Tu vois tes amis en vrai…'), options: opts(['rare', tr('Rarement')], ['month', tr('Une fois par mois')], ['week', tr('Chaque semaine')], ['more', tr('Plusieurs fois par semaine')]) },
@@ -132,7 +132,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'famille',
         label: tr('Famille'),
         icon: 'heart',
-        tint: '#FFD9CF',
+        tint: '#E2D5FD',
         goal: 'famille',
         questions: [
           { id: 'family', title: tr('Tu prends des nouvelles de ta famille…'), options: opts(['day', tr('Tous les jours')], ['week', tr('Chaque semaine')], ['month', tr('Une fois par mois')], ['rare', tr('Rarement')]) },
@@ -142,7 +142,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'couple',
         label: tr('Couple'),
         icon: 'couple',
-        tint: '#F7B1A6',
+        tint: '#BDB2FB',
         goal: 'couple',
         questions: [
           { id: 'coupleTime', title: tr('Des moments à deux, sans téléphone…'), options: opts(['rare', tr('Rarement')], ['week', tr('Une fois par semaine')], ['often', tr('Plusieurs fois par semaine')]) },
@@ -152,7 +152,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'sorties',
         label: tr('Sorties'),
         icon: 'ticket',
-        tint: '#FFC468',
+        tint: '#BDB2FB',
         goal: 'sortir',
         questions: [
           { id: 'outings', title: tr('Tu sors combien de fois par semaine ?'), options: opts(['0', tr('Presque jamais')], ['1', tr('1 fois')], ['2-3', tr('2 à 3 fois')], ['4+', tr('4 fois ou plus')]) },
@@ -171,7 +171,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'ecran',
         label: tr('Temps d\'écran'),
         icon: 'phone',
-        tint: '#C3B3FF',
+        tint: '#C9B8FA',
         goal: 'ecran',
         questions: [
           { id: 'screen', title: tr('Ton temps d\'écran par jour, environ ?'), options: opts(['<2', tr('Moins de 2 h')], ['2-4', tr('2 à 4 h')], ['4-6', tr('4 à 6 h')], ['6+', tr('Plus de 6 h')]) },
@@ -182,7 +182,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'distractions',
         label: tr('Distractions'),
         icon: 'bell',
-        tint: '#FFD9CF',
+        tint: '#E2D5FD',
         goal: 'ecran',
         questions: [
           { id: 'drains', title: tr('Ce qui te prend le plus de temps'), multi: true, max: 3, options: opts(['social', tr('Réseaux sociaux')], ['video', tr('Vidéos')], ['games', tr('Jeux')], ['messages', tr('Messages')], ['news', tr('Actus')]) },
@@ -193,7 +193,7 @@ export const SURVEY_PARTS: SurveyPartDef[] = [
         id: 'concentration',
         label: tr('Concentration'),
         icon: 'book',
-        tint: '#A9E5C6',
+        tint: '#E2D5FD',
         goal: 'apprendre',
         questions: [
           { id: 'focusFor', title: tr('Tu veux te concentrer surtout pour…'), options: opts(['study', tr('Étudier')], ['work', tr('Travailler')], ['read', tr('Lire')], ['calm', tr('Me poser')]) },

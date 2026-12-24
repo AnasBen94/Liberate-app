@@ -5,6 +5,7 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph, type GlyphName } from '@/components/brand';
+import { CoachLogo } from '@/components/coach';
 import { PressableScale } from '@/components/motion';
 import { tap } from '@/lib/device';
 import { socialEnabled } from '@/lib/social';
@@ -26,7 +27,7 @@ const TABS = ALL_TABS.filter((t) => t.id !== 'amis' || socialEnabled);
 
 interface Page {
   tab: Tab;
-  icon: GlyphName;
+  icon: GlyphName | 'coach';
   tint: string;
   title: string;
   text: string;
@@ -37,7 +38,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'today',
-    tint: '#B3CCFF',
+    tint: '#AC8FF2',
     title: tr('Une action à la fois'),
     text: tr('Chaque jour, l\'accueil te propose ta prochaine action, tout en haut.'),
     points: [tr('« J\'y vais » lance la quête et son minuteur'), tr('« Une autre » si celle-ci ne te va pas'), tr('Tes autres quêtes du jour sont juste en dessous')],
@@ -45,23 +46,23 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'flame',
-    tint: '#FFC468',
+    tint: '#BDB2FB',
     title: tr('Fais-la pour de vrai'),
     text: tr('Tu valides une fois la quête faite dans la vraie vie, pas avant.'),
     points: [tr('Tu gagnes des XP et ta série avance'), tr('Parfois, un coffre s\'ouvre avec une surprise'), tr('Défi du jour : 3 quêtes. Un gel peut sauver ta série')],
   },
   {
     tab: 'index',
-    icon: 'spark',
+    icon: 'coach',
     tint: '#F1E9FC',
     title: tr('Ton coach'),
-    text: tr('Le bouton violet en haut de l\'accueil ouvre ton coach.'),
+    text: tr('La bulle en verre, en haut de l\'accueil, ouvre ton coach.'),
     points: [tr('Il connaît tes objectifs et ton plan'), tr('Demande-lui une idée de quête ou un conseil'), tr('Il te répond dans la langue de l\'appli')],
   },
   {
     tab: 'amis',
     icon: 'users',
-    tint: '#F8B4EE',
+    tint: '#D6BBFA',
     title: tr('Tes amis, dès le début'),
     text: tr('L\'onglet Amis est dans la barre du bas. Ajoute quelqu\'un avec son pseudo ou un code.'),
     points: [tr('Vos discussions privées au même endroit'), tr('Tu acceptes qui tu veux comme ami'), tr('Tu peux bloquer ou signaler à tout moment')],
@@ -69,7 +70,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'amis',
     icon: 'camera',
-    tint: '#FFD9CF',
+    tint: '#E2D5FD',
     title: tr('Stories entre amis'),
     text: tr('Après une quête réussie, partage le moment avec tes amis.'),
     points: [tr('Une story de quête rapporte des XP'), tr('Seuls tes amis la voient, pendant 24 h'), tr('Leurs réactions arrivent en message privé')],
@@ -77,7 +78,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'carte',
     icon: 'map',
-    tint: '#A9E5C6',
+    tint: '#BDB2FB',
     title: tr('Explorer autour de toi'),
     text: tr('La carte montre les parcs, terrains de sport, piscines et lieux culturels proches.'),
     points: [tr('Touche un lieu pour l\'itinéraire ou le partager'), tr('« Voir les sorties » pour les événements'), tr('Idéal pour trouver ta prochaine sortie')],
@@ -85,7 +86,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'journal',
     icon: 'journal',
-    tint: '#B3CCFF',
+    tint: '#AC8FF2',
     title: tr('Ton journal'),
     text: tr('Le Journal garde ton suivi, selon tes objectifs.'),
     points: [tr('Choisis un suivi en haut : sommeil, eau, humeur…'), tr('Ajoute une valeur en quelques secondes'), tr('Ta semaine en un coup d\'œil')],
@@ -93,7 +94,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'progres',
     icon: 'progress',
-    tint: '#C3B3FF',
+    tint: '#C9B8FA',
     title: tr('Regarde-toi progresser'),
     text: tr('Progrès montre ton chemin, jour après jour.'),
     points: [tr('De l\'œuf au papillon, niveau après niveau'), tr('Des badges pour ce que tu as vraiment fait'), tr('Un bilan pour voir ta semaine')],
@@ -101,7 +102,7 @@ const ALL_PAGES: Page[] = [
   {
     tab: 'index',
     icon: 'settings',
-    tint: '#E6E3DE',
+    tint: '#D9D3F2',
     title: tr('Ton profil et tes réglages'),
     text: tr('Touche ta photo en haut de l\'accueil pour ouvrir ton profil.'),
     points: [tr('Change ta photo, ta couleur et ton titre'), tr('Choisis l\'heure de ton rappel du jour'), tr('Revois cette visite dans Réglages')],
@@ -140,8 +141,8 @@ export default function Guide() {
       </View>
 
       <Animated.View key={i} entering={FadeIn.duration(250).reduceMotion(ReduceMotion.System)} style={st.body}>
-        <View style={[st.art, { backgroundColor: p.tint }]}>
-          <Glyph name={p.icon} size={64} color={colors.ink} strokeWidth={1.8} />
+        <View style={[st.art, p.icon !== 'coach' && { backgroundColor: p.tint }]}>
+          {p.icon === 'coach' ? <CoachLogo size={148} /> : <Glyph name={p.icon} size={64} color={colors.onPastel} strokeWidth={1.8} />}
         </View>
         <Text style={st.title} accessibilityRole="header">{p.title}</Text>
         <Text style={st.text}>{p.text}</Text>
@@ -149,7 +150,7 @@ export default function Guide() {
           {p.points.map((pt) => (
             <View key={pt} style={st.point}>
               <View style={st.check}>
-                <Glyph name="check" size={14} color={colors.white} strokeWidth={2.6} />
+                <Glyph name="check" size={14} color={colors.onBrand} strokeWidth={2.6} />
               </View>
               <Text style={st.pointText}>{pt}</Text>
             </View>
@@ -164,7 +165,7 @@ export default function Guide() {
           return (
             <View key={t.id} style={st.item}>
               <View style={[st.pill, on && st.pillOn]}>
-                <Glyph name={t.icon} size={20} color={colors.white} strokeWidth={on ? 2.2 : 1.9} />
+                <Glyph name={t.icon} size={20} color={on ? colors.onBrand : colors.muted} strokeWidth={on ? 2.2 : 1.9} />
               </View>
               <Text style={[st.label, on && st.labelOn]} numberOfLines={1}>{t.label}</Text>
             </View>
@@ -212,20 +213,20 @@ const st = StyleSheet.create({
   art: { width: 150, height: 150, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, color: colors.ink, textAlign: 'center' },
   text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.muted, textAlign: 'center', maxWidth: 330 },
-  points: { alignSelf: 'stretch', gap: 10, marginTop: 8, backgroundColor: colors.white, borderRadius: 24, padding: 16 },
+  points: { alignSelf: 'stretch', gap: 10, marginTop: 8, backgroundColor: colors.surface, borderRadius: 24, padding: 16 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   check: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   pointText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: colors.ink },
-  bar: { flexDirection: 'row', backgroundColor: colors.bar, borderRadius: 999, padding: 6, marginBottom: 16 },
+  bar: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 999, padding: 6, marginBottom: 16 },
   item: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4 },
   pill: { paddingHorizontal: 12, paddingVertical: 3, borderRadius: 999 },
   pillOn: { backgroundColor: colors.brand },
-  label: { fontFamily: fonts.medium, fontSize: 10, color: '#A3A3AC' },
-  labelOn: { fontFamily: fonts.semibold, color: colors.white },
+  label: { fontFamily: fonts.medium, fontSize: 10, color: colors.muted },
+  labelOn: { fontFamily: fonts.semibold, color: colors.accent },
   actions: { flexDirection: 'row', gap: 10, marginBottom: 8 },
-  back: { width: 56, minHeight: 56, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 56, minHeight: 56, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   next: { flex: 1, minHeight: 56, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  nextText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
+  nextText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.onBrand },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.brand },
+  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent },
 });

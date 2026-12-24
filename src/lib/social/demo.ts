@@ -1,5 +1,7 @@
 import { tr } from '@/i18n/tr';
-import { DEFAULT_MEMOJI } from '@/lib/memoji';
+import { DUO_MAX, type Duo } from '@/lib/duo';
+import type { PortraitId } from '@/lib/portraits';
+import { localDay } from '@/lib/progression';
 
 import type { ChatMessage, Friend, FriendRequest, FriendState, Moment, SocialApi, SocialProfile, Story, TodayMoments } from './types';
 
@@ -19,9 +21,9 @@ const IMG = {
 };
 
 let friends: Friend[] = [
-  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, picMode: 'avatar', memoji: { ...DEFAULT_MEMOJI, hair: 'long', hairColor: 2, skin: 1, eyes: 'lashes', mouth: 'grin', top: 7 }, demo: true },
-  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, picMode: 'avatar', memoji: { ...DEFAULT_MEMOJI, hair: 'curly', hairColor: 0, skin: 3, beard: 'stubble', top: 3 }, demo: true },
-  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', color: 1, level: 5, demo: true },
+  { id: 'demo-lea', prenom: tr('Léa'), pseudo: 'lea_run', color: 4, level: 7, picMode: 'avatar', portrait: 'p06', demo: true },
+  { id: 'demo-yanis', prenom: tr('Yanis'), pseudo: 'yanis.b', color: 3, level: 4, picMode: 'avatar', portrait: 'p07', demo: true },
+  { id: 'demo-ines', prenom: tr('Inès'), pseudo: 'ines_k', color: 1, level: 5, picMode: 'avatar', portrait: 'p08', demo: true },
 ];
 
 /** Annuaire fictif pour essayer la recherche. Certains acceptent tout seuls après quelques secondes. */
@@ -33,12 +35,13 @@ const DIRECTORY: { id: string; pseudo: string; prenom: string; accepts?: boolean
   { id: 'demo-samy', pseudo: 'samy_92', prenom: tr('Samy') },
   { id: 'demo-jules', pseudo: 'jules.velo', prenom: tr('Jules') },
 ];
+const DIRECTORY_FACE: Record<string, PortraitId> = { 'demo-sami': 'p15', 'demo-sara': 'p04', 'demo-max': 'p13', 'demo-nora': 'p12', 'demo-samy': 'p09', 'demo-jules': 'p11' };
 const sent = new Set<string>();
 let incoming: FriendRequest[] = [{ id: 'demo-jules', pseudo: 'jules.velo', prenom: tr('Jules'), createdAt: Date.now() - 3 * 3600000 }];
 const profile: SocialProfile = { pseudo: null, discoverable: null, minor: false };
 const makeFriend = (id: string) => {
   const d = DIRECTORY.find((x) => x.id === id);
-  if (d && !friends.some((f) => f.id === id)) friends = [...friends, { id, prenom: d.prenom, pseudo: d.pseudo, demo: true }];
+  if (d && !friends.some((f) => f.id === id)) friends = [...friends, { id, prenom: d.prenom, pseudo: d.pseudo, picMode: 'avatar', portrait: DIRECTORY_FACE[id] ?? null, demo: true }];
   sent.delete(id);
   incoming = incoming.filter((r) => r.id !== id);
 };
@@ -64,6 +67,16 @@ let stories: Story[] = [
   { id: 's-lea-2', userId: 'demo-lea', kind: 'free', media: IMG.repas, caption: tr('Bowl maison après la salle'), questTitle: null, xp: null, createdAt: ago(25) },
   { id: 's-ines-1', userId: 'demo-ines', kind: 'quest', media: IMG.meditation, caption: null, questTitle: tr('10 minutes de méditation'), xp: 15, createdAt: ago(95) },
   { id: 's-yanis-1', userId: 'demo-yanis', kind: 'free', media: IMG.focus, caption: tr('Révisions avant le partiel'), questTitle: null, xp: null, createdAt: ago(150) },
+];
+
+const back = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return localDay(d);
+};
+// Une quête à deux déjà lancée avec Léa (fictive) : elle a fait la sienne aujourd'hui.
+let duos: Duo[] = [
+  { id: 'demo-duo-lea', friendId: 'demo-lea', quest: 'marche', status: 'active', mine: true, days: [back(4), back(3), back(2), back(1)], meToday: false, friendToday: true, word: null },
 ];
 
 const listeners = new Set<(m: ChatMessage) => void>();
@@ -145,7 +158,30 @@ export function demoSocial(): SocialApi {
     deleteStory: async (id) => {
       stories = stories.filter((x) => !(x.id === id && x.userId === ME));
     },
+    duos: async (day) =>
+      duos.map((d) => ({ ...d, days: d.meToday && d.friendToday ? [...new Set([...d.days, day])] : d.days, word: d.meToday && d.friendId === 'demo-lea' ? 'force' : null })),
+    proposeDuo: async (friendId, quest) => {
+      if (duos.some((d) => d.friendId === friendId)) return { ok: false, error: 'exists' };
+      if (duos.length >= DUO_MAX) return { ok: false, error: 'limit' };
+      const id = `demo-duo-${++seq}`;
+      duos = [...duos, { id, friendId, quest, status: 'pending', mine: true, days: [], meToday: false, friendToday: false, word: null }];
+      // Les amis fictifs acceptent tout seuls après quelques secondes.
+      setTimeout(() => (duos = duos.map((d) => (d.id === id ? { ...d, status: 'active' } : d))), 4000);
+      return { ok: true };
+    },
+    answerDuo: async (id, accept) => {
+      duos = accept ? duos.map((d) => (d.id === id ? { ...d, status: 'active' } : d)) : duos.filter((d) => d.id !== id);
+      return true;
+    },
+    checkDuo: async (id) => {
+      duos = duos.map((d) => (d.id === id ? { ...d, meToday: true } : d));
+      return true;
+    },
+    leaveDuo: async (id) => {
+      duos = duos.filter((d) => d.id !== id);
+    },
     block: async (id) => {
+      duos = duos.filter((d) => d.friendId !== id);
       friends = friends.filter((f) => f.id !== id);
       incoming = incoming.filter((r) => r.id !== id);
     },

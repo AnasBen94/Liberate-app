@@ -94,10 +94,10 @@ export default function Connexions() {
           <View style={[st.hero, glassHost]}>
             <GlassBg radius={28} tone="brand" />
             <View style={st.heroIcon}>
-              <Glyph name="link" size={26} color={colors.white} />
+              <Glyph name="link" size={26} color={colors.onBrand} />
             </View>
-            <Txt v="h3" style={{ color: colors.white, marginTop: space.sm }}>{tr('{0} lien{1} actif{2} sur 4', count, count > 1 ? 's' : '', count > 1 ? 's' : '')}</Txt>
-            <Txt v="small" style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center', marginTop: 2 }}>{tr('Relie Liberate à ton téléphone : moins de saisie, des séances au bon moment. Rien ne s’active sans toi.')}</Txt>
+            <Txt v="h3" style={{ color: colors.onBrand, marginTop: space.sm }}>{tr('{0} lien{1} actif{2} sur 4', count, count > 1 ? 's' : '', count > 1 ? 's' : '')}</Txt>
+            <Txt v="small" style={{ color: colors.onBrand, textAlign: 'center', marginTop: 2 }}>{tr('Relie Liberate à ton téléphone : moins de saisie, des séances au bon moment. Rien ne s’active sans toi.')}</Txt>
           </View>
         </Appear>
 
@@ -191,7 +191,7 @@ function Note({ text, action }: { text: string; action?: [string, () => void] })
       <Txt v="small" style={{ color: colors.ink }}>{text}</Txt>
       {action ? (
         <Pressable accessibilityRole="button" onPress={action[1]} hitSlop={8}>
-          <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold, marginTop: 6 }}>{action[0]}</Txt>
+          <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold, marginTop: 6 }}>{action[0]}</Txt>
         </Pressable>
       ) : null}
     </View>

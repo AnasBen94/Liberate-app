@@ -162,7 +162,7 @@ export default function Chat() {
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {items == null ? (
-          <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />
+          <ActivityIndicator style={{ flex: 1 }} color={colors.accent} />
         ) : (
           <FlatList
             ref={list}
@@ -180,13 +180,13 @@ export default function Chat() {
                   style={[st.row, mine ? st.rowMine : null]}
                 >
                   <View style={[st.bubble, mine ? st.mine : st.theirs, m.kind === 'photo' && { padding: 4 }]}>
-                    {m.momentId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à un moment')}</Text> : null}
-                    {m.storyId ? <Text style={[st.ref, mine && { color: 'rgba(255,255,255,0.8)' }]}>{tr('En réponse à une story')}</Text> : null}
+                    {m.momentId ? <Text style={[st.ref, mine && { color: colors.onBrand }]}>{tr('En réponse à un moment')}</Text> : null}
+                    {m.storyId ? <Text style={[st.ref, mine && { color: colors.onBrand }]}>{tr('En réponse à une story')}</Text> : null}
                     {m.kind === 'photo' && m.media != null ? (
                       <MediaImage api={api} bucket="chat" media={m.media} style={st.photo} label={mine ? tr('Photo envoyée') : tr('Photo de {0}', title)} />
                     ) : null}
                     {m.kind === 'voice' && m.media != null ? <VoiceBubble api={api} media={m.media} durationMs={m.durationMs} mine={mine} /> : null}
-                    {m.body ? <Text style={[st.text, mine && { color: colors.white }, m.kind === 'photo' && { padding: 8 }]}>{m.body}</Text> : null}
+                    {m.body ? <Text style={[st.text, mine && { color: colors.onBrand }, m.kind === 'photo' && { padding: 8 }]}>{m.body}</Text> : null}
                   </View>
                   <Text style={st.time}>
                     {time(m.createdAt)}
@@ -201,7 +201,7 @@ export default function Chat() {
         {error ? <Text style={st.error} accessibilityLiveRegion="polite">{error}</Text> : null}
         {replyTo ? (
           <View style={st.replying}>
-            <Glyph name="camera" size={16} color={colors.brand} />
+            <Glyph name="camera" size={16} color={colors.accent} />
             <Text style={[st.text, { flex: 1 }]}>{tr('Tu réponds à son moment du jour')}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Annuler la réponse')} onPress={() => setReplyTo(null)} hitSlop={8}>
               <Glyph name="close" size={18} color={colors.muted} />
@@ -221,7 +221,7 @@ export default function Chat() {
               </Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer la note vocale')} onPress={() => void stopVoice(true)} style={[st.send, { backgroundColor: colors.brand }]}>
-              <Glyph name="send" size={20} color={colors.white} />
+              <Glyph name="send" size={20} color={colors.onBrand} />
             </Pressable>
           </View>
         ) : (
@@ -233,7 +233,7 @@ export default function Chat() {
               value={text}
               onChangeText={setText}
               placeholder={tr('Message')}
-              placeholderTextColor="#8E8C88"
+              placeholderTextColor={colors.placeholder}
               multiline
               {...(Platform.OS === 'web' ? { numberOfLines: 1 } : null)}
               maxLength={2000}
@@ -242,11 +242,11 @@ export default function Chat() {
             />
             {text.trim() ? (
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Envoyer')} onPress={sendText} disabled={sending} style={st.send}>
-                <Glyph name="send" size={20} color={colors.white} />
+                <Glyph name="send" size={20} color={colors.onBrand} />
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Enregistrer une note vocale')} onPress={startVoice} disabled={sending} style={st.send}>
-                <Glyph name="mic" size={20} color={colors.white} />
+                <Glyph name="mic" size={20} color={colors.onBrand} />
               </Pressable>
             )}
           </View>
@@ -282,7 +282,7 @@ const st = StyleSheet.create({
   rowMine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   bubble: { borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10 },
   mine: { backgroundColor: colors.brand, borderBottomRightRadius: 6 },
-  theirs: { backgroundColor: colors.white, borderBottomLeftRadius: 6 },
+  theirs: { backgroundColor: colors.surface, borderBottomLeftRadius: 6 },
   ref: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted, marginBottom: 4 },
   text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink },
   photo: { width: 220, height: 280, borderRadius: 18 },
@@ -290,10 +290,10 @@ const st = StyleSheet.create({
   error: { fontFamily: fonts.medium, fontSize: 14, color: colors.danger, paddingHorizontal: space.lg, paddingBottom: 6 },
   replying: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: space.lg, padding: 10, borderRadius: 14, backgroundColor: colors.brandSoft },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: space.md, paddingVertical: 8 },
-  tool: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minWidth: 0, minHeight: 48, maxHeight: 140, borderRadius: 24, backgroundColor: colors.white, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 13, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  tool: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minWidth: 0, minHeight: 48, maxHeight: 140, borderRadius: 24, backgroundColor: colors.surface, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 13, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  recBar: { flex: 1, minHeight: 48, borderRadius: 24, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
-  recDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
+  recBar: { flex: 1, minHeight: 48, borderRadius: 24, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
+  recDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.dangerFill },
   recText: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
 });

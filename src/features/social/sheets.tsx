@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProfilePic } from '@/components/profilePic';
 import { Glyph } from '@/components/brand';
 import { Switch } from '@/components/settings';
+import { track } from '@/lib/analytics';
 import { success, tap, warn } from '@/lib/device';
 import type {
   Friend,
@@ -18,6 +19,7 @@ import type {
   SocialProfile,
   UserResult,
 } from '@/lib/social';
+import { shareOnWhatsApp } from '@/lib/whatsapp';
 import { colors, fonts } from '@/theme';
 import { tr } from '@/i18n/tr';
 
@@ -70,7 +72,7 @@ export function InviteSheet({ api, visible, onClose, onAdded }: { api: SocialApi
             onPress={() => (tap(), setTab(id))}
             style={[st.tab, tab === id && st.tabOn]}
           >
-            <Text style={[st.tabText, tab === id && { color: colors.white }]}>{label}</Text>
+            <Text style={[st.tabText, tab === id && { color: colors.onBrand }]}>{label}</Text>
           </Pressable>
         ))}
       </View>
@@ -198,7 +200,7 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
               value={draft}
               onChangeText={(v) => (setDraft(v.toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 20)), setMsg(null))}
               placeholder="ton.pseudo"
-              placeholderTextColor="#8E8C88"
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
               maxLength={20}
@@ -247,7 +249,7 @@ function SearchBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => 
           value={query}
           onChangeText={(v) => (setQuery(v.slice(0, 21)), setMsg(null))}
           placeholder={minor ? tr('Pseudo exact de ton ami') : tr('Rechercher un pseudo')}
-          placeholderTextColor="#8E8C88"
+          placeholderTextColor={colors.placeholder}
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel={tr('Rechercher un pseudo')}
@@ -346,19 +348,33 @@ function CodeBody({ api, onAdded }: { api: SocialApi; onAdded: (f: Friend) => vo
           accessibilityRole="button"
           accessibilityLabel={tr('Partager le code')}
           disabled={!code}
-          onPress={() => code && void Share.share({ message: `Rejoins-moi sur Liberate : mon code ami est ${code}` }).catch(() => {})}
+          onPress={() => code && void Share.share({ message: tr('Rejoins-moi sur Liberate : mon code ami est {0}. Une petite quête par jour, à deux.', code) }).catch(() => {})}
           style={st.iconBtn}
         >
           <Glyph name="share" size={20} color={colors.ink} />
         </Pressable>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        disabled={!code}
+        onPress={() => {
+          if (!code) return;
+          tap();
+          track('invite_shared', { by: 'whatsapp' });
+          void shareOnWhatsApp(tr('Rejoins-moi sur Liberate : mon code ami est {0}. Une petite quête par jour, à deux.', code));
+        }}
+        style={[st.whatsapp, !code && { opacity: 0.4 }]}
+      >
+        <Glyph name="chat" size={20} color={colors.onBrand} />
+        <Text style={st.addText}>{tr('Envoyer par WhatsApp')}</Text>
+      </Pressable>
       <Text style={st.label}>{tr('Le code d’un ami')}</Text>
       <View style={st.codeRow}>
         <TextInput
           value={entry}
           onChangeText={(v) => (setEntry(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)), setMsg(null))}
           placeholder="ABCD2345"
-          placeholderTextColor="#8E8C88"
+          placeholderTextColor={colors.placeholder}
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={8}
@@ -453,7 +469,7 @@ function ReportBody({ api, friend, target, onBlocked }: { api: SocialApi; friend
                 success();
                 onBlocked();
               }}
-              style={[st.addBtn, { backgroundColor: colors.danger, flex: 1 }]}
+              style={[st.addBtn, { backgroundColor: colors.dangerFill, flex: 1 }]}
             >
               <Text style={st.addText}>{tr('Bloquer')}</Text>
             </Pressable>
@@ -479,14 +495,15 @@ const st = StyleSheet.create({
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
   label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.muted, marginTop: 6 },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  code: { flex: 1, fontFamily: fonts.bold, fontSize: 28, letterSpacing: 4, color: colors.ink, backgroundColor: colors.white, borderRadius: 18, paddingVertical: 12, textAlign: 'center' },
-  iconBtn: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minWidth: 0, minHeight: 52, borderRadius: 18, backgroundColor: colors.white, paddingHorizontal: 16, fontFamily: fonts.semibold, fontSize: 20, letterSpacing: 3, color: colors.ink },
+  code: { flex: 1, fontFamily: fonts.bold, fontSize: 28, letterSpacing: 4, color: colors.ink, backgroundColor: colors.surface, borderRadius: 18, paddingVertical: 12, textAlign: 'center' },
+  iconBtn: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minWidth: 0, minHeight: 52, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 16, fontFamily: fonts.semibold, fontSize: 20, letterSpacing: 3, color: colors.ink },
+  whatsapp: { flexDirection: 'row', gap: 10, minHeight: 52, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
   addBtn: { minHeight: 52, paddingHorizontal: 18, borderRadius: 18, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  addText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  addText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onBrand },
   msg: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
   demo: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
-  reason: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.white },
+  reason: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface },
   reasonText: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   blockRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
   confirm: { gap: 10, marginTop: 4 },
@@ -494,13 +511,13 @@ const st = StyleSheet.create({
   tab: { flex: 1, minHeight: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: colors.dark },
   tabText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  inputWrap: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 18, backgroundColor: colors.white, paddingHorizontal: 14, borderWidth: 2, borderColor: 'transparent' },
-  inputFocus: { borderColor: colors.brand },
+  inputWrap: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 14, borderWidth: 2, borderColor: 'transparent' },
+  inputFocus: { borderColor: colors.accent },
   at: { fontFamily: fonts.semibold, fontSize: 18, color: colors.muted },
   // Sur le web, le contour de focus est porté par le cadre autour du champ.
   pseudoInput: { flex: 1, minWidth: 0, minHeight: 48, fontFamily: fonts.medium, fontSize: 17, color: colors.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
-  visRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 18, padding: 14 },
+  visRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 14 },
   resultRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 6 },
   smallAction: { minHeight: 40, minWidth: 92, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.dark, alignItems: 'center', justifyContent: 'center' },
-  smallActionText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
+  smallActionText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.onBrand },
 });

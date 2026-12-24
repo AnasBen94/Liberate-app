@@ -8,15 +8,17 @@ import { fmtTime } from './profile';
 import { localDay } from './progression';
 import { tr, locale } from '@/i18n/tr';
 
+import type { PortraitId } from './portraits';
+
 export type EventCategory = 'sport' | 'culture' | 'food' | 'soiree' | 'nature' | 'atelier';
 
 export const CATEGORIES: Record<EventCategory, { label: string; color: string }> = {
-  sport: { label: tr('Sport'), color: '#FF5A3C' },
-  culture: { label: tr('Culture'), color: '#3D7BFF' },
-  food: { label: tr('Food'), color: '#D99A00' },
-  soiree: { label: tr('Soirée'), color: '#7C39D6' },
-  nature: { label: tr('Nature'), color: '#1F9D57' },
-  atelier: { label: tr('Atelier'), color: '#E83F8A' },
+  sport: { label: tr('Sport'), color: '#7D6BEF' },
+  culture: { label: tr('Culture'), color: '#9470F5' },
+  food: { label: tr('Food'), color: '#A866E6' },
+  soiree: { label: tr('Soirée'), color: '#7F52E0' },
+  nature: { label: tr('Nature'), color: '#8A63D2' },
+  atelier: { label: tr('Atelier'), color: '#B07AE0' },
 };
 
 export interface IrlEvent {
@@ -46,9 +48,22 @@ export interface Plan {
   friends: string[];
   eventId?: string;
   checkedIn: boolean;
+  /** Rendez-vous sans téléphone : on les range en arrivant. */
+  noPhone?: boolean;
 }
 
+/** Idées de rendez-vous sans téléphone : gratuites ou presque, partout, sans réservation. */
+export const NO_PHONE_IDEAS = [
+  { id: 'marche', title: tr('Marche et papote'), venue: tr('Un parc du quartier') },
+  { id: 'jeux', title: tr('Soirée jeux de société'), venue: tr('Chez moi') },
+  { id: 'cuisine', title: tr('On cuisine ensemble'), venue: tr('Chez moi') },
+  { id: 'course', title: tr('Petit footing, tous niveaux'), venue: tr('Un parc du quartier') },
+  { id: 'cafe', title: tr('Café sans écran'), venue: tr('Un café du quartier') },
+] as const;
+
 /** Amis d'exemple, en attendant la synchronisation des vrais contacts (avec accord). */
+/** Visages des amis d'exemple (les mêmes que dans l'onglet Amis). */
+export const FRIEND_FACE: Record<string, PortraitId> = { Karim: 'p03', [tr('Sofia')]: 'p04', [tr('Inès')]: 'p08', [tr('Yanis')]: 'p07', [tr('Léa')]: 'p06' };
 export const FRIENDS = ['Karim', tr('Sofia'), tr('Inès'), tr('Yanis'), tr('Léa')];
 
 const TEMPLATES: Omit<IrlEvent, 'id' | 'day' | 'venueId'>[] = [
@@ -183,6 +198,12 @@ export function searchEvents(events: IrlEvent[], query: string): IrlEvent[] {
 
 export const priceLabel = (e: IrlEvent) => (e.priceEur === 0 ? tr('Gratuit') : `${e.priceEur} €`);
 export const whenLabel = (time: number) => fmtTime(time);
+
+/** Date complète pour un message envoyé : « demain » serait faux si l'ami ne le lit que le lendemain. */
+export function fullDay(day: string) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, d));
+}
 
 export function dayLabel(day: string, today = localDay()) {
   const [y, m, d] = day.split('-').map(Number);

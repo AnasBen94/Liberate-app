@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -13,7 +12,7 @@ import { Txt } from '@/components/ui';
 import { success, tap } from '@/lib/device';
 import { CATEGORIES, IRL_XP, dayLabel, getEvents, priceLabel, whenLabel, type IrlEvent } from '@/lib/irl';
 import { useApp } from '@/store/app';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, space, isDark } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** « Karim », « Karim et Inès », « Karim, Yanis et Sofia ». */
@@ -49,7 +48,7 @@ export default function EventDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={[`${look.bg}66`, colors.bg]} style={st.tint} pointerEvents="none" />
+      <View style={[st.tint, { backgroundColor: `${look.bg}66` }]} pointerEvents="none" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: space.xl, paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
         <View style={st.topBar}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={st.square}>
@@ -83,7 +82,7 @@ export default function EventDetail() {
 
           {/* Lieu */}
           <PressableScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel={tr('Voir le lieu {0}', e.venue)} onPress={() => router.push({ pathname: '/lieu/[id]', params: { id: e.venueId } })} style={st.card}>
-            <MapTile size={56} bg="#F3ECE2" />
+            <MapTile size={56} bg={isDark ? colors.panel : '#EDE6FA'} />
             <View style={{ flex: 1 }}>
               <Txt v="label" style={{ fontSize: 16 }} numberOfLines={1}>{e.venue}</Txt>
               <Txt v="small" numberOfLines={1}>{CATEGORIES[e.category].label} · {e.area}</Txt>
@@ -95,10 +94,10 @@ export default function EventDetail() {
 
           {/* XP sur place */}
           <View style={[st.card, { backgroundColor: colors.brandSoft }]}>
-            <View style={[st.iconCircle, { backgroundColor: colors.brand }]}><Glyph name="bolt" size={20} color={colors.white} /></View>
+            <View style={[st.iconCircle, { backgroundColor: colors.brand }]}><Glyph name="bolt" size={20} color={colors.onBrand} /></View>
             <View style={{ flex: 1 }}>
-              <Txt v="label" style={{ fontSize: 16, fontFamily: fonts.semibold, color: '#4B1F8C' }}>{tr('Valide sur place')}</Txt>
-              <Txt v="small" style={{ color: '#5B3A86' }}>{tr('« J’y suis » s’ouvre à  {0} : +{1}  XP, un coffre, et ta série avance.', whenLabel(e.start - 30), IRL_XP)}</Txt>
+              <Txt v="label" style={{ fontSize: 16, fontFamily: fonts.semibold, color: colors.accentInk }}>{tr('Valide sur place')}</Txt>
+              <Txt v="small" style={{ color: colors.accentInk }}>{tr('« J’y suis » s’ouvre à  {0} : +{1}  XP, un coffre, et ta série avance.', whenLabel(e.start - 30), IRL_XP)}</Txt>
             </View>
           </View>
         </View>
@@ -118,8 +117,8 @@ export default function EventDetail() {
           }}
           style={[st.join, going && { backgroundColor: colors.brand }]}
         >
-          <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold, fontSize: 17 }}>{going ? tr('Dans tes plans') : tr('Je participe')}</Txt>
+          <Glyph name="check" size={20} color={colors.onBrand} strokeWidth={2.6} />
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold, fontSize: 17 }}>{going ? tr('Dans tes plans') : tr('Je participe')}</Txt>
         </PressableScale>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Partager')} onPress={share} style={st.shareBtn}>
           <Glyph name="share" size={22} />
@@ -130,10 +129,10 @@ export default function EventDetail() {
 }
 
 const st = StyleSheet.create({
-  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 440 },
+  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 232 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  square: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
-  posterWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#1E1F22', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
+  square: { width: 52, height: 52, borderRadius: 18, backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
+  posterWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#21174A', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
   title: { textAlign: 'center', marginTop: space.xl, fontFamily: fonts.bold },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 28, padding: 12, paddingRight: 16 },
   iconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },

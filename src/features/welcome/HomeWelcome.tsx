@@ -25,7 +25,7 @@ export function HomeWelcome({ first, onGo }: { first: Quest | undefined; onGo: (
   return (
     <Animated.View entering={itemEnter(2)} style={st.card} accessibilityLiveRegion="polite">
       <View style={st.icon}>
-        <Glyph name="spark" size={20} color={colors.white} />
+        <Glyph name="spark" size={20} color={colors.onBrand} />
       </View>
       <View style={{ flex: 1 }}>
         <Text accessibilityRole="header" style={st.title}>{title}</Text>
@@ -40,7 +40,7 @@ export function HomeWelcome({ first, onGo }: { first: Quest | undefined; onGo: (
           style={st.btn}
         >
           <Text style={st.btnText}>{t('gotIt')}</Text>
-          <Glyph name="arrow" size={16} color={colors.white} />
+          <Glyph name="arrow" size={16} color={colors.onBrand} />
         </PressableScale>
       </View>
     </Animated.View>
@@ -48,10 +48,10 @@ export function HomeWelcome({ first, onGo }: { first: Quest | undefined; onGo: (
 }
 
 const st = StyleSheet.create({
-  card: { flexDirection: 'row', gap: 14, backgroundColor: colors.white, borderRadius: 28, padding: 18, marginTop: 18, borderWidth: 2, borderColor: colors.brandSoft },
+  card: { flexDirection: 'row', gap: 14, backgroundColor: colors.surface, borderRadius: 28, padding: 18, marginTop: 18, borderWidth: 2, borderColor: colors.brandSoft },
   icon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, color: colors.ink },
   text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.muted, marginTop: 4 },
   btn: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 18, borderRadius: 16, backgroundColor: colors.dark, marginTop: 12 },
-  btnText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  btnText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onBrand },
 });

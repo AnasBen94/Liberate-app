@@ -5,6 +5,7 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glyph } from '@/components/brand';
+import { CoachButton } from '@/components/coach';
 import { GlassBg, glassHost } from '@/components/glass';
 import { SegmentGauge } from '@/components/gauge';
 import { PressableScale, useCountUp } from '@/components/motion';
@@ -50,56 +51,57 @@ export default function Journal() {
 
   return (
     <SafeAreaView style={st.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
-        <View style={st.head}>
-          <View style={[st.roundBtn, glassHost]}>
-            <GlassBg radius={20} />
-            <Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtDay()}</Txt>
+      <View style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={st.body} showsVerticalScrollIndicator={false}>
+          <View style={st.head}>
+            <View style={[st.roundBtn, glassHost]}>
+              <GlassBg radius={20} />
+              <Txt v="label" style={{ fontFamily: fonts.semibold }}>{fmtDay()}</Txt>
+            </View>
+            <Txt v="h3">{tr('Journal')}</Txt>
+            {/* La place du bouton du coach, posé plus bas par-dessus le défilement. */}
+            <View style={st.coachRoom} />
           </View>
-          <Txt v="h3">{tr('Journal')}</Txt>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Demander au coach')} onPress={() => router.push('/coach')} style={[st.roundBtn, glassHost]}>
-            <GlassBg radius={20} />
-            <Glyph name="spark" size={18} color={colors.brand} />
-          </Pressable>
-        </View>
 
-        <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.lg }} contentContainerStyle={st.chips} showsHorizontalScrollIndicator={false}>
-          {trackers.map((t) => {
-            const on = t.id === def?.id;
-            return (
-              <Pressable
-                key={t.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                onPress={() => {
-                  tap();
-                  setSel(t.id);
-                }}
-                style={[st.chip, glassHost, on && st.chipOn]}
-              >
-                {on ? null : <GlassBg />}
-                <Glyph name={iconFor(t)} size={16} color={on ? colors.white : domains[t.domain].color} />
-                <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{t.label}</Txt>
-              </Pressable>
-            );
-          })}
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Créer un objectif perso')} onPress={() => router.push('/objectif')} style={[st.chip, st.chipAdd]}>
-            <Glyph name="plus" size={16} color={colors.brand} />
-            <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.brand }}>{tr('Objectif perso')}</Txt>
-          </Pressable>
+          <ScrollView horizontal style={{ flexGrow: 0, marginHorizontal: -space.lg }} contentContainerStyle={st.chips} showsHorizontalScrollIndicator={false}>
+            {trackers.map((t) => {
+              const on = t.id === def?.id;
+              return (
+                <Pressable
+                  key={t.id}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => {
+                    tap();
+                    setSel(t.id);
+                  }}
+                  style={[st.chip, glassHost, on && st.chipOn]}
+                >
+                  {on ? null : <GlassBg />}
+                  <Glyph name={iconFor(t)} size={16} color={on ? colors.onBrand : domains[t.domain].color} />
+                  <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{t.label}</Txt>
+                </Pressable>
+              );
+            })}
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Créer un objectif perso')} onPress={() => router.push('/objectif')} style={[st.chip, st.chipAdd]}>
+              <Glyph name="plus" size={16} color={colors.accent} />
+              <Txt v="label" style={{ fontFamily: fonts.semibold, color: colors.accent }}>{tr('Objectif perso')}</Txt>
+            </Pressable>
+          </ScrollView>
+
+          {def ? (
+            <Animated.View key={def.id} entering={FadeIn.duration(260).reduceMotion(ReduceMotion.System)}>
+              <Tracker def={def} size={size} />
+            </Animated.View>
+          ) : (
+            <Card style={{ marginTop: space.xl }}>
+              <Txt v="h3">{tr('Crée ton premier suivi')}</Txt>
+              <Txt v="small" style={{ marginTop: 4 }}>{tr('Lecture, eau, pas, méditation… choisis ce que tu veux suivre chaque jour ou chaque semaine.')}</Txt>
+            </Card>
+          )}
         </ScrollView>
-
-        {def ? (
-          <Animated.View key={def.id} entering={FadeIn.duration(260).reduceMotion(ReduceMotion.System)}>
-            <Tracker def={def} size={size} />
-          </Animated.View>
-        ) : (
-          <Card style={{ marginTop: space.xl }}>
-            <Txt v="h3">{tr('Crée ton premier suivi')}</Txt>
-            <Txt v="small" style={{ marginTop: 4 }}>{tr('Lecture, eau, pas, méditation… choisis ce que tu veux suivre chaque jour ou chaque semaine.')}</Txt>
-          </Card>
-        )}
-      </ScrollView>
+        <CoachButton style={st.coachBtn} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -225,8 +227,8 @@ function Tracker({ def, size }: { def: TrackerDef; size: number }) {
           }}
           style={[st.questBtn, { backgroundColor: c }]}
         >
-          <Glyph name="check" size={20} color={colors.white} strokeWidth={2.6} />
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }} numberOfLines={1}>{tr('Valider « {0} » · +{1} XP', quest.title, quest.xp)}</Txt>
+          <Glyph name="check" size={20} color={colors.onBrand} strokeWidth={2.6} />
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }} numberOfLines={1}>{tr('Valider « {0} » · +{1} XP', quest.title, quest.xp)}</Txt>
         </PressableScale>
       ) : null}
 
@@ -267,12 +269,12 @@ function TargetEdit({ def }: { def: TrackerDef }) {
   const min = def.unit === 'h' ? 5 : step;
   const max = def.unit === 'h' ? 11 : def.target * 10 + step * 10;
   const label = `${def.mode === 'auPlus' ? tr('Limite') : tr('Objectif')} ${fmtValue(def, def.target)}${def.period === 'semaine' ? ' / sem.' : ''}`;
-  if (def.kind === 'calories') return <Txt v="label" style={{ color: colors.brand }}>{label}</Txt>;
+  if (def.kind === 'calories') return <Txt v="label" style={{ color: colors.accent }}>{label}</Txt>;
   if (!open) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={tr('{0}, modifier', label)} onPress={() => setOpen(true)} style={st.targetPill} hitSlop={8}>
-        <Txt v="label" style={{ color: colors.brand, fontFamily: fonts.semibold }}>{label}</Txt>
-        <Glyph name="pencil" size={14} color={colors.brand} />
+        <Txt v="label" style={{ color: colors.accent, fontFamily: fonts.semibold }}>{label}</Txt>
+        <Glyph name="pencil" size={14} color={colors.accent} />
       </Pressable>
     );
   }
@@ -290,7 +292,7 @@ function TargetEdit({ def }: { def: TrackerDef }) {
         <Glyph name="plus" size={16} />
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Terminer')} onPress={() => setOpen(false)} style={[st.tBtn, { backgroundColor: colors.dark }]}>
-        <Glyph name="check" size={16} color={colors.white} />
+        <Glyph name="check" size={16} color={colors.onBrand} />
       </Pressable>
     </View>
   );
@@ -300,9 +302,11 @@ const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: space.lg, paddingBottom: 130 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.md },
+  coachRoom: { width: 56, height: 56 },
+  coachBtn: { top: space.md, right: space.lg },
   roundBtn: { minWidth: 56, height: 56, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, ...shadow },
   chips: { gap: 8, paddingHorizontal: space.lg, paddingTop: space.lg },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 999, backgroundColor: colors.white },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 999, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.dark },
   chipAdd: { backgroundColor: colors.brandSoft },
   questBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, minHeight: 54, paddingHorizontal: 18, marginTop: space.md },

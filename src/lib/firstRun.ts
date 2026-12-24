@@ -1,4 +1,5 @@
 import { ageFrom } from './birthdate';
+import type { PortraitId } from './portraits';
 import { applySurvey, type SurveyAnswers } from './survey';
 import type { Genre, GoalId, Profile } from './types';
 
@@ -42,6 +43,8 @@ export interface FirstDraft {
   remindAt: number;
   /** Réponse à la proposition de rappels : oui, non, pas encore demandé. */
   remind: boolean | null;
+  /** Avatar 3D choisi avec le prénom (facultatif). */
+  portrait?: PortraitId | null;
   /** Réponses du questionnaire (santé, social, focus). */
   survey?: SurveyAnswers;
 }
@@ -110,6 +113,7 @@ export function profileFromDraft(d: FirstDraft, base: Profile, now = new Date())
   return applySurvey({
     ...base,
     prenom: d.prenom.trim(),
+    ...(d.portrait ? { portrait: d.portrait, picMode: 'avatar' as const } : {}),
     naissance: d.naissance,
     age: d.naissance ? ageFrom(d.naissance, now) : base.age,
     goals: d.goals,

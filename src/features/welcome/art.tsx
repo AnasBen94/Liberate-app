@@ -36,10 +36,10 @@ function useFloat(delay: number, amp = 8) {
 function DomainTag({ dom }: { dom: DomainId }) {
   const { t } = useI18n();
   return (
-    <Glass clear style={st.tag}>
+    <View style={st.tag}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: domains[dom].color }} />
       <Text style={st.tagText}>{t(DOMAIN_KEY[dom])}</Text>
-    </Glass>
+    </View>
   );
 }
 
@@ -106,7 +106,7 @@ export function DemoCard({ onDone, onLock }: { onDone: () => void; onLock: (l: b
       <View style={{ margin: 12, direction: 'ltr' }}>
         <SwipeToConfirm label={t('demoSwipe')} doneLabel={t('demoDone')} done={done} onConfirm={confirm} onActiveChange={onLock} tint={colors.dark} />
       </View>
-      <Confetti burst={burst} palette={[domains.corps.color, colors.brand, colors.brandLight, '#FFFFFF', '#F2B544']} originY={0.55} />
+      <Confetti burst={burst} palette={[domains.corps.color, colors.brand, colors.brandLight, '#FFFFFF', '#D6BBFA']} originY={0.55} />
       <FloatingXp burst={burst} xp={DEMO_XP} />
     </IllusBackdrop>
   );
@@ -129,15 +129,15 @@ export const demoOutcomeEnter = { duration: MOTION.enter, easing: EASE_OUT };
 
 const st = StyleSheet.create({
   mini: { width: 150, height: 190, borderRadius: 26, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)' },
-  miniTitle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 18, color: colors.ink, padding: 12, paddingTop: 4 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, margin: 10 },
-  tagText: { fontSize: 11, lineHeight: 14, color: colors.ink, fontFamily: fonts.semibold },
+  miniTitle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 18, color: colors.onPastel, padding: 12, paddingTop: 4 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, margin: 10, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.7)' },
+  tagText: { fontSize: 11, lineHeight: 14, color: colors.onPastel, fontFamily: fonts.semibold },
   demo: { alignSelf: 'stretch', height: 300, borderRadius: 30, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)' },
   demoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: 10 },
-  demoTitle: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.ink, paddingHorizontal: 16 },
+  demoTitle: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.onPastel, paddingHorizontal: 16 },
   xpBubble: { paddingHorizontal: 12, paddingVertical: 6 },
   xpText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 13 },
-  outcome: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.white, borderRadius: 24, padding: 14 },
-  ringText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.brand, textAlign: 'center' },
+  outcome: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 24, padding: 14 },
+  ringText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.accent, textAlign: 'center' },
   outcomeText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: colors.ink },
 });

@@ -5,6 +5,7 @@ import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanima
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glyph, Ring } from '@/components/brand';
+import { CoachLogo } from '@/components/coach';
 import { Confetti } from '@/components/celebrate';
 import { Glass } from '@/components/glass';
 import { IllusBackdrop } from '@/components/illustrations';
@@ -15,6 +16,7 @@ import { SwipeToConfirm } from '@/components/swipe';
 import { Txt } from '@/components/ui';
 import { sceneForQuest } from '@/features/today/sceneFor';
 import { FocusPill, FocusSheet, useFocusMode } from '@/features/focus/FocusMode';
+import { DUO_QUESTS, duoQuestId } from '@/lib/duo';
 import { useToday } from '@/features/today/useToday';
 import { useStayAwake } from '@/lib/awake';
 import { success, tap } from '@/lib/device';
@@ -24,7 +26,7 @@ import { fmtClock, useTimer } from '@/lib/useTimer';
 import type { Quest } from '@/lib/types';
 import { useApp } from '@/store/app';
 import { useReward } from '@/store/reward';
-import { colors, domainPastel, domains, fonts, space } from '@/theme';
+import { colors, domainHero, domains, fonts, isDark, space } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Durée de concentration proposée par défaut, selon la quête (en minutes). */
@@ -56,14 +58,15 @@ export default function QuestDetail() {
   const completeQuest = useApp((s) => s.completeQuest);
   const showReward = useReward((s) => s.show);
   const q = quests.find((x) => x.id === id);
-  const ill = useQuestArt(id ?? '');
+  const duo = useApp((s) => s.duos.find((d) => id === duoQuestId(d.id)));
+  const ill = useQuestArt(duo ? `duo-${duo.quest}` : (id ?? ''));
   const mood = useApp((s) => s.tracks.humeur?.[s.day] ?? 0);
   const setTrack = useApp((s) => s.setTrack);
-  const base = id?.startsWith('irl-') ? 'irl' : (id ?? '');
+  const base = id?.startsWith('irl-') ? 'irl' : duo ? `duo-${duo.quest}` : (id ?? '');
   const [burst, setBurst] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
-  const timer = useTimer((FOCUS[base] ?? 15) * 60, () => {
+  const timer = useTimer((duo ? DUO_QUESTS[duo.quest].minutes : (FOCUS[base] ?? 15)) * 60, () => {
     success();
     setFinished(true);
   });
@@ -77,7 +80,7 @@ export default function QuestDetail() {
         <Txt v="h2">{tr('Cette quête n’est plus disponible')}</Txt>
         <Txt v="body" style={{ color: colors.muted, marginTop: 6 }}>{tr('Elle a peut-être changé avec la nouvelle journée.')}</Txt>
         <PressableScale onPress={() => router.back()} style={[st.cta, { marginTop: space.xl }]}>
-          <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Retour')}</Txt>
+          <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('Retour')}</Txt>
         </PressableScale>
       </SafeAreaView>
     );
@@ -105,7 +108,7 @@ export default function QuestDetail() {
           <View style={[st.topBar, { paddingTop: insets.top + 8 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()}>
               <Glass radius={24} interactive style={st.round}>
-                <Glyph name="back" size={22} color={colors.dark} />
+                <Glyph name="back" size={22} color={colors.ink} />
               </Glass>
             </Pressable>
             <Glass tone="dark" clear={!ill} style={st.xp}>
@@ -135,7 +138,7 @@ export default function QuestDetail() {
                   })}
                 </View>
               ) : (
-                <QuestArt id={ill} height={200} />
+                <QuestArt id={ill} height={214} />
               )}
             </View>
           ) : (
@@ -147,7 +150,7 @@ export default function QuestDetail() {
               <Txt v="caption" style={{ color: colors.ink, fontFamily: fonts.semibold }}>{d.label}</Txt>
             </Glass>
             <Txt v="display" style={{ color: ill ? colors.ink : colors.white, marginTop: 10 }}>{q.title}</Txt>
-            <Txt v="body" style={{ color: ill ? colors.muted : 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
+            <Txt v="body" style={{ color: ill ? colors.darkSoft : 'rgba(255,255,255,0.88)', marginTop: 4 }}>{q.detail}</Txt>
           </Animated.View>
         </Hero>
 
@@ -186,7 +189,7 @@ export default function QuestDetail() {
                 const on = !timer.running && Math.round(timer.total / 60000) === m;
                 return (
                   <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setFinished(false); timer.reset(m * 60); }} style={[st.preset, on && st.presetOn]}>
-                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.white }]}>{m} min</Txt>
+                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{m} min</Txt>
                   </Pressable>
                 );
               })}
@@ -196,7 +199,7 @@ export default function QuestDetail() {
                 <Glyph name="reset" size={20} />
               </Pressable>
               <PressableScale accessibilityRole="button" accessibilityLabel={timer.running ? tr('Pause') : tr('Démarrer')} onPress={() => { setFinished(false); if (timer.running) timer.pause(); else timer.start(); }} style={st.ctrlBig}>
-                <Glyph name={timer.running ? 'pause' : 'play'} size={28} color={colors.white} filled />
+                <Glyph name={timer.running ? 'pause' : 'play'} size={28} color={colors.onBrand} filled />
               </PressableScale>
               <Pressable accessibilityRole="button" accessibilityLabel={tr('Ajouter 5 minutes')} onPress={() => { tap(); timer.add(300); }} style={st.ctrlSmall}>
                 <Txt v="label" style={{ fontFamily: fonts.semibold }}>+5</Txt>
@@ -208,22 +211,22 @@ export default function QuestDetail() {
           {base === 'gym' ? (
             <Animated.View entering={FadeInDown.delay(220).duration(450).reduceMotion(ReduceMotion.System)}>
               <PressableScale accessibilityRole="button" onPress={() => router.replace('/seance')} style={st.seance}>
-                <View style={st.seanceIcon}><Glyph name="dumbbell" size={22} color={colors.white} /></View>
+                <View style={st.seanceIcon}><Glyph name="dumbbell" size={22} color={colors.onBrand} /></View>
                 <View style={{ flex: 1 }}>
-                  <Txt v="h3" style={{ color: colors.white }}>{tr('Séance guidée')}</Txt>
-                  <Txt v="small" style={{ color: 'rgba(255,255,255,0.8)' }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
+                  <Txt v="h3" style={{ color: colors.onBrand }}>{tr('Séance guidée')}</Txt>
+                  <Txt v="small" style={{ color: colors.onBrand }}>{tr('{0} · séries, charges et repos', session ? session.name : tr('Full body'))}</Txt>
                 </View>
-                <Glyph name="next" size={22} color={colors.white} />
+                <Glyph name="next" size={22} color={colors.onBrand} />
               </PressableScale>
             </Animated.View>
           ) : null}
 
           <Animated.View entering={FadeInDown.delay(280).duration(450).reduceMotion(ReduceMotion.System)} style={st.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Glyph name="spark" size={18} color={colors.brand} />
+              <CoachLogo size={28} />
               <Txt v="h3">{tr('Le conseil du coach')}</Txt>
             </View>
-            <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{TIPS[base] ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>
+            <Txt v="body" style={{ marginTop: 8, fontSize: 15, lineHeight: 23 }}>{(duo ? DUO_QUESTS[duo.quest].tip : TIPS[base]) ?? tr('Fais-la simplement, même en version courte : la régularité compte plus que la perfection.')}</Txt>
           </Animated.View>
         </View>
       </ScrollView>
@@ -234,14 +237,14 @@ export default function QuestDetail() {
           <SwipeToConfirm label={tr('Glisse quand c\'est fait')} doneLabel={tr('Quête validée')} done={isDone} onConfirm={confirm} tint={colors.dark} />
         </Glass>
       </Animated.View>
-      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#F2B544', '#FFFFFF']} originY={0.7} />
+      <Confetti burst={burst} palette={[d.color, colors.brand, colors.brandLight, '#D6BBFA', '#FFFFFF']} originY={0.7} />
     </View>
   );
 }
 
 /** En-tête : dessin de la quête sur le pastel de son domaine pour les quêtes illustrées, illustration vectorielle sinon. */
 function Hero({ illustrated, q, children }: { illustrated: boolean; q: Quest; children: React.ReactNode }) {
-  if (illustrated) return <IllusBackdrop tint={[domainPastel[q.domain], colors.bg]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
+  if (illustrated) return <IllusBackdrop tint={domainHero[q.domain]} style={{ minHeight: 470 }}>{children}</IllusBackdrop>;
   return (
     <Scene kind={sceneForQuest(q)} shade style={{ height: 360 }}>
       {children}
@@ -252,8 +255,8 @@ function Hero({ illustrated, q, children }: { illustrated: boolean; q: Quest; ch
 const st = StyleSheet.create({
   heroIllus: { alignItems: 'center', justifyContent: 'flex-end', paddingTop: 8, paddingBottom: 4 },
   faces: { flexDirection: 'row', alignSelf: 'stretch', gap: 8, paddingHorizontal: space.lg, paddingVertical: 24 },
-  face: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 24, borderWidth: 2, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.55)' },
-  faceOn: { backgroundColor: colors.white, borderColor: colors.brand },
+  face: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 24, borderWidth: 2, borderColor: 'transparent', backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.55)' },
+  faceOn: { backgroundColor: colors.surface, borderColor: colors.accent },
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
@@ -261,10 +264,10 @@ const st = StyleSheet.create({
   tag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   sheet: { marginTop: -32, backgroundColor: colors.bg, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: space.lg, paddingTop: 10 },
-  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#D6D6DC', marginBottom: space.lg },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.handle, marginBottom: space.lg },
   stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, backgroundColor: colors.white, borderRadius: 20, padding: 14 },
-  card: { backgroundColor: colors.white, borderRadius: 24, padding: space.xl, marginTop: space.md },
+  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 20, padding: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: space.xl, marginTop: space.md },
   presets: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   preset: { paddingHorizontal: 14, minHeight: 40, borderRadius: 999, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   presetOn: { backgroundColor: colors.dark },
@@ -272,7 +275,7 @@ const st = StyleSheet.create({
   ctrlSmall: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   ctrlBig: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   seance: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.dark, borderRadius: 24, padding: space.lg, marginTop: space.md },
-  seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  seanceIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bottomGlass: { paddingHorizontal: space.lg, paddingTop: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   notice: { color: colors.ink, textAlign: 'center', marginBottom: 8 },

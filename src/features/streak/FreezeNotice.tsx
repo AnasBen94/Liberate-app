@@ -18,7 +18,7 @@ export function FreezeNotice() {
   return (
     <Animated.View entering={itemEnter(1)} style={st.card} accessibilityLiveRegion="polite">
       <View style={st.icon}>
-        <Glyph name="snowflake" size={20} color={colors.brand} />
+        <Glyph name="snowflake" size={20} color={colors.accent} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={st.title}>
@@ -34,7 +34,7 @@ export function FreezeNotice() {
 }
 
 const st = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: 24, padding: 14, marginTop: 14 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 14, marginTop: 14 },
   icon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   text: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.muted },

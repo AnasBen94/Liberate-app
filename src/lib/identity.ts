@@ -6,20 +6,20 @@
  */
 import { tr } from '@/i18n/tr';
 
-/** Couleurs de profil : 4 dès le départ, les autres débloquées par niveau. */
+/** Nuances de violet du profil : 4 dès le départ, les autres débloquées par niveau. */
 export const PROFILE_COLORS: { color: string; level: number }[] = [
   { color: '#C9C2F2', level: 1 }, // lilas
-  { color: '#BFE3D0', level: 1 }, // menthe
-  { color: '#FFD3B6', level: 1 }, // pêche
-  { color: '#BFD7F5', level: 1 }, // ciel
-  { color: '#F6C1D3', level: 3 }, // rose
-  { color: '#FBE3A1', level: 3 }, // citron
-  { color: '#8FD3C8', level: 5 }, // lagon
-  { color: '#F4A88E', level: 5 }, // corail
+  { color: '#DDBBF5', level: 1 }, // mauve
+  { color: '#E0D2FC', level: 1 }, // lavande
+  { color: '#BBA8F7', level: 1 }, // iris
+  { color: '#CDB0F5', level: 3 }, // glycine
+  { color: '#B3B0FA', level: 3 }, // pervenche
+  { color: '#A98AF0', level: 5 }, // améthyste
+  { color: '#C490F0', level: 5 }, // orchidée
   { color: '#7E6CF2', level: 7 }, // violet vif
-  { color: '#2E8B57', level: 7 }, // forêt
-  { color: '#1F2433', level: 9 }, // nuit
-  { color: '#D99A00', level: 10 }, // or
+  { color: '#6B3FA8', level: 7 }, // prune
+  { color: '#2A1F55', level: 9 }, // nuit
+  { color: '#5630B0', level: 10 }, // violet royal
 ];
 
 export const colorAt = (i: number | null | undefined) => PROFILE_COLORS[i ?? 0]?.color ?? PROFILE_COLORS[0].color;
@@ -52,10 +52,10 @@ export function stageOf(level: number): Stage {
 /** Couleur du cadre de niveau autour de la photo. */
 export const STAGE_RING: Record<Stage, string> = {
   egg: '#D9D6E8',
-  caterpillar: '#8CC63F',
-  cocoon: '#C08A4E',
-  butterfly: '#7C39D6',
-  legend: '#D99A00',
+  caterpillar: '#B07AE0',
+  cocoon: '#9F6BEE',
+  butterfly: '#8557EE',
+  legend: '#7033DB',
 };
 
 export const stageLabel = (s: Stage) =>

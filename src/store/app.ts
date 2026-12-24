@@ -8,6 +8,8 @@ import { track } from '@/lib/analytics';
 import { setHaptics } from '@/lib/device';
 import { paywallEnabled } from '@/lib/purchases';
 import { irlCheckInOpen, type IrlEvent, type Plan as IrlPlan } from '@/lib/irl';
+import { DUO_BONUS_XP, isDuoQuest, type Duo, type DuoWord } from '@/lib/duo';
+import { DETOX_DAYS, detoxOver, type Detox } from '@/lib/life';
 import { FREE_CHAT_PER_DAY, type ChatMsg } from '@/lib/ai';
 import { addEvent, removeEvent } from '@/lib/integrations/calendar';
 import type { ImportResult, Program, Timetable } from '@/lib/organizer';
@@ -19,6 +21,7 @@ import { addXp, applyStreak, localDay, openChest, refillFreezes, type BadgeId, t
 import { ageFrom } from '@/lib/birthdate';
 import { questsFor } from '@/lib/quests';
 import { deleteDocument, pushDocument, pushProfile, pushQuest, type RemoteAccount } from '@/lib/sync';
+import type { Friend } from '@/lib/social/types';
 import type { CustomGoal, SleepEntry } from '@/lib/trackers';
 import type { Meal, Plan, Profile, Quest } from '@/lib/types';
 
@@ -171,6 +174,28 @@ interface AppState {
   lastFreezeUse: { day: string; count: number; streak: number } | null;
   /** Semaines (lundi) où la question « utile ? » du bilan a reçu une réponse. */
   reviewAnswers: Record<string, boolean>;
+  /** Mes quêtes à deux, telles que lues la dernière fois : elles restent là sans réseau. */
+  duos: Duo[];
+  duosDay: string;
+  /** Mes amis, gardés pour afficher noms et photos sans réseau. */
+  friends: Friend[];
+  setFriends: (friends: Friend[]) => void;
+  /** Validations et mots pas encore envoyés (hors connexion) : renvoyés dès que possible. */
+  duoQueue: { duoId: string; day: string; word: DuoWord | null }[];
+  /** Dernier jour où le bonus à deux a été donné, par duo. */
+  duoBonus: Record<string, string>;
+  /** Dernier jour où j'ai encouragé l'autre, par duo. */
+  duoNudge: Record<string, string>;
+  setDuos: (duos: Duo[], day: string) => void;
+  queueDuo: (duoId: string, day: string, word: DuoWord | null) => void;
+  dropDuoQueue: (sent: { duoId: string; day: string; word: DuoWord | null }) => void;
+  markDuoNudged: (duoId: string) => void;
+  /** Défi 14 jours. */
+  detox: Detox | null;
+  startDetox: (before: number) => void;
+  noteDetox: (held: boolean) => void;
+  finishDetox: (after: number) => void;
+  clearDetox: () => void;
   /** Nombre d'amis (cache), pour ne proposer le moment photo qu'à ceux qui en ont. */
   friendCount: number;
   seenStories: string[];
@@ -207,7 +232,7 @@ interface AppState {
   completeOnboarding: (p: Profile, plan: Plan, userId: string | null, coach: string) => void;
   updateProfile: (p: Profile) => void;
   /** Photo, couleur ou titre : sans recalculer le plan ni changer le message du coach. */
-  updateIdentity: (patch: Pick<Partial<Profile>, 'photo' | 'photoPath' | 'color' | 'title' | 'picMode' | 'memoji' | 'avatarImage' | 'avatarPath' | 'atelier'>) => void;
+  updateIdentity: (patch: Pick<Partial<Profile>, 'photo' | 'photoPath' | 'color' | 'title' | 'picMode' | 'memoji' | 'portrait' | 'avatarImage' | 'avatarPath' | 'atelier'>) => void;
   updatePlan: (patch: Partial<Plan>) => void;
   setPaywallResult: (premium: boolean, trialDays: number) => void;
   rollDay: () => void;
@@ -301,6 +326,13 @@ const initial = () => ({
   lastFreezeUse: null as { day: string; count: number; streak: number } | null,
   reviewAnswers: {} as Record<string, boolean>,
   friendCount: 0,
+  duos: [] as Duo[],
+  duosDay: localDay(),
+  friends: [] as Friend[],
+  duoQueue: [] as { duoId: string; day: string; word: DuoWord | null }[],
+  duoBonus: {} as Record<string, string>,
+  duoNudge: {} as Record<string, string>,
+  detox: null as Detox | null,
   training: { splitId: null, next: 0, swaps: {} } as Training,
   integrations: { calendarRead: false, calendarWrite: false, healthSleep: false, healthSteps: false, healthWorkouts: false, events: {} } as Integrations,
   // Journal : valeurs par suivi et par jour, nuits, objectifs perso, objectifs ajustés à la main.
@@ -371,7 +403,7 @@ export const useApp = create<AppState>()(
         const profile = { ...get().profile, ...patch };
         set({ profile });
         const { userId, plan } = get();
-        if (userId && plan && ('color' in patch || 'title' in patch || 'picMode' in patch || 'memoji' in patch || 'atelier' in patch)) void pushProfile(userId, profile, plan);
+        if (userId && plan && ('color' in patch || 'title' in patch || 'picMode' in patch || 'memoji' in patch || 'portrait' in patch || 'atelier' in patch)) void pushProfile(userId, profile, plan);
       },
 
       updatePlan: (patch) => {
@@ -420,13 +452,15 @@ export const useApp = create<AppState>()(
       rollDay: () => {
         const today = localDay();
         if (get().day !== today) set({ day: today, done: [], meals: [] });
+        // Nouvelle journée : personne n'a encore fait sa quête à deux.
+        if (get().duosDay !== today) set({ duosDay: today, duos: get().duos.map((d) => ({ ...d, meToday: false, friendToday: false, word: null })) });
       },
 
       completeQuest: (questId) => {
         get().rollDay();
         const s = get();
         if (s.done.includes(questId) || !s.plan) return null;
-        const quest = questsFor(s.profile, s.plan, s.todayPlans(), { program: s.program, timetable: s.timetable }).find((q) => q.id === questId);
+        const quest = questsFor(s.profile, s.plan, s.todayPlans(), { program: s.program, timetable: s.timetable, duos: s.duos }).find((q) => q.id === questId);
         if (!quest) return null;
         // Une sortie IRL se valide sur place : pas avant 30 minutes avant l'heure prévue.
         const irl = s.irlPlans.find((pl) => `irl-${pl.id}` === questId);
@@ -448,7 +482,9 @@ export const useApp = create<AppState>()(
         const keep = Object.keys(s.log).sort().slice(-119);
         const log: Record<string, string[]> = {};
         for (const d of keep) log[d] = s.log[d];
-        const base = (questId.startsWith('irl-') ? 'irl' : questId);
+        const duo = isDuoQuest(questId) ? s.duos.find((d) => questId === `duo-${d.id}`) : undefined;
+        // Au journal, une quête à deux garde son activité (« duo-marche »), pas le numéro du duo.
+        const base = questId.startsWith('irl-') ? 'irl' : duo ? `duo-${duo.quest}` : questId;
         log[today] = [...(log[today] ?? []), base];
         const irlPlans = questId.startsWith('irl-')
           ? s.irlPlans.map((pl) => (`irl-${pl.id}` === questId ? { ...pl, checkedIn: true } : pl))
@@ -471,6 +507,7 @@ export const useApp = create<AppState>()(
           frozenDays: applied.used ? [...s.frozenDays, ...applied.frozen].slice(-30) : s.frozenDays,
           lastFreezeUse: applied.used ? { day: today, count: applied.used, streak } : s.lastFreezeUse,
         });
+        if (duo) get().queueDuo(duo.id, today, null);
         if (applied.used) track('streak_freeze_used', { count: applied.used, streak });
         track('quest_completed', { quest: questId, tier: chest.tier });
         // Première vraie action après le premier lancement.
@@ -642,6 +679,67 @@ export const useApp = create<AppState>()(
         const r = refillFreezes(s.freezes, s.freezeWeek, localDay(), isMinorProfile(s.profile));
         if (r.week !== s.freezeWeek || r.stock !== s.freezes) set({ freezes: r.stock, freezeWeek: r.week });
       },
+      setDuos: (duos, day) => {
+        const s = get();
+        // Ce qui est fait ici compte déjà pour moi, même si le serveur ne le sait pas encore.
+        const mine = (d: Duo) => d.meToday || s.duoQueue.some((q) => q.duoId === d.id && q.day === day) || (s.day === day && s.done.includes(`duo-${d.id}`));
+        const next = duos.map((d) => (mine(d) ? { ...d, meToday: true } : d));
+        // Les deux l'ont faite : un bonus, une fois par jour et par duo.
+        const won = next.filter((d) => d.status === 'active' && d.meToday && d.friendToday && s.duoBonus[d.id] !== day);
+        const alive = new Set(next.map((d) => d.id));
+        const kept = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([id]) => alive.has(id)));
+        const lv = addXp({ xp: s.xp, level: s.level }, won.length * DUO_BONUS_XP);
+        set({
+          duos: next,
+          duosDay: day,
+          duoBonus: { ...kept(s.duoBonus), ...Object.fromEntries(won.map((d) => [d.id, day])) },
+          duoNudge: kept(s.duoNudge),
+          ...(won.length ? { xp: lv.xp, level: lv.level, history: { ...s.history, [day]: (s.history[day] ?? 0) + won.length * DUO_BONUS_XP } } : {}),
+        });
+        if (won.length) track('duo_day_shared', { count: won.length });
+      },
+
+      setFriends: (friends) => set({ friends, friendCount: friends.filter((f) => !f.demo).length }),
+
+      queueDuo: (duoId, day, word) => {
+        const s = get();
+        const old = s.duoQueue.find((q) => q.duoId === duoId && q.day === day);
+        set({
+          duoQueue: [...s.duoQueue.filter((q) => q !== old), { duoId, day, word: word ?? old?.word ?? null }],
+          duos: s.duos.map((d) => (d.id === duoId && day === s.duosDay ? { ...d, meToday: true } : d)),
+        });
+      },
+
+      // Un mot choisi pendant l'envoi reste dans la file : on ne retire que ce qui est vraiment parti.
+      dropDuoQueue: (sent) => set({ duoQueue: get().duoQueue.filter((q) => !(q.duoId === sent.duoId && q.day === sent.day && q.word === sent.word)) }),
+
+      markDuoNudged: (duoId) => {
+        set({ duoNudge: { ...get().duoNudge, [duoId]: localDay() } });
+        track('duo_nudged');
+      },
+
+      startDetox: (before) => {
+        set({ detox: { start: localDay(), before, days: {}, after: null } });
+        track('detox_started', { hours: Math.round(before / 60) });
+      },
+
+      noteDetox: (held) => {
+        const d = get().detox;
+        const today = localDay();
+        if (!d || detoxOver(d, today)) return;
+        set({ detox: { ...d, days: { ...d.days, [today]: held } } });
+        track('detox_day', { held });
+      },
+
+      finishDetox: (after) => {
+        const d = get().detox;
+        if (!d) return;
+        set({ detox: { ...d, after } });
+        track('detox_finished', { days: DETOX_DAYS, better: after < d.before });
+      },
+
+      clearDetox: () => set({ detox: null }),
+
       dismissFreezeNotice: () => set({ lastFreezeUse: null }),
       setFriendCount: (n) => get().friendCount !== n && set({ friendCount: n }),
       answerReview: (week, useful) => {

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -12,7 +11,7 @@ import { tap } from '@/lib/device';
 import { CATEGORIES, getEvents, slugify, venuesFrom, type IrlEvent } from '@/lib/irl';
 import { localDay } from '@/lib/progression';
 import { useApp } from '@/store/app';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, space, isDark } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /** Page d'un lieu : son « logo », comment y aller, et toutes les sorties qui s'y passent cette semaine. */
@@ -60,7 +59,7 @@ export default function VenueScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={[`${look.bg}55`, colors.bg]} style={st.tint} pointerEvents="none" />
+      <View style={[st.tint, { backgroundColor: `${look.bg}55` }]} pointerEvents="none" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: space.xl, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
         <View style={st.topBar}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Retour')} onPress={() => router.back()} style={st.square}>
@@ -79,8 +78,8 @@ export default function VenueScreen() {
         <Txt v="title" style={st.name} accessibilityRole="header">{v.name}</Txt>
         <Txt v="small" style={{ textAlign: 'center', marginTop: 2 }}>{CATEGORIES[v.category].label} · {v.area}</Txt>
         <View style={st.badge}>
-          <Glyph name={visited ? 'check' : 'spark'} size={14} color={colors.brand} />
-          <Txt v="caption" style={{ color: '#5B2BA8', fontFamily: fonts.semibold }}>{visited ? tr('Tu y es déjà allé') : tr('Nouveau lieu pour toi')}</Txt>
+          <Glyph name={visited ? 'check' : 'spark'} size={14} color={colors.accent} />
+          <Txt v="caption" style={{ color: colors.accentInk, fontFamily: fonts.semibold }}>{visited ? tr('Tu y es déjà allé') : tr('Nouveau lieu pour toi')}</Txt>
         </View>
 
         <View style={st.actions}>
@@ -121,18 +120,18 @@ export default function VenueScreen() {
 }
 
 const st = StyleSheet.create({
-  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
+  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 212 },
   missing: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', paddingHorizontal: space.xl },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  square: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
-  logoWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#1E1F22', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
+  square: { width: 52, height: 52, borderRadius: 18, backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },
+  logoWrap: { alignSelf: 'center', borderRadius: 36, marginTop: -12, shadowColor: '#21174A', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
   logo: { width: 200, height: 200, borderRadius: 36, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18 },
   logoText: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 22, letterSpacing: 0.6, textAlign: 'center' },
   name: { textAlign: 'center', marginTop: space.xl, fontFamily: fonts.bold },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', backgroundColor: colors.brandSoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 10 },
   actions: { flexDirection: 'row', gap: 10, marginTop: space.xl },
   action: { flex: 1, minHeight: 80, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  tabs: { flexDirection: 'row', marginTop: space.xl, borderBottomWidth: 1.5, borderBottomColor: '#E2DBD1' },
+  tabs: { flexDirection: 'row', marginTop: space.xl, borderBottomWidth: 1.5, borderBottomColor: colors.line },
   tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent', marginBottom: -1.5 },
   tabOn: { borderBottomColor: colors.ink },
   about: { backgroundColor: colors.surface, borderRadius: 28, padding: space.lg, marginTop: space.lg },

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -82,12 +81,12 @@ export default function LevelUp() {
   const unlocked = unlocksAt(level);
 
   return (
-    <LinearGradient colors={['#2A0F52', '#4B1D8F', colors.brand]} style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.brand }}>
       <SafeAreaView style={st.safe} edges={['top', 'bottom']}>
         <Animated.View entering={FadeIn.duration(400)} style={st.center}>
           <Animated.View style={[st.rays, rays]} pointerEvents="none">
             <Svg width={520} height={520} viewBox="-260 -260 520 520">
-              <Path d={RAYS} fill="#fff" opacity={0.07} />
+              <Path d={RAYS} fill="#fff" opacity={0.24} />
             </Svg>
           </Animated.View>
           <Animated.View style={art}>
@@ -103,7 +102,7 @@ export default function LevelUp() {
             <Txt v="display" style={st.level}>{tr('Niveau {0}', level)}</Txt>
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(1200).duration(500).reduceMotion(ReduceMotion.System)}>
-            <Txt v="h2" style={{ color: colors.white, textAlign: 'center' }}>{stageName(level)}</Txt>
+            <Txt v="h2" style={{ color: colors.onBrand, textAlign: 'center' }}>{stageName(level)}</Txt>
             <Txt v="body" style={st.sub}>
               {next ? tr('Continue tes quêtes : prochaine étape, {0} au niveau {1}.', next.toLowerCase(), level + 1) : tr('Tu as atteint la dernière forme. Chapeau.')}
             </Txt>
@@ -117,7 +116,7 @@ export default function LevelUp() {
               {unlocked.map((u) => (
                 <View key={u.kind + u.label + (u.color ?? '')} style={[st.unlockChip, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
                   {u.color ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: u.color, borderWidth: 1, borderColor: colors.white }} /> : null}
-                  <Txt v="caption" style={{ color: colors.white, fontFamily: fonts.semibold }}>{u.label}</Txt>
+                  <Txt v="caption" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{u.label}</Txt>
                 </View>
               ))}
             </View>
@@ -126,17 +125,17 @@ export default function LevelUp() {
 
         <Animated.View entering={FadeInDown.delay(1400).duration(500).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: 24, gap: 6 }}>
           <PressableScale accessibilityRole="button" onPress={() => router.back()} style={st.cta}>
-            <Txt v="label" style={{ color: colors.dark, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Continuer')}</Txt>
+            <Txt v="label" style={{ color: colors.onPastel, fontFamily: fonts.semibold, fontSize: 16 }}>{tr('Continuer')}</Txt>
           </PressableScale>
           {unlocked.length ? (
             <PressableScale accessibilityRole="button" onPress={() => router.replace('/photo')} style={st.secondary}>
-              <Txt v="label" style={{ color: colors.white, fontFamily: fonts.semibold }}>{tr('Choisir mon style')}</Txt>
+              <Txt v="label" style={{ color: colors.onBrand, fontFamily: fonts.semibold }}>{tr('Choisir mon style')}</Txt>
             </PressableScale>
           ) : null}
         </Animated.View>
-        <Confetti burst={burst} palette={['#FFFFFF', '#F2B544', colors.brandLight, '#FF8FB1', '#7FD1FF']} originY={0.32} />
+        <Confetti burst={burst} palette={['#FFFFFF', '#7F52E0', colors.brandLight, '#E2D5FD', '#C9B8FA']} originY={0.32} />
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -145,13 +144,13 @@ const st = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   rays: { position: 'absolute' },
   text: { paddingHorizontal: 28, paddingBottom: 28, alignItems: 'center' },
-  kicker: { color: 'rgba(255,255,255,0.7)', letterSpacing: 2, fontFamily: fonts.semibold, textAlign: 'center' },
-  level: { color: colors.white, textAlign: 'center', fontSize: 44, lineHeight: 52, marginTop: 4 },
-  sub: { color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 8 },
+  kicker: { color: colors.onBrand, letterSpacing: 2, fontFamily: fonts.semibold, textAlign: 'center' },
+  level: { color: colors.onBrand, textAlign: 'center', fontSize: 44, lineHeight: 52, marginTop: 4 },
+  sub: { color: colors.onBrand, textAlign: 'center', marginTop: 8 },
   unlocks: { alignItems: 'center', paddingHorizontal: 24, paddingBottom: 18 },
-  unlockTitle: { color: 'rgba(255,255,255,0.75)', fontFamily: fonts.semibold, marginBottom: 8 },
+  unlockTitle: { color: colors.onBrand, fontFamily: fonts.semibold, marginBottom: 8 },
   unlockRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
-  unlockChip: { backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
+  unlockChip: { backgroundColor: 'rgba(255,255,255,0.4)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
   secondary: { borderRadius: 999, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   cta: { backgroundColor: colors.white, borderRadius: 999, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
 });

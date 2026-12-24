@@ -77,7 +77,7 @@ export function FloatingXp({ burst, xp }: { burst: number; xp: number }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', alignSelf: 'center', top: '45%' }, st]}>
       <Glass tone="brand" style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
-        <Txt v="h3" style={{ color: colors.white, fontFamily: fonts.bold }}>+{xp} XP</Txt>
+        <Txt v="h3" style={{ color: colors.onBrand, fontFamily: fonts.bold }}>+{xp} XP</Txt>
       </Glass>
     </Animated.View>
   );

@@ -11,6 +11,7 @@ import { Row, Section, Switch } from '@/components/settings';
 import { Txt } from '@/components/ui';
 import { fmtMinute } from '@/features/notifications/format';
 import { track } from '@/lib/analytics';
+import { tap } from '@/lib/device';
 import { PRIVACY_URL } from '@/lib/legal';
 import { paywallEnabled } from '@/lib/purchases';
 import { signOut } from '@/lib/supabase';
@@ -18,9 +19,16 @@ import { deleteAccountRemote } from '@/lib/sync';
 import { socialEnabled } from '@/lib/social';
 import { isMinorProfile, socialPrefs, useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
+import { applyTheme, themeChoice, type ThemeChoice } from '@/theme/mode';
 import { tr, currentLang } from '@/i18n/tr';
 
 
+
+const THEMES: { id: ThemeChoice; label: string }[] = [
+  { id: 'auto', label: tr('Auto') },
+  { id: 'light', label: tr('Clair') },
+  { id: 'dark', label: tr('Sombre') },
+];
 
 /** Réglages : rappels, vibrations, confidentialité, abonnement et compte. */
 export default function Reglages() {
@@ -31,6 +39,7 @@ export default function Reglages() {
   const social = socialPrefs(settings, isMinorProfile(p));
   const setHealthConsent = useApp((s) => s.setHealthConsent);
   const reset = useApp((s) => s.reset);
+  const [theme, setTheme] = useState(themeChoice);
   const [armed, setArmed] = useState(false);
   const [focusSheet, setFocusSheet] = useState(false);
   // Recalcule l'état d'accès « Ne pas déranger » au retour des réglages du téléphone.
@@ -85,6 +94,33 @@ export default function Reglages() {
               onPress={() => router.push('/rappels')}
               last
             />
+          </Section>
+        </Appear>
+
+        <Appear index={1}>
+          <Section title={tr('Apparence')}>
+            <View style={st.themes} accessibilityRole="radiogroup">
+              {THEMES.map((o) => {
+                const on = theme === o.id;
+                return (
+                  <Pressable
+                    key={o.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    onPress={() => {
+                      if (on) return;
+                      tap();
+                      setTheme(o.id);
+                      void applyTheme(o.id);
+                    }}
+                    style={[st.theme, on && st.themeOn]}
+                  >
+                    <Txt v="label" style={[{ fontFamily: fonts.semibold }, on && { color: colors.onBrand }]}>{o.label}</Txt>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Txt v="small" style={{ paddingBottom: 14 }}>{tr('Auto suit le réglage de ton téléphone.')}</Txt>
           </Section>
         </Appear>
 
@@ -162,10 +198,13 @@ export default function Reglages() {
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingTop: space.sm },
-  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: space.lg, paddingBottom: 60 },
+  themes: { flexDirection: 'row', gap: 6, marginTop: 14, marginBottom: 10, padding: 4, borderRadius: 999, backgroundColor: colors.field },
+  theme: { flex: 1, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  themeOn: { backgroundColor: colors.dark },
   hours: { flexDirection: 'row', gap: 8, paddingBottom: 14 },
   hour: { flex: 1, minHeight: 40, borderRadius: 999, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   hourOn: { backgroundColor: colors.dark },
-  danger: { marginTop: space.xl, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: '#FDECEC' },
+  danger: { marginTop: space.xl, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: colors.dangerSoft },
 });

@@ -75,7 +75,7 @@ export default function MomentCapture() {
                 {back ? <Image source={{ uri: back }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={tr('Ta première photo')} /> : null}
                 <View style={st.frameInner}>
                   <View style={st.bigIcon}>
-                    <Glyph name="camera" size={36} color={colors.white} />
+                    <Glyph name="camera" size={36} color={colors.onBrand} />
                   </View>
                   <Text style={st.frameTitle}>{step === 1 ? tr('Ce que tu fais, là maintenant') : tr('Maintenant, ton selfie')}</Text>
                   <Text style={st.frameText}>
@@ -84,7 +84,7 @@ export default function MomentCapture() {
                 </View>
               </View>
               <Pressable accessibilityRole="button" onPress={() => void shoot(step === 1 ? 'back' : 'front')} style={st.primary}>
-                <Glyph name="camera" size={20} color={colors.white} />
+                <Glyph name="camera" size={20} color={colors.onBrand} />
                 <Text style={st.primaryText}>{step === 1 ? tr('Prendre la photo') : tr('Prendre mon selfie')}</Text>
               </Pressable>
               {step === 2 ? (
@@ -111,14 +111,14 @@ export default function MomentCapture() {
                 value={caption}
                 onChangeText={(v) => setCaption(v.slice(0, 140))}
                 placeholder={tr('Une légende ? (facultatif)')}
-                placeholderTextColor="#8E8C88"
+                placeholderTextColor={colors.placeholder}
                 maxLength={140}
                 accessibilityLabel={tr('Légende')}
                 style={st.input}
               />
               <Text style={st.count}>{caption.length}/140</Text>
               <Pressable accessibilityRole="button" onPress={post} disabled={busy || !api} style={[st.primary, busy && { opacity: 0.6 }]}>
-                {busy ? <ActivityIndicator color={colors.white} /> : <Glyph name="send" size={20} color={colors.white} />}
+                {busy ? <ActivityIndicator color={colors.onBrand} /> : <Glyph name="send" size={20} color={colors.onBrand} />}
                 <Text style={st.primaryText}>{tr('Publier pour mes amis')}</Text>
               </Pressable>
             </>
@@ -139,17 +139,17 @@ const st = StyleSheet.create({
   step: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
   body: { padding: space.lg, gap: 14 },
   frame: { width: '100%', aspectRatio: 3 / 4, borderRadius: 28, backgroundColor: colors.dark, overflow: 'hidden', alignSelf: 'center', maxWidth: 460 },
-  frameInner: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12, backgroundColor: 'rgba(30,31,34,0.55)' },
+  frameInner: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },
   bigIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
-  frameTitle: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 30, color: colors.white, textAlign: 'center' },
-  frameText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
+  frameTitle: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 30, color: colors.onBrand, textAlign: 'center' },
+  frameText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.onBrand, textAlign: 'center' },
   inset: { position: 'absolute', top: 14, left: 14, width: '30%', aspectRatio: 3 / 4, borderRadius: 16, overflow: 'hidden', borderWidth: 2, borderColor: colors.white },
   row: { flexDirection: 'row', gap: 10 },
   primary: { minHeight: 56, borderRadius: 999, backgroundColor: colors.dark, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
   ghost: { minHeight: 48, borderRadius: 999, backgroundColor: colors.field, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   ghostText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.white, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  input: { minHeight: 52, borderRadius: 18, backgroundColor: colors.surface, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
   count: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, textAlign: 'right', marginTop: -8 },
   error: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.danger },
   note: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.muted, textAlign: 'center' },

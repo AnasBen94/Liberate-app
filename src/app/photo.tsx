@@ -6,11 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glyph } from '@/components/brand';
 import { MyPic } from '@/components/profilePic';
 import { Txt } from '@/components/ui';
+import { PortraitPicker } from '@/features/profile/PortraitPicker';
 import { deleteLocalPhoto, openPhoneSettings, pickProfilePhoto, removeProfilePhoto, uploadProfilePhoto } from '@/features/profile/photo';
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { success, tap, warn } from '@/lib/device';
 import { effectiveMode, type PicMode } from '@/lib/memoji';
+import type { PortraitId } from '@/lib/portraits';
 import { PROFILE_COLORS, TITLES, colorUnlocked, photoErrorText, stageLabel, stageOf, titleFor } from '@/lib/identity';
 import { isMinorProfile, useApp } from '@/store/app';
 import { colors, fonts, space } from '@/theme';
@@ -28,19 +30,23 @@ export default function PhotoScreen() {
   const [busy, setBusy] = useState<null | 'check' | 'remove'>(null);
   const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
   const hasPhoto = !!(profile.photo || profile.photoPath);
-  const hasAvatar = !!(profile.memoji || profile.avatarImage || profile.avatarPath);
+  const hasAvatar = !!(profile.portrait || profile.memoji || profile.avatarImage || profile.avatarPath);
   // Le choix affiché : celui enregistré, sinon ce que voient les amis aujourd'hui.
   const mode: PicMode = profile.picMode ?? effectiveMode(null, { photo: hasPhoto, memoji: hasAvatar });
 
   const chooseMode = (m: PicMode) => {
     tap();
     setError(null);
-    if (m === 'avatar' && !hasAvatar) {
-      router.push('/avatar');
-      return;
-    }
     updateIdentity({ picMode: m });
     track('pic_mode', { mode: m });
+  };
+
+  // Un avatar 3D prêt à choisir : rien à envoyer, l'image est déjà dans l'appli de chacun.
+  const pickPortrait = (portrait: PortraitId) => {
+    setError(null);
+    updateIdentity({ portrait, picMode: 'avatar' });
+    success();
+    track('avatar_saved', { portrait: true });
   };
 
   const choose = async (from: 'camera' | 'library') => {
@@ -101,7 +107,7 @@ export default function PhotoScreen() {
         <View style={{ alignItems: 'center', gap: 8 }}>
           <MyPic size={132} badge />
           <Txt v="h2">{profile.prenom || tr('Toi')}</Txt>
-          <Txt v="label" style={{ color: colors.brand }}>{titleFor(profile.title, level)}</Txt>
+          <Txt v="label" style={{ color: colors.accent }}>{titleFor(profile.title, level)}</Txt>
           <Txt v="small">{tr('Cadre {0} · niveau {1}', stageLabel(stage), level)}</Txt>
         </View>
 
@@ -114,7 +120,7 @@ export default function PhotoScreen() {
             const on = mode === m;
             return (
               <Pressable key={m} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => chooseMode(m)} style={[st.mode, on && st.modeOn]}>
-                <Text style={[st.modeText, on && { color: colors.white }]}>{label}</Text>
+                <Text style={[st.modeText, on && { color: colors.onBrand }]}>{label}</Text>
               </Pressable>
             );
           })}
@@ -122,15 +128,16 @@ export default function PhotoScreen() {
 
         {mode === 'avatar' ? (
           <View style={{ gap: 10 }}>
+            <PortraitPicker value={profile.portrait ?? null} onPick={pickPortrait} color={profile.color ?? 0} />
             <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar?scan=1'))} style={st.primary}>
-              <Glyph name="scan" size={20} color={colors.white} />
+              <Glyph name="scan" size={20} color={colors.onBrand} />
               <Text style={st.primaryText}>{tr('Un avatar qui me ressemble')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => (tap(), router.push('/avatar'))} style={st.secondary}>
               <Glyph name="pencil" size={20} color={colors.ink} />
               <Text style={st.secondaryText}>{hasAvatar ? tr('Modifier mon avatar') : tr('Créer mon avatar')}</Text>
             </Pressable>
-            <Txt v="small" style={{ color: colors.muted }}>{tr('Un visage dessiné dans l’atelier, à ton image ou pas. Seul le dessin est partagé avec tes amis.')}</Txt>
+            <Txt v="small" style={{ color: colors.muted }}>{tr('Choisis un avatar 3D, ou fais le tien dans l’atelier. Seul l’avatar est partagé avec tes amis.')}</Txt>
           </View>
         ) : null}
 
@@ -141,7 +148,7 @@ export default function PhotoScreen() {
         {mode === 'photo' ? (
         <View style={{ gap: 10 }}>
           <Pressable accessibilityRole="button" disabled={!!busy} onPress={() => void choose('camera')} style={[st.primary, busy && { opacity: 0.5 }]}>
-            <Glyph name="camera" size={20} color={colors.white} />
+            <Glyph name="camera" size={20} color={colors.onBrand} />
             <Text style={st.primaryText}>{tr('Prendre une photo')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" disabled={!!busy} onPress={() => void choose('library')} style={[st.secondary, busy && { opacity: 0.5 }]}>
@@ -155,7 +162,7 @@ export default function PhotoScreen() {
           ) : null}
           {busy ? (
             <View style={st.row} accessibilityLiveRegion="polite">
-              <ActivityIndicator color={colors.brand} />
+              <ActivityIndicator color={colors.accent} />
               <Txt v="small">{busy === 'check' ? tr('Vérification de la photo…') : tr('Suppression…')}</Txt>
             </View>
           ) : null}
@@ -192,7 +199,7 @@ export default function PhotoScreen() {
                   accessibilityLabel={open ? tr('Couleur {0}', i + 1) : tr('Couleur {0}, débloquée au niveau {1}', i + 1, c.level)}
                   disabled={!open}
                   onPress={() => (tap(), updateIdentity({ color: i }))}
-                  style={[st.swatch, { backgroundColor: c.color }, on && st.swatchOn, !open && { opacity: 0.35 }]}
+                  style={[st.swatch, { backgroundColor: open ? c.color : `${c.color}59` }, on && st.swatchOn]}
                 >
                   {!open ? <Text style={st.lock}>{c.level}</Text> : null}
                 </Pressable>
@@ -217,7 +224,7 @@ export default function PhotoScreen() {
                   onPress={() => (tap(), updateIdentity({ title: t.id }))}
                   style={[st.chip, on && st.chipOn, !open && { opacity: 0.4 }]}
                 >
-                  <Text style={[st.chipText, on && { color: colors.white }]}>{open ? t.label() : tr('Niveau {0}', t.level)}</Text>
+                  <Text style={[st.chipText, on && { color: colors.onBrand }]}>{open ? t.label() : tr('Niveau {0}', t.level)}</Text>
                 </Pressable>
               );
             })}
@@ -234,13 +241,13 @@ const st = StyleSheet.create({
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: 20, color: colors.ink },
   primary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.dark, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
-  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onBrand },
+  secondary: { minHeight: 54, borderRadius: 999, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   secondaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' },
-  error: { backgroundColor: colors.white, borderRadius: 16, padding: 12, gap: 4 },
+  error: { backgroundColor: colors.surface, borderRadius: 16, padding: 12, gap: 4 },
   colors: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   swatch: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   swatchOn: { borderWidth: 3, borderColor: colors.ink },
@@ -250,7 +257,7 @@ const st = StyleSheet.create({
   mode: { flex: 1, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   modeOn: { backgroundColor: colors.dark },
   modeText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  chip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  chipOn: { backgroundColor: colors.dark, borderColor: colors.dark },
+  chip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  chipOn: { backgroundColor: colors.dark, borderColor: colors.accent },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
 });

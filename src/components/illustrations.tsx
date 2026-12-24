@@ -1,33 +1,34 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
-/** Dessins au trait (fond transparent, intérieur blanc). Proportions largeur / hauteur indiquées pour réserver la place. */
+import { isDark, pastel } from '@/theme';
+
+/** Scènes à plat du journal, des repas et de l'accueil (voir scripts/avatar-pack/scenes.py). Proportions largeur / hauteur indiquées pour réserver la place. */
 const STATIC = {
-  eau: { src: require('../../assets/illustrations/eau.png'), ratio: 720 / 847 },
-  repas: { src: require('../../assets/illustrations/repas.png'), ratio: 720 / 495 },
-  sommeil: { src: require('../../assets/illustrations/sommeil.png'), ratio: 720 / 497 },
-  muscle: { src: require('../../assets/illustrations/muscle.png'), ratio: 720 / 632 },
-  meditation: { src: require('../../assets/illustrations/meditation.png'), ratio: 720 / 552 },
-  focus: { src: require('../../assets/illustrations/focus.png'), ratio: 720 / 742 },
+  eau: { src: require('../../assets/scenes/eau.webp'), ratio: 504 / 418 },
+  repas: { src: require('../../assets/scenes/repas.webp'), ratio: 504 / 405 },
+  sommeil: { src: require('../../assets/scenes/lune.webp'), ratio: 484 / 453 },
+  muscle: { src: require('../../assets/scenes/salle.webp'), ratio: 504 / 466 },
+  meditation: { src: require('../../assets/scenes/zen.webp'), ratio: 531 / 458 },
+  focus: { src: require('../../assets/scenes/cible.webp'), ratio: 504 / 428 },
 } as const;
 
 export type IllusId = keyof typeof STATIC;
 
-/** Fond pastel associé à chaque dessin (en-têtes, suivis du journal). */
-export const ILLUS_BG: Record<IllusId, [string, string]> = {
-  eau: ['#D9E9FF', '#F4F9FF'],
-  repas: ['#FFE5D2', '#FFF8F1'],
-  sommeil: ['#E2D6FF', '#F6F2FF'],
-  muscle: ['#FFDCCF', '#FFF5F0'],
-  meditation: ['#D8F1E6', '#F3FBF7'],
-  focus: ['#DCE5FF', '#F4F7FF'],
+/** Fond uni associé à chaque dessin (en-têtes, suivis du journal). */
+export const ILLUS_BG: Record<IllusId, string> = {
+  eau: pastel.iris,
+  repas: pastel.lilas,
+  sommeil: pastel.lavender,
+  muscle: pastel.mauve,
+  meditation: pastel.lavender,
+  focus: pastel.iris,
 };
 
 /** Hauteur d'affichage qui donne à chaque dessin à peu près la même présence visuelle. */
-export const ILLUS_SCALE: Record<IllusId, number> = { eau: 1.28, repas: 1, sommeil: 1, muscle: 1.1, meditation: 1, focus: 1.22 };
+export const ILLUS_SCALE: Record<IllusId, number> = { eau: 1.1, repas: 1, sommeil: 1.1, muscle: 1.05, meditation: 1.05, focus: 1.1 };
 
 /** Dessin pour un objectif perso, d'après son nom (méditation, lecture, sport, eau…). */
 export function illusForLabel(label: string): IllusId | undefined {
@@ -71,12 +72,10 @@ function Flex({ children, style, playing }: { children: ReactNode; style?: Style
   return <Animated.View style={[style, a]}>{children}</Animated.View>;
 }
 
-/** Fond pastel en dégradé pour un dessin, avec un halo blanc derrière le personnage. */
-export function IllusBackdrop({ id, tint, style, children }: { id?: IllusId; tint?: [string, string]; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
-  const [a, b] = tint ?? ILLUS_BG[id ?? 'focus'];
+/** Fond uni pour un dessin, avec un disque clair derrière. Aucun dégradé. */
+export function IllusBackdrop({ id, tint, style, children }: { id?: IllusId; tint?: string; style?: StyleProp<ViewStyle>; children?: ReactNode }) {
   return (
-    <View style={[{ overflow: 'hidden' }, style]}>
-      <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={StyleSheet.absoluteFill} />
+    <View style={[{ overflow: 'hidden', backgroundColor: tint ?? ILLUS_BG[id ?? 'focus'] }, style]}>
       <View pointerEvents="none" style={st.halo} />
       {children}
     </View>
@@ -84,5 +83,5 @@ export function IllusBackdrop({ id, tint, style, children }: { id?: IllusId; tin
 }
 
 const st = StyleSheet.create({
-  halo: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.55)', top: '8%', alignSelf: 'center' },
+  halo: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.38)', top: '8%', alignSelf: 'center' },
 });

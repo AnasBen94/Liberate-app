@@ -7,7 +7,7 @@ import { MyPic } from '@/components/profilePic';
 import { Glyph, type GlyphName } from '@/components/brand';
 import { Txt } from '@/components/ui';
 import { tap } from '@/lib/device';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, isDark } from '@/theme';
 import { tr } from '@/i18n/tr';
 
 /* Briques du style « sable » : puces blanches, ligne d'infos, XP, boutons ronds, en-tête « À proximité ». */
@@ -18,6 +18,7 @@ export function Chip({
   count,
   icon,
   iconColor = colors.ink,
+  art,
   on = false,
   onPress,
   bordered = false,
@@ -26,6 +27,8 @@ export function Chip({
   count?: number;
   icon?: GlyphName;
   iconColor?: string;
+  /** Petit dessin à la place du pictogramme. */
+  art?: ReactNode;
   on?: boolean;
   onPress?: () => void;
   bordered?: boolean;
@@ -41,11 +44,12 @@ export function Chip({
       }}
       style={[st.chip, bordered && !on && st.chipBorder, on && st.chipOn, !label && st.chipIcon]}
     >
-      {icon ? <Glyph name={icon} size={19} color={on ? colors.white : iconColor} /> : null}
+      {art}
+      {icon ? <Glyph name={icon} size={19} color={on ? colors.onBrand : iconColor === colors.brand ? colors.accent : iconColor} /> : null}
       {label ? (
-        <Text style={[st.chipText, on && { color: colors.white }]}>
+        <Text style={[st.chipText, on && { color: colors.onBrand }]}>
           {label}
-          {count !== undefined ? <Text style={{ color: on ? 'rgba(255,255,255,0.7)' : colors.muted }}> ({count})</Text> : null}
+          {count !== undefined ? <Text style={{ color: on ? colors.onBrand : colors.muted }}> ({count})</Text> : null}
         </Text>
       ) : null}
     </Pressable>
@@ -76,7 +80,7 @@ export function Meta({ items, style }: { items: (ReactNode | null | false | unde
 export function Xp({ xp, size = 14 }: { xp: number; size?: number }) {
   return (
     <View style={st.xp}>
-      <Glyph name="bolt" size={size} color={colors.brand} />
+      <Glyph name="bolt" size={size} color={colors.accent} />
       <Text style={[st.xpText, { fontSize: size }]}>+{xp} XP</Text>
     </View>
   );
@@ -94,7 +98,7 @@ export function RoundButton({ icon, label, onPress, dark = false, size = 48 }: {
       }}
       style={[st.round, { width: size, height: size, borderRadius: size / 2 }, dark && { backgroundColor: colors.dark }]}
     >
-      <Glyph name={icon} size={size * 0.44} color={dark ? colors.white : colors.ink} />
+      <Glyph name={icon} size={size * 0.44} color={dark ? colors.onBrand : colors.ink} />
     </Pressable>
   );
 }
@@ -104,8 +108,8 @@ export function MapTile({ size = 52, bg = colors.surface }: { size?: number; bg?
   return (
     <View style={[st.mapTile, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg width={size} height={size} viewBox="0 0 52 52">
-        <Path d="M-4 18L56 30M18 -4L26 56M38 -4L32 56" stroke={bg === colors.surface ? '#E7E1D8' : '#FFFFFF'} strokeWidth={5} fill="none" />
-        <Path d="M26 40s-8.5-7.4-8.5-13.8a8.5 8.5 0 0 1 17 0C34.5 32.6 26 40 26 40z" fill={colors.ink} />
+        <Path d="M-4 18L56 30M18 -4L26 56M38 -4L32 56" stroke={isDark || bg === colors.surface ? colors.line : '#FFFFFF'} strokeWidth={5} fill="none" />
+        <Path d="M26 40s-8.5-7.4-8.5-13.8a8.5 8.5 0 0 1 17 0C34.5 32.6 26 40 26 40z" fill={colors.accent} />
         <Path d="M26 29.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill={bg} />
       </Svg>
     </View>
@@ -122,7 +126,7 @@ export function PlaceHeader({ title = tr('À proximité'), subtitle = tr('Autour
         <Txt v="small">{subtitle}</Txt>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Profil')} onPress={() => router.navigate('/(tabs)/profil')}>
-        <MyPic size={52} ring={colors.white} />
+        <MyPic size={52} ring={colors.surface} />
       </Pressable>
     </View>
   );
@@ -148,7 +152,7 @@ const st = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', rowGap: 2 },
   metaItem: { flexDirection: 'row', alignItems: 'center' },
   xp: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  xpText: { fontFamily: fonts.semibold, color: colors.brand, lineHeight: 20 },
+  xpText: { fontFamily: fonts.semibold, color: colors.accent, lineHeight: 20 },
   round: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   mapTile: { overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
